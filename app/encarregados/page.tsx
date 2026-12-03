@@ -546,7 +546,14 @@ export default function EncarregadosPage() {
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
-                  <span data-testid="mensalidade-selo"><SeloPago pago={resumoMes.mensalidade.pago} /></span>
+                  <span data-testid="mensalidade-selo">
+                    {!resumoMes.mensalidade.pago && Number(resumoMes.mensalidade.valor) === 0 ? (
+                      // Mês oferecido (0 €): nada a pagar, nunca parece dívida.
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-raised text-muted shrink-0">Sem custo</span>
+                    ) : (
+                      <SeloPago pago={resumoMes.mensalidade.pago} />
+                    )}
+                  </span>
                   {extrasMes && mensalidadeEmAtraso({
                     pago: resumoMes.mensalidade.pago,
                     valorEsperado: resumoMes.mensalidade.valor,

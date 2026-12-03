@@ -4,10 +4,12 @@ import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { estadoDoAluno } from '@/lib/estadoAluno';
+import { formatarEuro, type AjusteMensalidade } from '@/lib/ajusteMensalidade';
+import AjustarMensalidadeModal from './AjustarMensalidadeModal';
 import EtiquetaEstado from '../alunos/EtiquetaEstado';
 import { garantirMesGeradoComContagem } from '@/lib/mensalidades';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
-import { getHojeLisboa } from '@/lib/dataLisboa';
+import { getHojeLisboa, dataLisboaDe, horaLisboaDe } from '@/lib/dataLisboa';
 import { obterRemuneracaoDoMes, type RemuneracaoProfessorNoMes } from '@/lib/remuneracaoProfessores';
 import { formatarDuracao } from '@/lib/registosHoras';
 import { obterReceitaExplicacoesDoMes, aplicarPagamentoNaReceita, type ReceitaExplicacoesDoMes } from '@/lib/receitaExplicacoes';
@@ -113,6 +115,12 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  // Ajuste da mensalidade do mês: só a direção (as tabelas só a ela respondem).
+  const [eAdmin, setEAdmin] = useState(false);
+  const [fichas, setFichas] = useState<Record<string, number>>({});
+  const [ajustes, setAjustes] = useState<Record<string, AjusteMensalidade[]>>({});
+  const [ajusteAberto, setAjusteAberto] = useState<string | null>(null);
+  const [modalAjuste, setModalAjuste] = useState<{ id: string; aluno_id: string; valor_esperado: number | string | null; alunos?: unknown } | null>(null);
   // Quantas linhas esta abertura em concreto criou — só para o aviso
   // discreto; nunca persiste entre meses/aberturas (reposto a 0 em cada fetchMes).
   const [linhasCriadasNestaAbertura, setLinhasCriadasNestaAbertura] = useState(0);
@@ -237,6 +245,29 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           };
         })
         .sort((a, b) => getNome(a).localeCompare(getNome(b)));
+
+      // Só a direção vê o ajuste: valor da ficha e histórico (motivo, quem, quando).
+      const admin = user?.app_metadata?.role?.toLowerCase() === 'admin';
+      setEAdmin(admin);
+      if (admin) {
+        const idsLinhas = new Set(linhasUnificadas.filter((l) => l.id).map((l) => l.id as string));
+        const [{ data: fichasData }, { data: ajustesData }, { data: staffData }] = await Promise.all([
+          supabase.from('alunos_faturacao').select('aluno_id, mensalidade_base'),
+          supabase.from('mensalidades_ajustes').select('id, mensalidade_id, valor_antes, valor_depois, motivo, ajustado_por, ajustado_em').eq('centro_id', centro_id).order('ajustado_em', { ascending: false }),
+          supabase.from('staff').select('id, name').eq('centro_id', centro_id),
+        ]);
+        setFichas(Object.fromEntries((fichasData || []).map((f) => [f.aluno_id, Number(f.mensalidade_base) || 0])));
+        const nomes = new Map((staffData || []).map((st) => [st.id as string, st.name as string]));
+        const porLinha: Record<string, AjusteMensalidade[]> = {};
+        for (const a of (ajustesData || [])) {
+          if (!idsLinhas.has(a.mensalidade_id)) continue;
+          (porLinha[a.mensalidade_id] ??= []).push({ ...a, valor_antes: Number(a.valor_antes), valor_depois: Number(a.valor_depois), nome_autor: a.ajustado_por ? nomes.get(a.ajustado_por) ?? null : null });
+        }
+        setAjustes(porLinha);
+      } else {
+        setFichas({});
+        setAjustes({});
+      }
 
       setRows(linhasUnificadas);
     } catch (err: any) {
@@ -460,7 +491,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   // explicações, sem mensalidade) tem sempre sessões este mês — é por isso
   // que existe — por isso nunca é escondida aqui.
   const rowsVisiveis = rows.filter(
-    (r) => Number(r.valor_esperado) > 0 || r.pago || temExplicacoesNoMs(r.aluno_id)
+    (r) => Number(r.valor_esperado) > 0 || r.pago || temExplicacoesNoMs(r.aluno_id) || (r.id && (ajustes[r.id]?.length ?? 0) > 0)
   );
 
   // Mensalidades por cobrar de alunos que já saíram (inativos ou apagados) —
@@ -633,6 +664,21 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
         </div>
       )}
 
+      {modalAjuste && (
+        <AjustarMensalidadeModal
+          mensalidadeId={modalAjuste.id}
+          nome={getNome(modalAjuste)}
+          valorAtual={Number(modalAjuste.valor_esperado) || 0}
+          valorFicha={fichas[modalAjuste.aluno_id] ?? null}
+          onClose={() => setModalAjuste(null)}
+          onConcluido={(res) => {
+            setModalAjuste(null);
+            showSuccess(`Mensalidade ajustada: ${formatarEuro(res.valor_antes)} → ${formatarEuro(res.valor_depois)}.`);
+            fetchMes();
+          }}
+        />
+      )}
+
       {/* TABELA */}
       <div className="bg-surface border border-border rounded-4xl overflow-hidden shadow-2xl relative min-h-50">
         {loading && (
@@ -715,7 +761,53 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             '—'
                           ) : (
                             <>
-                              {Number(row.valor_esperado).toFixed(2)}€
+                              {(ajustes[row.id]?.length ?? 0) > 0 ? (
+                                <span data-testid="mensalidade-valor-ajustado">
+                                  {formatarEuro(Number(row.valor_esperado))}{' '}
+                                  <span className="text-[10px] font-normal text-muted">(ficha: {fichas[row.aluno_id] !== undefined ? formatarEuro(fichas[row.aluno_id]) : '—'})</span>
+                                </span>
+                              ) : (
+                                <>{Number(row.valor_esperado).toFixed(2)}€</>
+                              )}
+                              {(ajustes[row.id]?.length ?? 0) > 0 && (
+                                <div className="relative mt-1 flex justify-end">
+                                  <button
+                                    type="button"
+                                    data-testid="mensalidade-ajustada"
+                                    aria-expanded={ajusteAberto === row.id}
+                                    title={`${ajustes[row.id][0].motivo} — ${ajustes[row.id][0].nome_autor ?? 'direção'}, ${dataLisboaDe(ajustes[row.id][0].ajustado_em)} ${horaLisboaDe(ajustes[row.id][0].ajustado_em)}`}
+                                    onClick={() => setAjusteAberto(ajusteAberto === row.id ? null : row.id)}
+                                    className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-raised text-muted border border-border min-h-6"
+                                  >
+                                    ajustado
+                                  </button>
+                                  {ajusteAberto === row.id && (
+                                    <div data-testid="mensalidade-ajuste-historico" className="absolute right-0 top-full mt-1 z-20 w-72 text-left bg-surface border border-border rounded-xl shadow-2xl p-3 space-y-2 font-sans whitespace-normal">
+                                      {ajustes[row.id].map((a) => (
+                                        <div key={a.id} className="text-[11px] text-secondary">
+                                          <p className="font-bold text-primary">{formatarEuro(a.valor_antes)} → {formatarEuro(a.valor_depois)}</p>
+                                          <p>{a.motivo}</p>
+                                          <p className="text-muted">{a.nome_autor ?? 'Direção'} · {dataLisboaDe(a.ajustado_em)} {horaLisboaDe(a.ajustado_em)}</p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              {eAdmin && (
+                                <div className="mt-1 flex flex-col items-end">
+                                  <button
+                                    type="button"
+                                    data-testid="mensalidade-ajustar"
+                                    disabled={row.pago}
+                                    onClick={() => setModalAjuste(row)}
+                                    className="text-[10px] font-black uppercase px-2 py-1 min-h-8 rounded-md border border-border text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                                  >
+                                    Ajustar
+                                  </button>
+                                  {row.pago && <p data-testid="mensalidade-ajustar-aviso" className="text-[9px] text-muted font-normal mt-0.5">Desmarca o pagamento para ajustar</p>}
+                                </div>
+                              )}
                               {mensalidadeEmAtraso({
                                 pago: row.pago,
                                 valorEsperado: row.valor_esperado,
@@ -738,6 +830,12 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                           {row.id === null ? (
                             <span className="text-muted font-mono">—</span>
                           ) : (
+                            !row.pago && Number(row.valor_esperado) === 0 ? (
+                              // Mês oferecido (0 €): nada a pagar, nunca parece dívida.
+                              <span data-testid="mensalidade-oferecido" className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-border bg-raised text-muted">
+                                Oferecido
+                              </span>
+                            ) : (
                             <button
                               data-testid="mensalidade-estado"
                               onClick={() => handleTogglePago(row)}
@@ -749,6 +847,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             >
                               {row.pago ? 'Pago' : 'Não Pago'}
                             </button>
+                            )
                           )}
                         </td>
                         <td className="p-6 text-right whitespace-nowrap">

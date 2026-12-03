@@ -9,6 +9,7 @@ import {
   Utensils, Printer, CheckCircle2, DollarSign, AlertTriangle
 } from 'lucide-react';
 import { calcularResumoExtrato, intervaloDoMesExtrato } from '@/lib/extrato';
+import { valorMensalidadeDoMes } from '@/lib/ajusteMensalidade';
 import { useBloqueioProfessor } from '@/lib/bloqueioProfessor';
 
 function ExtratoDetalhadoContent() {
@@ -43,7 +44,16 @@ function ExtratoDetalhadoContent() {
       .select('mensalidade_base')
       .eq('aluno_id', studentId)
       .maybeSingle();
-    const mensalidadeBase = faturacao?.mensalidade_base ?? 0;
+    // O valor do MÊS: a linha de mensalidades desse mês (pode ter sido ajustada
+    // pela direção); só sem linha é que conta o valor da ficha.
+    const { data: linhaMes } = await supabase
+      .from('mensalidades')
+      .select('valor_esperado')
+      .eq('aluno_id', studentId)
+      .eq('ano', ano)
+      .eq('mes', mes)
+      .maybeSingle();
+    const mensalidadeBase = valorMensalidadeDoMes(linhaMes, faturacao?.mensalidade_base);
 
     // 2. Buscar Presenças (apenas para assiduidade), Extras e Explicações dadas do Mês
     const [{ data: presencas }, { data: extras }, { data: explicacoesData }] = await Promise.all([

@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { X, Receipt, Users, UserCheck, Loader2 } from 'lucide-react';
 import { calcularResumoExtrato } from '@/lib/extrato';
 import EtiquetaEstado from './EtiquetaEstado';
+import { valorMensalidadeDoMes } from '@/lib/ajusteMensalidade';
 
 const NOMES_MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -50,10 +51,18 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
   // Inativos só entram se ainda tiverem mensalidade por pagar no mês escolhido
   // (os apagados já nem chegam a este modal).
   const [comPendente, setComPendente] = useState<Set<string>>(new Set());
+  // Mensalidade de cada aluno NESSE mês (valor_esperado da linha, que pode ter
+  // sido ajustado pela direção); sem linha, usa-se o valor da ficha.
+  const [linhasDoMes, setLinhasDoMes] = useState<Record<string, number>>({});
+  // Mês cujas linhas já chegaram — o Excel só se gera com as linhas do mês escolhido.
+  const [mesCarregado, setMesCarregado] = useState('');
   useEffect(() => {
     let ativo = true;
-    supabase.from('mensalidades').select('aluno_id').eq('ano', ano).eq('mes', mes).eq('pago', false).then(({ data }) => {
-      if (ativo) setComPendente(new Set((data || []).map((l) => l.aluno_id as string)));
+    supabase.from('mensalidades').select('aluno_id, valor_esperado, pago').eq('ano', ano).eq('mes', mes).then(({ data }) => {
+      if (!ativo) return;
+      setComPendente(new Set((data || []).filter((l) => !l.pago).map((l) => l.aluno_id as string)));
+      setLinhasDoMes(Object.fromEntries((data || []).map((l) => [l.aluno_id as string, Number(l.valor_esperado) || 0])));
+      setMesCarregado(`${ano}-${mes}`);
     });
     return () => { ativo = false; };
   }, [ano, mes]);
@@ -77,7 +86,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
 
   const alunosAlvo = modo === 'todos' ? alunosOrdenados : alunosOrdenados.filter((a) => selecionados.has(a.id));
 
-  const podeGerar = alunosAlvo.length > 0 && !gerando;
+  const podeGerar = alunosAlvo.length > 0 && !gerando && mesCarregado === `${ano}-${mes}`;
 
   const handleGerarExcel = async () => {
     if (alunosAlvo.length === 0) return;
@@ -128,7 +137,8 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
       const { default: ExcelJS } = await import('exceljs');
 
       const linhas = alunosAlvo.map((a) => {
-        const resumo = calcularResumoExtrato(a.mensalidade_base, extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || []);
+        const resumo = calcularResumoExtrato(
+          valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || []);
         const avisoPreco = resumo.explicacoesSemPreco > 0
           ? `${resumo.explicacoesSemPreco} sessão(ões) sem preço`
           : '';
