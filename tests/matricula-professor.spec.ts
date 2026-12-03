@@ -198,12 +198,12 @@ test.describe('Matrícula pelo professor — centros descartáveis ZZTESTE', () 
     });
   });
 
-  test('professor continua bloqueado em editar e extrato', async ({ browser }) => {
+  test('professor já pode abrir editar (sem faturação), mas continua bloqueado no extrato', async ({ browser }) => {
     await comSessaoUI(browser, professor, async (p) => {
-      for (const rota of ['/admin/alunos/editar?id=x', '/admin/alunos/extrato?id=x']) {
-        await p.goto(`${BASE_URL}${rota}`, { waitUntil: 'networkidle' });
-        await expect(p).toHaveURL(/\/admin\/alunos$/, { timeout: 15_000 });
-      }
+      await p.goto(`${BASE_URL}/admin/alunos/extrato?id=x`, { waitUntil: 'networkidle' });
+      await expect(p).toHaveURL(/\/admin\/alunos$/, { timeout: 15_000 });
+      await p.goto(`${BASE_URL}/admin/alunos/editar?id=x`, { waitUntil: 'networkidle' });
+      await expect(p).toHaveURL(/\/admin\/alunos\/editar/, { timeout: 15_000 });
     });
   });
 

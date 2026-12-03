@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { estadoDoAluno } from '@/lib/estadoAluno';
+import EtiquetaEstado from '../alunos/EtiquetaEstado';
 import { garantirMesGeradoComContagem } from '@/lib/mensalidades';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { getHojeLisboa } from '@/lib/dataLisboa';
@@ -206,7 +208,11 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
       // linha sintética, igual ao comportamento de sempre.
       const alunosComSessoesEsteMs = Object.values(receita.porAluno).filter((e) => e.sessoes.length > 0);
       const nomeAlunoExplicacoes: Record<string, string> = {};
-      for (const e of alunosComSessoesEsteMs) nomeAlunoExplicacoes[e.alunoId] = e.nome;
+      const estadoAlunoExplicacoes: Record<string, { ativo: boolean; apagado_em: string | null }> = {};
+      for (const e of alunosComSessoesEsteMs) {
+        nomeAlunoExplicacoes[e.alunoId] = e.nome;
+        estadoAlunoExplicacoes[e.alunoId] = { ativo: e.ativo, apagado_em: e.apagado ? 'apagado' : null };
+      }
 
       // Linhas da tabela = união dos alunos com mensalidade este mês e dos
       // alunos com sessões de explicações este mês (qualquer mês, incluindo
@@ -227,7 +233,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
             pago: false,
             valor_pago: null,
             data_pagamento: null,
-            alunos: { nome: nomeAlunoExplicacoes[alunoId] || 'Desconhecido' },
+            alunos: { nome: nomeAlunoExplicacoes[alunoId] || 'Desconhecido', ...estadoAlunoExplicacoes[alunoId] },
           };
         })
         .sort((a, b) => getNome(a).localeCompare(getNome(b)));
@@ -457,6 +463,16 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
     (r) => Number(r.valor_esperado) > 0 || r.pago || temExplicacoesNoMs(r.aluno_id)
   );
 
+  // Mensalidades por cobrar de alunos que já saíram (inativos ou apagados) —
+  // aviso no topo para a direção decidir (anular/cobrar).
+  const estadoDaLinha = (row: { alunos?: unknown }) => {
+    const aluno = Array.isArray(row.alunos) ? row.alunos[0] : row.alunos;
+    return estadoDoAluno(aluno);
+  };
+  const porCobrarDeInativos = rowsVisiveis.filter(
+    (r) => r.id !== null && !r.pago && Number(r.valor_esperado) > 0 && estadoDaLinha(r) !== 'ativo'
+  ).length;
+
   const rowsFiltradas = rowsVisiveis.filter((r) => getNome(r).toLowerCase().includes(searchQuery.toLowerCase()));
 
   // Mensalidades — mesma definição e mesma base de linhas de sempre (nunca
@@ -610,6 +626,13 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
         />
       </div>
 
+      {porCobrarDeInativos > 0 && (
+        <div data-testid="aviso-inativos-por-cobrar" role="status" className="mb-4 bg-warning-bg border border-warning/20 text-warning rounded-2xl px-4 py-3 text-sm font-bold flex items-start gap-2">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+          {porCobrarDeInativos} {porCobrarDeInativos === 1 ? 'mensalidade por cobrar' : 'mensalidades por cobrar'} de alunos inativos.
+        </div>
+      )}
+
       {/* TABELA */}
       <div className="bg-surface border border-border rounded-4xl overflow-hidden shadow-2xl relative min-h-50">
         {loading && (
@@ -679,6 +702,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                         <td className="p-6 font-black text-primary whitespace-nowrap">
                           <span className="flex items-center gap-2">
                             {getNome(row)}
+                            <EtiquetaEstado aluno={Array.isArray(row.alunos) ? row.alunos[0] : row.alunos} comData />
                             {row.id === null && (
                               <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-violet-500/10 text-violet-500 border border-violet-500/20 rounded-md">
                                 Só explicações

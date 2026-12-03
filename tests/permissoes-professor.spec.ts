@@ -50,30 +50,40 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
     await expect(page.getByRole('heading', { name: /gerir alunos/i })).toBeVisible({ timeout: 15_000 });
 
     // Botões do cabeçalho escondidos
-    for (const nome of [/template/i, /importar excel/i, /exportar faturação/i, /códigos dos encarregados/i, /nova matrícula/i]) {
+    for (const nome of [/template/i, /importar excel/i, /exportar faturação/i, /códigos dos encarregados/i]) {
       await expect(page.getByRole('button', { name: nome }).or(page.getByRole('link', { name: nome }))).toHaveCount(0);
     }
+    // O professor cria matrículas e edita fichas (sem faturação).
+    await expect(page.getByRole('link', { name: /nova matrícula/i })).toBeVisible();
 
-    // Ícones por linha: Extrato e Editar escondidos; Relatório e Ficha mantidos
+    // Ícones por linha: Extrato escondido; Editar, Relatório e Ficha visíveis
     await expect(page.getByTitle('Extrato Detalhado por Dia')).toHaveCount(0);
-    await expect(page.getByTitle('Editar Aluno')).toHaveCount(0);
+    await expect(page.getByTitle('Editar Aluno').first()).toBeVisible();
     await expect(page.getByTitle('Ver Relatório de Performance').first()).toBeVisible();
     await expect(page.getByTitle('Ver Notas').first()).toBeVisible();
 
     await context.close();
   });
 
-  test('professor: editar/extrato/novo redirecionam para /admin/alunos', async ({ browser }: { browser: Browser }) => {
+  test('professor: novo e editar abrem (sem faturação); extrato redireciona para /admin/alunos', async ({ browser }: { browser: Browser }) => {
     const context = await browser.newContext({ storageState: sessaoProfessorPath });
     const page = await context.newPage();
 
-    for (const caminho of [`/admin/alunos/editar?id=${alunoId}`, `/admin/alunos/extrato?id=${alunoId}`, '/admin/alunos/novo']) {
-      await page.goto(`${BASE_URL}${caminho}`, { waitUntil: 'networkidle' });
-      await expect(page).toHaveURL(`${BASE_URL}/admin/alunos`, { timeout: 15_000 });
-      // Nunca mostra conteúdo da página bloqueada, nem por um instante no DOM final.
-      await expect(page.getByText(/mensalidade/i)).toHaveCount(0);
-      await expect(page.getByText(/nif/i)).toHaveCount(0);
-    }
+    // O extrato continua bloqueado e nunca mostra conteúdo.
+    await page.goto(`${BASE_URL}/admin/alunos/extrato?id=${alunoId}`, { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(`${BASE_URL}/admin/alunos`, { timeout: 15_000 });
+    await expect(page.getByText(/mensalidade/i)).toHaveCount(0);
+    await expect(page.getByText(/nif/i)).toHaveCount(0);
+
+    // Nova matrícula e Editar abrem; Editar não mostra NIF, morada nem mensalidade.
+    await page.goto(`${BASE_URL}/admin/alunos/novo`, { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(`${BASE_URL}/admin/alunos/novo`);
+    await page.goto(`${BASE_URL}/admin/alunos/editar?id=${alunoId}`, { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(new RegExp(`/admin/alunos/editar\\?id=${alunoId}`));
+    await expect(page.getByText('Editar Ficha do Aluno')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByPlaceholder('0.00')).toHaveCount(0);
+    await expect(page.getByPlaceholder('Ex: 123456789')).toHaveCount(0);
+    await expect(page.getByPlaceholder('Rua Exemplo, 123, Porto')).toHaveCount(0);
 
     await context.close();
   });

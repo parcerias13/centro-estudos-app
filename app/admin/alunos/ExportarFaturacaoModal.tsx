@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { X, Receipt, Users, UserCheck, Loader2 } from 'lucide-react';
 import { calcularResumoExtrato } from '@/lib/extrato';
+import EtiquetaEstado from './EtiquetaEstado';
 
 const NOMES_MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -46,9 +47,20 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
   const [gerando, setGerando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  // Inativos só entram se ainda tiverem mensalidade por pagar no mês escolhido
+  // (os apagados já nem chegam a este modal).
+  const [comPendente, setComPendente] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let ativo = true;
+    supabase.from('mensalidades').select('aluno_id').eq('ano', ano).eq('mes', mes).eq('pago', false).then(({ data }) => {
+      if (ativo) setComPendente(new Set((data || []).map((l) => l.aluno_id as string)));
+    });
+    return () => { ativo = false; };
+  }, [ano, mes]);
+
   const alunosOrdenados = useMemo(
-    () => [...alunos].sort((a, b) => (a.nome || '').localeCompare(b.nome || '')),
-    [alunos]
+    () => alunos.filter((a) => a.ativo !== false || comPendente.has(a.id)).sort((a, b) => (a.nome || '').localeCompare(b.nome || '')),
+    [alunos, comPendente]
   );
 
   const toggleSelecionado = (id: string) => {
@@ -117,9 +129,10 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
 
       const linhas = alunosAlvo.map((a) => {
         const resumo = calcularResumoExtrato(a.mensalidade_base, extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || []);
-        const aviso = resumo.explicacoesSemPreco > 0
+        const avisoPreco = resumo.explicacoesSemPreco > 0
           ? `${resumo.explicacoesSemPreco} sessão(ões) sem preço`
           : '';
+        const aviso = [a.ativo === false ? 'Inativo' : '', avisoPreco].filter(Boolean).join(' · ');
         return [
           a.nome || '',
           a.nif_encarregado || '',
@@ -248,7 +261,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
                       onChange={() => toggleSelecionado(a.id)}
                       className="accent-blue-600"
                     />
-                    <span className="text-sm text-secondary">{a.nome}</span>
+                    <span className="text-sm text-secondary flex items-center gap-2">{a.nome} <EtiquetaEstado aluno={a} /></span>
                   </label>
                 ))}
               </div>

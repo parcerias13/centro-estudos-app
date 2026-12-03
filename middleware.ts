@@ -9,10 +9,11 @@ const ROLE_ALLOWED_PATHS: Record<string, string[]> = {
 // Caminhos que um papel só pode ver exatamente (nunca subcaminhos) — para o
 // professor não arrastar /admin/alunos/editar, /extrato ou /novo só por
 // partilharem o prefixo de /admin/alunos. Mensalidade, preços e contactos do
-// encarregado vivem todos fora destes. /novo está aberto: o professor cria
+// encarregado vivem todos fora destes (o /editar abre ao professor mas esconde
+// a faturação). /novo está aberto: o professor cria
 // matrículas, mas a mensalidade é sempre calculada no servidor.
 const ROLE_ALLOWED_EXACT_PATHS: Record<string, string[]> = {
-  professor: ['/admin/alunos', '/admin/alunos/ficha', '/admin/alunos/novo', '/admin/relatorio'],
+  professor: ['/admin/alunos', '/admin/alunos/ficha', '/admin/alunos/novo', '/admin/alunos/editar', '/admin/relatorio'],
 }
 
 // Subcaminhos bloqueados mesmo dentro de um prefixo já permitido — a área de
@@ -78,6 +79,23 @@ export async function middleware(request: NextRequest) {
   // Recupera o utilizador atual para validar a sessão
   const { data: { user } } = await supabase.auth.getUser()
 
+  // Aluno bloqueado no Auth (ban) com a sessão ainda aberta: o getUser() acima
+  // já falha, mas o token (assinado) ainda vale para ler a própria linha por
+  // RLS — assim sabe-se que foi desativado e mostra-se a mensagem certa em
+  // vez de um login sem explicação.
+  if (!user && !request.nextUrl.pathname.startsWith('/login') && !request.nextUrl.pathname.startsWith('/recuperar')) {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.user && !session.user.app_metadata?.role) {
+      const { data: estado } = await supabase.from('alunos').select('ativo, apagado_em').eq('id', session.user.id).maybeSingle()
+      if (estado && (estado.ativo === false || estado.apagado_em)) {
+        await supabase.auth.signOut()
+        const redirecionar = NextResponse.redirect(new URL('/login?conta=desativada', request.url))
+        response.cookies.getAll().forEach((c) => redirecionar.cookies.set(c))
+        return redirecionar
+      }
+    }
+  }
+
   // LÓGICA DE REDIRECIONAMENTO
   // Se não houver utilizador e não estiver na página de login ou na de recuperar password, força o redirecionamento
   if (!user && !request.nextUrl.pathname.startsWith('/login') && !request.nextUrl.pathname.startsWith('/recuperar')) {
@@ -88,6 +106,22 @@ export async function middleware(request: NextRequest) {
   // carregam, para nenhum papel. Ver LABAI_PENDENTE.md antes de reativar.
   if (request.nextUrl.pathname === '/aluno/lab' || request.nextUrl.pathname.startsWith('/aluno/lab/')) {
     return NextResponse.redirect(new URL('/', request.url))
+  }
+
+  // Aluno (sem role no JWT) desativado ou apagado com a sessão ainda aberta:
+  // o ban do Auth só impede novos logins/refreshes, por isso confirma-se aqui
+  // o estado e sai-se da sessão. Staff (com role) nunca passa por esta query.
+  if (
+    user && !user.app_metadata?.role &&
+    !request.nextUrl.pathname.startsWith('/login') && !request.nextUrl.pathname.startsWith('/recuperar')
+  ) {
+    const { data: estado } = await supabase.from('alunos').select('ativo, apagado_em').eq('id', user.id).maybeSingle()
+    if (estado && (estado.ativo === false || estado.apagado_em)) {
+      await supabase.auth.signOut()
+      const redirecionar = NextResponse.redirect(new URL('/login?conta=desativada', request.url))
+      response.cookies.getAll().forEach((c) => redirecionar.cookies.set(c))
+      return redirecionar
+    }
   }
 
   // Verificação de role para /admin/* via JWT (app_metadata) — sem query à base de dados

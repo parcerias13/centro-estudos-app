@@ -29,6 +29,7 @@ export interface ReceitaExplicacoesAluno {
   alunoId: string;
   nome: string;
   ativo: boolean;
+  apagado?: boolean; // alunos.apagado_em preenchido (só para a etiqueta)
   esperado: number;
   pago: number;
   emFalta: number;
@@ -54,6 +55,7 @@ export interface SessaoExplicacaoRaw {
   aluno_id: string;
   nome: string;
   ativo: boolean;
+  apagado?: boolean;
   data: string;
   disciplina: string;
   professor: string;
@@ -68,11 +70,12 @@ export interface PagamentoExplicacaoRaw {
   valor_pago: number | null;
 }
 
-function novaEntrada(alunoId: string, nome: string, ativo: boolean): ReceitaExplicacoesAluno {
+function novaEntrada(alunoId: string, nome: string, ativo: boolean, apagado = false): ReceitaExplicacoesAluno {
   return {
     alunoId,
     nome,
     ativo,
+    apagado,
     esperado: 0,
     pago: 0,
     emFalta: 0,
@@ -99,7 +102,7 @@ export function calcularReceitaExplicacoesDoMes(
   const porAluno: Record<string, ReceitaExplicacoesAluno> = {};
 
   for (const s of sessoes) {
-    if (!porAluno[s.aluno_id]) porAluno[s.aluno_id] = novaEntrada(s.aluno_id, s.nome, s.ativo);
+    if (!porAluno[s.aluno_id]) porAluno[s.aluno_id] = novaEntrada(s.aluno_id, s.nome, s.ativo, !!s.apagado);
     const entry = porAluno[s.aluno_id];
     if (s.valor_cobrado_familia != null) entry.esperado += Number(s.valor_cobrado_familia);
     else entry.semPrecoCount += 1;
@@ -185,7 +188,7 @@ export async function obterReceitaExplicacoesDoMes(
   const [{ data: sessoesData, error: errSessoes }, { data: pagamentosData, error: errPagamentos }] = await Promise.all([
     supabase
       .from('explicacoes')
-      .select('data, subjects(name), staff(name), explicacoes_alunos(aluno_id, valor_cobrado_familia, alunos(nome, ativo))')
+      .select('data, subjects(name), staff(name), explicacoes_alunos(aluno_id, valor_cobrado_familia, alunos(nome, ativo, apagado_em))')
       .eq('centro_id', centroId)
       .eq('dado', true)
       .eq('estado', 'ativa')
@@ -209,6 +212,7 @@ export async function obterReceitaExplicacoesDoMes(
         aluno_id: ea.aluno_id,
         nome: alunoInfo?.nome || 'Desconhecido',
         ativo: alunoInfo?.ativo ?? true,
+        apagado: !!alunoInfo?.apagado_em,
         data: (exp as any).data,
         disciplina,
         professor,

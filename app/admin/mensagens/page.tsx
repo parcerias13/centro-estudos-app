@@ -256,7 +256,8 @@ export default function MensagensAdminPage() {
         { data: ultimasData, error: erroUltimas },
         { data: naoLidasData, error: erroNaoLidas },
       ] = await Promise.all([
-        supabase.from('alunos').select('id, nome, ano_escolar').eq('centro_id', centro_id).order('nome'),
+        // Sem inativos nem apagados (apagados têm sempre ativo=false).
+        supabase.from('alunos').select('id, nome, ano_escolar').eq('centro_id', centro_id).eq('ativo', true).order('nome'),
         supabase.from('mensagens').select('aluno_id, tipo, texto, criada_em').eq('centro_id', centro_id).order('criada_em', { ascending: false }).limit(LIMITE_RESUMO),
         supabase.from('mensagens').select('aluno_id').eq('centro_id', centro_id).eq('autor', 'familia').is('lida_pelo_centro_em', null).limit(LIMITE_RESUMO),
       ]);

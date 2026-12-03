@@ -1,18 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
 import { RECUPERAR_POR_EMAIL_ATIVO } from '@/lib/features';
 import { identificadorParaEmailLogin } from '@/lib/username';
+import { MSG_CONTA_DESATIVADA } from '@/lib/estadoAluno';
 
 // Mesmos três roles que o middleware reconhece (middleware.ts). Se o
 // app_metadata.role da conta não for nenhum destes, o middleware devolve
 // qualquer /admin/* para /login em silêncio — validamos aqui antes de
 // tentar navegar, para não deixar o botão preso a girar sem explicação.
 const ROLES_RECONHECIDOS = ['admin', 'professor', 'secretaria'];
+
+// Mostrado quando o middleware tirou da sessão um aluno desativado/apagado.
+function AvisoContaDesativada() {
+  const params = useSearchParams();
+  if (params.get('conta') !== 'desativada') return null;
+  return <p role="alert" className="mb-4 text-center text-sm font-bold text-secondary bg-raised border border-border rounded-xl px-4 py-3">{MSG_CONTA_DESATIVADA}</p>;
+}
 
 export default function LoginPage() {
   const { toast, showError } = useStatusToast();
@@ -39,6 +47,12 @@ export default function LoginPage() {
     });
 
     if (error) {
+      // Conta bloqueada no Auth (aluno desativado/apagado).
+      if (error.code === 'user_banned' || /banned/i.test(error.message)) {
+        setLoginError(MSG_CONTA_DESATIVADA);
+        setLoading(false);
+        return;
+      }
       setLoginError('Credenciais inválidas. Verifica o utilizador/email e a password.');
       setLoading(false);
       return;
@@ -61,7 +75,18 @@ export default function LoginPage() {
       // Se encontrou na tabela staff -> Redireciona para o Backoffice
       router.push('/admin');
     } else {
-      // Se não encontrou -> Assume que é Aluno
+      // Aluno: confirma que a conta não foi desativada/apagada (além do ban).
+      const { data: estado } = await supabase
+        .from('alunos')
+        .select('ativo, apagado_em')
+        .eq('id', user?.id ?? '')
+        .maybeSingle();
+      if (estado && (estado.ativo === false || estado.apagado_em)) {
+        await supabase.auth.signOut();
+        setLoginError(MSG_CONTA_DESATIVADA);
+        setLoading(false);
+        return;
+      }
       router.push('/');
     }
 
@@ -91,6 +116,8 @@ export default function LoginPage() {
           <h1 className="text-2xl font-black text-primary mb-2">Acesso Reservado</h1>
           <p className="text-secondary text-sm">Insere as tuas credenciais para entrar.</p>
         </div>
+
+        <Suspense fallback={null}><AvisoContaDesativada /></Suspense>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-2">

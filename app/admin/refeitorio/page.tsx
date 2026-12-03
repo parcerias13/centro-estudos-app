@@ -53,7 +53,8 @@ export default function RefeitorioPage() {
           .select('aluno_id, alunos!aluno_id(nome, avatar_url)')
           .is('saida', null)
           .gte('entrada', hoje),
-        supabase.from('alunos').select('id, nome, avatar_url').order('nome'),
+        // Só alunos ativos (inativos e apagados não consomem refeitório).
+        supabase.from('alunos').select('id, nome, avatar_url').eq('ativo', true).order('nome'),
         supabase.from('consumos_diarios').select('aluno_id, servico_id').eq('data_consumo', hoje)
       ]);
 

@@ -3,7 +3,7 @@ import { getHojeLisboa } from '@/lib/dataLisboa';
 
 type LinhaMensalidade = Record<string, any>;
 
-const SELECT_LINHA = '*, alunos(nome)';
+const SELECT_LINHA = '*, alunos(nome, ativo, apagado_em)';
 
 async function buscarLinhasDoMes(centro_id: string, ano: number, mes: number): Promise<LinhaMensalidade[]> {
   const { data, error } = await supabase

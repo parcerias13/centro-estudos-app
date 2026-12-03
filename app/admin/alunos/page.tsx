@@ -8,6 +8,10 @@ import { UserPlus, Search, FileBarChart, Edit, ClipboardList, ShieldCheck, Shiel
 import { CABECALHOS, LINHA_EXEMPLO } from './importAlunosConfig';
 import GerarCodigosModal from './GerarCodigosModal';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
+import { useStatusToast, StatusToast } from '@/lib/statusToast';
+import { estadoDoAluno, type RespostaEstado } from '@/lib/estadoAluno';
+import EtiquetaEstado from './EtiquetaEstado';
+import EstadoAlunoModal from './EstadoAlunoModal';
 
 // Carregadas só quando o modal respetivo abre — cada uma arrasta consigo
 // xlsx ou exceljs, que só fazem sentido no momento de importar/exportar.
@@ -16,7 +20,11 @@ const ExportarFaturacaoModal = dynamic(() => import('./ExportarFaturacaoModal'),
 
 
 export default function ListaAlunos() {
-  const [alunos, setAlunos] = useState<any[]>([]);
+  const { toast, showError, showSuccess } = useStatusToast();
+  const [alunosTodos, setAlunos] = useState<any[]>([]);
+  // Estado: Ativos por defeito. "Apagados" só existe para a direção.
+  const [filtroEstado, setFiltroEstado] = useState<'ativos' | 'inativos' | 'todos' | 'apagados'>('ativos');
+  const [acaoApagado, setAcaoApagado] = useState<{ aluno: { id: string; nome: string }; acao: 'recuperar' | 'limpar' } | null>(null);
   const [busca, setBusca] = useState('');
   const [filtroAno, setFiltroAno] = useState('');
   const [filtroModalidade, setFiltroModalidade] = useState<'todos' | 'sala_estudo' | 'so_explicacoes' | 'ambos'>('todos');
@@ -49,10 +57,13 @@ export default function ListaAlunos() {
       fimSemana.setDate(inicioSemana.getDate() + 6);
       fimSemana.setHours(23, 59, 59, 999);
 
-      const { data: dataAlunos, error: errAlunos } = await supabase
+      // Só a direção vê os apagados; para os outros nem se pedem.
+      let consultaAlunos = supabase
         .from('alunos')
-        .select('id, nome, avatar_url, ano_escolar, saida_autorizada, sala_estudo, faz_explicacoes, limite_semanal, email_encarregado, telefone_encarregado')
+        .select('id, nome, avatar_url, ano_escolar, saida_autorizada, sala_estudo, faz_explicacoes, limite_semanal, email_encarregado, telefone_encarregado, ativo, inativo_desde, apagado_em')
         .order('nome', { ascending: true });
+      if (currentRole !== 'admin') consultaAlunos = consultaAlunos.is('apagado_em', null);
+      const { data: dataAlunos, error: errAlunos } = await consultaAlunos;
 
       const { data: dataPresencas, error: errPresencas } = await supabase
         .from('diario_bordo')
@@ -178,6 +189,12 @@ export default function ListaAlunos() {
     return 'sala_estudo';
   };
 
+  // Apagados nunca entram nas listas normais (nem nos modais); só a direção
+  // os vê, na vista "Apagados".
+  const alunos = alunosTodos.filter((a) => !a.apagado_em);
+  const apagados = alunosTodos.filter((a) => a.apagado_em);
+  const totalAtivos = alunos.filter((a) => a.ativo !== false).length;
+
   const contagemModalidade = alunos.reduce(
     (acc, a) => {
       acc[modalidadeDoAluno(a)]++;
@@ -186,7 +203,10 @@ export default function ListaAlunos() {
     { sala_estudo: 0, so_explicacoes: 0, ambos: 0 } as Record<'sala_estudo' | 'so_explicacoes' | 'ambos', number>
   );
 
-  const alunosFiltrados = alunos.filter(a => {
+  const baseLista = filtroEstado === 'apagados' ? apagados : alunos.filter((a) => (
+    filtroEstado === 'todos' || (filtroEstado === 'ativos' ? a.ativo !== false : a.ativo === false)
+  ));
+  const alunosFiltrados = baseLista.filter(a => {
     const matchesNome = a.nome?.toLowerCase().includes(busca.toLowerCase());
     const matchesAno = filtroAno === '' || String(a.ano_escolar) === filtroAno;
     const matchesModalidade = filtroModalidade === 'todos' || modalidadeDoAluno(a) === filtroModalidade;
@@ -209,7 +229,7 @@ export default function ListaAlunos() {
             <h1 className="text-3xl font-black tracking-tight flex items-center gap-2 italic uppercase">
                 <Users className="text-accent" size={28} /> Gerir Alunos
             </h1>
-            <p className="text-muted text-xs font-black uppercase tracking-widest">{alunos.length} Matrículas Ativas</p>
+            <p className="text-muted text-xs font-black uppercase tracking-widest">{totalAtivos} Matrículas Ativas</p>
           </div>
         </div>
         
@@ -319,6 +339,21 @@ export default function ListaAlunos() {
         <div className="relative w-full md:w-64">
           <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
           <select
+            value={filtroEstado}
+            onChange={(e) => setFiltroEstado(e.target.value as typeof filtroEstado)}
+            aria-label="Estado"
+            className="w-full bg-surface/50 border border-border p-5 pl-14 rounded-2xl outline-none focus:border-accent transition-all text-lg font-medium appearance-none cursor-pointer text-secondary"
+          >
+            <option value="ativos">Ativos ({totalAtivos})</option>
+            <option value="inativos">Inativos ({alunos.length - totalAtivos})</option>
+            <option value="todos">Todos os estados ({alunos.length})</option>
+            {role === 'admin' && <option value="apagados">Apagados ({apagados.length})</option>}
+          </select>
+        </div>
+
+        <div className="relative w-full md:w-64">
+          <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
+          <select
             value={filtroModalidade}
             onChange={(e) => setFiltroModalidade(e.target.value as typeof filtroModalidade)}
             className="w-full bg-surface/50 border border-border p-5 pl-14 rounded-2xl outline-none focus:border-accent transition-all text-lg font-medium appearance-none cursor-pointer text-secondary"
@@ -338,7 +373,7 @@ export default function ListaAlunos() {
           </div>
         ) : (
           alunosFiltrados.map((aluno) => (
-            <div key={aluno.id} className="bg-surface border border-border/60 hover:border-border p-5 rounded-3xl flex flex-col sm:flex-row sm:items-center sm:justify-between group transition-all shadow-sm">
+            <div key={aluno.id} data-testid="cartao-aluno" className={`${estadoDoAluno(aluno) === 'ativo' ? '' : 'opacity-70 '}bg-surface border border-border/60 hover:border-border p-5 rounded-3xl flex flex-col ${aluno.apagado_em ? '' : 'sm:flex-row sm:items-center sm:justify-between'} group transition-all shadow-sm`}>
               <div className="flex items-center gap-5 flex-1 min-w-0">
                 <div className="w-14 h-14 shrink-0 bg-raised rounded-2xl flex items-center justify-center text-xl font-black text-muted group-hover:bg-accent group-hover:text-on-accent transition-all overflow-hidden border border-border/50 shadow-inner">
                   <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
@@ -346,6 +381,7 @@ export default function ListaAlunos() {
 
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-bold text-primary leading-tight truncate uppercase italic">{aluno.nome}</h3>
+                  <div className="mt-1"><EtiquetaEstado aluno={aluno} comData /></div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-raised text-secondary rounded-md border border-border">
                       {aluno.ano_escolar}º ANO
@@ -368,7 +404,7 @@ export default function ListaAlunos() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mt-3 sm:mt-0 sm:ml-4 shrink-0">
+              <div className={`flex items-center gap-2 mt-3 shrink-0 flex-wrap ${aluno.apagado_em ? '' : 'sm:mt-0 sm:ml-4'}`}>
                 {/* BOTÃO DO EXTRATO INDIVIDUAL (DOSSIER) — mensalidade/preços, nunca para o professor */}
                 {role !== 'professor' && (
                   <Link
@@ -388,7 +424,14 @@ export default function ListaAlunos() {
                   <FileBarChart size={20} />
                 </Link>
 
-                {role !== 'professor' && (
+                {aluno.apagado_em ? (
+                  role === 'admin' && (
+                    <>
+                      <button type="button" onClick={() => setAcaoApagado({ aluno: { id: aluno.id, nome: aluno.nome }, acao: 'recuperar' })} className="px-4 py-3 min-h-11 bg-raised text-secondary rounded-xl border border-border font-black text-xs uppercase tracking-widest">Recuperar</button>
+                      <button type="button" onClick={() => setAcaoApagado({ aluno: { id: aluno.id, nome: aluno.nome }, acao: 'limpar' })} className="px-4 py-3 min-h-11 bg-page text-danger rounded-xl border border-danger/30 font-black text-xs uppercase tracking-widest">Limpar dados</button>
+                    </>
+                  )
+                ) : (
                   <Link
                     href={`/admin/alunos/editar?id=${aluno.id}`}
                     className="p-3 bg-raised text-secondary hover:bg-accent hover:text-on-accent rounded-xl transition-all border border-border hover:border-accent shadow-xl"
@@ -410,6 +453,23 @@ export default function ListaAlunos() {
           ))
         )}
       </div>
+
+      {acaoApagado && (
+        <EstadoAlunoModal
+          aluno={acaoApagado.aluno}
+          acao={acaoApagado.acao}
+          role={role}
+          onClose={() => setAcaoApagado(null)}
+          onConcluido={(resposta: RespostaEstado, acao) => {
+            setAcaoApagado(null);
+            if (resposta.aviso) showError(resposta.aviso);
+            else showSuccess(acao === 'limpar' ? 'Dados limpos.' : 'Aluno recuperado como inativo.');
+            fetchAlunos();
+          }}
+          onErro={showError}
+        />
+      )}
+      <StatusToast toast={toast} />
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
+import EtiquetaEstado from '../EtiquetaEstado';
 
 function FichaAlunoContent() {
   const searchParams = useSearchParams();
@@ -59,7 +60,7 @@ function FichaAlunoContent() {
       { data: subjectsData },
       { data: notasPeriodoData },
     ] = await Promise.all([
-      supabase.from('alunos').select('id, nome, avatar_url, escola, turma, ano_escolar').eq('id', studentId).eq('centro_id', currentCentroId).single(),
+      supabase.from('alunos').select('id, nome, avatar_url, escola, turma, ano_escolar, ativo, inativo_desde, apagado_em').eq('id', studentId).eq('centro_id', currentCentroId).single(),
       supabase.from('exams').select('*').eq('aluno_id', studentId).eq('centro_id', currentCentroId).order('date', { ascending: false }),
       supabase.from('subjects').select('id, name, anos_aplicaveis').order('name'),
       supabase.from('notas_periodo').select('*').eq('aluno_id', studentId).eq('centro_id', currentCentroId).eq('ano_letivo', anoLetivoAtual),
@@ -240,6 +241,7 @@ function FichaAlunoContent() {
           <div className="min-w-0">
             <h1 className="text-2xl font-black flex items-center gap-2 truncate">
               <ClipboardList className="text-accent shrink-0" /> {aluno.nome}
+              <EtiquetaEstado aluno={aluno} comData />
             </h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px] font-bold text-secondary">
               <span className="flex items-center gap-1"><School size={12} className="text-muted" /> {aluno.escola || 'Escola não definida'}</span>

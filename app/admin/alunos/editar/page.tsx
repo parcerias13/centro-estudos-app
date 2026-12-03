@@ -5,19 +5,19 @@ import { supabase } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
-import { useBloqueioProfessor } from '@/lib/bloqueioProfessor';
+import EstadoAlunoModal from '../EstadoAlunoModal';
+import EtiquetaEstado from '../EtiquetaEstado';
+import { estadoDoAluno, type RespostaEstado } from '@/lib/estadoAluno';
 import { ehEmailFachada, usernameSemSufixo } from '@/lib/username';
 import { BUCKET_AVATARES, TIPOS_IMAGEM_PERMITIDOS, ACCEPT_AVATAR, construirCaminhoAvatar, caminhoDoAvatar } from '@/lib/avataresAlunos';
 import { useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import { ArrowLeft, Save, Loader2, UserCheck, ShieldAlert, ToggleLeft, ToggleRight, Calendar, Camera, BrainCircuit, Baby, Smartphone, Phone, GraduationCap, Mail, DollarSign, KeyRound, Eye, EyeOff, RefreshCw, FileText, MapPin, School, Users2, Trash2, Copy } from 'lucide-react';
 
 function EditarAlunoContent() {
-  const bloqueadoParaProfessor = useBloqueioProfessor();
   const router = useRouter();
   const searchParams = useSearchParams();
   const studentId = searchParams.get('id');
   const { toast, showError, showSuccess } = useStatusToast();
-  const [apagando, setApagando] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +55,11 @@ function EditarAlunoContent() {
   // faz_explicacoes só no envio (nunca as duas false, a API também valida isto).
   const [modalidade, setModalidade] = useState<'sala_estudo' | 'so_explicacoes' | 'ambos'>('sala_estudo');
   const [saidaAutorizada, setSaidaAutorizada] = useState(false);
-  const [ativo, setAtivo] = useState(true);
+  // Estado (ativo/inativo/apagado): só se muda pela rota /api/admin/estado-aluno.
+  const [estadoAluno, setEstadoAluno] = useState<{ ativo: boolean; inativo_desde: string | null; apagado_em: string | null }>({ ativo: true, inativo_desde: null, apagado_em: null });
+  const [role, setRole] = useState<string | null>(null);
+  const [acaoEstado, setAcaoEstado] = useState<'desativar' | 'reativar' | 'apagar' | null>(null);
+  const eProfessor = role === 'professor';
   const [consentimentoIa, setConsentimentoIa] = useState(false);
   const [usaApp, setUsaApp] = useState(true);
   // Guarda só o CAMINHO no bucket "avatares" (nunca um URL). Um valor antigo
@@ -104,18 +108,24 @@ function EditarAlunoContent() {
   const carregarDados = async () => {
     const { data: aluno, error: errAluno } = await supabase
       .from('alunos')
-      .select('nome, email, telefone_encarregado, email_encarregado, telemovel_aluno, data_nascimento, ano_escolar, escola, turma, sala_estudo, faz_explicacoes, saida_autorizada, ativo, consentimento_ia, usa_app, avatar_url')
+      .select('nome, email, telefone_encarregado, email_encarregado, telemovel_aluno, data_nascimento, ano_escolar, escola, turma, sala_estudo, faz_explicacoes, saida_autorizada, ativo, inativo_desde, apagado_em, consentimento_ia, usa_app, avatar_url')
       .eq('id', studentId)
       .single();
 
     // Mensalidade, NIF e morada vivem em alunos_faturacao — um aluno sem
     // linha ali (nunca editado ainda) entra no formulário como mensalidade 0
     // e NIF/morada vazios, nunca um erro.
-    const { data: faturacao } = await supabase
-      .from('alunos_faturacao')
-      .select('mensalidade_base, nif_encarregado, morada_encarregado')
-      .eq('aluno_id', studentId)
-      .maybeSingle();
+    // O professor não lê nem escreve faturação (RLS de alunos_faturacao).
+    const { data: { user: sessao } } = await supabase.auth.getUser();
+    const papelAtual = sessao?.app_metadata?.role?.toLowerCase() ?? null;
+    setRole(papelAtual);
+    const { data: faturacao } = papelAtual === 'professor'
+      ? { data: null }
+      : await supabase
+        .from('alunos_faturacao')
+        .select('mensalidade_base, nif_encarregado, morada_encarregado')
+        .eq('aluno_id', studentId)
+        .maybeSingle();
 
     if (errAluno) {
       setErro('Não foi possível carregar os dados.');
@@ -138,7 +148,7 @@ function EditarAlunoContent() {
       const explicacoesCarregadas = aluno.faz_explicacoes ?? false;
       setModalidade(salaEstudoCarregada && explicacoesCarregadas ? 'ambos' : explicacoesCarregadas ? 'so_explicacoes' : 'sala_estudo');
       setSaidaAutorizada(aluno.saida_autorizada || false);
-      setAtivo(aluno.ativo ?? true);
+      setEstadoAluno({ ativo: aluno.ativo ?? true, inativo_desde: aluno.inativo_desde ?? null, apagado_em: aluno.apagado_em ?? null });
       setConsentimentoIa(aluno.consentimento_ia || false);
       setUsaApp(aluno.usa_app ?? true);
       setAvatarCaminho(caminhoDoAvatar(aluno.avatar_url) ?? aluno.avatar_url ?? null);
@@ -267,22 +277,17 @@ function EditarAlunoContent() {
     }
   };
 
-  const handleApagarAluno = async () => {
-    if (!confirm('Tens a certeza que queres apagar este aluno? Todo o histórico será perdido — esta ação não pode ser desfeita.')) return;
-    setApagando(true);
-    const { error } = await supabase.from('alunos').delete().eq('id', studentId);
-    setApagando(false);
-    if (error) {
-      if (error.code === '23503') {
-        showError('Este aluno tem histórico — marca-o como inativo em vez de apagar.');
-      } else {
-        showError('Erro ao apagar: ' + error.message);
-      }
-      return;
+  // Resultado de uma mudança de estado feita pela rota (nunca pelo browser).
+  const aoConcluirEstado = (resposta: RespostaEstado, acao: 'desativar' | 'reativar' | 'apagar' | 'recuperar' | 'limpar') => {
+    setAcaoEstado(null);
+    if (resposta.aviso) showError(resposta.aviso);
+    else showSuccess(acao === 'apagar' ? 'Aluno apagado.' : acao === 'desativar' ? 'Aluno desativado.' : 'Aluno reativado.');
+    if (acao === 'apagar') {
+      router.push('/admin/alunos');
+      router.refresh();
+    } else {
+      carregarDados();
     }
-    showSuccess('Aluno apagado.');
-    router.push('/admin/alunos');
-    router.refresh();
   };
 
   const toggleDia = (id: number) => {
@@ -301,7 +306,7 @@ function EditarAlunoContent() {
 
     const mensalidadeBruta = mensalidadeBase.trim();
     const mensalidadeNum = mensalidadeBruta === '' ? 0 : parseFloat(mensalidadeBruta);
-    if (isNaN(mensalidadeNum) || mensalidadeNum < 0) {
+    if (!eProfessor && (isNaN(mensalidadeNum) || mensalidadeNum < 0)) {
       showError('A mensalidade base não pode ser negativa.');
       return;
     }
@@ -326,7 +331,6 @@ function EditarAlunoContent() {
           escola: escola.trim() || null,
           turma: turma.trim() || null,
           saida_autorizada: saidaAutorizada,
-          ativo,
           consentimento_ia: eMaiorDe13() ? consentimentoIa : false,
           usa_app: usaApp,
           avatar_url: avatarCaminho,
@@ -337,7 +341,7 @@ function EditarAlunoContent() {
 
       if (errUpdate) throw errUpdate;
 
-      const { error: errFaturacao } = await supabase
+      const { error: errFaturacao } = eProfessor ? { error: null } : await supabase
         .from('alunos_faturacao')
         .upsert(
           {
@@ -376,7 +380,7 @@ function EditarAlunoContent() {
     }
   };
 
-  if (bloqueadoParaProfessor || loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
+  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
 
   return (
     <main className={`min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20 transition-all ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
@@ -386,7 +390,7 @@ function EditarAlunoContent() {
         </Link>
         <div>
           <h1 className="text-2xl font-black flex items-center gap-2">
-            <UserCheck className="text-accent" /> Editar Ficha do Aluno
+            <UserCheck className="text-accent" /> Editar Ficha do Aluno <EtiquetaEstado aluno={estadoAluno} comData />
           </h1>
           <p className="text-muted text-xs font-bold uppercase tracking-widest mt-1">Atualização de Perfil e Conformidade</p>
         </div>
@@ -527,6 +531,8 @@ function EditarAlunoContent() {
               />
             </div>
 
+            {!eProfessor && (
+            <>
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
                 <FileText size={12}/> NIF do Encarregado
@@ -552,6 +558,8 @@ function EditarAlunoContent() {
                 placeholder="Rua Exemplo, 123, Porto"
               />
             </div>
+            </>
+            )}
           </div>
 
           {showResetPassword && (
@@ -684,6 +692,7 @@ function EditarAlunoContent() {
             </div>
           </div>
 
+          {!eProfessor && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[10px] font-black text-success uppercase tracking-widest flex items-center gap-2">
@@ -699,6 +708,7 @@ function EditarAlunoContent() {
               />
             </div>
           </div>
+          )}
 
           <div className="space-y-3">
             <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
@@ -719,14 +729,18 @@ function EditarAlunoContent() {
           <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">3. Permissões e Compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between">
+            <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h4 className="font-bold text-sm">Aluno Ativo</h4>
-                <p className="text-[10px] text-muted uppercase font-black">{ativo ? 'A frequentar o centro' : 'Inativo — fora da faturação'}</p>
+                <h4 className="font-bold text-sm flex items-center gap-2">Estado do Aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
+                <p className="text-[10px] text-muted uppercase font-black">
+                  {estadoDoAluno(estadoAluno) === 'ativo' ? 'A frequentar o centro' : 'Fora da app e das novas mensalidades'}
+                </p>
               </div>
-              <button type="button" onClick={() => setAtivo(!ativo)} className={`transition-colors ${ativo ? 'text-success' : 'text-muted'}`}>
-                {ativo ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
-              </button>
+              {estadoDoAluno(estadoAluno) === 'ativo' ? (
+                <button type="button" onClick={() => setAcaoEstado('desativar')} className="px-4 py-3 min-h-11 rounded-xl border border-border text-secondary font-black text-xs uppercase tracking-widest">Desativar</button>
+              ) : (
+                <button type="button" onClick={() => setAcaoEstado('reativar')} className="px-4 py-3 min-h-11 rounded-xl bg-accent text-on-accent font-black text-xs uppercase tracking-widest">Reativar</button>
+              )}
             </div>
 
             <div className={`bg-page p-5 rounded-2xl border flex items-center justify-between transition-all ${usaApp ? 'border-accent/30 shadow-lg shadow-accent/5' : 'border-border opacity-70'}`}>
@@ -789,23 +803,33 @@ function EditarAlunoContent() {
         </button>
       </form>
 
-      {/* ZONA DE PERIGO — apagar aluno, movido para aqui em vez de um clique
-          direto na lista (mesma confirmação de sempre, um passo mais deliberado) */}
+      {/* ZONA DE PERIGO — "apagar" esconde o aluno (recuperável pela direção);
+          o apagar de vez só existe na lista de Apagados, para a direção. */}
       <div className="mt-8 bg-danger-bg/40 border border-danger/20 rounded-3xl p-6 flex items-center justify-between gap-4">
         <div>
           <h3 className="font-black text-sm text-danger">Zona de Perigo</h3>
-          <p className="text-[11px] text-muted mt-1">Apagar este aluno remove também todo o histórico associado. Não pode ser desfeito.</p>
+          <p className="text-[11px] text-muted mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
         </div>
         <button
           type="button"
-          onClick={handleApagarAluno}
-          disabled={apagando}
-          className="shrink-0 flex items-center gap-2 bg-page border border-danger/30 text-danger hover:bg-danger hover:text-on-danger px-5 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
+          onClick={() => setAcaoEstado('apagar')}
+          className="shrink-0 flex items-center gap-2 bg-page border border-danger/30 text-danger hover:bg-danger hover:text-on-danger px-5 py-3 min-h-11 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
         >
-          {apagando ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+          <Trash2 size={16} />
           Apagar Aluno
         </button>
       </div>
+
+      {acaoEstado && (
+        <EstadoAlunoModal
+          aluno={{ id: studentId as string, nome }}
+          acao={acaoEstado}
+          role={role}
+          onClose={() => setAcaoEstado(null)}
+          onConcluido={aoConcluirEstado}
+          onErro={showError}
+        />
+      )}
 
       <StatusToast toast={toast} />
     </main>

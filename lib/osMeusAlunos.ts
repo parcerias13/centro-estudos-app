@@ -29,7 +29,7 @@ export async function buscarAlunosFixosAtivos(
 ): Promise<AlunoFixo[]> {
   const { data, error } = await supabase
     .from('series_explicacoes')
-    .select('id, data_fim, estado_validacao, subjects(name), series_explicacoes_alunos(aluno_id, alunos(nome, ano_escolar))')
+    .select('id, data_fim, estado_validacao, subjects(name), series_explicacoes_alunos(aluno_id, alunos(nome, ano_escolar, ativo, apagado_em))')
     .eq('professor_id', professorId)
     .neq('estado_validacao', 'recusada');
 
@@ -42,6 +42,8 @@ export async function buscarAlunosFixosAtivos(
     for (const sa of serie.series_explicacoes_alunos || []) {
       const aluno = Array.isArray(sa.alunos) ? sa.alunos[0] : sa.alunos;
       if (!aluno) continue;
+      // Inativos e apagados já não são "os meus alunos".
+      if (aluno.ativo === false || aluno.apagado_em) continue;
       const existente = porAluno.get(sa.aluno_id);
       if (existente) {
         if (!existente.serieIds.includes(serie.id)) existente.serieIds.push(serie.id);
