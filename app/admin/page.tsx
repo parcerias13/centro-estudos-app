@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
+import SaidaTodosAlunos from './SaidaTodosAlunos';
 import { disciplinasComuns } from '@/lib/disciplinas';
 import { getHojeLisboa, dataLisboaDe, janelaLarga } from '@/lib/dataLisboa';
 import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
@@ -213,13 +214,6 @@ export default function DashboardAdmin() {
   }, [examAlunosComConta]);
 
   // 3. HANDLERS
-  const handleMassCheckout = async () => {
-    if (!confirm("⚠️ ATENÇÃO: Desejas fechar a sessão de TODOS os alunos agora?")) return;
-    const { error } = await supabase.rpc('checkout_em_massa');
-    if (error) alert("Erro ao realizar checkout: " + error.message);
-    else fetchDados();
-  };
-
   const handleValidarEntrada = async (presencaId: string) => {
     const { error } = await supabase.from('diario_bordo').update({ status: 'validado' }).eq('id', presencaId);
     if (!error) fetchDados();
@@ -514,12 +508,6 @@ export default function DashboardAdmin() {
             </button>
           )}
 
-          {presencas.length > 0 && (
-            <button disabled={isSubmitting} onClick={() => safeAction(handleMassCheckout)} className="bg-danger-bg hover:bg-danger text-danger hover:text-on-danger px-5 py-3 rounded-2xl font-black flex items-center gap-2 border border-danger/30 transition-all active:scale-95 disabled:opacity-50">
-              <LogOut size={18} /> CHECKOUT TOTAL
-            </button>
-          )}
-
           <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-2xl font-black flex items-center gap-2 border border-border transition-all active:scale-95">
             <MapPin size={18} /> GESTÃO DE SALAS
           </Link>
@@ -540,6 +528,15 @@ export default function DashboardAdmin() {
             </h2>
             <span className="text-[10px] text-success font-bold uppercase animate-pulse">● Ao Vivo</span>
           </div>
+
+          {(papel === 'admin' || papel === 'secretaria') && (
+            <SaidaTodosAlunos
+              presentes={new Set(presencas.map((p) => p.aluno_id)).size}
+              onAtualizar={fetchDados}
+              showError={showError}
+              showSuccess={showSuccess}
+            />
+          )}
 
           {modoPresencas === 'lista_dia' ? (
             <ListaDoDiaPresencas
