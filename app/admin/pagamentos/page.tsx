@@ -291,13 +291,13 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
     // mas a guarda fica aqui também, nunca só no disabled do botão.
     if (!row.id) return;
     const novoPago = !row.pago;
-    const updates: Record<string, any> = { pago: novoPago };
-    if (novoPago && (row.valor_pago === null || row.valor_pago === undefined)) {
-      updates.valor_pago = row.valor_esperado;
-    }
-    if (novoPago && !row.data_pagamento) {
-      updates.data_pagamento = new Date().toISOString().split('T')[0];
-    }
+    // Marcar: valor pago = valor esperado deste momento (já com o ajuste, se
+    // houver) e data = hoje em Lisboa; os campos de valor/data só se podem
+    // escrever depois de marcado. Desmarcar: limpa tudo — nunca fica um valor
+    // ou uma data de pagamento numa linha não paga.
+    const updates: Record<string, any> = novoPago
+      ? { pago: true, valor_pago: row.valor_esperado, data_pagamento: getHojeLisboa() }
+      : { pago: false, valor_pago: null, data_pagamento: null };
 
     const { error } = await supabase.from('mensalidades').update(updates).eq('id', row.id);
     if (error) {
@@ -448,8 +448,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
     const payload: Record<string, any> = {
       aluno_id: alunoId, ano, mes, pago: novoPago,
       valor_pago: novoPago ? (atual?.esperado ?? 0) : null,
+      data_pagamento: novoPago ? getHojeLisboa() : null,
     };
-    if (novoPago && !atual?.dataPagamento) payload.data_pagamento = new Date().toISOString().split('T')[0];
 
     const { data, error } = await supabase
       .from('pagamentos_explicacoes_familia')
