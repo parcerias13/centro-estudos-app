@@ -18,7 +18,7 @@ export default function NovoAluno() {
   const [erro, setErro] = useState('');
 
   // Acessos gerados pelo servidor, mostrados uma vez só depois de criar o aluno.
-  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null; mensalidadeBase: number; avisoSemTabela: boolean; eProfessor: boolean } | null>(null);
+  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null; mensalidadeBase: number; avisoSemTabela: boolean; eProfessor: boolean; joia: number | null } | null>(null);
 
   // 1. DADOS PESSOAIS
   const [nome, setNome] = useState('');
@@ -190,7 +190,7 @@ export default function NovoAluno() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error || `Erro (${res.status})`);
 
-      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null, mensalidadeBase: Number(body.mensalidadeBase) || 0, avisoSemTabela: !!body.avisoSemTabela, eProfessor });
+      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null, mensalidadeBase: Number(body.mensalidadeBase) || 0, avisoSemTabela: !!body.avisoSemTabela, eProfessor, joia: body.joia ?? null });
     } catch (err: any) {
       setErro(err.message);
       throw err;
@@ -249,6 +249,13 @@ export default function NovoAluno() {
               <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">{resultado.avisoCodigo}</p>
             )}
           </div>
+
+          {resultado.joia !== null && (
+            <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
+              <p className="text-[10px] font-black uppercase text-muted tracking-widest">Jóia de inscrição</p>
+              <p data-testid="joia-criada" className="text-lg font-bold text-primary">Jóia de inscrição: {resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
+            </div>
+          )}
 
           {resultado.eProfessor && (
             <div className="bg-page border border-border rounded-2xl p-5 space-y-2">

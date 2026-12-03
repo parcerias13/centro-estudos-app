@@ -21,7 +21,7 @@ const TABELAS_HISTORICO = [
   'mensalidades', 'pagamentos_extras', 'pagamentos_explicacoes_familia', 'diario_bordo',
   'consumos_diarios', 'dias_fora_horario', 'explicacoes_alunos', 'series_explicacoes_alunos',
   'explicacoes_alteracoes', 'mensagens', 'exams', 'notas_periodo', 'material_aluno',
-  'notas_privadas_professor', 'ia_logs',
+  'notas_privadas_professor', 'ia_logs', 'joias',
 ] as const
 
 const HEADERS = { 'Cache-Control': 'no-store' }

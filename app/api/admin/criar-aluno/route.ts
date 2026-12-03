@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { randomInt } from 'node:crypto'
 import { gerarUsernameBase, normalizarUsernameManual, candidatoUsername, emailFachada, MAX_TENTATIVAS_USERNAME } from '@/lib/username'
 import { caminhoDoAvatar } from '@/lib/avataresAlunos'
+import { getHojeLisboa } from '@/lib/dataLisboa'
 import { diasDistintos, eSoExplicacoes, lerTabelaMensalidade, mensalidadePorDias } from '@/lib/mensalidadePorDias'
 
 const supabaseAdmin = createClient(
@@ -258,6 +259,33 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Erro ao gravar faturação: ${faturacaoError.message}` }, { status: 500 })
   }
 
+  // Jóia de inscrição: se o centro a tiver, cria-se a linha (valor do centro
+  // neste momento, mês e ano de hoje em Lisboa) para qualquer papel. Falhar
+  // aqui desfaz a matrícula toda, como a faturação: apaga-se o aluno (a
+  // faturação cai em cascata) e a conta de login, para nunca ficar um aluno
+  // sem jóia que devia ter.
+  let joiaValor: number | null = null
+  const { data: configJoia, error: configJoiaError } = await supabaseAdmin
+    .from('config_centro').select('valor_joia').eq('id', centro_id).maybeSingle()
+  if (configJoiaError) {
+    await supabaseAdmin.from('alunos').delete().eq('id', novoId)
+    await supabaseAdmin.auth.admin.deleteUser(novoId)
+    return NextResponse.json({ error: `Erro ao ler a jóia do centro: ${configJoiaError.message}` }, { status: 500 })
+  }
+  if (configJoia?.valor_joia !== null && configJoia?.valor_joia !== undefined) {
+    const [anoHoje, mesHoje] = getHojeLisboa().split('-').map(Number)
+    const valor = Number(configJoia.valor_joia)
+    const { error: joiaError } = await supabaseAdmin.from('joias').insert({
+      centro_id, aluno_id: novoId, ano: anoHoje, mes: mesHoje, valor, origem: 'matricula', criado_por: userId,
+    })
+    if (joiaError) {
+      await supabaseAdmin.from('alunos').delete().eq('id', novoId)
+      await supabaseAdmin.auth.admin.deleteUser(novoId)
+      return NextResponse.json({ error: `Erro ao criar a jóia de inscrição: ${joiaError.message}` }, { status: 500 })
+    }
+    joiaValor = valor
+  }
+
   // O aluno (e a password gerada no servidor) já existem nesta altura — uma
   // falha nos horários não pode reverter a matrícula, porque a password só
   // é mostrada uma vez e perder-se-ia. Só avisa.
@@ -289,6 +317,7 @@ export async function POST(req: Request) {
         ? 'O aluno foi criado, mas não foi possível gerar o código dos encarregados. Usa "Gerar código" na ficha do aluno.'
         : null,
       avisoHorarios,
+      joia: joiaValor,
       mensalidadeBase: Number.isFinite(mensalidadeBaseNum) ? mensalidadeBaseNum : 0,
       avisoSemTabela: papel === 'professor' && avisoSemTabela,
     },

@@ -75,9 +75,18 @@ function ExtratoDetalhadoContent() {
         .lte('explicacoes.data', ultimoDiaData)
     ]);
 
+    // Jóia de inscrição deste mês (soma, se houver mais de uma).
+    const { data: joiasMes } = await supabase
+      .from('joias')
+      .select('valor')
+      .eq('aluno_id', studentId)
+      .eq('ano', ano)
+      .eq('mes', mes);
+    const valorJoia = (joiasMes || []).reduce((acc, j) => acc + (Number(j.valor) || 0), 0);
+
     // 3. MOTOR DE CÁLCULO (lib/extrato.ts — partilhado com a exportação de faturação)
-    const { mensalidadeFixa, totalExtras, totalExplicacoes, explicacoesSemPreco, totalGeral } =
-      calcularResumoExtrato(mensalidadeBase, extras || [], explicacoesData || []);
+    const { mensalidadeFixa, totalExtras, totalExplicacoes, explicacoesSemPreco, totalGeral, totalJoia } =
+      calcularResumoExtrato(mensalidadeBase, extras || [], explicacoesData || [], valorJoia);
     const datasUnicas = new Set(presencas?.map(p => p.entrada.split('T')[0]));
     const totalSessoes = datasUnicas.size;
 
@@ -116,7 +125,9 @@ function ExtratoDetalhadoContent() {
       totalExtras,
       totalExplicacoes,
       explicacoesSemPreco,
-      totalGeral
+      totalGeral,
+      totalJoia,
+      temJoia: (joiasMes || []).length > 0,
     });
 
     setLoading(false);
@@ -160,6 +171,12 @@ function ExtratoDetalhadoContent() {
               <p className="text-[9px] text-muted font-black uppercase mb-1">Mensalidade Base</p>
               <p className="font-mono font-bold text-lg text-primary">{resumo.mensalidadeFixa.toFixed(2)}€</p>
             </div>
+            {resumo.temJoia && (
+              <div>
+                <p className="text-[9px] text-muted font-black uppercase mb-1">Jóia de inscrição</p>
+                <p data-testid="extrato-joia" className="font-mono font-bold text-lg text-primary">+{resumo.totalJoia.toFixed(2)}€</p>
+              </div>
+            )}
             <div>
               <p className="text-[9px] text-warning font-black uppercase mb-1">Total Extras</p>
               <p className="font-mono font-bold text-lg text-warning">+{resumo.totalExtras.toFixed(2)}€</p>

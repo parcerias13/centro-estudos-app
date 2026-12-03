@@ -33,6 +33,7 @@ type ResumoMes = {
   mensalidade: { valor: number; pago: boolean } | null;
   explicacoes: { linhas: LinhaExplicacaoResumo[]; total: number; sem_preco: number; pago: boolean };
   extras: { linhas: LinhaExtraResumo[]; total: number };
+  joias?: { linhas: { valor: number; pago: boolean }[]; total: number };
   total_mes: number;
 };
 
@@ -471,7 +472,7 @@ export default function EncarregadosPage() {
           <div className="flex justify-center py-6"><Loader2 className="animate-spin text-accent" size={24} /></div>
         ) : !resumoMes ? (
           <p className="text-muted text-sm italic">Não foi possível carregar o resumo deste mês.</p>
-        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade ? (
+        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) ? (
           <p className="text-muted text-sm italic">Sem movimentos neste mês.</p>
         ) : (
           <div className="space-y-5">
@@ -605,6 +606,35 @@ export default function EncarregadosPage() {
                       </li>
                     ))}
                   </ul>
+                )}
+              </div>
+            )}
+
+            {/* Jóia de inscrição (só valor e estado; nunca o motivo de um ajuste) */}
+            {resumoMes.joias && resumoMes.joias.linhas.length > 0 && (
+              <div data-testid="joia-bloco" className="flex items-center justify-between border-t border-border pt-4">
+                <div>
+                  <p className="text-[9px] text-muted font-black uppercase mb-1">Jóia de inscrição</p>
+                  <p data-testid="joia-valor" className="font-mono font-bold text-lg text-primary">
+                    {resumoMes.joias.total === 0 ? 'Isenta' : euro(resumoMes.joias.total)}
+                  </p>
+                </div>
+                {resumoMes.joias.total > 0 && (
+                  <div className="flex flex-col items-end gap-1.5">
+                    <span data-testid="joia-selo"><SeloPago pago={resumoMes.joias.linhas.every((l) => l.pago)} /></span>
+                    {extrasMes && mensalidadeEmAtraso({
+                      pago: resumoMes.joias.linhas.every((l) => l.pago),
+                      valorEsperado: resumoMes.joias.total,
+                      ano: resumoMes.ano,
+                      mes: resumoMes.mes,
+                      diaLimite: extrasMes.dia_limite,
+                      hojeISO: getHojeLisboa(),
+                    }) && (
+                      <span data-testid="joia-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-danger-bg text-danger shrink-0">
+                        <AlertTriangle size={11} /> Em atraso
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             )}

@@ -31,6 +31,7 @@ export default function AdminStats() {
     totalPagoMensalidades: 0,
     totalExtrasMes: 0,
     receitaExplicacoesPago: 0,
+    totalPagoJoias: 0,
   });
 
   const ano = currentMonth.getFullYear();
@@ -75,6 +76,7 @@ export default function AdminStats() {
         remuneracaoProfessores,
         custosDoMes,
         receitaExplicacoes,
+        { data: joiasMes },
       ] = await Promise.all([
         supabase.from('consumos_diarios').select('preco_aplicado').gte('data_consumo', inicioMesStr).lte('data_consumo', fimMesStr),
         // Só gera linhas em falta para o mês corrente real (mesma função partilhada
@@ -96,6 +98,8 @@ export default function AdminStats() {
         // com /admin/pagamentos (aba Mensalidades), para os dois nunca
         // mostrarem números diferentes.
         obterReceitaExplicacoesDoMes(centro_id, ano, mes),
+        // Jóias de inscrição do mês (entram na receita; só a direção as lê).
+        supabase.from('joias').select('valor, pago, valor_pago').eq('centro_id', centro_id).eq('ano', ano).eq('mes', mes),
       ]);
 
       // --- RECEITA ---
@@ -108,12 +112,14 @@ export default function AdminStats() {
       // O que as famílias pagam pelas explicações entra na receita — o custo
       // do professor por as dar já está em remuneracaoProfessores (despesas).
       const receitaExplicacoesPago = receitaExplicacoes.totalPago;
-      const accumulatedRevenue = totalPagoMensalidades + totalExtrasMes + receitaExplicacoesPago;
+      const totalEsperadoJoias = joiasMes?.reduce((acc, j) => acc + (Number(j.valor) || 0), 0) || 0;
+      const totalPagoJoias = joiasMes?.reduce((acc, j) => acc + (j.pago ? (Number(j.valor_pago ?? j.valor) || 0) : 0), 0) || 0;
+      const accumulatedRevenue = totalPagoMensalidades + totalExtrasMes + receitaExplicacoesPago + totalPagoJoias;
       // Mês já terminado: nada a extrapolar, a Projeção iguala a Receita Real.
       // Só o mês corrente continua a projetar a partir da média diária de extras.
       const mediaExtrasDiaria = totalExtrasMes / diaAtual;
       const projectedRevenue = isMesAtual
-        ? totalEsperadoMensalidades + (mediaExtrasDiaria * totalDiasMes) + receitaExplicacoes.totalEsperado
+        ? totalEsperadoMensalidades + (mediaExtrasDiaria * totalDiasMes) + receitaExplicacoes.totalEsperado + totalEsperadoJoias
         : accumulatedRevenue;
 
       // --- DESPESAS DO MÊS ---
@@ -144,6 +150,7 @@ export default function AdminStats() {
         totalPagoMensalidades,
         totalExtrasMes,
         receitaExplicacoesPago,
+        totalPagoJoias,
       });
     } catch (err) {
       console.error("Erro BI:", err);
@@ -252,7 +259,7 @@ export default function AdminStats() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Receita Real</p>
             <p className="text-2xl font-black text-primary tracking-tighter">{stats.accumulatedRevenue.toFixed(2)}€</p>
-            <p className="text-sm font-bold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€</p>
+            <p className="text-sm font-bold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€</p>
             {semDadosMensalidades && (
               <p className="text-xs text-warning font-bold uppercase mt-1">Sem mensalidades registadas para este mês</p>
             )}

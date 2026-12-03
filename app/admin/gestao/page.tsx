@@ -74,6 +74,12 @@ function GestaoTotalPageContent() {
   const [sucessoRegrasExtras, setSucessoRegrasExtras] = useState(false);
   const [erroRegrasExtras, setErroRegrasExtras] = useState<string | null>(null);
 
+  // Jóia de inscrição (config_centro.valor_joia): vazio = sem jóia.
+  const [valorJoiaTexto, setValorJoiaTexto] = useState('');
+  const [salvandoJoia, setSalvandoJoia] = useState(false);
+  const [sucessoJoia, setSucessoJoia] = useState(false);
+  const [erroJoia, setErroJoia] = useState<string | null>(null);
+
   // Dados bancários do centro (config_centro.iban e iban_beneficiario) —
   // mostrados na Área dos Encarregados via dados_pagamento_centro().
   const [ibanTexto, setIbanTexto] = useState('');
@@ -260,6 +266,7 @@ function GestaoTotalPageContent() {
         );
         setDiaLimiteTexto(Number.isInteger(config.dia_limite_mensalidade) ? String(config.dia_limite_mensalidade) : '8');
         setValorDiaForaTexto(config.valor_dia_fora_horario != null ? String(config.valor_dia_fora_horario) : '0');
+        setValorJoiaTexto(config.valor_joia != null ? String(config.valor_joia) : '');
         setIbanTexto(config.iban || '');
         setBeneficiarioTexto(config.iban_beneficiario || '');
       }
@@ -423,6 +430,34 @@ function GestaoTotalPageContent() {
       setErroRegrasExtras(
         body?.fieldErrors?.dia_limite_mensalidade || body?.fieldErrors?.valor_dia_fora_horario || body?.error || `Erro ao guardar (${res.status}).`
       );
+    }
+  };
+
+  const handleGuardarJoia = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErroJoia(null);
+    const bruto = valorJoiaTexto.trim().replace(',', '.');
+    let valor: number | null = null;
+    if (bruto !== '') {
+      valor = Number(bruto);
+      if (Number.isNaN(valor) || valor < 0 || valor > 10000) {
+        setErroJoia('Indica um valor entre 0 e 10000 €, ou deixa vazio.');
+        return;
+      }
+    }
+    setSalvandoJoia(true);
+    const res = await fetch('/api/config-centro', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ valor_joia: valor }),
+    });
+    setSalvandoJoia(false);
+    if (res.ok) {
+      setSucessoJoia(true);
+      setTimeout(() => setSucessoJoia(false), 3000);
+    } else {
+      const body = await res.json().catch(() => ({}));
+      setErroJoia(body?.fieldErrors?.valor_joia || body?.error || `Erro ao guardar (${res.status}).`);
     }
   };
 
@@ -1997,6 +2032,45 @@ function GestaoTotalPageContent() {
                 {sucessoRegrasExtras ? 'Guardado' : 'Guardar'}
               </button>
               {erroRegrasExtras && <p className="text-danger text-[11px] font-bold">{erroRegrasExtras}</p>}
+            </div>
+          </form>
+        </section>
+
+        {/* JÓIA DE INSCRIÇÃO */}
+        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+              <DollarSign size={24} />
+            </div>
+            <h3 className="text-primary font-bold text-base">Jóia de inscrição</h3>
+          </div>
+
+          <form onSubmit={handleGuardarJoia} className="space-y-4">
+            <div className="space-y-1 max-w-xs">
+              <label htmlFor="valor-joia" className="text-[10px] font-black text-muted uppercase ml-1">Jóia de inscrição (€)</label>
+              <input
+                id="valor-joia"
+                type="number"
+                min={0}
+                max={10000}
+                step="0.01"
+                value={valorJoiaTexto}
+                onChange={(e) => setValorJoiaTexto(e.target.value)}
+                placeholder="Sem jóia"
+                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+              />
+              <p className="text-[10px] text-muted">Valor cobrado uma vez a cada aluno novo, no mês da matrícula. Mudar este valor não altera jóias já criadas.</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={salvandoJoia}
+                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoJoia ? 'bg-success text-on-success' : 'bg-accent text-on-accent'}`}
+              >
+                {salvandoJoia ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+                {sucessoJoia ? 'Guardado' : 'Guardar'}
+              </button>
+              {erroJoia && <p className="text-danger text-[11px] font-bold">{erroJoia}</p>}
             </div>
           </form>
         </section>

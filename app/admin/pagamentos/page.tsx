@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { estadoDoAluno } from '@/lib/estadoAluno';
 import { formatarEuro, type AjusteMensalidade } from '@/lib/ajusteMensalidade';
 import AjustarMensalidadeModal from './AjustarMensalidadeModal';
+import JoiasDoMes from './JoiasDoMes';
 import EtiquetaEstado from '../alunos/EtiquetaEstado';
 import { garantirMesGeradoComContagem } from '@/lib/mensalidades';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
@@ -1112,6 +1113,10 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           <span>Total: {rowsFiltradas.length} {rowsFiltradas.length === 1 ? 'Aluno' : 'Alunos'}</span>
         </div>
       </div>
+
+      {eAdmin && !isFuturo && (
+        <JoiasDoMes ano={ano} mes={mes} diaLimite={diaLimiteMensalidade} showError={showError} showSuccess={showSuccess} />
+      )}
     </>
   );
 }

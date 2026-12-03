@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { validarValorJoia } from '@/lib/joias'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -46,7 +47,7 @@ export async function GET() {
   // por centro, para não a pôr nas mãos de cada admin.
   const { data: config, error } = await supabaseAdmin
     .from('config_centro')
-    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario')
+    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia')
     .eq('id', centroId)
     .maybeSingle()
 
@@ -61,7 +62,7 @@ export async function PATCH(req: Request) {
   const {
     nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas,
     aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno,
-    valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario,
+    valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia,
   } = await req.json()
 
   // email_remetente e resend_api_key deixaram de ser aceites aqui — a
@@ -104,6 +105,17 @@ export async function PATCH(req: Request) {
       fieldErrors.valor_dia_fora_horario = 'Indica um valor entre 0 e 999,99 €, com no máximo 2 casas decimais.'
     } else {
       payload.valor_dia_fora_horario = valor
+    }
+  }
+
+  // Jóia de inscrição: vazio/null = centro sem jóia; senão 0 a 10000 € com no
+  // máximo 2 casas. Mudar o valor não altera jóias já criadas.
+  if (valor_joia !== undefined) {
+    const v = validarValorJoia(valor_joia)
+    if (!v.ok) {
+      fieldErrors.valor_joia = 'Indica um valor entre 0 e 10000 €, com no máximo 2 casas decimais, ou deixa vazio.'
+    } else {
+      payload.valor_joia = v.valor
     }
   }
 

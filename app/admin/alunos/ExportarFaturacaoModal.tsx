@@ -21,6 +21,7 @@ const CABECALHOS = [
   'Mensalidade',
   'Extras',
   'Explicações',
+  'Jóia de inscrição',
   'Total',
   'Aviso',
   'Mês de Referência',
@@ -100,7 +101,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
 
       const idsAlvo = alunosAlvo.map((a) => a.id);
 
-      const [{ data: consumos, error: consumosError }, { data: explicacoes, error: explicacoesError }] = await Promise.all([
+      const [{ data: consumos, error: consumosError }, { data: explicacoes, error: explicacoesError }, { data: joiasMes, error: joiasError }] = await Promise.all([
         supabase
           .from('consumos_diarios')
           .select('aluno_id, preco_aplicado')
@@ -117,7 +118,10 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           .eq('explicacoes.dado', true)
           .gte('explicacoes.data', primeiroDia)
           .lte('explicacoes.data', ultimoDia),
+        // Jóia de inscrição do mês (soma por aluno).
+        supabase.from('joias').select('aluno_id, valor').in('aluno_id', idsAlvo).eq('ano', ano).eq('mes', mes),
       ]);
+      if (joiasError) throw joiasError;
 
       if (consumosError) throw consumosError;
       if (explicacoesError) throw explicacoesError;
@@ -132,13 +136,16 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         (explicacoesPorAluno[e.aluno_id] ??= []).push({ valor_cobrado_familia: e.valor_cobrado_familia });
       });
 
+      const joiaPorAluno: Record<string, number> = {};
+      joiasMes?.forEach((j) => { joiaPorAluno[j.aluno_id] = (joiaPorAluno[j.aluno_id] || 0) + (Number(j.valor) || 0); });
+
       const mesReferencia = `${NOMES_MESES[mes - 1]} ${ano}`;
 
       const { default: ExcelJS } = await import('exceljs');
 
       const linhas = alunosAlvo.map((a) => {
         const resumo = calcularResumoExtrato(
-          valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || []);
+          valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || [], joiaPorAluno[a.id] || 0);
         const avisoPreco = resumo.explicacoesSemPreco > 0
           ? `${resumo.explicacoesSemPreco} sessão(ões) sem preço`
           : '';
@@ -152,6 +159,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           resumo.mensalidadeFixa,
           resumo.totalExtras,
           resumo.totalExplicacoes,
+          resumo.totalJoia,
           resumo.totalGeral,
           aviso,
           mesReferencia,
@@ -179,8 +187,9 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         row.getCell(6).numFmt = '0.00'; // Mensalidade
         row.getCell(7).numFmt = '0.00'; // Extras
         row.getCell(8).numFmt = '0.00'; // Explicações
-        row.getCell(9).numFmt = '0.00'; // Total
-        row.getCell(9).font = { bold: true };
+        row.getCell(9).numFmt = '0.00'; // Jóia de inscrição
+        row.getCell(10).numFmt = '0.00'; // Total
+        row.getCell(10).font = { bold: true };
       }
 
       sheet.columns.forEach((coluna, i) => {

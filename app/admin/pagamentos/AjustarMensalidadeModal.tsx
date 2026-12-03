@@ -7,6 +7,8 @@ import { formatarEuro } from '@/lib/ajusteMensalidade';
 
 interface Props {
   mensalidadeId: string;
+  /** Por defeito ajusta a mensalidade; 'ajustar_joia' ajusta uma jóia (mesma janela). */
+  funcao?: 'ajustar_mensalidade' | 'ajustar_joia';
   nome: string;
   valorAtual: number;
   valorFicha: number | null;
@@ -16,7 +18,7 @@ interface Props {
 
 // Janela dentro da app (sem prompt/confirm). As mensagens de erro vêm da
 // função ajustar_mensalidade já em português e mostram-se tal como vêm.
-export default function AjustarMensalidadeModal({ mensalidadeId, nome, valorAtual, valorFicha, onClose, onConcluido }: Props) {
+export default function AjustarMensalidadeModal({ mensalidadeId, funcao = 'ajustar_mensalidade', nome, valorAtual, valorFicha, onClose, onConcluido }: Props) {
   const [valor, setValor] = useState('');
   const [motivo, setMotivo] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
@@ -30,7 +32,10 @@ export default function AjustarMensalidadeModal({ mensalidadeId, nome, valorAtua
       return;
     }
     setAEnviar(true);
-    const { data, error } = await supabase.rpc('ajustar_mensalidade', { p_mensalidade: mensalidadeId, p_valor: numero, p_motivo: motivo });
+    const parametros = funcao === 'ajustar_joia'
+      ? { p_joia: mensalidadeId, p_valor: numero, p_motivo: motivo }
+      : { p_mensalidade: mensalidadeId, p_valor: numero, p_motivo: motivo };
+    const { data, error } = await supabase.rpc(funcao, parametros);
     setAEnviar(false);
     if (error) {
       setErro(error.message);
@@ -41,10 +46,10 @@ export default function AjustarMensalidadeModal({ mensalidadeId, nome, valorAtua
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Ajustar mensalidade">
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={funcao === 'ajustar_joia' ? 'Ajustar jóia' : 'Ajustar mensalidade'}>
       <div className="bg-surface border border-border rounded-3xl p-6 w-full max-w-md space-y-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-black">Ajustar mensalidade: {nome}</h2>
+          <h2 className="text-lg font-black">{funcao === 'ajustar_joia' ? 'Ajustar jóia de inscrição' : 'Ajustar mensalidade'}: {nome}</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
         </div>
 
@@ -54,11 +59,13 @@ export default function AjustarMensalidadeModal({ mensalidadeId, nome, valorAtua
             <dd data-testid="ajuste-valor-atual" className="font-mono font-bold text-primary">{formatarEuro(valorAtual)}</dd>
           </div>
           <div className="bg-page border border-border rounded-xl p-3">
-            <dt className="text-[10px] font-black uppercase tracking-widest text-muted">Valor da ficha</dt>
+            <dt className="text-[10px] font-black uppercase tracking-widest text-muted">{funcao === 'ajustar_joia' ? 'Valor do centro' : 'Valor da ficha'}</dt>
             <dd data-testid="ajuste-valor-ficha" className="font-mono font-bold text-primary">{valorFicha === null ? '—' : formatarEuro(valorFicha)}</dd>
           </div>
         </dl>
-        <p className="text-[11px] text-muted">O ajuste muda só este mês. Os meses seguintes continuam a sair com o valor da ficha.</p>
+        <p className="text-[11px] text-muted">
+          {funcao === 'ajustar_joia' ? 'Põe 0 para isentar o aluno da jóia.' : 'O ajuste muda só este mês. Os meses seguintes continuam a sair com o valor da ficha.'}
+        </p>
 
         <div className="space-y-2">
           <label htmlFor="ajuste-valor" className="text-[10px] font-black uppercase tracking-widest text-muted">Novo valor (€)</label>
