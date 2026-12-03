@@ -33,6 +33,7 @@ function FichaAlunoContent() {
   // mesmo com a linha intacta na BD, porque o valor de origem não mudou.
   const [resyncTick, setResyncTick] = useState(0);
 
+  const [criadoPor, setCriadoPor] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [centroId, setCentroId] = useState<string | null>(null);
@@ -68,6 +69,17 @@ function FichaAlunoContent() {
       showError('Não foi possível carregar o aluno: ' + errAluno.message);
     }
     setAluno(alunoData || null);
+
+    // Quem criou a matrícula: só a direção e a secretaria o veem (nunca é
+    // pedido para o professor).
+    setCriadoPor(null);
+    if (currentRole === 'admin' || currentRole === 'secretaria') {
+      const { data: origem } = await supabase.from('alunos').select('criado_por').eq('id', studentId).eq('centro_id', currentCentroId).maybeSingle();
+      if (origem?.criado_por) {
+        const { data: autor } = await supabase.from('staff').select('name').eq('id', origem.criado_por).eq('centro_id', currentCentroId).maybeSingle();
+        setCriadoPor(autor?.name ?? null);
+      }
+    }
     setExams(examsData || []);
     setSubjects(subjectsData || []);
     setNotasPeriodo(notasPeriodoData || []);
@@ -234,6 +246,9 @@ function FichaAlunoContent() {
               <span className="flex items-center gap-1"><Users2 size={12} className="text-muted" /> {aluno.turma || 'Turma não definida'}</span>
               <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}º Ano</span>
             </div>
+            {criadoPor && (
+              <p className="mt-1 text-[11px] font-bold text-muted">Matrícula criada por {criadoPor}</p>
+            )}
           </div>
         </div>
       </div>

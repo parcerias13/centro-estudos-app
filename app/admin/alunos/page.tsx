@@ -255,11 +255,9 @@ export default function ListaAlunos() {
             </button>
           )}
 
-          {role !== 'professor' && (
-            <Link href="/admin/alunos/novo" className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-2xl font-black flex items-center gap-2 shadow-lg shadow-accent/20 transition-all active:scale-95">
-              <UserPlus size={20} /> NOVA MATRÍCULA
-            </Link>
-          )}
+          <Link href="/admin/alunos/novo" className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-2xl font-black flex items-center gap-2 shadow-lg shadow-accent/20 transition-all active:scale-95">
+            <UserPlus size={20} /> NOVA MATRÍCULA
+          </Link>
         </div>
       </header>
 

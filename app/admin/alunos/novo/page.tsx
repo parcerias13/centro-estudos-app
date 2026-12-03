@@ -5,13 +5,12 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
-import { useBloqueioProfessor } from '@/lib/bloqueioProfessor';
+import { eSoExplicacoes, mensalidadePorDias, type TabelaMensalidadeDias } from '@/lib/mensalidadePorDias';
 import { BUCKET_AVATARES, TIPOS_IMAGEM_PERMITIDOS, ACCEPT_AVATAR, construirCaminhoAvatar } from '@/lib/avataresAlunos';
 import { useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import { ArrowLeft, Save, Loader2, UserPlus, ShieldAlert, Calendar, Camera, BrainCircuit, Baby, ToggleLeft, ToggleRight, Smartphone, Phone, GraduationCap, Mail, DollarSign, Copy, CheckCircle2, KeyRound, FileText, MapPin } from 'lucide-react';
 
 export default function NovoAluno() {
-  const bloqueadoParaProfessor = useBloqueioProfessor();
   const router = useRouter();
   const { toast, showError, showSuccess } = useStatusToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,7 +18,7 @@ export default function NovoAluno() {
   const [erro, setErro] = useState('');
 
   // Acessos gerados pelo servidor, mostrados uma vez só depois de criar o aluno.
-  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null } | null>(null);
+  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null; mensalidadeBase: number; avisoSemTabela: boolean; eProfessor: boolean } | null>(null);
 
   // 1. DADOS PESSOAIS
   const [nome, setNome] = useState('');
@@ -44,6 +43,31 @@ export default function NovoAluno() {
   // Modalidade: Sala de Estudo por defeito — traduzida em sala_estudo/
   // faz_explicacoes só no envio (nunca as duas false, a API também valida isto).
   const [modalidade, setModalidade] = useState<'sala_estudo' | 'so_explicacoes' | 'ambos'>('sala_estudo');
+
+  // Papel e tabela de mensalidade por dias do centro. O professor vê o valor
+  // calculado (só leitura) e o servidor recalcula-o sempre; a direção pode
+  // escrever qualquer valor (o campo vem pré-preenchido com o da tabela).
+  const [papel, setPapel] = useState<string | null>(null);
+  const [tabelaDias, setTabelaDias] = useState<TabelaMensalidadeDias | null>(null);
+  const [mensalidadeTocada, setMensalidadeTocada] = useState(false);
+  const eProfessor = papel === 'professor';
+
+  useEffect(() => {
+    let ativo = true;
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (ativo) setPapel(user?.app_metadata?.role?.toLowerCase() ?? '');
+    });
+    fetch('/api/admin/criar-aluno')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => { if (ativo && b) setTabelaDias(b.tabela ?? null); })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, []);
+
+  const mensalidadeCalculada = mensalidadePorDias(tabelaDias, diasSelecionados, eSoExplicacoes(modalidade !== 'so_explicacoes', modalidade !== 'sala_estudo'));
+
+  // Direção: enquanto não escrever, o campo mostra o valor da tabela.
+  const mensalidadeMostrada = mensalidadeTocada ? mensalidadeBase : (tabelaDias || modalidade === 'so_explicacoes' ? String(mensalidadeCalculada) : '');
 
   const diasSemana = [
     { id: 1, label: 'Segunda' }, { id: 2, label: 'Terça' }, { id: 3, label: 'Quarta' },
@@ -123,7 +147,7 @@ export default function NovoAluno() {
       return;
     }
 
-    if (!mensalidadeBase) {
+    if (!eProfessor && !mensalidadeMostrada) {
       setErro('Define o valor da mensalidade base.');
       return;
     }
@@ -150,7 +174,8 @@ export default function NovoAluno() {
           morada_encarregado: moradaEncarregado,
           telemovel_aluno: telemovelAluno,
           ano_escolar: parseInt(anoEscolar),
-          mensalidade_base: parseFloat(mensalidadeBase),
+          // O professor não envia mensalidade: o servidor calcula-a.
+          ...(eProfessor ? {} : { mensalidade_base: parseFloat(mensalidadeMostrada) }),
           saida_autorizada: saidaAutorizada,
           consentimento_ia: eMaiorDe13() ? consentimentoIa : false,
           usa_app: usaApp,
@@ -165,7 +190,7 @@ export default function NovoAluno() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error || `Erro (${res.status})`);
 
-      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null });
+      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null, mensalidadeBase: Number(body.mensalidadeBase) || 0, avisoSemTabela: !!body.avisoSemTabela, eProfessor });
     } catch (err: any) {
       setErro(err.message);
       throw err;
@@ -177,7 +202,7 @@ export default function NovoAluno() {
     router.refresh();
   };
 
-  if (bloqueadoParaProfessor) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
+  if (papel === null) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
 
   if (resultado) {
     return (
@@ -224,6 +249,16 @@ export default function NovoAluno() {
               <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">{resultado.avisoCodigo}</p>
             )}
           </div>
+
+          {resultado.eProfessor && (
+            <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
+              <p className="text-[10px] font-black uppercase text-muted tracking-widest">Mensalidade Fixada</p>
+              <p className="text-lg font-bold text-primary">{resultado.mensalidadeBase.toFixed(2)} €</p>
+              {resultado.avisoSemTabela && (
+                <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
+              )}
+            </div>
+          )}
 
           {resultado.avisoHorarios && (
             <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">{resultado.avisoHorarios}</p>
@@ -400,14 +435,25 @@ export default function NovoAluno() {
               <label className="text-[10px] font-black text-success uppercase tracking-widest flex items-center gap-2">
                 <DollarSign size={12} /> Mensalidade Base (€)
               </label>
-              <input 
-                type="number" 
-                required 
-                value={mensalidadeBase} 
-                onChange={(e) => setMensalidadeBase(e.target.value)} 
-                placeholder="0.00"
-                className="w-full bg-page border border-success/30 p-4 rounded-xl outline-none focus:border-success transition-all text-success font-bold" 
-              />
+              {eProfessor ? (
+                <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-xl text-success font-bold">
+                  {mensalidadeCalculada.toFixed(2)} €
+                  <p className="text-[10px] text-muted font-normal mt-1">
+                    {tabelaDias
+                      ? 'Calculada pelo número de dias escolhidos (0 € em Só Explicações). Não pode ser alterada.'
+                      : 'Este centro ainda não tem a tabela de mensalidades por dias: fica a 0 € e a direção tem de a definir.'}
+                  </p>
+                </div>
+              ) : (
+                <input
+                  type="number"
+                  required
+                  value={mensalidadeMostrada}
+                  onChange={(e) => { setMensalidadeTocada(true); setMensalidadeBase(e.target.value); }}
+                  placeholder="0.00"
+                  className="w-full bg-page border border-success/30 p-4 rounded-xl outline-none focus:border-success transition-all text-success font-bold"
+                />
+              )}
             </div>
           </div>
 

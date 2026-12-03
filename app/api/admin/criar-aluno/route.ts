@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { randomInt } from 'node:crypto'
 import { gerarUsernameBase, normalizarUsernameManual, candidatoUsername, emailFachada, MAX_TENTATIVAS_USERNAME } from '@/lib/username'
 import { caminhoDoAvatar } from '@/lib/avataresAlunos'
+import { diasDistintos, eSoExplicacoes, lerTabelaMensalidade, mensalidadePorDias } from '@/lib/mensalidadePorDias'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,7 +27,10 @@ function gerarCodigoSeguro(): string {
   return String(randomInt(0, 10000)).padStart(4, '0')
 }
 
-export async function POST(req: Request) {
+// Sessão + papel (admin, secretaria ou professor) + centro da sessão, partilhado pelo POST
+// e pelo GET. O papel vem da tabela staff (pelo id da sessão) e o centro do
+// JWT — nunca do pedido. A secretaria tem as mesmas regras da direção.
+async function autenticar() {
   const cookieStore = await cookies()
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -44,7 +48,7 @@ export async function POST(req: Request) {
   )
 
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
+  if (!user) return { erro: NextResponse.json({ error: 'Não autenticado.' }, { status: 401 }) }
 
   const { data: staffData } = await supabaseAdmin
     .from('staff')
@@ -52,17 +56,43 @@ export async function POST(req: Request) {
     .eq('id', user.id)
     .single()
 
-  if (staffData?.role?.toLowerCase() !== 'admin') {
-    return NextResponse.json({ error: 'Sem permissões de administrador.' }, { status: 403 })
+  const papel = staffData?.role?.toLowerCase()
+  if (papel !== 'admin' && papel !== 'secretaria' && papel !== 'professor') {
+    return { erro: NextResponse.json({ error: 'Sem permissões para criar matrículas.' }, { status: 403 }) }
   }
 
-  // Nunca confiar no centro_id do corpo do pedido — vem sempre da sessão do
-  // próprio admin, nunca do cliente, para não deixar um admin criar alunos
-  // noutro centro só por mudar o valor enviado.
+  // Nunca confiar no centro_id do corpo do pedido — vem sempre da sessão,
+  // para não deixar ninguém criar alunos noutro centro só por mudar o valor.
   const centro_id = user.app_metadata?.centro_id
   if (!centro_id) {
-    return NextResponse.json({ error: 'Centro do administrador não identificado.' }, { status: 403 })
+    return { erro: NextResponse.json({ error: 'Centro do utilizador não identificado.' }, { status: 403 }) }
   }
+
+  return { papel, centro_id: centro_id as string, userId: user.id }
+}
+
+async function tabelaDoCentro(centro_id: string) {
+  const { data } = await supabaseAdmin
+    .from('config_centro')
+    .select('precos_mensalidade_dias')
+    .eq('id', centro_id)
+    .single()
+  return lerTabelaMensalidade(data?.precos_mensalidade_dias)
+}
+
+// Tabela de mensalidade por dias do centro da sessão, para o formulário
+// mostrar (professor) ou pré-preencher (direção) o valor.
+export async function GET() {
+  const auth = await autenticar()
+  if ('erro' in auth) return auth.erro
+  const tabela = await tabelaDoCentro(auth.centro_id)
+  return NextResponse.json({ tabela }, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+export async function POST(req: Request) {
+  const auth = await autenticar()
+  if ('erro' in auth) return auth.erro
+  const { papel, centro_id, userId } = auth
 
   const {
     nome, nome_utilizador_override, data_nascimento, telefone_encarregado,
@@ -100,6 +130,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Foto de perfil não pertence a este centro.' }, { status: 400 })
     }
     avatarCaminho = caminho
+  }
+
+  // Dias do horário (distintos). O professor só pode enviar inteiros de 1 a 6;
+  // a mensalidade dele calcula-se antes de criar qualquer conta.
+  const diasFinais = diasDistintos(dias_selecionados)
+  let mensalidadeProfessor = 0
+  let avisoSemTabela = false
+  if (papel === 'professor') {
+    if (Array.isArray(dias_selecionados) && diasFinais.length !== new Set(dias_selecionados).size) {
+      return NextResponse.json({ error: 'Dias de frequência inválidos.' }, { status: 400 })
+    }
+    const tabela = await tabelaDoCentro(centro_id)
+    avisoSemTabela = !tabela
+    mensalidadeProfessor = mensalidadePorDias(tabela, diasFinais, eSoExplicacoes(salaEstudoFinal, explicacoesFinal))
   }
 
   const password = gerarPasswordSegura()
@@ -182,6 +226,7 @@ export async function POST(req: Request) {
     centro_id,
     sala_estudo: salaEstudoFinal,
     faz_explicacoes: explicacoesFinal,
+    criado_por: userId,
   })
 
   if (dbError) {
@@ -196,7 +241,9 @@ export async function POST(req: Request) {
   // repetido), e grava sempre com o centro_id da sessão do admin. Falhar
   // aqui é tratado como falha da criação: o aluno nunca pode ficar sem linha
   // de faturação nem a conta de Auth ficar órfã.
-  const mensalidadeBaseNum = Number(mensalidade_base)
+  // Professor: o valor do pedido é ignorado, calcula-se aqui pela tabela do
+  // centro e pelos dias do horário. Direção: continua a valer o que escreve.
+  const mensalidadeBaseNum = papel === 'professor' ? mensalidadeProfessor : Number(mensalidade_base)
   const { error: faturacaoError } = await supabaseAdmin.from('alunos_faturacao').upsert({
     aluno_id: novoId,
     centro_id,
@@ -215,8 +262,8 @@ export async function POST(req: Request) {
   // falha nos horários não pode reverter a matrícula, porque a password só
   // é mostrada uma vez e perder-se-ia. Só avisa.
   let avisoHorarios: string | null = null
-  if (Array.isArray(dias_selecionados) && dias_selecionados.length > 0) {
-    const horarios = dias_selecionados.map((dia: number) => ({ aluno_id: novoId, dia_semana: dia, centro_id }))
+  if (diasFinais.length > 0) {
+    const horarios = diasFinais.map((dia: number) => ({ aluno_id: novoId, dia_semana: dia, centro_id }))
     const { error: horariosError } = await supabaseAdmin.from('aluno_horarios').insert(horarios)
     if (horariosError) {
       avisoHorarios = 'O aluno foi criado, mas não foi possível gravar os dias de frequência. Define-os em "Editar Aluno".'
@@ -242,6 +289,8 @@ export async function POST(req: Request) {
         ? 'O aluno foi criado, mas não foi possível gerar o código dos encarregados. Usa "Gerar código" na ficha do aluno.'
         : null,
       avisoHorarios,
+      mensalidadeBase: Number.isFinite(mensalidadeBaseNum) ? mensalidadeBaseNum : 0,
+      avisoSemTabela: papel === 'professor' && avisoSemTabela,
     },
     { headers: { 'Cache-Control': 'no-store' } }
   )

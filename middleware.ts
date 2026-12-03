@@ -9,9 +9,10 @@ const ROLE_ALLOWED_PATHS: Record<string, string[]> = {
 // Caminhos que um papel só pode ver exatamente (nunca subcaminhos) — para o
 // professor não arrastar /admin/alunos/editar, /extrato ou /novo só por
 // partilharem o prefixo de /admin/alunos. Mensalidade, preços e contactos do
-// encarregado vivem todos fora destes três.
+// encarregado vivem todos fora destes. /novo está aberto: o professor cria
+// matrículas, mas a mensalidade é sempre calculada no servidor.
 const ROLE_ALLOWED_EXACT_PATHS: Record<string, string[]> = {
-  professor: ['/admin/alunos', '/admin/alunos/ficha', '/admin/relatorio'],
+  professor: ['/admin/alunos', '/admin/alunos/ficha', '/admin/alunos/novo', '/admin/relatorio'],
 }
 
 // Subcaminhos bloqueados mesmo dentro de um prefixo já permitido — a área de
