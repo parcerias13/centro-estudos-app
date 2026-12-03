@@ -21,7 +21,7 @@ const TABELAS_HISTORICO = [
   'mensalidades', 'pagamentos_extras', 'pagamentos_explicacoes_familia', 'diario_bordo',
   'consumos_diarios', 'dias_fora_horario', 'explicacoes_alunos', 'series_explicacoes_alunos',
   'explicacoes_alteracoes', 'mensagens', 'exams', 'notas_periodo', 'material_aluno',
-  'notas_privadas_professor', 'ia_logs', 'joias',
+  'notas_privadas_professor', 'ia_logs',
 ] as const
 
 const HEADERS = { 'Cache-Control': 'no-store' }
@@ -164,6 +164,31 @@ async function anularMensalidadeSePedido(alunoId: string, papel: string, escolha
   return !error
 }
 
+// Jóias que contam como histórico: qualquer uma que NÃO seja a da matrícula
+// ainda intocada (origem 'matricula', por pagar, sem valor pago e sem ajustes).
+// A intocada nasce com todas as matrículas e não impede apagar um engano; as
+// outras (paga, ajustada/isenta, cobrada à mão) impedem. Devolve também os ids
+// das intocadas, para se apagarem antes da linha de alunos (FK RESTRICT).
+async function analisarJoias(alunoId: string): Promise<{ historico: number; intocadas: string[] }> {
+  const { data, error } = await supabaseAdmin
+    .from('joias').select('id, origem, pago, valor_pago').eq('aluno_id', alunoId)
+  if (error) throw new Error(`ler joias: ${error.message}`)
+  const intocadas: string[] = []
+  let historico = 0
+  for (const j of data || []) {
+    let intocada = j.origem === 'matricula' && !j.pago && (j.valor_pago === null || j.valor_pago === undefined)
+    if (intocada) {
+      const { count, error: errAj } = await supabaseAdmin
+        .from('joias_ajustes').select('*', { count: 'exact', head: true }).eq('joia_id', j.id)
+      if (errAj) throw new Error(`ler ajustes da jóia: ${errAj.message}`)
+      if ((count ?? 0) > 0) intocada = false
+    }
+    if (intocada) intocadas.push(j.id as string)
+    else historico += 1
+  }
+  return { historico, intocadas }
+}
+
 async function limparStorage(bucket: string, caminhos: string[]) {
   if (caminhos.length === 0) return
   const { error } = await supabaseAdmin.storage.from(bucket).remove(caminhos)
@@ -247,12 +272,18 @@ export async function POST(req: Request) {
     if ((corpo.confirmarNome ?? '').trim() !== (aluno.nome ?? '').trim()) return erro('O nome escrito não corresponde ao do aluno.', 400)
 
     const contagens = await Promise.all(TABELAS_HISTORICO.map((t) => contar(t, alunoId)))
-    const temHistorico = contagens.some((n) => n > 0)
+    const joias = await analisarJoias(alunoId)
+    const temHistorico = contagens.some((n) => n > 0) || joias.historico > 0
     const avatar = caminhoDoAvatar(aluno.avatar_url)
     const { data: material } = await supabaseAdmin.from('material_aluno').select('caminho').eq('aluno_id', alunoId)
     const caminhosMaterial = (material || []).map((m) => m.caminho as string).filter(Boolean)
 
     if (!temHistorico) {
+      // A jóia da matrícula, ainda intocada, apaga-se antes da linha de alunos.
+      if (joias.intocadas.length > 0) {
+        const { error } = await supabaseAdmin.from('joias').delete().in('id', joias.intocadas)
+        if (error) return erro(`Erro ao apagar a jóia: ${error.message}`, 500)
+      }
       for (const t of ['aluno_horarios', 'alunos_faturacao', 'encarregado_codigos']) {
         const { error } = await supabaseAdmin.from(t).delete().eq('aluno_id', alunoId)
         if (error) return erro(`Erro ao apagar ${t}: ${error.message}`, 500)

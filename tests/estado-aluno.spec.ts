@@ -37,6 +37,8 @@ let professor: Conta;
 let outroProfessor: Conta;
 let disciplinaId: number;
 const limpeza: Array<() => unknown> = [];
+const limpezaJoias: string[] = [];
+const HOJE_ISO = getHojeLisboa();
 const ficheirosStorage: Array<{ bucket: string; caminho: string }> = [];
 
 function somarDias(iso: string, n: number) {
@@ -189,6 +191,8 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
     const { data: series } = await supabaseAdmin.from('series_explicacoes').select('id').eq('centro_id', centroId);
     for (const s of series || []) await supabaseAdmin.from('series_explicacoes_alunos').delete().eq('serie_id', s.id);
     await supabaseAdmin.from('series_explicacoes').delete().eq('centro_id', centroId);
+    for (const id of limpezaJoias) await supabaseAdmin.from('joias_ajustes').delete().eq('joia_id', id);
+    await supabaseAdmin.from('joias').delete().in('centro_id', [centroId, outroCentroId]);
     const { data: alunos } = await supabaseAdmin.from('alunos').select('id').in('centro_id', [centroId, outroCentroId]);
     for (const a of alunos || []) {
       for (const t of ['mensalidades', 'mensagens', 'pagamentos_explicacoes_familia', 'exams', 'notas_periodo']) await supabaseAdmin.from(t).delete().eq('aluno_id', a.id);
@@ -428,6 +432,59 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
     expect((fat || []).length).toBe(1);
     const { data: ficheiros } = await supabaseAdmin.storage.from('avatares').list(centroId, { search: a.caminho.split('/')[1] });
     expect((ficheiros || []).length).toBe(0);
+  });
+
+  // Jóia de inscrição: a da matrícula, por pagar e intocada, não conta como
+  // histórico; paga, ajustada/isenta ou cobrada à mão contam.
+  async function alunoComJoia(opts: { pago?: boolean; origem?: 'matricula' | 'manual'; valor?: number; avatar?: boolean } = {}) {
+    const a = await criarAluno({ avatar: opts.avatar });
+    const { data, error } = await supabaseAdmin.from('joias').insert({
+      centro_id: centroId, aluno_id: a.id, ano: Number(HOJE_ISO.slice(0, 4)), mes: Number(HOJE_ISO.slice(5, 7)),
+      valor: opts.valor ?? 100, origem: opts.origem ?? 'matricula', criado_por: admin.id,
+      pago: !!opts.pago, valor_pago: opts.pago ? (opts.valor ?? 100) : null, data_pagamento: opts.pago ? HOJE_ISO : null,
+    }).select('id').single();
+    if (error) throw new Error(`jóia: ${error.message}`);
+    limpezaJoias.push(data.id);
+    return { ...a, joiaId: data.id as string };
+  }
+
+  test('limpar dados: a jóia da matrícula por pagar não impede apagar por completo (jóia, ficha, login e foto)', async ({ browser }) => {
+    const a = await alunoComJoia({ avatar: true });
+    await comSessao(browser, admin, async (p) => {
+      expect((await estado(p, 'apagar', a.id)).res.status()).toBe(200);
+      const { res, json } = await estado(p, 'limpar', a.id, { confirmarNome: a.nome });
+      expect(res.status(), JSON.stringify(json)).toBe(200);
+      expect(json.limpeza).toBe('completa');
+    });
+    expect(await linha(a.id)).toBeNull();
+    const { data: joias } = await supabaseAdmin.from('joias').select('id').eq('aluno_id', a.id);
+    expect(joias).toEqual([]);
+    const { data: au } = await supabaseAdmin.auth.admin.getUserById(a.id);
+    expect(au?.user ?? null).toBeNull();
+  });
+
+  test('limpar dados: jóia paga, isenta (ajustada para 0) ou cobrada à mão conta como histórico (limpeza parcial)', async ({ browser }) => {
+    const paga = await alunoComJoia({ pago: true, avatar: true });
+    const isenta = await alunoComJoia({ valor: 0 });
+    await supabaseAdmin.from('joias_ajustes').insert({ centro_id: centroId, joia_id: isenta.joiaId, valor_antes: 100, valor_depois: 0, motivo: 'Isenção', ajustado_por: admin.id });
+    const aMao = await alunoComJoia({ origem: 'manual' });
+    await comSessao(browser, admin, async (p) => {
+      for (const a of [paga, isenta, aMao]) {
+        expect((await estado(p, 'apagar', a.id)).res.status()).toBe(200);
+        const { res, json } = await estado(p, 'limpar', a.id, { confirmarNome: a.nome });
+        expect(res.status(), JSON.stringify(json)).toBe(200);
+        expect(json.limpeza, a.nome).toBe('parcial');
+      }
+    });
+    for (const a of [paga, isenta, aMao]) {
+      expect(await linha(a.id)).not.toBeNull(); // o nome fica
+      const { data: j } = await supabaseAdmin.from('joias').select('id').eq('aluno_id', a.id);
+      expect(j).toHaveLength(1); // a jóia fica
+      const { data: au } = await supabaseAdmin.auth.admin.getUserById(a.id);
+      expect(au?.user ?? null).toBeNull(); // a conta de login vai-se
+    }
+    const { data: fotos } = await supabaseAdmin.storage.from('avatares').list(centroId, { search: paga.caminho.split('/')[1] });
+    expect((fotos || []).length).toBe(0);
   });
 
   test('professor de outro centro é recusado (404) e o aluno não muda; sem sessão é 401', async ({ browser, request }) => {
