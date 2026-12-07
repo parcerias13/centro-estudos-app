@@ -193,7 +193,7 @@ function ExtratoDetalhadoContent() {
             )}
             {resumo.diasFerias > 0 && (
               <div>
-                <p className="text-[9px] text-muted font-black uppercase mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia' : 'dias'}</p>
+                <p className="text-[9px] text-muted font-black uppercase mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
                 <p data-testid="extrato-ferias" className="font-mono font-bold text-lg text-primary">+{resumo.totalFerias.toFixed(2)}€</p>
               </div>
             )}

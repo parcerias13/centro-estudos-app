@@ -127,7 +127,7 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
               placeholder="Sem máximo" className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all" />
           </div>
         </div>
-        <p className="text-[10px] text-muted">Nas férias, cada dia em que o aluno vem conta o preço por dia, até ao máximo por semana.</p>
+        <p className="text-[10px] text-muted">Nas férias, a mensalidade mantém-se e os dias do horário do aluno não custam mais. Cada dia extra, fora do horário, conta o preço por dia, até ao máximo por semana.</p>
         <div className="flex items-center gap-3">
           <button type="submit" disabled={salvando} data-testid="ferias-guardar-precos"
             className="shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 bg-accent text-on-accent">

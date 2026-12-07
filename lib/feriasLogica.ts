@@ -71,6 +71,11 @@ export function avisoValorMudou(pago: boolean, valorPago: number | null, valorAt
   return `Pago ${f(valorPago)} €, valor atual ${f(valorAtual)} €`;
 }
 
+/** "N dias extra": só contam os dias fora do horário do aluno. */
+export function textoDiasExtra(dias: number): string {
+  return `${dias} ${dias === 1 ? 'dia extra' : 'dias extra'}`;
+}
+
 export function textoDias(dias: number): string {
   return `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
 }

@@ -647,7 +647,7 @@ export default function EncarregadosPage() {
                 <div>
                   <p className="text-[9px] text-muted font-black uppercase mb-1">Férias</p>
                   <p data-testid="ferias-dias" className="text-xs text-secondary font-bold">
-                    {resumoMes.ferias.dias} {resumoMes.ferias.dias === 1 ? 'dia' : 'dias'}
+                    {resumoMes.ferias.dias} {resumoMes.ferias.dias === 1 ? 'dia extra' : 'dias extra'}
                   </p>
                   <p data-testid="ferias-valor" className="font-mono font-bold text-lg text-primary">{euro(resumoMes.ferias.valor)}</p>
                 </div>

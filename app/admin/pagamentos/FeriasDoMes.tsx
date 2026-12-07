@@ -7,7 +7,7 @@ import { getHojeLisboa } from '@/lib/dataLisboa';
 import { mensalidadeEmAtraso } from '@/lib/mensalidadeEmAtraso';
 import { formatarEuro } from '@/lib/ajusteMensalidade';
 import {
-  obterFeriasMes, obterPagamentosFerias, gravarPagamentoFerias, avisoValorMudou, textoDias,
+  obterFeriasMes, obterPagamentosFerias, gravarPagamentoFerias, avisoValorMudou, textoDiasExtra,
   type FeriasAluno, type PagamentoFerias,
 } from '@/lib/ferias';
 import EtiquetaEstado from '../alunos/EtiquetaEstado';
@@ -105,7 +105,7 @@ export default function FeriasDoMes({ ano, mes, diaLimite, showError, showSucces
           <thead>
             <tr className="bg-page/50 border-b border-border text-[10px] uppercase tracking-widest text-muted">
               <th className="p-4 font-black">Aluno</th>
-              <th className="p-4 font-black text-center">Dias</th>
+              <th className="p-4 font-black text-center">Dias extra</th>
               <th className="p-4 font-black text-right">Valor</th>
               <th className="p-4 font-black text-center">Estado</th>
               <th className="p-4 font-black text-right">Valor pago</th>
@@ -123,7 +123,7 @@ export default function FeriasDoMes({ ano, mes, diaLimite, showError, showSucces
                   <td className="p-4 font-black text-primary whitespace-nowrap">
                     <span className="flex items-center gap-2">{l.nome} <EtiquetaEstado aluno={{ ativo: l.ativo, apagado_em: l.apagado_em }} /></span>
                   </td>
-                  <td data-testid="ferias-dias" className="p-4 text-center font-mono text-secondary whitespace-nowrap">{textoDias(l.dias)}</td>
+                  <td data-testid="ferias-dias" className="p-4 text-center font-mono text-secondary whitespace-nowrap">{textoDiasExtra(l.dias)}</td>
                   <td className="p-4 text-right font-mono font-bold text-secondary whitespace-nowrap">
                     <span data-testid="ferias-valor">{formatarEuro(l.valor)}</span>
                     {atraso && (

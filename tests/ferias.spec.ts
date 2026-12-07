@@ -80,7 +80,7 @@ async function criarStaff(papel: string, centro: string, tag: string): Promise<C
   return { email, password, id };
 }
 
-async function criarAluno(centro = centroA, horarioDia?: number): Promise<Aluno> {
+async function criarAluno(centro = centroA, horarioDias?: number | number[]): Promise<Aluno> {
   n += 1;
   const email = `aluno-ferias-${n}-${SUFIXO}@zzteste.invalid`;
   const password = pw();
@@ -92,8 +92,9 @@ async function criarAluno(centro = centroA, horarioDia?: number): Promise<Aluno>
   });
   if (error) throw new Error(`aluno: ${error.message}`);
   limpeza.push(() => supabaseAdmin.from('alunos').delete().eq('id', id));
-  if (horarioDia !== undefined) {
-    const { error: eh } = await supabaseAdmin.from('aluno_horarios').insert({ aluno_id: id, dia_semana: horarioDia, centro_id: centro });
+  if (horarioDias !== undefined) {
+    const dias = Array.isArray(horarioDias) ? horarioDias : [horarioDias];
+    const { error: eh } = await supabaseAdmin.from('aluno_horarios').insert(dias.map((d) => ({ aluno_id: id, dia_semana: d, centro_id: centro })));
     if (eh) throw new Error(`horário: ${eh.message}`);
   }
   return { id, email, password, nome };
@@ -207,6 +208,30 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
     // Novembro: a presença de 28/11 está fora de qualquer período.
     const nov = (await feriasRpc(adminA, 2025, 11)).data;
     expect(nov.find((r) => r.aluno_id === a.id && Number(r.dias) > 0)).toBeUndefined();
+  });
+
+  test('regra dos dias extra: só contam os dias fora do horário do aluno (sem horário conta todos), até ao máximo por semana', async () => {
+    // Segunda 15/12/2025 … sexta 19/12/2025 (período próprio, sem tocar no Natal).
+    await periodo(centroA, `Extra ${SUFIXO}`, '2025-12-15', '2025-12-21');
+    const semana = ['2025-12-15', '2025-12-16', '2025-12-17', '2025-12-18', '2025-12-19'];
+    // Horário segunda a quarta (1,2,3), vem segunda a sexta: 2 dias extra (quinta e sexta).
+    const h = await criarAluno(centroA, [1, 2, 3]);
+    for (const d of semana) await presenca(h.id, centroA, d);
+    // Sem horário (só explicações), vem 5 dias: máximo por semana.
+    const s = await criarAluno();
+    for (const d of semana) await presenca(s.id, centroA, d);
+    // Só vem nos dias do horário: nada a pagar.
+    const k = await criarAluno(centroA, [1, 2, 3]);
+    for (const d of semana.slice(0, 3)) await presenca(k.id, centroA, d);
+
+    const dez = (await feriasRpc(adminA, 2025, 12)).data;
+    const rh = dez.find((r) => r.aluno_id === h.id);
+    expect(Number(rh?.dias)).toBe(2);
+    expect(Number(rh?.valor)).toBe(40);
+    const rs = dez.find((r) => r.aluno_id === s.id);
+    expect(Number(rs?.dias)).toBe(5);
+    expect(Number(rs?.valor)).toBe(70);
+    expect(dez.find((r) => r.aluno_id === k.id && (Number(r.dias) > 0 || Number(r.valor) > 0))).toBeUndefined();
   });
 
   test('uma semana que passa de um mês para o outro conta no mês do primeiro dia de férias em que o aluno veio', async () => {
@@ -325,7 +350,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       await ir(p, `${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'networkidle' });
       await expect(p.locator('#ferias-preco-dia')).toHaveValue('20', { timeout: 15_000 });
       await expect(p.locator('#ferias-preco-semana')).toHaveValue('70');
-      await expect(p.getByText('Nas férias, cada dia em que o aluno vem conta o preço por dia, até ao máximo por semana.')).toBeVisible();
+      await expect(p.getByText('Nas férias, a mensalidade mantém-se e os dias do horário do aluno não custam mais. Cada dia extra, fora do horário, conta o preço por dia, até ao máximo por semana.')).toBeVisible();
       await p.locator('#ferias-preco-dia').fill('25');
       await p.getByTestId('ferias-guardar-precos').click();
       await expect.poll(async () => Number((await supabaseAdmin.from('config_centro').select('ferias_preco_dia').eq('id', centroA).single()).data?.ferias_preco_dia)).toBe(25);
@@ -391,6 +416,9 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
     test.skip(primeiraSegunda + 6 > ultimoDia, 'Mês anterior demasiado curto para a semana de teste.');
 
     await periodo(centroA, `Mês anterior ${SUFIXO}`, dia(1), dia(ultimoDia));
+    // Aluno que só vem nos dias do horário (seg–qua): nunca aparece linha de férias.
+    const w = await criarAluno(centroA, [1, 2, 3]);
+    for (const d of [0, 1, 2]) await presenca(w.id, centroA, dia(primeiraSegunda + d));
     const u = await criarAluno();
     for (const d of [0, 1, 2]) await presenca(u.id, centroA, dia(primeiraSegunda + d));
     await supabaseAdmin.rpc('definir_codigo_encarregado', { p_aluno_id: u.id, p_codigo: CODIGO });
@@ -405,8 +433,9 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       await p.locator('main').last().getByRole('button').filter({ has: p.locator('svg') }).nth(0).click();
       await p.waitForLoadState('networkidle');
       const linha = p.getByTestId('ferias-linha').filter({ hasText: u.nome });
-      await expect(linha.getByTestId('ferias-dias')).toHaveText('3 dias', { timeout: 20_000 });
+      await expect(linha.getByTestId('ferias-dias')).toHaveText('3 dias extra', { timeout: 20_000 });
       await expect(linha.getByTestId('ferias-valor')).toHaveText('60 €');
+      await expect(p.getByTestId('ferias-linha').filter({ hasText: w.nome })).toHaveCount(0);
 
       // Marcar pago: valor calculado e data de hoje (Lisboa).
       await linha.getByTestId('ferias-estado').click();
@@ -500,7 +529,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
         await p.waitForTimeout(400);
       }
       await expect(p.getByTestId('resumo-mes-titulo')).toHaveText(esperado, { timeout: 10_000 });
-      await expect(p.getByTestId('ferias-dias')).toHaveText('4 dias', { timeout: 15_000 });
+      await expect(p.getByTestId('ferias-dias')).toHaveText('4 dias extra', { timeout: 15_000 });
       await expect(p.getByTestId('ferias-valor')).toHaveText('70.00€');
       await expect(p.getByTestId('ferias-selo')).toContainText('Pago');
       await expect(p.getByTestId('total-mes')).toHaveText('100.00€'); // férias 70 + jóia 30

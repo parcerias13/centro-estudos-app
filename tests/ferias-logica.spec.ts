@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
   validarPrecoFerias, validarPeriodo, periodosSobrepostos, diaEmFerias, diasDoPeriodo,
-  avisoValorMudou, textoDias, totaisFerias,
+  avisoValorMudou, textoDias, textoDiasExtra, totaisFerias,
 } from '../lib/feriasLogica';
 import { calcularResumoExtrato } from '../lib/extrato';
 
@@ -46,6 +46,8 @@ test.describe('férias — lógica pura', () => {
     expect(avisoValorMudou(true, null, 80)).toBeNull();
     expect(textoDias(1)).toBe('1 dia');
     expect(textoDias(3)).toBe('3 dias');
+    expect(textoDiasExtra(1)).toBe('1 dia extra');
+    expect(textoDiasExtra(2)).toBe('2 dias extra');
     expect(totaisFerias(
       { a: { valor: 60 }, b: { valor: 70 }, c: { valor: 20 } },
       { a: { pago: true, valorPago: 50 }, b: { pago: true, valorPago: null }, c: { pago: false, valorPago: null } },
