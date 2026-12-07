@@ -53,6 +53,19 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
   const [acessosGerados, setAcessosGerados] = useState<AcessoGerado[]>([]);
   const [copiadoTudo, setCopiadoTudo] = useState(false);
   const [jaCopiou, setJaCopiou] = useState(false);
+  // Valor da jóia do centro (null = sem jóia). Os importados já frequentavam o
+  // centro: ficam isentos, salvo se a direção pedir para cobrar a todos.
+  const [valorJoia, setValorJoia] = useState<number | null>(null);
+  const [cobrarJoiaImportados, setCobrarJoiaImportados] = useState(false);
+
+  useEffect(() => {
+    let ativo = true;
+    fetch('/api/admin/criar-aluno')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => { if (ativo && b && typeof b.valorJoia === 'number') setValorJoia(b.valorJoia); })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, []);
 
   useEffect(() => {
     const ler = async () => {
@@ -165,6 +178,8 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
               dias_selecionados: linha.dados.dias_selecionados,
               sala_estudo: linha.dados.sala_estudo,
               faz_explicacoes: linha.dados.faz_explicacoes,
+              // Importados já frequentavam o centro: isentos de jóia, salvo opção contrária.
+              ...(valorJoia !== null && !cobrarJoiaImportados ? { semJoia: true, importado: true } : {}),
             }),
           });
 
@@ -268,6 +283,15 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                 <span className="text-success">{linhasValidas.length} válidas</span>
                 <span className="text-danger">{linhasComErro.length} com erro</span>
               </div>
+              {valorJoia !== null && (
+                <label className="flex items-center gap-3 mb-4 min-h-11 text-sm text-secondary cursor-pointer">
+                  <input type="checkbox" data-testid="importar-cobrar-joia" checked={cobrarJoiaImportados} onChange={(e) => setCobrarJoiaImportados(e.target.checked)} className="w-5 h-5 accent-[var(--color-accent)]" />
+                  <span>
+                    <span className="font-bold text-primary">Cobrar jóia a todos os importados</span>
+                    <span className="block text-[11px] text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${valorJoia.toFixed(2).replace(/\.00$/, '')} €.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
+                  </span>
+                </label>
+              )}
               {(() => {
                 // Nomes de utilizador previstos repetidos dentro do próprio
                 // ficheiro — não bloqueia (resolve-se com sufixo automático

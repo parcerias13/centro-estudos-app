@@ -18,7 +18,7 @@ export default function NovoAluno() {
   const [erro, setErro] = useState('');
 
   // Acessos gerados pelo servidor, mostrados uma vez só depois de criar o aluno.
-  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null; mensalidadeBase: number; avisoSemTabela: boolean; eProfessor: boolean; joia: number | null } | null>(null);
+  const [resultado, setResultado] = useState<{ nomeUtilizador: string; password: string; codigo: string | null; avisoCodigo: string | null; avisoHorarios: string | null; mensalidadeBase: number; avisoSemTabela: boolean; eProfessor: boolean; joia: number | null; joiaIsenta: boolean } | null>(null);
 
   // 1. DADOS PESSOAIS
   const [nome, setNome] = useState('');
@@ -48,6 +48,8 @@ export default function NovoAluno() {
   // calculado (só leitura) e o servidor recalcula-o sempre; a direção pode
   // escrever qualquer valor (o campo vem pré-preenchido com o da tabela).
   const [papel, setPapel] = useState<string | null>(null);
+  const [valorJoia, setValorJoia] = useState<number | null>(null);
+  const [cobrarJoia, setCobrarJoia] = useState(true);
   const [tabelaDias, setTabelaDias] = useState<TabelaMensalidadeDias | null>(null);
   const [mensalidadeTocada, setMensalidadeTocada] = useState(false);
   const eProfessor = papel === 'professor';
@@ -59,7 +61,7 @@ export default function NovoAluno() {
     });
     fetch('/api/admin/criar-aluno')
       .then((r) => (r.ok ? r.json() : null))
-      .then((b) => { if (ativo && b) setTabelaDias(b.tabela ?? null); })
+      .then((b) => { if (ativo && b) setTabelaDias(b.tabela ?? null); setValorJoia(typeof b.valorJoia === 'number' ? b.valorJoia : null); })
       .catch(() => {});
     return () => { ativo = false; };
   }, []);
@@ -184,13 +186,15 @@ export default function NovoAluno() {
           dias_selecionados: diasSelecionados,
           sala_estudo: modalidade !== 'so_explicacoes',
           faz_explicacoes: modalidade !== 'sala_estudo',
+          // Só enviado quando o centro tem jóia e o interruptor está desligado.
+          ...(valorJoia !== null && !cobrarJoia ? { semJoia: true } : {}),
         }),
       });
 
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error || `Erro (${res.status})`);
 
-      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null, mensalidadeBase: Number(body.mensalidadeBase) || 0, avisoSemTabela: !!body.avisoSemTabela, eProfessor, joia: body.joia ?? null });
+      setResultado({ nomeUtilizador: body.nomeUtilizador, password: body.password, codigo: body.codigo ?? null, avisoCodigo: body.avisoCodigo ?? null, avisoHorarios: body.avisoHorarios ?? null, mensalidadeBase: Number(body.mensalidadeBase) || 0, avisoSemTabela: !!body.avisoSemTabela, eProfessor, joia: body.joia ?? null, joiaIsenta: !!body.joiaIsenta });
     } catch (err: any) {
       setErro(err.message);
       throw err;
@@ -253,7 +257,7 @@ export default function NovoAluno() {
           {resultado.joia !== null && (
             <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
               <p className="text-[10px] font-black uppercase text-muted tracking-widest">Jóia de inscrição</p>
-              <p data-testid="joia-criada" className="text-lg font-bold text-primary">Jóia de inscrição: {resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
+              <p data-testid="joia-criada" className="text-lg font-bold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
             </div>
           )}
 
@@ -483,6 +487,20 @@ export default function NovoAluno() {
           <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">3. Permissões e Compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {valorJoia !== null && (
+              <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between md:col-span-2">
+                <div>
+                  <p className="font-bold text-sm">Cobrar jóia de inscrição ({valorJoia.toFixed(2).replace(/\.00$/, '')} €)</p>
+                  {!cobrarJoia && (
+                    <p data-testid="joia-isento-texto" className="text-[11px] text-muted mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
+                  )}
+                </div>
+                <button type="button" data-testid="joia-interruptor" role="switch" aria-checked={cobrarJoia} aria-label="Cobrar jóia de inscrição" onClick={() => setCobrarJoia(!cobrarJoia)} className={`min-h-11 min-w-11 flex items-center justify-center transition-colors ${cobrarJoia ? 'text-accent' : 'text-muted'}`}>
+                  {cobrarJoia ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
+                </button>
+              </div>
+            )}
+
             <div className={`p-5 rounded-2xl border transition-all flex items-center justify-between ${usaApp ? 'bg-page border-accent/30' : 'bg-surface/50 border-border opacity-70'}`}>
               <div className="flex items-center gap-3">
                 <Smartphone size={20} className={usaApp ? 'text-accent' : 'text-muted'} />

@@ -56,3 +56,7 @@ export function validarValorJoia(bruto: unknown): { ok: true; valor: number | nu
   if (Math.abs(valor * 100 - Math.round(valor * 100)) > 1e-9) return { ok: false };
   return { ok: true, valor };
 }
+
+/** Motivos dos ajustes feitos pela própria matrícula (rota criar-aluno). */
+export const MOTIVO_JOIA_JA_FREQUENTAVA = 'Aluno que já frequentava o centro';
+export const MOTIVO_JOIA_IMPORTADO = 'Aluno importado — já frequentava o centro';

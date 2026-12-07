@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { getHojeLisboa } from '@/lib/dataLisboa'
 import { caminhoDoAvatar, BUCKET_AVATARES } from '@/lib/avataresAlunos'
 import { BUCKET_MATERIAL } from '@/lib/materialAluno'
+import { MOTIVO_JOIA_JA_FREQUENTAVA, MOTIVO_JOIA_IMPORTADO } from '@/lib/joias'
 import type { AcaoEstadoAluno, PrevisaoEstado } from '@/lib/estadoAluno'
 
 const supabaseAdmin = createClient(
@@ -165,28 +166,40 @@ async function anularMensalidadeSePedido(alunoId: string, papel: string, escolha
 }
 
 // Jóias que contam como histórico: qualquer uma que NÃO seja a da matrícula
-// ainda intocada (origem 'matricula', por pagar, sem valor pago e sem ajustes).
-// A intocada nasce com todas as matrículas e não impede apagar um engano; as
-// outras (paga, ajustada/isenta, cobrada à mão) impedem. Devolve também os ids
-// das intocadas, para se apagarem antes da linha de alunos (FK RESTRICT).
-async function analisarJoias(alunoId: string): Promise<{ historico: number; intocadas: string[] }> {
+// ainda intocada (origem 'matricula', por pagar, sem valor pago). A intocada
+// nasce com todas as matrículas e não impede apagar um engano; as outras
+// (paga, ajustada/isenta depois, cobrada à mão) impedem. Também é intocada a
+// jóia isenta NA MATRÍCULA (valor 0) cujos ajustes são só o da própria
+// matrícula: motivo exatamente igual ao da matrícula/importação, valor_depois 0
+// e ajustado_por igual ao criado_por do aluno. Qualquer outro ajuste conta como
+// histórico. Devolve os ids das intocadas e os dos seus ajustes, para se
+// apagarem antes da linha de alunos (FK RESTRICT).
+async function analisarJoias(alunoId: string, criadoPor: string | null): Promise<{ historico: number; intocadas: string[]; ajustes: string[] }> {
   const { data, error } = await supabaseAdmin
-    .from('joias').select('id, origem, pago, valor_pago').eq('aluno_id', alunoId)
+    .from('joias').select('id, origem, pago, valor, valor_pago').eq('aluno_id', alunoId)
   if (error) throw new Error(`ler joias: ${error.message}`)
   const intocadas: string[] = []
+  const ajustes: string[] = []
   let historico = 0
   for (const j of data || []) {
     let intocada = j.origem === 'matricula' && !j.pago && (j.valor_pago === null || j.valor_pago === undefined)
+    const idsAjustes: string[] = []
     if (intocada) {
-      const { count, error: errAj } = await supabaseAdmin
-        .from('joias_ajustes').select('*', { count: 'exact', head: true }).eq('joia_id', j.id)
+      const { data: aj, error: errAj } = await supabaseAdmin
+        .from('joias_ajustes').select('id, motivo, valor_depois, ajustado_por').eq('joia_id', j.id)
       if (errAj) throw new Error(`ler ajustes da jóia: ${errAj.message}`)
-      if ((count ?? 0) > 0) intocada = false
+      for (const a of aj || []) {
+        const daMatricula = !!criadoPor && Number(j.valor) === 0 && Number(a.valor_depois) === 0 && a.ajustado_por === criadoPor
+          && (a.motivo === MOTIVO_JOIA_JA_FREQUENTAVA || a.motivo === MOTIVO_JOIA_IMPORTADO)
+        if (!daMatricula) { intocada = false; break }
+        idsAjustes.push(a.id as string)
+      }
+      if (intocada && idsAjustes.length > 1) intocada = false
     }
-    if (intocada) intocadas.push(j.id as string)
+    if (intocada) { intocadas.push(j.id as string); ajustes.push(...idsAjustes) }
     else historico += 1
   }
-  return { historico, intocadas }
+  return { historico, intocadas, ajustes }
 }
 
 async function limparStorage(bucket: string, caminhos: string[]) {
@@ -208,7 +221,7 @@ export async function POST(req: Request) {
   // Primeiro: o aluno tem de ser deste centro (centro_id da sessão).
   const { data: aluno } = await supabaseAdmin
     .from('alunos')
-    .select('id, nome, centro_id, ativo, apagado_em, inativo_desde, avatar_url')
+    .select('id, nome, centro_id, ativo, apagado_em, inativo_desde, avatar_url, criado_por')
     .eq('id', alunoId).eq('centro_id', centro_id).maybeSingle()
   if (!aluno) return erro('Aluno não encontrado.', 404)
 
@@ -272,7 +285,7 @@ export async function POST(req: Request) {
     if ((corpo.confirmarNome ?? '').trim() !== (aluno.nome ?? '').trim()) return erro('O nome escrito não corresponde ao do aluno.', 400)
 
     const contagens = await Promise.all(TABELAS_HISTORICO.map((t) => contar(t, alunoId)))
-    const joias = await analisarJoias(alunoId)
+    const joias = await analisarJoias(alunoId, (aluno.criado_por as string | null) ?? null)
     const temHistorico = contagens.some((n) => n > 0) || joias.historico > 0
     const avatar = caminhoDoAvatar(aluno.avatar_url)
     const { data: material } = await supabaseAdmin.from('material_aluno').select('caminho').eq('aluno_id', alunoId)
@@ -280,6 +293,10 @@ export async function POST(req: Request) {
 
     if (!temHistorico) {
       // A jóia da matrícula, ainda intocada, apaga-se antes da linha de alunos.
+      if (joias.ajustes.length > 0) {
+        const { error } = await supabaseAdmin.from('joias_ajustes').delete().in('id', joias.ajustes)
+        if (error) return erro(`Erro ao apagar o ajuste da jóia: ${error.message}`, 500)
+      }
       if (joias.intocadas.length > 0) {
         const { error } = await supabaseAdmin.from('joias').delete().in('id', joias.intocadas)
         if (error) return erro(`Erro ao apagar a jóia: ${error.message}`, 500)

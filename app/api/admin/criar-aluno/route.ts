@@ -6,6 +6,7 @@ import { randomInt } from 'node:crypto'
 import { gerarUsernameBase, normalizarUsernameManual, candidatoUsername, emailFachada, MAX_TENTATIVAS_USERNAME } from '@/lib/username'
 import { caminhoDoAvatar } from '@/lib/avataresAlunos'
 import { getHojeLisboa } from '@/lib/dataLisboa'
+import { MOTIVO_JOIA_JA_FREQUENTAVA, MOTIVO_JOIA_IMPORTADO } from '@/lib/joias'
 import { diasDistintos, eSoExplicacoes, lerTabelaMensalidade, mensalidadePorDias } from '@/lib/mensalidadePorDias'
 
 const supabaseAdmin = createClient(
@@ -87,7 +88,10 @@ export async function GET() {
   const auth = await autenticar()
   if ('erro' in auth) return auth.erro
   const tabela = await tabelaDoCentro(auth.centro_id)
-  return NextResponse.json({ tabela }, { headers: { 'Cache-Control': 'no-store' } })
+  const { data: cfg } = await supabaseAdmin
+    .from('config_centro').select('valor_joia').eq('id', auth.centro_id).maybeSingle()
+  const valorJoia = cfg?.valor_joia === null || cfg?.valor_joia === undefined ? null : Number(cfg.valor_joia)
+  return NextResponse.json({ tabela, valorJoia }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 export async function POST(req: Request) {
@@ -99,13 +103,21 @@ export async function POST(req: Request) {
     nome, nome_utilizador_override, data_nascimento, telefone_encarregado,
     email_encarregado, nif_encarregado, morada_encarregado, telemovel_aluno, ano_escolar, mensalidade_base,
     saida_autorizada, consentimento_ia, usa_app, avatar_url,
-    dias_selecionados, sala_estudo, faz_explicacoes,
+    dias_selecionados, sala_estudo, faz_explicacoes, semJoia, importado,
   } = await req.json()
 
   // data_nascimento passou a opcional (muitos centros não a têm) — só o nome
   // continua obrigatório aqui. ano_escolar é validado em separado a seguir.
   if (!nome) {
     return NextResponse.json({ error: 'Campos obrigatórios em falta.' }, { status: 400 })
+  }
+
+  // semJoia / importado: só booleanos (ou ausentes). Valida-se antes de criar
+  // qualquer conta, para um pedido inválido nunca deixar nada para trás.
+  for (const campo of [semJoia, importado]) {
+    if (campo !== undefined && campo !== null && typeof campo !== 'boolean') {
+      return NextResponse.json({ error: 'Pedido inválido: semJoia e importado têm de ser verdadeiro ou falso.' }, { status: 400 })
+    }
   }
 
   // Modalidade: default sala_estudo=true/faz_explicacoes=false quando omitidos
@@ -265,6 +277,7 @@ export async function POST(req: Request) {
   // faturação cai em cascata) e a conta de login, para nunca ficar um aluno
   // sem jóia que devia ter.
   let joiaValor: number | null = null
+  let joiaIsenta = false
   const { data: configJoia, error: configJoiaError } = await supabaseAdmin
     .from('config_centro').select('valor_joia').eq('id', centro_id).maybeSingle()
   if (configJoiaError) {
@@ -274,14 +287,31 @@ export async function POST(req: Request) {
   }
   if (configJoia?.valor_joia !== null && configJoia?.valor_joia !== undefined) {
     const [anoHoje, mesHoje] = getHojeLisboa().split('-').map(Number)
-    const valor = Number(configJoia.valor_joia)
-    const { error: joiaError } = await supabaseAdmin.from('joias').insert({
+    const valorCentro = Number(configJoia.valor_joia)
+    // semJoia: aluno que já frequentava o centro — a jóia nasce a 0 € e fica
+    // registado o ajuste (valor do centro → 0, motivo, quem matriculou).
+    const isenta = semJoia === true
+    const valor = isenta ? 0 : valorCentro
+    const { data: joiaCriada, error: joiaError } = await supabaseAdmin.from('joias').insert({
       centro_id, aluno_id: novoId, ano: anoHoje, mes: mesHoje, valor, origem: 'matricula', criado_por: userId,
-    })
-    if (joiaError) {
+    }).select('id').single()
+    if (joiaError || !joiaCriada) {
       await supabaseAdmin.from('alunos').delete().eq('id', novoId)
       await supabaseAdmin.auth.admin.deleteUser(novoId)
-      return NextResponse.json({ error: `Erro ao criar a jóia de inscrição: ${joiaError.message}` }, { status: 500 })
+      return NextResponse.json({ error: `Erro ao criar a jóia de inscrição: ${joiaError?.message}` }, { status: 500 })
+    }
+    if (isenta) {
+      const { error: ajusteError } = await supabaseAdmin.from('joias_ajustes').insert({
+        centro_id, joia_id: joiaCriada.id, valor_antes: valorCentro, valor_depois: 0,
+        motivo: importado === true ? MOTIVO_JOIA_IMPORTADO : MOTIVO_JOIA_JA_FREQUENTAVA, ajustado_por: userId,
+      })
+      if (ajusteError) {
+        await supabaseAdmin.from('joias').delete().eq('id', joiaCriada.id)
+        await supabaseAdmin.from('alunos').delete().eq('id', novoId)
+        await supabaseAdmin.auth.admin.deleteUser(novoId)
+        return NextResponse.json({ error: `Erro ao registar a isenção da jóia: ${ajusteError.message}` }, { status: 500 })
+      }
+      joiaIsenta = true
     }
     joiaValor = valor
   }
@@ -318,6 +348,7 @@ export async function POST(req: Request) {
         : null,
       avisoHorarios,
       joia: joiaValor,
+      joiaIsenta,
       mensalidadeBase: Number.isFinite(mensalidadeBaseNum) ? mensalidadeBaseNum : 0,
       avisoSemTabela: papel === 'professor' && avisoSemTabela,
     },
