@@ -16,6 +16,8 @@ interface Props {
   diaLimite: number;
   showError: (m: string) => void;
   showSuccess: (m: string) => void;
+  /** Esperado/pago desta secção, para entrarem nas caixas gerais de Pagamentos. */
+  onTotais?: (t: { esperado: number; pago: number }) => void;
 }
 
 type LinhaJoia = Joia & { nome: string; ativo: boolean | null; apagado_em: string | null };
@@ -23,7 +25,7 @@ type LinhaJoia = Joia & { nome: string; ativo: boolean | null; apagado_em: strin
 // Jóias do mês (só direção): marcar/desmarcar pago, ajustar (ou isentar, 0 €) e
 // cobrar à mão. A secção só aparece se houver jóias neste mês ou se o centro
 // permitir cobrar uma (a direção pode sempre cobrar).
-export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess }: Props) {
+export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess, onTotais }: Props) {
   const [linhas, setLinhas] = useState<LinhaJoia[]>([]);
   const [ajustes, setAjustes] = useState<Record<string, AjusteJoia[]>>({});
   const [valorCentro, setValorCentro] = useState<number | null>(null);
@@ -90,6 +92,13 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
 
   const totalEsperado = linhas.reduce((acc, j) => acc + j.valor, 0);
   const totalPago = linhas.reduce((acc, j) => acc + (j.pago ? (j.valor_pago ?? j.valor) : 0), 0);
+
+  // Avisa a página dos totais (zeros enquanto carrega/sem jóias) — nunca deixa números de outro mês.
+  useEffect(() => {
+    onTotais?.(aCarregar ? { esperado: 0, pago: 0 } : { esperado: totalEsperado, pago: totalPago });
+    // onTotais é um setState estável do pai.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aCarregar, totalEsperado, totalPago]);
 
   if (aCarregar) return null;
 

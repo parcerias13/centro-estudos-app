@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { X, Receipt, Users, UserCheck, Loader2 } from 'lucide-react';
+import { obterFeriasMes } from '@/lib/ferias';
 import { calcularResumoExtrato } from '@/lib/extrato';
 import EtiquetaEstado from './EtiquetaEstado';
 import { valorMensalidadeDoMes } from '@/lib/ajusteMensalidade';
@@ -22,6 +23,7 @@ const CABECALHOS = [
   'Extras',
   'Explicações',
   'Jóia de inscrição',
+  'Férias',
   'Total',
   'Aviso',
   'Mês de Referência',
@@ -122,6 +124,8 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         supabase.from('joias').select('aluno_id, valor').in('aluno_id', idsAlvo).eq('ano', ano).eq('mes', mes),
       ]);
       if (joiasError) throw joiasError;
+      // Férias do mês por aluno (ferias_mes_centro); falhar é erro visível, nunca 0 € em silêncio.
+      const feriasPorAluno = await obterFeriasMes(ano, mes);
 
       if (consumosError) throw consumosError;
       if (explicacoesError) throw explicacoesError;
@@ -145,7 +149,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
 
       const linhas = alunosAlvo.map((a) => {
         const resumo = calcularResumoExtrato(
-          valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || [], joiaPorAluno[a.id] || 0);
+          valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || [], joiaPorAluno[a.id] || 0, feriasPorAluno[a.id]?.valor ?? 0);
         const avisoPreco = resumo.explicacoesSemPreco > 0
           ? `${resumo.explicacoesSemPreco} sessão(ões) sem preço`
           : '';
@@ -160,6 +164,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           resumo.totalExtras,
           resumo.totalExplicacoes,
           resumo.totalJoia,
+          resumo.totalFerias,
           resumo.totalGeral,
           aviso,
           mesReferencia,
@@ -188,8 +193,9 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         row.getCell(7).numFmt = '0.00'; // Extras
         row.getCell(8).numFmt = '0.00'; // Explicações
         row.getCell(9).numFmt = '0.00'; // Jóia de inscrição
-        row.getCell(10).numFmt = '0.00'; // Total
-        row.getCell(10).font = { bold: true };
+        row.getCell(10).numFmt = '0.00'; // Férias
+        row.getCell(11).numFmt = '0.00'; // Total
+        row.getCell(11).font = { bold: true };
       }
 
       sheet.columns.forEach((coluna, i) => {

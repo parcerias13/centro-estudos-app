@@ -34,6 +34,8 @@ type ResumoMes = {
   explicacoes: { linhas: LinhaExplicacaoResumo[]; total: number; sem_preco: number; pago: boolean };
   extras: { linhas: LinhaExtraResumo[]; total: number };
   joias?: { linhas: { valor: number; pago: boolean }[]; total: number };
+  /** Férias cobradas pelas presenças (null se não houve). Já incluídas em total_mes. */
+  ferias?: { dias: number; valor: number; pago: boolean } | null;
   total_mes: number;
 };
 
@@ -472,7 +474,7 @@ export default function EncarregadosPage() {
           <div className="flex justify-center py-6"><Loader2 className="animate-spin text-accent" size={24} /></div>
         ) : !resumoMes ? (
           <p className="text-muted text-sm italic">Não foi possível carregar o resumo deste mês.</p>
-        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) ? (
+        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) && !resumoMes.ferias ? (
           <p className="text-muted text-sm italic">Sem movimentos neste mês.</p>
         ) : (
           <div className="space-y-5">
@@ -631,6 +633,36 @@ export default function EncarregadosPage() {
                       hojeISO: getHojeLisboa(),
                     }) && (
                       <span data-testid="joia-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-danger-bg text-danger shrink-0">
+                        <AlertTriangle size={11} /> Em atraso
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Férias (cobradas pelas presenças; o valor e o estado vêm de resumo_mes_encarregado) */}
+            {resumoMes.ferias && (
+              <div data-testid="ferias-bloco" className="flex items-center justify-between border-t border-border pt-4">
+                <div>
+                  <p className="text-[9px] text-muted font-black uppercase mb-1">Férias</p>
+                  <p data-testid="ferias-dias" className="text-xs text-secondary font-bold">
+                    {resumoMes.ferias.dias} {resumoMes.ferias.dias === 1 ? 'dia' : 'dias'}
+                  </p>
+                  <p data-testid="ferias-valor" className="font-mono font-bold text-lg text-primary">{euro(resumoMes.ferias.valor)}</p>
+                </div>
+                {resumoMes.ferias.valor > 0 && (
+                  <div className="flex flex-col items-end gap-1.5">
+                    <span data-testid="ferias-selo"><SeloPago pago={resumoMes.ferias.pago} /></span>
+                    {extrasMes && mensalidadeEmAtraso({
+                      pago: resumoMes.ferias.pago,
+                      valorEsperado: resumoMes.ferias.valor,
+                      ano: resumoMes.ano,
+                      mes: resumoMes.mes,
+                      diaLimite: extrasMes.dia_limite,
+                      hojeISO: getHojeLisboa(),
+                    }) && (
+                      <span data-testid="ferias-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-danger-bg text-danger shrink-0">
                         <AlertTriangle size={11} /> Em atraso
                       </span>
                     )}

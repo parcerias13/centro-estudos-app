@@ -7,6 +7,7 @@ import { estadoDoAluno } from '@/lib/estadoAluno';
 import { formatarEuro, type AjusteMensalidade } from '@/lib/ajusteMensalidade';
 import AjustarMensalidadeModal from './AjustarMensalidadeModal';
 import JoiasDoMes from './JoiasDoMes';
+import FeriasDoMes from './FeriasDoMes';
 import EtiquetaEstado from '../alunos/EtiquetaEstado';
 import { garantirMesGeradoComContagem } from '@/lib/mensalidades';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
@@ -118,6 +119,9 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   const [searchQuery, setSearchQuery] = useState('');
   // Ajuste da mensalidade do mês: só a direção (as tabelas só a ela respondem).
   const [eAdmin, setEAdmin] = useState(false);
+  // Jóias e férias do mês (calculadas nas suas secções) — entram nas caixas gerais.
+  const [totaisJoias, setTotaisJoias] = useState({ esperado: 0, pago: 0 });
+  const [totaisFerias, setTotaisFerias] = useState({ esperado: 0, pago: 0 });
   const [fichas, setFichas] = useState<Record<string, number>>({});
   const [ajustes, setAjustes] = useState<Record<string, AjusteMensalidade[]>>({});
   const [ajusteAberto, setAjusteAberto] = useState<string | null>(null);
@@ -529,8 +533,11 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   const emFaltaExtras = totalEsperadoExtras - totalPagoExtras;
 
   // Total — soma das três partes.
-  const totalEsperadoGeral = totalEsperadoMensalidade + totalEsperadoExplicacoes + totalEsperadoExtras;
-  const totalPagoGeral = totalPagoMensalidade + totalPagoExplicacoes + totalPagoExtras;
+  // Só a direção vê (e soma) jóias e férias.
+  const extraJoias = eAdmin ? totaisJoias : { esperado: 0, pago: 0 };
+  const extraFerias = eAdmin ? totaisFerias : { esperado: 0, pago: 0 };
+  const totalEsperadoGeral = totalEsperadoMensalidade + totalEsperadoExplicacoes + totalEsperadoExtras + extraJoias.esperado + extraFerias.esperado;
+  const totalPagoGeral = totalPagoMensalidade + totalPagoExplicacoes + totalPagoExtras + extraJoias.pago + extraFerias.pago;
   const emFaltaGeral = totalEsperadoGeral - totalPagoGeral;
   const pctCobrancaGeral = totalEsperadoGeral > 0 ? (totalPagoGeral / totalEsperadoGeral) * 100 : 0;
 
@@ -1115,7 +1122,11 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
       </div>
 
       {eAdmin && !isFuturo && (
-        <JoiasDoMes ano={ano} mes={mes} diaLimite={diaLimiteMensalidade} showError={showError} showSuccess={showSuccess} />
+        <JoiasDoMes ano={ano} mes={mes} diaLimite={diaLimiteMensalidade} showError={showError} showSuccess={showSuccess} onTotais={setTotaisJoias} />
+      )}
+
+      {eAdmin && !isFuturo && (
+        <FeriasDoMes ano={ano} mes={mes} diaLimite={diaLimiteMensalidade} showError={showError} showSuccess={showSuccess} onTotais={setTotaisFerias} />
       )}
     </>
   );

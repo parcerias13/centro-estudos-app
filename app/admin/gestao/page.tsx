@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
+import FeriasConfig from './FeriasConfig';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
   obterCustosDoMes, obterMesesComDados, listaDeMeses, somarMeses, mesParaData, mensagemErroCusto,
@@ -2074,6 +2075,9 @@ function GestaoTotalPageContent() {
             </div>
           </form>
         </section>
+
+        {/* FÉRIAS */}
+        <FeriasConfig showError={showError} showSuccess={showSuccess} />
 
         {/* DADOS BANCÁRIOS */}
         <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">

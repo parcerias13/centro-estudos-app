@@ -8,6 +8,7 @@ import {
   ArrowLeft, Loader2, Calendar,
   Utensils, Printer, CheckCircle2, DollarSign, AlertTriangle
 } from 'lucide-react';
+import { obterFeriasMes } from '@/lib/ferias';
 import { calcularResumoExtrato, intervaloDoMesExtrato } from '@/lib/extrato';
 import { valorMensalidadeDoMes } from '@/lib/ajusteMensalidade';
 import { useBloqueioProfessor } from '@/lib/bloqueioProfessor';
@@ -84,9 +85,19 @@ function ExtratoDetalhadoContent() {
       .eq('mes', mes);
     const valorJoia = (joiasMes || []).reduce((acc, j) => acc + (Number(j.valor) || 0), 0);
 
+    // Férias do mês deste aluno (ferias_mes_centro — direção e secretaria).
+    let ferias = { dias: 0, valor: 0 };
+    let feriasErro = false;
+    try {
+      const f = (await obterFeriasMes(ano, mes))[studentId];
+      if (f) ferias = { dias: f.dias, valor: f.valor };
+    } catch {
+      feriasErro = true;
+    }
+
     // 3. MOTOR DE CÁLCULO (lib/extrato.ts — partilhado com a exportação de faturação)
-    const { mensalidadeFixa, totalExtras, totalExplicacoes, explicacoesSemPreco, totalGeral, totalJoia } =
-      calcularResumoExtrato(mensalidadeBase, extras || [], explicacoesData || [], valorJoia);
+    const { mensalidadeFixa, totalExtras, totalExplicacoes, explicacoesSemPreco, totalGeral, totalJoia, totalFerias } =
+      calcularResumoExtrato(mensalidadeBase, extras || [], explicacoesData || [], valorJoia, ferias.valor);
     const datasUnicas = new Set(presencas?.map(p => p.entrada.split('T')[0]));
     const totalSessoes = datasUnicas.size;
 
@@ -127,6 +138,9 @@ function ExtratoDetalhadoContent() {
       explicacoesSemPreco,
       totalGeral,
       totalJoia,
+      totalFerias,
+      diasFerias: ferias.dias,
+      feriasErro,
       temJoia: (joiasMes || []).length > 0,
     });
 
@@ -176,6 +190,17 @@ function ExtratoDetalhadoContent() {
                 <p className="text-[9px] text-muted font-black uppercase mb-1">Jóia de inscrição</p>
                 <p data-testid="extrato-joia" className="font-mono font-bold text-lg text-primary">+{resumo.totalJoia.toFixed(2)}€</p>
               </div>
+            )}
+            {resumo.diasFerias > 0 && (
+              <div>
+                <p className="text-[9px] text-muted font-black uppercase mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia' : 'dias'}</p>
+                <p data-testid="extrato-ferias" className="font-mono font-bold text-lg text-primary">+{resumo.totalFerias.toFixed(2)}€</p>
+              </div>
+            )}
+            {resumo.feriasErro && (
+              <p role="alert" className="col-span-full text-[10px] text-warning font-bold flex items-center gap-1">
+                <AlertTriangle size={11} /> Não foi possível carregar as férias deste mês; o total pode estar incompleto.
+              </p>
             )}
             <div>
               <p className="text-[9px] text-warning font-black uppercase mb-1">Total Extras</p>

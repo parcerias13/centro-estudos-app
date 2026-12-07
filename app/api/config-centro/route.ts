@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { validarValorJoia } from '@/lib/joias'
+import { validarPrecoFerias } from '@/lib/feriasLogica'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -47,7 +48,7 @@ export async function GET() {
   // por centro, para não a pôr nas mãos de cada admin.
   const { data: config, error } = await supabaseAdmin
     .from('config_centro')
-    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia')
+    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia, ferias_preco_dia, ferias_preco_semana')
     .eq('id', centroId)
     .maybeSingle()
 
@@ -63,6 +64,7 @@ export async function PATCH(req: Request) {
     nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas,
     aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno,
     valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia,
+    ferias_preco_dia, ferias_preco_semana,
   } = await req.json()
 
   // email_remetente e resend_api_key deixaram de ser aceites aqui — a
@@ -116,6 +118,18 @@ export async function PATCH(req: Request) {
       fieldErrors.valor_joia = 'Indica um valor entre 0 e 10000 €, com no máximo 2 casas decimais, ou deixa vazio.'
     } else {
       payload.valor_joia = v.valor
+    }
+  }
+
+  // Férias: preço por dia e máximo por semana — vazio/null = sem preço (sem
+  // preço por dia o centro não cobra férias); senão 0 a 10000 € com 2 casas.
+  for (const [campo, bruto] of [['ferias_preco_dia', ferias_preco_dia], ['ferias_preco_semana', ferias_preco_semana]] as const) {
+    if (bruto === undefined) continue
+    const v = validarPrecoFerias(bruto)
+    if (!v.ok) {
+      fieldErrors[campo] = 'Indica um valor entre 0 e 10000 €, com no máximo 2 casas decimais, ou deixa vazio.'
+    } else {
+      payload[campo] = v.valor
     }
   }
 

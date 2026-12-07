@@ -10,6 +10,8 @@ export type ResumoExtratoMes = {
   totalExplicacoes: number;
   /** Jóia de inscrição desse mês (0 se não há). */
   totalJoia: number;
+  /** Férias do mês (ferias_mes_centro), cobradas pelas presenças. */
+  totalFerias: number;
   /** Sessões de explicação dadas neste mês cujo valor_cobrado_familia ainda é null — nunca contadas como 0€. */
   explicacoesSemPreco: number;
   totalGeral: number;
@@ -22,9 +24,11 @@ export function calcularResumoExtrato(
   mensalidadeBase: number | string | null | undefined,
   extras: LinhaExtra[],
   explicacoes: LinhaExplicacao[],
-  joia: number | string | null | undefined = 0
+  joia: number | string | null | undefined = 0,
+  ferias: number | string | null | undefined = 0
 ): ResumoExtratoMes {
   const totalJoia = Number(joia) || 0;
+  const totalFerias = Number(ferias) || 0;
   const mensalidadeFixa = Number(mensalidadeBase) || 0;
   const totalExtras = extras.reduce((acc, e) => acc + (Number(e.preco_aplicado) || 0), 0);
 
@@ -41,7 +45,8 @@ export function calcularResumoExtrato(
     totalExplicacoes,
     explicacoesSemPreco,
     totalJoia,
-    totalGeral: mensalidadeFixa + totalExtras + totalExplicacoes + totalJoia,
+    totalFerias,
+    totalGeral: mensalidadeFixa + totalExtras + totalExplicacoes + totalJoia + totalFerias,
   };
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { obterFeriasMes, obterPagamentosFerias, totaisFerias } from '@/lib/ferias';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -32,6 +33,7 @@ export default function AdminStats() {
     totalExtrasMes: 0,
     receitaExplicacoesPago: 0,
     totalPagoJoias: 0,
+    totalPagoFerias: 0,
   });
 
   const ano = currentMonth.getFullYear();
@@ -77,6 +79,8 @@ export default function AdminStats() {
         custosDoMes,
         receitaExplicacoes,
         { data: joiasMes },
+        feriasMes,
+        pagamentosFerias,
       ] = await Promise.all([
         supabase.from('consumos_diarios').select('preco_aplicado').gte('data_consumo', inicioMesStr).lte('data_consumo', fimMesStr),
         // Só gera linhas em falta para o mês corrente real (mesma função partilhada
@@ -100,6 +104,9 @@ export default function AdminStats() {
         obterReceitaExplicacoesDoMes(centro_id, ano, mes),
         // Jóias de inscrição do mês (entram na receita; só a direção as lê).
         supabase.from('joias').select('valor, pago, valor_pago').eq('centro_id', centro_id).eq('ano', ano).eq('mes', mes),
+        // Férias do mês (ferias_mes_centro) e o que está pago — mesma fonte que Pagamentos.
+        obterFeriasMes(ano, mes),
+        obterPagamentosFerias(ano, mes),
       ]);
 
       // --- RECEITA ---
@@ -114,12 +121,13 @@ export default function AdminStats() {
       const receitaExplicacoesPago = receitaExplicacoes.totalPago;
       const totalEsperadoJoias = joiasMes?.reduce((acc, j) => acc + (Number(j.valor) || 0), 0) || 0;
       const totalPagoJoias = joiasMes?.reduce((acc, j) => acc + (j.pago ? (Number(j.valor_pago ?? j.valor) || 0) : 0), 0) || 0;
-      const accumulatedRevenue = totalPagoMensalidades + totalExtrasMes + receitaExplicacoesPago + totalPagoJoias;
+      const { esperado: totalEsperadoFerias, pago: totalPagoFerias } = totaisFerias(feriasMes, pagamentosFerias);
+      const accumulatedRevenue = totalPagoMensalidades + totalExtrasMes + receitaExplicacoesPago + totalPagoJoias + totalPagoFerias;
       // Mês já terminado: nada a extrapolar, a Projeção iguala a Receita Real.
       // Só o mês corrente continua a projetar a partir da média diária de extras.
       const mediaExtrasDiaria = totalExtrasMes / diaAtual;
       const projectedRevenue = isMesAtual
-        ? totalEsperadoMensalidades + (mediaExtrasDiaria * totalDiasMes) + receitaExplicacoes.totalEsperado + totalEsperadoJoias
+        ? totalEsperadoMensalidades + (mediaExtrasDiaria * totalDiasMes) + receitaExplicacoes.totalEsperado + totalEsperadoJoias + totalEsperadoFerias
         : accumulatedRevenue;
 
       // --- DESPESAS DO MÊS ---
@@ -151,6 +159,7 @@ export default function AdminStats() {
         totalExtrasMes,
         receitaExplicacoesPago,
         totalPagoJoias,
+        totalPagoFerias,
       });
     } catch (err) {
       console.error("Erro BI:", err);
@@ -259,7 +268,7 @@ export default function AdminStats() {
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Receita Real</p>
             <p className="text-2xl font-black text-primary tracking-tighter">{stats.accumulatedRevenue.toFixed(2)}€</p>
-            <p className="text-sm font-bold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€</p>
+            <p className="text-sm font-bold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€ · Férias: {stats.totalPagoFerias.toFixed(2)}€</p>
             {semDadosMensalidades && (
               <p className="text-xs text-warning font-bold uppercase mt-1">Sem mensalidades registadas para este mês</p>
             )}
