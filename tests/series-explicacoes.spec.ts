@@ -425,7 +425,7 @@ test.describe('Séries de explicações e ações sobre sessões — centro desc
 
     // Item H: a lista de Alterações mostra "Avisadas em resumo (pausa)" em
     // vez de "Sem aviso à família" nestas linhas de cancelamento.
-    await page.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^todas$/i }).click();
     const linhaPausa = page.locator('tr', { hasText: DISCIPLINA_NOME }).filter({ hasText: 'Pausa de' }).first();
     await expect(linhaPausa).toBeVisible({ timeout: 15_000 });

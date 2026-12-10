@@ -10,7 +10,7 @@ dotenv.config({ path: '.env.local' });
 
 // Avisos e alterações: cancelar/reativar/mudar/trocar de professor via
 // RPC real alterar_sessao (sessão real de professor, JWT, nunca a chave de
-// serviço) aparecem em /admin/alteracoes (admin e secretaria), o selo da
+// serviço) aparecem em /admin/pedidos, separador Explicações (admin e secretaria), o selo da
 // sidebar conta e desce ao marcar como vista, "Reverter" é só do admin e
 // repõe a sessão, o professor é bloqueado na página, e o cartão fixo de
 // cada tipo aparece certo nas Mensagens (admin e família). Centro
@@ -219,7 +219,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     const context = await browser.newContext();
     const page = await context.newPage();
     await loginUI(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
 
     await page.getByRole('button', { name: /^todas$/i }).click();
 
@@ -246,18 +246,20 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await context.close();
   });
 
-  test('selo "Alterações" na sidebar conta e desce ao marcar uma como vista; secretaria também vê o selo', async ({ browser }: { browser: Browser }) => {
+  test('selo "Pedidos" na sidebar (separador Explicações) conta e desce ao marcar uma como vista; secretaria também vê o selo', async ({ browser }: { browser: Browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await loginUI(page, admin.email, admin.password);
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
-    const linkAlteracoes = page.getByRole('link', { name: /alterações/i });
+    const linkAlteracoes = page.getByRole('link', { name: /^pedidos/i });
     await expect(linkAlteracoes).toBeVisible({ timeout: 15_000 });
     const badgeAntes = await linkAlteracoes.locator('span').last().textContent();
     expect(Number(badgeAntes)).toBeGreaterThanOrEqual(4);
 
     await linkAlteracoes.click();
+    await expect(page.getByRole('tab', { name: /Explicações/ })).toHaveAttribute('aria-selected', 'true', { timeout: 15_000 });
+    await expect(page.getByTestId('contador-explicacoes')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: /^por ver/i })).toBeVisible({ timeout: 15_000 });
 
     const primeiraLinha = page.locator('tr', { hasText: `Disciplina Alt ${SUFIXO}` }).first();
@@ -278,7 +280,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     const page2 = await context2.newPage();
     await loginUI(page2, secretaria.email, secretaria.password);
     await page2.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
-    const linkAlteracoesSecretaria = page2.getByRole('link', { name: /alterações/i });
+    const linkAlteracoesSecretaria = page2.getByRole('link', { name: /^pedidos/i });
     await expect(linkAlteracoesSecretaria).toBeVisible({ timeout: 15_000 });
     await linkAlteracoesSecretaria.click();
     await page2.getByRole('button', { name: /^todas$/i }).click();
@@ -291,7 +293,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     const context = await browser.newContext();
     const page = await context.newPage();
     await loginUI(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^todas$/i }).click();
 
     const linhaProfessor = page.locator('tr', { hasText: 'Trocou de professor' });
@@ -307,13 +309,15 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await context.close();
   });
 
-  test('professor é bloqueado em /admin/alteracoes', async ({ browser }: { browser: Browser }) => {
+  test('professor é bloqueado em /admin/pedidos (e nos endereços antigos, que redirecionam para lá)', async ({ browser }: { browser: Browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await loginUI(page, prof1.email, prof1.password);
-    await page.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
-    await expect(page).not.toHaveURL(/\/admin\/alteracoes/);
-    await expect(page.getByRole('link', { name: /alterações/i })).toHaveCount(0);
+    for (const caminho of ['/admin/pedidos?separador=explicacoes', '/admin/pedidos?separador=fichas', '/admin/alteracoes', '/admin/fichas']) {
+      await page.goto(`${BASE_URL}${caminho}`, { waitUntil: 'networkidle' });
+      await expect(page).not.toHaveURL(/\/admin\/(pedidos|alteracoes|fichas)/);
+    }
+    await expect(page.getByRole('link', { name: /pedidos/i })).toHaveCount(0);
     await context.close();
   });
 

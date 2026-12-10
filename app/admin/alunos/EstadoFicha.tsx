@@ -87,7 +87,7 @@ export default function EstadoFicha({ aluno, onErro, onSucesso }: {
               </button>
             )}
             {pedido?.estado === 'pendente' && (
-              <Link href="/admin/fichas" className="min-h-11 px-4 rounded-xl border border-border bg-raised text-primary font-black text-xs flex items-center">Rever agora</Link>
+              <Link href="/admin/pedidos?separador=fichas" className="min-h-11 px-4 rounded-xl border border-border bg-raised text-primary font-black text-xs flex items-center">Rever agora</Link>
             )}
           </div>
         </>

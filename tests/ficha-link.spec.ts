@@ -465,7 +465,7 @@ test.describe('Completar ficha por link', () => {
     expect(await contar(adminB)).toBe(0);
   });
 
-  test('ecrãs: botão e modal (WhatsApp, email, copiar), estado na ficha, Fichas por rever com diferenças, contador e permissões', async ({ browser }) => {
+  test('ecrãs: botão e modal (WhatsApp, email, copiar), estado na ficha, separador Fichas dos Pedidos com diferenças, contador e permissões', async ({ browser }) => {
     test.setTimeout(150_000);
     const a = await criarAluno(centroA);
     const sec = sessoes.secA.page;
@@ -535,22 +535,32 @@ test.describe('Completar ficha por link', () => {
     await pais.close();
     expect(await pedidosDb(a.id)).toHaveLength(1);
 
-    // Menu: a secretaria e a direção veem "Fichas por rever" com contador; o professor não.
+    // Menu: a secretaria e a direção veem "Pedidos" com contador; o professor não.
     await sec.goto(`${BASE_URL}/admin`, { waitUntil: 'domcontentloaded' });
-    const itemSec = sec.getByRole('link', { name: /Fichas por rever/ });
+    const itemSec = sec.getByRole('link', { name: /Pedidos/ });
     await expect(itemSec).toBeVisible({ timeout: 20_000 });
     await expect(itemSec).toContainText(/[1-9]/, { timeout: 15_000 });
     await adm.goto(`${BASE_URL}/admin`, { waitUntil: 'domcontentloaded' });
-    await expect(adm.getByRole('link', { name: /Fichas por rever/ })).toBeVisible({ timeout: 20_000 });
+    await expect(adm.getByRole('link', { name: /Pedidos/ })).toBeVisible({ timeout: 20_000 });
     await prof.goto(`${BASE_URL}/admin`, { waitUntil: 'domcontentloaded' });
     await prof.waitForTimeout(3000);
-    await expect(prof.getByRole('link', { name: /Fichas por rever/ })).toHaveCount(0);
-    await prof.goto(`${BASE_URL}/admin/fichas`, { waitUntil: 'domcontentloaded' });
-    await prof.waitForTimeout(3000);
-    expect(prof.url()).not.toContain('/admin/fichas');
+    await expect(prof.getByRole('link', { name: /Pedidos/ })).toHaveCount(0);
+    for (const caminho of ['/admin/pedidos?separador=fichas', '/admin/fichas']) {
+      await prof.goto(`${BASE_URL}${caminho}`, { waitUntil: 'domcontentloaded' });
+      await prof.waitForTimeout(3000);
+      expect(prof.url()).not.toMatch(/\/admin\/(pedidos|fichas)/);
+    }
 
     // Revisão: lado a lado, diferenças realçadas, aprovar pela interface.
+    // O endereço antigo redireciona para o separador; o separador fica no endereço.
     await sec.goto(`${BASE_URL}/admin/fichas`, { waitUntil: 'domcontentloaded' });
+    await expect(sec).toHaveURL(/\/admin\/pedidos\?separador=fichas/, { timeout: 20_000 });
+    await expect(sec.getByRole('tab', { name: /Fichas/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(sec.getByTestId('contador-fichas')).toBeVisible({ timeout: 20_000 });
+    await sec.getByRole('tab', { name: /Explicações/ }).click();
+    await expect(sec).toHaveURL(/separador=explicacoes/);
+    await sec.getByRole('tab', { name: /Fichas/ }).click();
+    await expect(sec).toHaveURL(/separador=fichas/);
     const pedidoUi = sec.getByTestId('pedido-ficha').filter({ hasText: a.nome });
     await expect(pedidoUi).toBeVisible({ timeout: 20_000 });
     await expect(pedidoUi).toContainText('Atual na ficha');

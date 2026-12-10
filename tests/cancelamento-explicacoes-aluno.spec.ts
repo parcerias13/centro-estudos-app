@@ -303,7 +303,7 @@ test.describe('Cancelamento de explicações pelo aluno — centro descartável 
     const contextAdmin = await browser.newContext();
     const pageAdmin = await contextAdmin.newPage();
     await loginUI(pageAdmin, admin.email, admin.password);
-    await pageAdmin.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
+    await pageAdmin.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await pageAdmin.getByRole('button', { name: /^todas$/i }).click();
     const linha = pageAdmin.locator('tr').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
     await expect(linha).toBeVisible({ timeout: 15_000 });
@@ -449,7 +449,7 @@ test.describe('Cancelamento de explicações pelo aluno — centro descartável 
     const contextAdmin = await browser.newContext();
     const pageAdmin = await contextAdmin.newPage();
     await loginUI(pageAdmin, admin.email, admin.password);
-    await pageAdmin.goto(`${BASE_URL}/admin/alteracoes`, { waitUntil: 'networkidle' });
+    await pageAdmin.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await pageAdmin.getByRole('button', { name: /^todas$/i }).click();
     const linha = pageAdmin.locator('tr').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
     await expect(linha).toBeVisible({ timeout: 15_000 });

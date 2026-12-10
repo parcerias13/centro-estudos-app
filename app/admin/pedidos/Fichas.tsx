@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, ClipboardCheck, Loader2, Check, X } from 'lucide-react';
+import { Loader2, Check, X } from 'lucide-react';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { dataLisboaDe, horaLisboaDe } from '@/lib/dataLisboa';
 import { EVENTO_FICHAS_REVISTAS } from '@/lib/ficha/eventos';
@@ -149,7 +148,7 @@ function CartaoPedido({ pedido, onFeito, showError, showSuccess }: {
   );
 }
 
-export default function FichasPorRever() {
+export default function PedidosFichas() {
   const { toast, showError, showSuccess } = useStatusToast();
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
 
@@ -181,14 +180,7 @@ export default function FichasPorRever() {
   };
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20">
-      <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin" className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border shrink-0" aria-label="Voltar">
-          <ArrowLeft size={20} className="text-secondary" />
-        </Link>
-        <h1 className="text-2xl font-black flex items-center gap-2"><ClipboardCheck className="text-accent" /> Fichas por rever</h1>
-      </div>
-
+    <div className="max-w-4xl">
       {pedidos === null ? (
         <Loader2 className="animate-spin text-muted" size={24} />
       ) : pedidos.length === 0 ? (
@@ -203,6 +195,6 @@ export default function FichasPorRever() {
         </div>
       )}
       <StatusToast toast={toast} />
-    </main>
+    </div>
   );
 }

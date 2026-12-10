@@ -7,7 +7,7 @@ import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { contarAlteracoesPorVer } from '@/lib/alteracoes';
 import { avisarAlteracoesVistas } from '@/lib/eventoAlteracoesAdmin';
 import {
-  Bell, Loader2, CalendarX, CalendarCheck, CalendarDays, UserCog, Eye, RotateCcw, CheckCheck, UserX, Undo2,
+  Loader2, CalendarX, CalendarCheck, CalendarDays, UserCog, Eye, RotateCcw, CheckCheck, UserX, Undo2,
 } from 'lucide-react';
 
 type Tipo = 'cancelada' | 'reativada' | 'horario' | 'professor' | 'cancelada_aluno';
@@ -114,7 +114,7 @@ function nomesAlunosDaLinha(linha: LinhaAlteracao): string {
   return '—';
 }
 
-export default function AlteracoesExplicacoesPage() {
+export default function PedidosExplicacoes() {
   const { toast, showError, showSuccess } = useStatusToast();
 
   const [loadingPagina, setLoadingPagina] = useState(true);
@@ -286,12 +286,7 @@ export default function AlteracoesExplicacoesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-primary flex items-center gap-2">
-          <Bell className="text-accent" /> Alterações
-        </h1>
-        <p className="text-secondary text-sm">Cancelamentos, remarcações e trocas de professor nas explicações.</p>
-      </div>
+      <p className="text-secondary text-sm">Cancelamentos, remarcações e trocas de professor nas explicações.</p>
 
       <div className="bg-surface border border-border rounded-3xl shadow-xl p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
