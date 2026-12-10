@@ -3,6 +3,8 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   async headers() {
     return [
+      // Link pessoal da ficha: nunca em cache.
+      { source: '/ficha/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
       {
         source: '/:path*',
         headers: [

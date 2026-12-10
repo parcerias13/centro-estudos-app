@@ -53,6 +53,9 @@ export async function enviarEmail(e: EmailParaEnviar): Promise<ResultadoEnvio> {
     return { ok: true };
   }
 
+  // Segurança: endereços de teste (.invalid) nunca chegam ao Resend.
+  if (/\.invalid$/i.test(e.para)) return { ok: false, erro: 'Endereço de teste: não enviado.' };
+
   const chave = process.env.RESEND_KEY;
   if (!chave) return { ok: false, erro: 'RESEND_KEY em falta no servidor.' };
   try {

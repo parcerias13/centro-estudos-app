@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { UserPlus, Search, FileBarChart, Edit, ClipboardList, ShieldCheck, ShieldAlert, Loader2, ArrowLeft, Users, Filter, FileText, FileSpreadsheet, UploadCloud, Receipt, KeyRound } from 'lucide-react';
+import { UserPlus, Search, FileBarChart, Edit, ClipboardList, ShieldCheck, ShieldAlert, Loader2, ArrowLeft, Users, Filter, FileText, FileSpreadsheet, UploadCloud, Receipt, KeyRound, Link2 } from 'lucide-react';
 import { CABECALHOS, LINHA_EXEMPLO } from './importAlunosConfig';
 import GerarCodigosModal from './GerarCodigosModal';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
@@ -12,6 +12,7 @@ import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { estadoDoAluno, type RespostaEstado } from '@/lib/estadoAluno';
 import EtiquetaEstado from './EtiquetaEstado';
 import EstadoAlunoModal from './EstadoAlunoModal';
+import PedirFichaModal from './PedirFichaModal';
 
 // Carregadas só quando o modal respetivo abre — cada uma arrasta consigo
 // xlsx ou exceljs, que só fazem sentido no momento de importar/exportar.
@@ -24,6 +25,7 @@ export default function ListaAlunos() {
   const [alunosTodos, setAlunos] = useState<any[]>([]);
   // Estado: Ativos por defeito. "Apagados" só existe para a direção.
   const [filtroEstado, setFiltroEstado] = useState<'ativos' | 'inativos' | 'todos' | 'apagados'>('ativos');
+  const [pedirFicha, setPedirFicha] = useState<{ id: string; nome: string } | null>(null);
   const [acaoApagado, setAcaoApagado] = useState<{ aluno: { id: string; nome: string }; acao: 'recuperar' | 'limpar' } | null>(null);
   const [busca, setBusca] = useState('');
   const [filtroAno, setFiltroAno] = useState('');
@@ -424,6 +426,19 @@ export default function ListaAlunos() {
                   <FileBarChart size={20} />
                 </Link>
 
+                {(role === 'admin' || role === 'secretaria') && !aluno.apagado_em && (
+                  <button
+                    type="button"
+                    onClick={() => setPedirFicha({ id: aluno.id, nome: aluno.nome })}
+                    className="p-3 min-h-11 min-w-11 bg-raised text-secondary hover:bg-accent hover:text-on-accent rounded-xl transition-all border border-border hover:border-accent shadow-xl"
+                    title="Pedir aos pais para completar a ficha"
+                    aria-label="Pedir aos pais para completar a ficha"
+                    data-testid="pedir-ficha"
+                  >
+                    <Link2 size={20} />
+                  </button>
+                )}
+
                 {aluno.apagado_em ? (
                   role === 'admin' && (
                     <>
@@ -468,6 +483,9 @@ export default function ListaAlunos() {
           }}
           onErro={showError}
         />
+      )}
+      {pedirFicha && (
+        <PedirFichaModal aluno={pedirFicha} onClose={() => setPedirFicha(null)} onErro={showError} onSucesso={showSuccess} />
       )}
       <StatusToast toast={toast} />
     </div>

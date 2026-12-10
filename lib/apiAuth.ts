@@ -51,3 +51,20 @@ export async function exigirAdmin(): Promise<
 
   return { user, centro_id };
 }
+
+// Direção ou secretaria (nunca o professor): role pelo JWT da própria sessão.
+export async function exigirDirecaoOuSecretaria(): Promise<
+  | { erro: NextResponse }
+  | { user: User; centro_id: string; role: 'admin' | 'secretaria' }
+> {
+  const supabase = await clienteDaSessao();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { erro: NextResponse.json({ error: 'Não autenticado.' }, { status: 401 }) };
+  const role = user.app_metadata?.role?.toLowerCase();
+  if (role !== 'admin' && role !== 'secretaria') {
+    return { erro: NextResponse.json({ error: 'Sem permissões.' }, { status: 403 }) };
+  }
+  const centro_id = user.app_metadata?.centro_id;
+  if (!centro_id) return { erro: NextResponse.json({ error: 'Centro não identificado.' }, { status: 403 }) };
+  return { user, centro_id, role };
+}

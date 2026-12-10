@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 const ROLE_ALLOWED_PATHS: Record<string, string[]> = {
   professor: ['/admin/notas', '/admin/agenda', '/admin/disciplinas', '/admin/explicacoes', '/admin/perfil', '/admin/horas', '/admin/os-meus-alunos'],
-  secretaria: ['/admin/alunos', '/admin/notas', '/admin/agenda', '/admin/refeitorio', '/admin/historico', '/admin/relatorio', '/admin/mensagens', '/admin/alteracoes', '/admin/perfil'],
+  secretaria: ['/admin/alunos', '/admin/notas', '/admin/agenda', '/admin/refeitorio', '/admin/historico', '/admin/relatorio', '/admin/mensagens', '/admin/alteracoes', '/admin/perfil', '/admin/fichas'],
 }
 
 // Caminhos que um papel só pode ver exatamente (nunca subcaminhos) — para o
@@ -40,6 +40,11 @@ function isPathAllowed(pathname: string, allowedPaths: string[], allowedExactPat
 }
 
 export async function middleware(request: NextRequest) {
+  // Página pública da ficha (link pessoal, sem sessão). Só /ficha/...; nada mais.
+  if (request.nextUrl.pathname.startsWith('/ficha/')) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,

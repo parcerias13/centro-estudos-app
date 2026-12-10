@@ -7,13 +7,14 @@ import { supabase } from '@/lib/supabase'
 import { subscreverMensagensLidas } from '@/lib/eventoMensagensAdmin'
 import { subscreverNotasConfirmadas } from '@/lib/eventoNotasAdmin'
 import { subscreverAlteracoesVistas } from '@/lib/eventoAlteracoesAdmin'
+import { EVENTO_FICHAS_REVISTAS } from '@/lib/ficha/eventos'
 import { contarNotasPendentes } from '@/lib/notas'
 import { contarAlteracoesPorVer } from '@/lib/alteracoes'
-import { LayoutDashboard, Users, ClipboardCheck, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Bell, UserCog, Clock, Star } from 'lucide-react'
+import { LayoutDashboard, Users, ClipboardCheck, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Bell, UserCog, Clock, Star, ClipboardList } from 'lucide-react'
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
   professor: ['Dashboard', 'Alunos', 'Notas', 'Agenda', 'Disciplinas e Materiais', 'Explicações', 'Os Meus Alunos', 'Horas de Trabalho', 'O Meu Perfil'],
-  secretaria: ['Dashboard', 'Alunos', 'Notas', 'Agenda', 'Refeitório', 'Histórico', 'Mensagens', 'Alterações', 'O Meu Perfil'],
+  secretaria: ['Dashboard', 'Alunos', 'Notas', 'Agenda', 'Refeitório', 'Histórico', 'Mensagens', 'Alterações', 'Fichas por rever', 'O Meu Perfil'],
 }
 
 export default function AdminLayout({
@@ -27,6 +28,7 @@ export default function AdminLayout({
   const [pendentesNotas, setPendentesNotas] = useState(0)
   const [mensagensNaoLidas, setMensagensNaoLidas] = useState(0)
   const [alteracoesPorVer, setAlteracoesPorVer] = useState(0)
+  const [fichasPorRever, setFichasPorRever] = useState(0)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -159,6 +161,30 @@ export default function AdminLayout({
     }
   }, [role, centroId, carregarBadgeAlteracoes])
 
+  // Selo "Fichas por rever": pedidos pendentes (RLS: só direção e secretaria os leem).
+  useEffect(() => {
+    if ((role !== 'admin' && role !== 'secretaria') || !centroId) return
+    let ativo = true
+    const carregar = async () => {
+      const { count } = await supabase
+        .from('fichas_pedidos')
+        .select('id', { count: 'exact', head: true })
+        .eq('centro_id', centroId)
+        .eq('estado', 'pendente')
+      if (ativo) setFichasPorRever(count ?? 0)
+    }
+    carregar()
+    window.addEventListener('focus', carregar)
+    window.addEventListener(EVENTO_FICHAS_REVISTAS, carregar)
+    const intervalo = setInterval(() => { if (document.visibilityState === 'visible') carregar() }, 60000)
+    return () => {
+      ativo = false
+      window.removeEventListener('focus', carregar)
+      window.removeEventListener(EVENTO_FICHAS_REVISTAS, carregar)
+      clearInterval(intervalo)
+    }
+  }, [role, centroId, pathname])
+
   // Lista de items atualizada com Refeitório
   const menuItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -169,6 +195,7 @@ export default function AdminLayout({
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
     { name: 'Alterações', href: '/admin/alteracoes', icon: Bell },
+    { name: 'Fichas por rever', href: '/admin/fichas', icon: ClipboardList },
     { name: 'Disciplinas e Materiais', href: '/admin/disciplinas', icon: BookOpen },
     { name: 'Explicações', href: '/admin/explicacoes', icon: GraduationCap },
     { name: 'Os Meus Alunos', href: '/admin/os-meus-alunos', icon: Star },
@@ -221,12 +248,16 @@ export default function AdminLayout({
                 ? mensagensNaoLidas
                 : item.name === 'Alterações' && alteracoesPorVer > 0
                   ? alteracoesPorVer
-                  : null
+                  : item.name === 'Fichas por rever' && fichasPorRever > 0
+                    ? fichasPorRever
+                    : null
             const tituloBadge = item.name === 'Mensagens'
               ? `${badge} mensagem(ns) por ler`
               : item.name === 'Alterações'
                 ? `${badge} alteração(ões) por ver`
-                : `${badge} nota(s) por confirmar`
+                : item.name === 'Fichas por rever'
+                  ? `${badge} ficha(s) por rever`
+                  : `${badge} nota(s) por confirmar`
             return (
               <Link
                 key={item.href}

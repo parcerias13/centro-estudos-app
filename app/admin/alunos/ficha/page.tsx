@@ -18,6 +18,7 @@ import {
 import { format } from 'date-fns';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import EtiquetaEstado from '../EtiquetaEstado';
+import EstadoFicha from '../EstadoFicha';
 
 function FichaAlunoContent() {
   const searchParams = useSearchParams();
@@ -254,6 +255,10 @@ function FichaAlunoContent() {
           </div>
         </div>
       </div>
+
+      {(role === 'admin' || role === 'secretaria') && !aluno.apagado_em && (
+        <EstadoFicha aluno={{ id: aluno.id, nome: aluno.nome }} onErro={showError} onSucesso={showSuccess} />
+      )}
 
       {/* NOTAS DE TESTES */}
       <section className="bg-surface border border-border rounded-3xl p-6 mb-8 shadow-xl">
