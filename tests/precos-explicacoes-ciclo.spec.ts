@@ -2,10 +2,9 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Editor de preços das explicações por ciclo (precos_explicacoes_ciclo),
@@ -14,7 +13,7 @@ dotenv.config({ path: '.env.local' });
 // tests/precos-ciclo-logica.spec.ts); aqui só o ecrã, a gravação (upsert +
 // delete) e o efeito real no gatilho calcular_valores_explicacao (nunca
 // tocado, só observado). Centro descartável ZZTESTE
-// (~/Desktop/gestao-centros/novo-centro.mjs), nunca o centro real (Trupe
+// (~/Documents/gestao-centros/novo-centro.mjs), nunca o centro real (Trupe
 // Lias) ou o demo. precos_explicacoes_ciclo ainda não consta da lista de
 // tabelas de apagar-centro.mjs — limpa à mão no afterAll, antes de chamar o
 // script.
@@ -22,7 +21,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

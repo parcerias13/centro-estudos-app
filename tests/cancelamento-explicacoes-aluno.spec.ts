@@ -2,10 +2,9 @@ import { test, expect, type Browser, type BrowserContext, type Page } from '@pla
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Cancelamento de explicações pelo aluno + página "As minhas explicações":
@@ -13,14 +12,13 @@ dotenv.config({ path: '.env.local' });
 // marcar_avisos_professor_vistos, repor_participacao_aluno) já aplicadas na
 // base de dados — este ficheiro só testa a app por cima delas, nunca
 // reimplementa a lógica de negócio. Centro descartável ZZTESTE
-// (~/Desktop/gestao-centros/novo-centro.mjs), nunca o centro real nem o
+// (~/Documents/gestao-centros/novo-centro.mjs), nunca o centro real nem o
 // Demo. As sessões usam sempre "agora mais X horas" em Europe/Lisbon — nunca
 // horas fixas do dia — para os testes nunca dependerem da hora em que correm.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

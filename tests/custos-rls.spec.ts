@@ -2,15 +2,14 @@ import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // RLS e funções SQL de custos_fixos/custos_fixos_periodos — sessões reais
 // (nunca a chave de serviço para os testes em si, só para preparar/verificar).
-// Centro descartável ZZTESTE criado via ~/Desktop/gestao-centros/novo-centro.mjs
+// Centro descartável ZZTESTE criado via ~/Documents/gestao-centros/novo-centro.mjs
 // (nunca o demo, nunca o real). O ficheiro de credenciais que esse script
 // escreve nunca é lido: a password da conta admin que ele cria é rodada por
 // script (sabemos o id via `staff`, não via o ficheiro); professor/secretaria
@@ -19,7 +18,6 @@ dotenv.config({ path: '.env.local' });
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

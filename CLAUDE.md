@@ -18,7 +18,7 @@ SaaS multi-centro para centros de estudo em Portugal, construído a solo por Lu�
 
 ## Regras de segurança (obrigatórias)
 
-- **Credenciais:** nunca ler, mostrar, copiar, redigir nem processar com `sed`, `grep` ou regex ficheiros de credenciais (`credenciais*.txt`, `.env*`, `ids.json`, chaves, tokens, palavras-passe). Para sessões de teste, usa os scripts autorizados (`~/Desktop/gestao-centros/*.mjs`, para os centros ZZTESTE; `~/Desktop/demo-centro/entrar.mjs`, para o centro Demo), que leem as credenciais sem as mostrar; se faltar uma conta, pede a palavra-passe ao utilizador ou cria uma conta temporária por script em vez de ler o ficheiro.
+- **Credenciais:** nunca ler, mostrar, copiar, redigir nem processar com `sed`, `grep` ou regex ficheiros de credenciais (`credenciais*.txt`, `.env*`, `ids.json`, chaves, tokens, palavras-passe). Para sessões de teste, usa os scripts autorizados (`~/Documents/gestao-centros/*.mjs`, para os centros ZZTESTE; `~/Desktop/demo-centro/entrar.mjs`, para o centro Demo), que leem as credenciais sem as mostrar; se faltar uma conta, pede a palavra-passe ao utilizador ou cria uma conta temporária por script em vez de ler o ficheiro.
 - **Dados de menores (RGPD):** privacidade e segurança são prioridade absoluta.
 - **Base de dados:** NÃO alteres RLS, gatilhos, funções nem buckets sem ordem explícita. O SQL é escrito e aplicado pelo Luís (no Supabase). Se uma tarefa precisar de SQL novo, **pára e diz-o**.
 - **Nunca** apagues contas de autenticação nem centros fora de um ZZTESTE criado por ti.
@@ -63,7 +63,7 @@ Next.js (App Router) + TypeScript · Supabase (PostgreSQL + PostgREST + RLS + Au
 
 ## Testes (Playwright)
 
-- Só em centros **ZZTESTE** criados por `~/Desktop/gestao-centros/novo-centro.mjs`, com sessões reais; chave de serviço só para preparar e verificar; no fim apagar com `apagar-centro.mjs` e confirmar que não resta nada.
+- Só em centros **ZZTESTE** criados por `~/Documents/gestao-centros/novo-centro.mjs`, com sessões reais; chave de serviço só para preparar e verificar; no fim apagar com `apagar-centro.mjs` e confirmar que não resta nada.
 - **Nunca** contra o Trupe Lias; **nunca** entrar no centro Demo; excluir `tests/permissoes-professor.spec.ts` das corridas completas.
 - **Modo económico:** ao depurar, só os specs afetados; a suite completa UMA vez no fim, com `--workers=2`.
 - **Os testes não podem depender da hora do dia nem do dia do mês:** calcula instantes relativos a «agora» e ao dia de Lisboa, e usa `test.skip` com a razão escrita quando um cenário ficaria instável junto de uma fronteira. Evita correr a suite de madrugada.

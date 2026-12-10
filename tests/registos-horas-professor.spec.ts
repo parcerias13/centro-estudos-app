@@ -2,12 +2,11 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { getHojeLisboa, dataLisboaDe, instanteLisboaParaUTC } from '@/lib/dataLisboa';
 import { definirTarifaStaff } from './helpers/staffRemuneracao';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Registo de horas de trabalho dos professores (registos_horas_professor) —
@@ -16,7 +15,7 @@ dotenv.config({ path: '.env.local' });
 // horas_em_falta), /admin/equipa/horas-trabalho (direção: adicionar/corrigir/
 // apagar), isolamento (RLS só leitura, escrita só por função), mês pago, e o
 // impacto em A Pagar/Performance (lib/remuneracaoProfessores.ts, valor_hora).
-// Centro descartável ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs),
+// Centro descartável ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs),
 // nunca o centro real ou o demo. periodos_valor_professor e registos_horas_
 // professor ainda não constam da lista de tabelas de apagar-centro.mjs —
 // limpas à mão no afterAll, antes de chamar o script.
@@ -24,7 +23,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

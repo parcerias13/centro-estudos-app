@@ -1,11 +1,10 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Quatro correções de código, sem SQL, sem tocar na configuração dos
@@ -25,7 +24,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 const BUCKET_ANEXOS = 'mensagens-anexos';
 

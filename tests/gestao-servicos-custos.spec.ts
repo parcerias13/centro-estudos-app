@@ -2,22 +2,20 @@ import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // servicos.custo foi removida; o custo passou a viver em servicos_custos
 // (servico_id PK/FK para servicos, centro_id, custo >= 0 ou null,
 // updated_at), com RLS a restringir todas as operações ao admin do próprio
-// centro. Centro descartável ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs),
+// centro. Centro descartável ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs),
 // nunca o Trupe Lias nem o Demo. Sessões reais (nunca a chave de serviço
 // para as ações que o teste quer validar — só para preparar/verificar).
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

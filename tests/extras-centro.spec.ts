@@ -2,18 +2,17 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { definirFaturacaoAluno } from './helpers/alunosFaturacao';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Mensalidade/extras em atraso, dias fora do horário e "Como pagar" — ver
 // CLAUDE.md para o resumo da tarefa. Cobre /admin/pagamentos (aba
 // Mensalidades), a Lista do Dia (app/admin/ListaDoDiaPresencas.tsx), a Área
 // dos Encarregados e a rota app/api/config-centro. Centro descartável
-// ZZTESTE via ~/Desktop/gestao-centros/novo-centro.mjs — nunca o centro real
+// ZZTESTE via ~/Documents/gestao-centros/novo-centro.mjs — nunca o centro real
 // ("Trupe Lias") nem o Demo. Lógica pura (mensalidadeEmAtraso,
 // calcularExtrasDoMes, alunoForaDoHorarioHoje) está em
 // tests/extras-centro-logica.spec.ts; este ficheiro só testa a app por cima
@@ -22,7 +21,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

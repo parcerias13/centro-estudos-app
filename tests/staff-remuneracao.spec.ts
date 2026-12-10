@@ -2,11 +2,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { definirTarifaStaff } from './helpers/staffRemuneracao';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // staff.tarifa_tipo/tarifa_valor/tarifa_escala_aluno foram substituídas por
@@ -19,12 +18,11 @@ dotenv.config({ path: '.env.local' });
 // foram removidas da base de dados.
 // Datas fixas no passado (nunca "hoje") para as sessões de explicações, para
 // o resultado nunca depender de quando a suite corre. Centro descartável
-// ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs), nunca o Trupe Lias nem
+// ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs), nunca o Trupe Lias nem
 // o Demo.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

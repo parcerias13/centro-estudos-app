@@ -3,14 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Redesenho visual de /admin/explicacoes (calendário -> lista compacta por
-// dia). Cria um centro ZZTESTE descartável com node ~/Desktop/gestao-centros
+// dia). Cria um centro ZZTESTE descartável com node ~/Documents/gestao-centros
 // /novo-centro.mjs (nunca o demo, nunca o real — essa recusa já vem do
 // próprio script), com dados extremos (nome muito longo, sessão com 3
 // alunos, disciplina longa, um dia com 6 sessões e outro sem nenhuma).
@@ -20,7 +20,6 @@ dotenv.config({ path: '.env.local' });
 // confirma por queries independentes que não sobra nada.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

@@ -2,21 +2,19 @@ import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Fluxo completo da secção "Custos" de Gestão + Performance, num centro
 // descartável ZZTESTE (nunca o demo, nunca o real), criado via
-// ~/Desktop/gestao-centros/novo-centro.mjs. O ficheiro de credenciais que
+// ~/Documents/gestao-centros/novo-centro.mjs. O ficheiro de credenciais que
 // esse script escreve nunca é lido — a password da conta admin é rodada por
 // script (id via `staff`), nunca lida do ficheiro.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

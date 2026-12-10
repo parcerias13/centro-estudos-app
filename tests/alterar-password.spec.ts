@@ -30,7 +30,7 @@ const supabaseAnon = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } }
 );
 
-// Mesma construção de cookie que ~/Desktop/gestao-centros/lib.mjs usa para
+// Mesma construção de cookie que ~/Documents/gestao-centros/lib.mjs usa para
 // falar com a app Next.js com uma sessão real sem precisar de um browser —
 // necessário no teste (b) para ter duas sessões independentes da MESMA
 // conta e confirmar que mudar a password numa não derruba essa, só a outra.

@@ -1,12 +1,11 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 import { getHojeLisboa, dataLisboaDe, instanteLisboaParaUTC } from '@/lib/dataLisboa';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // «O Meu Perfil» redesenhado para o professor — cabeçalho com iniciais/nome/
@@ -15,13 +14,12 @@ dotenv.config({ path: '.env.local' });
 // e lib/dataLisboa.ts, nunca lógica própria), três atalhos, e o formulário de
 // palavra-passe fechado por omissão. Admin e secretaria mantêm o ecrã antigo
 // (cobertos em tests/alterar-password.spec.ts (c), não repetido aqui).
-// Centro descartável ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs),
+// Centro descartável ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs),
 // nunca o centro real nem o demo.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

@@ -2,11 +2,10 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { definirFaturacaoAluno } from './helpers/alunosFaturacao';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Cartão "Resumo do Mês" da Área dos Encarregados (app/encarregados/page.tsx),
@@ -15,13 +14,12 @@ dotenv.config({ path: '.env.local' });
 // delas, nunca reimplementa o cálculo). Cobre também a remoção do Relatório
 // Mensal (rota e item de menu desaparecidos, mensagens antigas do tipo
 // continuam a mostrar-se). Centro descartável ZZTESTE via
-// ~/Desktop/gestao-centros/novo-centro.mjs — nunca o centro real ("Trupe
+// ~/Documents/gestao-centros/novo-centro.mjs — nunca o centro real ("Trupe
 // Lias") nem o Demo.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

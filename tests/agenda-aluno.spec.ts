@@ -2,8 +2,6 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
@@ -12,6 +10,7 @@ import {
 } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Redesenho da Agenda do Aluno (app/agenda/page.tsx): calendário do mês,
@@ -19,7 +18,7 @@ dotenv.config({ path: '.env.local' });
 // (sem nota, data de hoje em diante), "Próximos Testes" sempre em
 // Europe/Lisbon (nunca new Date() do browser), tokens --color-agenda-accent
 // / --color-on-agenda-accent, e o ícone decorativo removido. Centro
-// descartável ZZTESTE via ~/Desktop/gestao-centros/novo-centro.mjs — nunca
+// descartável ZZTESTE via ~/Documents/gestao-centros/novo-centro.mjs — nunca
 // o centro real ("Trupe Lias") nem o demo. Nenhuma credencial impressa;
 // password do admin rodada por script, nunca lida do ficheiro que o
 // novo-centro.mjs escreve.
@@ -27,7 +26,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

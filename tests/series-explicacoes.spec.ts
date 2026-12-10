@@ -1,23 +1,21 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Explicações fixas (séries) + ações sobre sessões (cancelar/mudar/trocar/
 // repor via alterar_sessao, pela interface) e "Marcar as de hoje como
-// dadas". Centro descartável ZZTESTE (~/Desktop/gestao-centros/novo-
+// dadas". Centro descartável ZZTESTE (~/Documents/gestao-centros/novo-
 // centro.mjs), nunca o centro real ou o demo — essa recusa já vem do
 // próprio script.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

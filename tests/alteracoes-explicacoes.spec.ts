@@ -2,10 +2,9 @@ import { test, expect, type Browser, type BrowserContext, type Page } from '@pla
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Avisos e alterações: cancelar/reativar/mudar/trocar de professor via
@@ -14,7 +13,7 @@ dotenv.config({ path: '.env.local' });
 // sidebar conta e desce ao marcar como vista, "Reverter" é só do admin e
 // repõe a sessão, o professor é bloqueado na página, e o cartão fixo de
 // cada tipo aparece certo nas Mensagens (admin e família). Centro
-// descartável ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs), nunca o
+// descartável ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs), nunca o
 // centro real ou o demo.
 //
 // A mensagem de tipo 'pausa' e a de payload incompleto (fallback genérico)
@@ -27,7 +26,6 @@ dotenv.config({ path: '.env.local' });
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

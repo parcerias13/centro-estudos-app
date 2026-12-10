@@ -2,11 +2,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Ajuste de apresentação: a lista "Custos Fixos" de um mês passa a mostrar
@@ -17,7 +16,6 @@ dotenv.config({ path: '.env.local' });
 // credenciais nunca lido: password do admin rodada por script.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

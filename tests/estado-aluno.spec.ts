@@ -182,6 +182,8 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
   });
 
   test.afterAll(async () => {
+    // A limpeza faz dezenas de pedidos em série; 30 s (o defeito) já foi pouco.
+    test.setTimeout(180_000);
     for (const f of ficheirosStorage) await supabaseAdmin.storage.from(f.bucket).remove([f.caminho]).catch(() => {});
     // Cancelar sessões escreve linhas em explicacoes_alteracoes (FK para o centro).
     await supabaseAdmin.from('explicacoes_alteracoes').delete().in('centro_id', [centroId, outroCentroId]);

@@ -2,22 +2,20 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { gerarUsernameBase, emailFachada } from '@/lib/username';
 import { getHojeLisboa, dataLisboaDe, janelaLarga, horaLisboaDe } from '@/lib/dataLisboa';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Check-in do aluno por centro (~/Desktop/plano-checkin-aluno.md): seletor
 // "Botão único" vs. "Com escolha de disciplina" em Gestão > Regras do
 // centro, e o novo ecrã inicial do aluno (app/page.tsx). Centro descartável
-// ZZTESTE (~/Desktop/gestao-centros/novo-centro.mjs), nunca o centro real
+// ZZTESTE (~/Documents/gestao-centros/novo-centro.mjs), nunca o centro real
 // (Trupe Lias) nem o Demo.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {

@@ -2,22 +2,20 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
 import dotenv from 'dotenv';
 import { gerarUsernameBase, emailFachada } from '@/lib/username';
 import { diaSemanaLisboa, getHojeLisboa, instanteLisboaParaUTC, dataLisboaDe, janelaLarga } from '@/lib/dataLisboa';
 
+import { GESTAO_DIR } from './helpers/gestaoDir';
 dotenv.config({ path: '.env.local' });
 
 // Lista do Dia (~/Desktop/plano-presencas.md) — centro descartável ZZTESTE
-// criado via ~/Desktop/gestao-centros/novo-centro.mjs (nunca o demo, nunca o
+// criado via ~/Documents/gestao-centros/novo-centro.mjs (nunca o demo, nunca o
 // real "Trupe Lias"). Sessões reais via signInWithPassword / login na UI;
 // a chave de serviço só é usada para provisionar e verificar, nunca para
 // exercer as ações que o teste quer validar.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const GESTAO_DIR = path.join(os.homedir(), 'Desktop', 'gestao-centros');
 const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
 function gerarPasswordSegura(tamanho = 14) {
