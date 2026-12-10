@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { readFileSync, existsSync, rmSync } from 'node:fs';
@@ -7,6 +7,7 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import { getHojeLisboa } from '../lib/dataLisboa';
 import { definirTarifaStaff } from './helpers/staffRemuneracao';
+import { definirFaturacaoAluno } from './helpers/alunosFaturacao';
 import { nomeDoMes } from '../lib/email/modelos';
 import { processarAvisos } from '../lib/email/avisos';
 
@@ -29,6 +30,7 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 const DIA1 = `${ANO}-${p2(MES)}-01`;
 const DIA_LEMBRETE = `${ANO}-${p2(MES)}-05`; // limite 8, 3 dias antes
 const DIA_LIMITE = 8;
+const NIF = '287654321';
 
 const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
   auth: { autoRefreshToken: false, persistSession: false },
@@ -42,6 +44,13 @@ let soMensalidade: Aluno;   // mensalidade de M por pagar, sem variáveis
 let comExplicacoes: Aluno;  // mensalidade de M por pagar + explicações dadas em M-1
 let soDeveAnterior: Aluno;  // mensalidade de M paga, explicações de M-1 por pagar
 let tudoPago: Aluno;        // mensalidade de M paga, nada mais
+// Excluídos: com mensalidade de M por pagar, mas nunca devem receber nada.
+let inativo: Aluno;
+let apagado: Aluno;
+let semEmail: Aluno;
+let emailEmBranco: Aluno;
+let admin: { email: string; password: string };
+let secretaria: { email: string; password: string };
 const limpeza: Array<() => unknown> = [];
 let n = 0;
 
@@ -52,15 +61,15 @@ function emailsEnviados(): Email[] {
 }
 const paraAluno = (a: Aluno) => emailsEnviados().filter((e) => e.para === a.emailEnc);
 
-async function criarAuth(email: string, meta: Record<string, unknown>) {
-  const { data, error } = await supabaseAdmin.auth.admin.createUser({ email, password: pw(), email_confirm: true });
+async function criarAuth(email: string, meta: Record<string, unknown>, password = pw()) {
+  const { data, error } = await supabaseAdmin.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw new Error(`utilizador: ${error.message}`);
   await supabaseAdmin.auth.admin.updateUserById(data.user.id, { app_metadata: meta });
   limpeza.push(() => supabaseAdmin.auth.admin.deleteUser(data.user.id));
   return data.user.id;
 }
 
-async function criarAluno(rotulo: string, mensalidadePaga: boolean | null): Promise<Aluno> {
+async function criarAluno(rotulo: string, mensalidadePaga: boolean | null, extra: Record<string, unknown> = {}): Promise<Aluno> {
   n += 1;
   const email = `aluno-avisos-${n}-${SUFIXO}@zzteste.invalid`;
   const id = await criarAuth(email, { centro_id: centroId });
@@ -69,6 +78,7 @@ async function criarAluno(rotulo: string, mensalidadePaga: boolean | null): Prom
   const { error } = await supabaseAdmin.from('alunos').insert({
     id, nome, email, email_encarregado: emailEnc, telefone_encarregado: '912000000',
     ano_escolar: 8, centro_id: centroId, ativo: true, sala_estudo: true, faz_explicacoes: true,
+    ...extra,
   });
   if (error) throw new Error(`aluno: ${error.message}`);
   if (mensalidadePaga !== null) {
@@ -77,6 +87,7 @@ async function criarAluno(rotulo: string, mensalidadePaga: boolean | null): Prom
     });
     if (e2) throw new Error(`mensalidade: ${e2.message}`);
   }
+  await definirFaturacaoAluno(supabaseAdmin, id, centroId, { mensalidadeBase: 50, nifEncarregado: NIF });
   return { id, nome, emailEnc };
 }
 
@@ -101,6 +112,14 @@ async function configurar(c: { resumo: boolean; lembrete: boolean }) {
     aviso_resumo_mes: c.resumo, aviso_lembrete_pagamento: c.lembrete, lembrete_dias_antes: 3, dia_limite_mensalidade: DIA_LIMITE,
   }).eq('id', centroId);
   if (error) throw new Error(`config: ${error.message}`);
+}
+
+async function loginUI(p: Page, identificador: string, password: string) {
+  await p.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
+  await p.fill('input[name="identificador"]', identificador);
+  await p.fill('input[type="password"]', password);
+  await p.click('button[type="submit"]');
+  await p.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20_000 }).catch(() => {});
 }
 
 async function limparAvisos() {
@@ -142,6 +161,21 @@ test.describe('Avisos por email — resumo do dia 1 e lembrete', () => {
     comExplicacoes = await criarAluno('ComExplicacoes', false);
     soDeveAnterior = await criarAluno('SoDeveAnterior', true);
     tudoPago = await criarAluno('TudoPago', true);
+    inativo = await criarAluno('Inativo', false, { ativo: false });
+    apagado = await criarAluno('Apagado', false, { apagado_em: new Date().toISOString() });
+    semEmail = await criarAluno('SemEmail', false, { email_encarregado: null });
+    emailEmBranco = await criarAluno('EmailEmBranco', false, { email_encarregado: '   ' });
+    for (const a of [inativo, apagado]) await explicacaoDadaNoMesAnterior(a.id, '17:00');
+
+    for (const papel of ['admin', 'secretaria'] as const) {
+      const email = `${papel}-avisos-${SUFIXO}@zzteste.invalid`;
+      const password = pw();
+      const id = await criarAuth(email, { role: papel, centro_id: centroId }, password);
+      const { error: es } = await supabaseAdmin.from('staff').insert({ id, email, name: `ZZTESTE ${papel} Avisos ${SUFIXO}`, role: papel, centro_id: centroId });
+      if (es) throw new Error(`staff ${papel}: ${es.message}`);
+      limpeza.push(() => supabaseAdmin.from('staff').delete().eq('id', id));
+      if (papel === 'admin') admin = { email, password }; else secretaria = { email, password };
+    }
     await explicacaoDadaNoMesAnterior(comExplicacoes.id, '15:00');
     await explicacaoDadaNoMesAnterior(soDeveAnterior.id, '16:00');
   });
@@ -256,5 +290,71 @@ test.describe('Avisos por email — resumo do dia 1 e lembrete', () => {
     await limparAvisos();
     await processarAvisos(`${ANO}-${p2(MES)}-06`, centroId);
     expect(emailsEnviados()).toHaveLength(0);
+  });
+
+  test('alunos inativos, apagados ou sem email do encarregado não recebem resumo nem lembrete', async () => {
+    await limparAvisos();
+    await configurar({ resumo: true, lembrete: true });
+    const r1 = await processarAvisos(DIA1, centroId);
+    const r2 = await processarAvisos(DIA_LEMBRETE, centroId);
+    expect(r1[0].resumo_mes).toEqual({ enviados: 4, erros: 0 });
+    expect(r2[0].lembrete_pagamento).toEqual({ enviados: 3, erros: 0, sem_nada_por_pagar: 1 });
+
+    for (const a of [inativo, apagado, semEmail, emailEmBranco]) {
+      expect(paraAluno(a)).toHaveLength(0);
+      const { count } = await supabaseAdmin.from('avisos_email').select('id', { count: 'exact', head: true }).eq('aluno_id', a.id);
+      expect(count).toBe(0);
+    }
+    // 4 resumos + 3 lembretes, todos para alunos elegíveis.
+    const permitidos = new Set([soMensalidade, comExplicacoes, soDeveAnterior, tudoPago].map((a) => a.emailEnc));
+    const todos = emailsEnviados();
+    expect(todos).toHaveLength(7);
+    for (const e of todos) expect(permitidos.has(e.para)).toBe(true);
+  });
+
+  test('o corpo dos emails (HTML, texto e assunto) não leva "€" nem o NIF do encarregado', async () => {
+    // Reaproveita os emails da corrida anterior (resumos e lembretes).
+    const todos = emailsEnviados();
+    expect(todos.length).toBeGreaterThan(0);
+    for (const e of todos) {
+      for (const campo of [e.html, e.texto, e.assunto]) {
+        expect(campo).not.toContain('€');
+        expect(campo).not.toContain('&euro;');
+        expect(campo).not.toContain(NIF);
+      }
+    }
+  });
+
+  test('a secretaria não vê "Avisos por email" na Gestão; a direção vê, e o servidor recusa email_resposta inválido', async ({ browser }) => {
+    test.setTimeout(90_000);
+    const ctxSec = await browser.newContext();
+    const pSec = await ctxSec.newPage();
+    await loginUI(pSec, secretaria.email, secretaria.password);
+    await pSec.goto(`${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'domcontentloaded' });
+    await pSec.waitForTimeout(4000);
+    await expect(pSec.getByText('Avisos por email')).toHaveCount(0);
+    // A rota também recusa a secretaria.
+    const rSec = await pSec.request.patch(`${BASE_URL}/api/config-centro`, { data: { email_resposta: 'valido@zzteste.invalid' } });
+    expect([401, 403]).toContain(rSec.status());
+    await ctxSec.close();
+
+    const ctxAdm = await browser.newContext();
+    const pAdm = await ctxAdm.newPage();
+    await loginUI(pAdm, admin.email, admin.password);
+    await pAdm.goto(`${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'domcontentloaded' });
+    await expect(pAdm.getByRole('heading', { name: 'Avisos por email' })).toBeVisible({ timeout: 15_000 });
+
+    for (const invalido of ['sem-arroba', 'a@b', 'dois@@zzteste.invalid', 'com espaço@zzteste.invalid', `${'x'.repeat(250)}@zzteste.invalid`]) {
+      const r = await pAdm.request.patch(`${BASE_URL}/api/config-centro`, { data: { email_resposta: invalido } });
+      expect(r.status(), invalido.slice(0, 20)).toBe(400);
+      const corpo = await r.json();
+      expect(corpo.fieldErrors?.email_resposta).toBeTruthy();
+    }
+    const { data: cfg } = await supabaseAdmin.from('config_centro').select('email_resposta').eq('id', centroId).single();
+    expect(cfg?.email_resposta).toBeNull();
+
+    const ok = await pAdm.request.patch(`${BASE_URL}/api/config-centro`, { data: { email_resposta: 'valido@zzteste.invalid' } });
+    expect(ok.status()).toBe(200);
+    await ctxAdm.close();
   });
 });
