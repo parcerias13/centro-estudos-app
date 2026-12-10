@@ -44,11 +44,11 @@ export async function GET() {
   if (!centroId) return NextResponse.json({ error: 'Acesso negado' }, { status: 403 })
 
   // resend_api_key e email_remetente nunca são devolvidos — a chave do
-  // Resend passou a ser da plataforma (process.env.RESEND_API_KEY), nunca
+  // Resend passou a ser da plataforma (process.env.RESEND_KEY), nunca
   // por centro, para não a pôr nas mãos de cada admin.
   const { data: config, error } = await supabaseAdmin
     .from('config_centro')
-    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia, ferias_preco_dia, ferias_preco_semana')
+    .select('nome_centro, aviso_alteracoes_explicacao_ativo, modo_presencas, aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno, valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia, ferias_preco_dia, ferias_preco_semana, email_resposta, aviso_resumo_mes, aviso_lembrete_pagamento, lembrete_dias_antes')
     .eq('id', centroId)
     .maybeSingle()
 
@@ -65,6 +65,7 @@ export async function PATCH(req: Request) {
     aluno_cancela_explicacoes, cancelamento_gratis_horas, checkin_aluno,
     valor_dia_fora_horario, dia_limite_mensalidade, iban, iban_beneficiario, valor_joia,
     ferias_preco_dia, ferias_preco_semana,
+    email_resposta, aviso_resumo_mes, aviso_lembrete_pagamento, lembrete_dias_antes,
   } = await req.json()
 
   // email_remetente e resend_api_key deixaram de ser aceites aqui — a
@@ -131,6 +132,25 @@ export async function PATCH(req: Request) {
     } else {
       payload[campo] = v.valor
     }
+  }
+
+  // Avisos por email: interruptores, dias antes (1 a 15) e email de resposta
+  // (vazio = sem reply-to; validado aqui, no servidor).
+  if (typeof aviso_resumo_mes === 'boolean') payload.aviso_resumo_mes = aviso_resumo_mes
+  if (typeof aviso_lembrete_pagamento === 'boolean') payload.aviso_lembrete_pagamento = aviso_lembrete_pagamento
+  if (lembrete_dias_antes !== undefined) {
+    if (typeof lembrete_dias_antes !== 'number' || !Number.isInteger(lembrete_dias_antes) || lembrete_dias_antes < 1 || lembrete_dias_antes > 15) {
+      fieldErrors.lembrete_dias_antes = 'Indica um número de dias entre 1 e 15.'
+    } else {
+      payload.lembrete_dias_antes = lembrete_dias_antes
+    }
+  }
+  if (email_resposta !== undefined) {
+    const e = typeof email_resposta === 'string' ? email_resposta.trim() : ''
+    if (e === '') payload.email_resposta = null
+    else if (e.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(e)) {
+      fieldErrors.email_resposta = 'Indica um email válido.'
+    } else payload.email_resposta = e
   }
 
   // Dia limite da mensalidade: inteiro entre 1 e 28.

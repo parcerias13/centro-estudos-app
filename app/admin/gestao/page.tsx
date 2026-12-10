@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import FeriasConfig from './FeriasConfig';
+import AvisosEmailConfig from './AvisosEmailConfig';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
   obterCustosDoMes, obterMesesComDados, listaDeMeses, somarMeses, mesParaData, mensagemErroCusto,
@@ -2078,6 +2079,9 @@ function GestaoTotalPageContent() {
 
         {/* FÉRIAS */}
         <FeriasConfig showError={showError} showSuccess={showSuccess} />
+
+        {/* AVISOS POR EMAIL */}
+        <AvisosEmailConfig showError={showError} showSuccess={showSuccess} />
 
         {/* DADOS BANCÁRIOS */}
         <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
