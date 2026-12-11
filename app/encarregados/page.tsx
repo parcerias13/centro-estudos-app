@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useGuardaPedidos } from '@/lib/guardaPedidos';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -130,7 +131,9 @@ export default function EncarregadosPage() {
 
   // Pede resumo_mes_encarregado para um mês concreto — chamado tanto no
   // arranque (mês atual) como pelas setas de navegação.
+  const guardaResumo = useGuardaPedidos();
   const carregarResumoMes = useCallback(async (ano: number, mes: number) => {
+    const idPedido = guardaResumo.novo();
     setCarregandoResumoMes(true);
     setDiasAbertos(false);
     setExtrasAbertos(false);
@@ -139,6 +142,8 @@ export default function EncarregadosPage() {
         supabase.rpc('resumo_mes_encarregado', { p_ano: ano, p_mes: mes }),
         supabase.rpc('extras_mes_encarregado', { p_ano: ano, p_mes: mes }),
       ]);
+      // Outro mês foi escolhido entretanto: esta resposta já não interessa.
+      if (!guardaResumo.eAtual(idPedido)) return;
       if (error) {
         showError('Não foi possível carregar o resumo do mês: ' + error.message);
         setResumoMes(null);
@@ -152,9 +157,9 @@ export default function EncarregadosPage() {
         setExtrasMes(extrasData as ExtrasMesEncarregado);
       }
     } finally {
-      setCarregandoResumoMes(false);
+      if (guardaResumo.eAtual(idPedido)) setCarregandoResumoMes(false);
     }
-  }, [showError]);
+  }, [showError, guardaResumo]);
 
   const carregarVisaoGeral = useCallback(async (uid: string) => {
     touch();

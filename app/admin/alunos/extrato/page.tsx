@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useGuardaPedidos } from '@/lib/guardaPedidos';
 import { supabase } from '@/lib/supabase';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -25,8 +26,11 @@ function ExtratoDetalhadoContent() {
   const [resumo, setResumo] = useState<any>(null);
 
 
+  const guarda = useGuardaPedidos();
+
   const carregarDados = useCallback(async () => {
     if (!studentId) return;
+    const idPedido = guarda.novo();
     setLoading(true);
 
     const { primeiroDiaISO: primeiroDia, ultimoDiaISO: ultimoDia, primeiroDiaData, ultimoDiaData } = intervaloDoMesExtrato(ano, mes);
@@ -95,6 +99,9 @@ function ExtratoDetalhadoContent() {
       feriasErro = true;
     }
 
+    // Outro mês foi escolhido entretanto: esta resposta já não interessa.
+    if (!guarda.eAtual(idPedido)) return;
+
     // 3. MOTOR DE CÁLCULO (lib/extrato.ts — partilhado com a exportação de faturação)
     const { mensalidadeFixa, totalExtras, totalExplicacoes, explicacoesSemPreco, totalGeral, totalJoia, totalFerias } =
       calcularResumoExtrato(mensalidadeBase, extras || [], explicacoesData || [], valorJoia, ferias.valor);
@@ -145,7 +152,7 @@ function ExtratoDetalhadoContent() {
     });
 
     setLoading(false);
-  }, [supabase, studentId, mes, ano]);
+  }, [supabase, studentId, mes, ano, guarda]);
 
   useEffect(() => { carregarDados(); }, [carregarDados]);
 

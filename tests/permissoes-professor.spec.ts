@@ -1,19 +1,25 @@
-import { test, expect, type Browser } from '@playwright/test';
+import { test, expect, type Browser, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
-import path from 'node:path';
-import os from 'node:os';
+import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
+import { GESTAO_DIR } from './helpers/gestaoDir';
+import { definirFaturacaoAluno } from './helpers/alunosFaturacao';
 
 dotenv.config({ path: '.env.local' });
 
-// Permissões do professor (mensalidade/preços/contactos do encarregado) —
-// SÓ LEITURA e navegação, sempre no centro DEMO, sessões reais via
-// entrar.mjs (nunca imprime credenciais). Nenhuma escrita: só confirma o
-// que cada papel vê/não vê e para onde é redirecionado.
+// Permissões do professor (mensalidade/preços/contactos do encarregado).
+// Centro descartável ZZTESTE criado e apagado pelo próprio teste
+// (novo-centro.mjs / apagar-centro.mjs), com sessões reais por login na UI.
+// Nunca o centro Demo nem o centro real.
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const DEMO_DIR = path.join(os.homedir(), 'Desktop', 'demo-centro');
+const CHARS_PASSWORD = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+const gerarPassword = (n = 14) => Array.from({ length: n }, () => CHARS_PASSWORD[randomInt(0, CHARS_PASSWORD.length)]).join('');
+
+const SUFIXO = String(Date.now());
+const NOME_ZZTESTE = `ZZTESTE PermProf ${SUFIXO}`;
+const ADMIN_EMAIL = `admin-permprof-${SUFIXO}@zzteste.invalid`;
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,31 +27,118 @@ const supabaseAdmin = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } }
 );
 
-let sessaoAdminPath: string;
-let sessaoProfessorPath: string;
+// "Hoje" em Europe/Lisbon (processo de testes, não a app).
+function hojeLisboaISO(): string {
+  const partes = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const obter = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
+  return `${obter('year')}-${obter('month')}-${obter('day')}`;
+}
+
+type Conta = { email: string; password: string; id: string };
+
+let centroId: string;
+let admin: Conta;
+let professor: Conta;
 let alunoId: string;
+const limpeza: Array<() => unknown> = [];
+
+async function loginUI(p: Page, email: string, password: string) {
+  await p.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' });
+  await p.fill('input[name="identificador"]', email);
+  await p.fill('input[type="password"]', password);
+  await p.click('button[type="submit"]');
+  await p.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20_000 }).catch(() => {});
+}
+
+async function contextoComo(browser: Browser, conta: Conta) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await loginUI(page, conta.email, conta.password);
+  return { context, page };
+}
 
 test.describe.configure({ mode: 'serial' });
 
 test.describe('Permissões do professor — mensalidade, preços e contactos escondidos', () => {
   test.beforeAll(async () => {
-    const saida = execFileSync('node', ['entrar.mjs'], { cwd: DEMO_DIR, encoding: 'utf8' });
-    const mAdmin = saida.match(/Sessão de admin.*guardada em: (.+\.json)/);
-    const mProf = saida.match(/Sessão de professor.*guardada em: (.+\.json)/);
-    if (!mAdmin || !mProf) throw new Error('entrar.mjs não devolveu os caminhos das sessões esperadas: ' + saida);
-    sessaoAdminPath = mAdmin[1].trim();
-    sessaoProfessorPath = mProf[1].trim();
+    test.setTimeout(120_000);
+    const saida = execFileSync(
+      'node',
+      ['novo-centro.mjs', '--nome', NOME_ZZTESTE, '--admin-email', ADMIN_EMAIL, '--admin-nome', 'Admin ZZTESTE PermProf'],
+      { cwd: GESTAO_DIR, encoding: 'utf8' }
+    );
+    const m = saida.match(/centro_id = ([0-9a-f-]+)/);
+    if (!m) throw new Error('novo-centro.mjs não devolveu centro_id: ' + saida);
+    centroId = m[1];
 
-    const { data: centroRow } = await supabaseAdmin.from('config_centro').select('id').ilike('nome_centro', '%demo%').limit(1).maybeSingle();
-    const centroId = centroRow?.id;
-    const { data: alunoRow, error } = await supabaseAdmin.from('alunos').select('id').eq('centro_id', centroId).limit(1).maybeSingle();
-    if (error || !alunoRow) throw new Error('Não encontrei nenhum aluno do centro demo para o teste de redireção: ' + error?.message);
-    alunoId = alunoRow.id;
+    const { data: staffAdmin, error: errAdmin } = await supabaseAdmin.from('staff').select('id').eq('centro_id', centroId).eq('role', 'admin').single();
+    if (errAdmin || !staffAdmin) throw new Error('não encontrei o staff admin criado pelo novo-centro.mjs');
+    const passAdmin = gerarPassword();
+    const { error: errReset } = await supabaseAdmin.auth.admin.updateUserById(staffAdmin.id, { password: passAdmin });
+    if (errReset) throw new Error(`rodar password do admin: ${errReset.message}`);
+    admin = { email: ADMIN_EMAIL, password: passAdmin, id: staffAdmin.id };
+
+    // Professor
+    const emailProf = `prof-permprof-${SUFIXO}@zzteste.invalid`;
+    const passProf = gerarPassword();
+    const { data: uProf, error: errUProf } = await supabaseAdmin.auth.admin.createUser({ email: emailProf, password: passProf, email_confirm: true });
+    if (errUProf) throw new Error(`criar professor: ${errUProf.message}`);
+    await supabaseAdmin.auth.admin.updateUserById(uProf.user.id, { app_metadata: { role: 'professor', centro_id: centroId } });
+    limpeza.push(() => supabaseAdmin.auth.admin.deleteUser(uProf.user.id));
+    const { error: errStaff } = await supabaseAdmin.from('staff').insert({ id: uProf.user.id, email: emailProf, name: `Prof PermProf ${SUFIXO}`, role: 'professor', centro_id: centroId });
+    if (errStaff) throw new Error(`criar staff professor: ${errStaff.message}`);
+    professor = { email: emailProf, password: passProf, id: uProf.user.id };
+
+    // Aluno com faturação (mensalidade, NIF, morada) — o que o professor não pode ver.
+    const emailAluno = `aluno-permprof-${SUFIXO}@zzteste.invalid`;
+    const { data: uAluno, error: errUAluno } = await supabaseAdmin.auth.admin.createUser({ email: emailAluno, password: gerarPassword(), email_confirm: true });
+    if (errUAluno) throw new Error(`criar aluno: ${errUAluno.message}`);
+    await supabaseAdmin.auth.admin.updateUserById(uAluno.user.id, { app_metadata: { centro_id: centroId } });
+    limpeza.push(() => supabaseAdmin.auth.admin.deleteUser(uAluno.user.id));
+    alunoId = uAluno.user.id;
+    const { error: errAluno } = await supabaseAdmin.from('alunos').insert({
+      id: alunoId, nome: `Aluno PermProf ${SUFIXO}`, email: emailAluno, email_encarregado: `enc-permprof-${SUFIXO}@zzteste.invalid`,
+      data_nascimento: '2012-01-01', ano_escolar: 8, centro_id: centroId, ativo: true, sala_estudo: false, faz_explicacoes: true,
+    });
+    if (errAluno) throw new Error(`criar ficha do aluno: ${errAluno.message}`);
+    await definirFaturacaoAluno(supabaseAdmin, alunoId, centroId, { mensalidadeBase: 55, nifEncarregado: '123456789', moradaEncarregado: 'Rua Exemplo, 1, Porto' });
+
+    // Uma sessão dada e uma por dar, hoje, do professor, com o aluno.
+    const { data: disc, error: errDisc } = await supabaseAdmin.from('subjects').insert({ name: `Disc PermProf ${SUFIXO}`, centro_id: centroId }).select('id').single();
+    if (errDisc) throw new Error(`criar disciplina: ${errDisc.message}`);
+    const hoje = hojeLisboaISO();
+    for (const [hora, dado] of [['08:00:00', true], ['23:00:00', false]] as const) {
+      const { data: exp, error: errExp } = await supabaseAdmin.from('explicacoes').insert({
+        centro_id: centroId, professor_id: professor.id, disciplina_id: disc.id, data: hoje, hora_inicio: hora, dado, estado: 'ativa',
+        horas_dadas: dado ? 1 : null,
+      }).select('id').single();
+      if (errExp) throw new Error(`criar sessão: ${errExp.message}`);
+      const { error: errEA } = await supabaseAdmin.from('explicacoes_alunos').insert({ explicacao_id: exp.id, aluno_id: alunoId });
+      if (errEA) throw new Error(`associar aluno: ${errEA.message}`);
+    }
+  });
+
+  test.afterAll(async () => {
+    test.setTimeout(120_000);
+    if (centroId) {
+      await supabaseAdmin.from('explicacoes_alteracoes').delete().eq('centro_id', centroId);
+      const { data: exps } = await supabaseAdmin.from('explicacoes').select('id').eq('centro_id', centroId);
+      const ids = (exps || []).map((e) => e.id as string);
+      if (ids.length > 0) await supabaseAdmin.from('explicacoes_alunos').delete().in('explicacao_id', ids);
+      await supabaseAdmin.from('explicacoes').delete().eq('centro_id', centroId);
+      await supabaseAdmin.from('alunos').delete().eq('centro_id', centroId);
+      await supabaseAdmin.from('subjects').delete().eq('centro_id', centroId);
+    }
+    await Promise.all(limpeza.map((passo) => Promise.resolve(passo()).catch(() => {})));
+    if (centroId) {
+      execFileSync('node', ['apagar-centro.mjs', centroId, '--confirmo-apagar', NOME_ZZTESTE], { cwd: GESTAO_DIR, encoding: 'utf8' });
+      const { data: resto } = await supabaseAdmin.from('config_centro').select('id').eq('id', centroId);
+      expect(resto ?? []).toHaveLength(0);
+    }
   });
 
   test('professor: lista de alunos sem ícones nem botões financeiros', async ({ browser }: { browser: Browser }) => {
-    const context = await browser.newContext({ storageState: sessaoProfessorPath });
-    const page = await context.newPage();
+    const { context, page } = await contextoComo(browser, professor);
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /gerir alunos/i })).toBeVisible({ timeout: 15_000 });
 
@@ -66,8 +159,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
   });
 
   test('professor: novo e editar abrem (sem faturação); extrato redireciona para /admin/alunos', async ({ browser }: { browser: Browser }) => {
-    const context = await browser.newContext({ storageState: sessaoProfessorPath });
-    const page = await context.newPage();
+    const { context, page } = await contextoComo(browser, professor);
 
     // O extrato continua bloqueado e nunca mostra conteúdo.
     await page.goto(`${BASE_URL}/admin/alunos/extrato?id=${alunoId}`, { waitUntil: 'networkidle' });
@@ -89,8 +181,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
   });
 
   test('professor: detalhe de uma sessão dada e de uma futura — sem preço da família, com o seu valor', async ({ browser }: { browser: Browser }) => {
-    const context = await browser.newContext({ storageState: sessaoProfessorPath });
-    const page = await context.newPage();
+    const { context, page } = await contextoComo(browser, professor);
     await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Explicações' })).toBeVisible({ timeout: 15_000 });
 
@@ -113,8 +204,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
   });
 
   test('admin: continua a ver tudo (editar, extrato, botões, Cobrado à família)', async ({ browser }: { browser: Browser }) => {
-    const context = await browser.newContext({ storageState: sessaoAdminPath });
-    const page = await context.newPage();
+    const { context, page } = await contextoComo(browser, admin);
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: /gerir alunos/i })).toBeVisible({ timeout: 15_000 });
 
@@ -132,7 +222,8 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
 
     await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
     const linhaDadaAdmin = page.locator('[data-sessao-linha="1"]', { hasText: 'Dada' }).first();
-    if ((await linhaDadaAdmin.count()) > 0) {
+    await expect(linhaDadaAdmin).toBeVisible({ timeout: 15_000 });
+    {
       await linhaDadaAdmin.click();
       await expect(page.getByText('Sessão dada?')).toBeVisible({ timeout: 10_000 });
       await expect(page.getByText(/cobrado à família/i)).toBeVisible();
@@ -141,11 +232,6 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
     await context.close();
   });
 
-  // A secretária demo (secretaria@demo.example) existe em staff mas não tem
-  // password documentada em credenciais.txt — não é possível obter uma
-  // sessão real sem a alterar (o que violaria "só leitura"). As permissões
-  // dela ficam verificadas por inspeção de código: nem middleware.ts nem
-  // nenhuma das páginas tocadas introduzem uma condição nova para
-  // role === 'secretaria' — todas usam só !== 'professor' ou são exclusivas
-  // de 'admin', já existentes antes desta tarefa.
+  // A secretaria não está coberta aqui: as suas permissões vivem em
+  // middleware.ts (ROLE_ALLOWED_PATHS) e têm testes próprios (ficha-link, alteracoes-explicacoes).
 });

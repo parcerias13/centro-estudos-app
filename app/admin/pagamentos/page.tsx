@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
+import { useState, useEffect, useCallback, Fragment } from 'react';
+import { useGuardaPedidos } from '@/lib/guardaPedidos';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { estadoDoAluno } from '@/lib/estadoAluno';
@@ -166,28 +167,23 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   // ser fixado antes de o mês chegar de verdade (a mensalidade pode mudar entretanto).
   const isFuturo = ano > hoje.getFullYear() || (ano === hoje.getFullYear() && mes > hoje.getMonth() + 1);
 
-  // Guarda contra chamadas sobrepostas (mesmo padrão de isFetchingRef/fetchPendingRef
-  // do Dashboard admin): navegação rápida entre meses ou StrictMode em dev podem
-  // disparar fetchMes várias vezes antes da anterior terminar.
-  const isFetchingRef = useRef(false);
-  const fetchPendingRef = useRef(false);
+  // Cada pedido leva um número; só o mais recente escreve no estado. Navegar
+  // depressa entre meses nunca deixa dados de um mês no ecrã de outro.
+  const guarda = useGuardaPedidos();
 
   const fetchMes = useCallback(async () => {
+    const idPedido = guarda.novo();
     if (isFuturo) {
       setRows([]);
       setLinhasCriadasNestaAbertura(0);
       setLoading(false);
       return;
     }
-    if (isFetchingRef.current) {
-      fetchPendingRef.current = true;
-      return;
-    }
-    isFetchingRef.current = true;
     setLoading(true);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
+      if (!guarda.eAtual(idPedido)) return;
       const centro_id = user?.app_metadata?.centro_id;
       if (!centro_id) {
         showError('Não foi possível identificar o centro. Recarrega a página e tenta novamente.');
@@ -207,6 +203,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
         obterDiasForaHorarioDoMes(ano, mes),
       ]);
       const extras = await obterExtrasDoMes(centro_id, ano, mes, diasFora);
+      if (!guarda.eAtual(idPedido)) return;
 
       setLinhasCriadasNestaAbertura(criadas);
       setReceitaExplicacoes(receita);
@@ -261,6 +258,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           supabase.from('mensalidades_ajustes').select('id, mensalidade_id, valor_antes, valor_depois, motivo, ajustado_por, ajustado_em').eq('centro_id', centro_id).order('ajustado_em', { ascending: false }),
           supabase.from('staff').select('id, name').eq('centro_id', centro_id),
         ]);
+        if (!guarda.eAtual(idPedido)) return;
         setFichas(Object.fromEntries((fichasData || []).map((f) => [f.aluno_id, Number(f.mensalidade_base) || 0])));
         const nomes = new Map((staffData || []).map((st) => [st.id as string, st.name as string]));
         const porLinha: Record<string, AjusteMensalidade[]> = {};
@@ -276,18 +274,15 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
 
       setRows(linhasUnificadas);
     } catch (err: any) {
-      showError('Erro ao carregar mensalidades: ' + err.message);
+      if (guarda.eAtual(idPedido)) showError('Erro ao carregar mensalidades: ' + err.message);
     } finally {
-      setLoading(false);
-      isFetchingRef.current = false;
-      if (fetchPendingRef.current) {
-        fetchPendingRef.current = false;
-        fetchMes();
-      }
+      if (guarda.eAtual(idPedido)) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ano, mes, isFuturo]);
 
+  // Carregamento de dados ao mudar de mês: o setLoading(true) inicial é o spinner.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchMes(); }, [fetchMes]);
 
   const handleTogglePago = async (row: any) => {
@@ -1147,37 +1142,29 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
   const [ajusteNotaInput, setAjusteNotaInput] = useState('');
   const [salvandoAjuste, setSalvandoAjuste] = useState(false);
 
-  // Mesmo padrão isFetchingRef/fetchPendingRef usado no Dashboard, em Explicações
-  // e na aba Mensalidades — aplicado desde já, sem esperar o problema aparecer.
-  const isFetchingRef = useRef(false);
-  const fetchPendingRef = useRef(false);
+  // Só o pedido mais recente escreve no estado (ver aba Mensalidades).
+  const guarda = useGuardaPedidos();
 
   const fetchAPagar = useCallback(async () => {
     if (!centroId) return;
-    if (isFetchingRef.current) {
-      fetchPendingRef.current = true;
-      return;
-    }
-    isFetchingRef.current = true;
+    const idPedido = guarda.novo();
     setLoading(true);
 
     try {
       const { linhas: novasLinhas, totalGeral: novoTotal } = await obterRemuneracaoDoMes(centroId, ano, mes);
+      if (!guarda.eAtual(idPedido)) return;
       setLinhas(novasLinhas);
       setTotalGeral(novoTotal);
     } catch (e: any) {
-      showError('Erro ao carregar dados de pagamento: ' + e.message);
+      if (guarda.eAtual(idPedido)) showError('Erro ao carregar dados de pagamento: ' + e.message);
     } finally {
-      setLoading(false);
-      isFetchingRef.current = false;
-      if (fetchPendingRef.current) {
-        fetchPendingRef.current = false;
-        fetchAPagar();
-      }
+      if (guarda.eAtual(idPedido)) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ano, mes, centroId]);
 
+  // Carregamento de dados ao mudar de mês: o setLoading(true) inicial é o spinner.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchAPagar(); }, [fetchAPagar]);
 
   const handleTogglePago = async (linha: RemuneracaoProfessorNoMes) => {

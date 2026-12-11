@@ -332,6 +332,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
   });
 
   test.afterAll(async () => {
+    test.setTimeout(120_000); // limpeza em série: os 30 s por omissão já foram poucos
     execFileSync('node', ['apagar-centro.mjs', centroId, '--confirmo-apagar', NOME_ZZTESTE], { cwd: GESTAO_DIR, encoding: 'utf8' });
     const { data: resto } = await supabaseAdmin.from('config_centro').select('id').eq('id', centroId);
     expect(resto ?? []).toHaveLength(0);
@@ -479,6 +480,53 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     const linha = pageAdmin.locator('tr', { hasText: alunoPrincipal.nome! });
     await expect(linha).toContainText('55.00€'); // valor esperado da mensalidade — a mesma linha que o cartão mostra
     await expect(linha).toContainText('52.00€'); // valor esperado das explicações (já visível na célula, sem expandir)
+    await contextAdmin.close();
+  });
+
+  test('(d2) Pagamentos: mudar de mês várias vezes depressa nunca mostra dados de outro mês (respostas atrasadas e fora de ordem)', async ({ browser }: { browser: Browser }) => {
+    test.setTimeout(90_000);
+    const contextAdmin = await browser.newContext();
+    const pageAdmin = await contextAdmin.newPage();
+    await loginUI(pageAdmin, admin.email, admin.password);
+
+    // Atrasa as respostas das mensalidades dos meses mais recentes, para que
+    // cheguem DEPOIS das do mês final (o cenário que antes trocava os dados).
+    const atrasos: Record<number, number> = { [MES_HOJE]: 2500, [subtrairMeses(ANO_HOJE, MES_HOJE, 1).mes]: 1800, [MES_ALVO.mes]: 1200 };
+    await pageAdmin.route('**/rest/v1/mensalidades?select=*', async (route) => {
+      const m = /[?&]mes=eq\.(\d+)/.exec(route.request().url());
+      const atraso = m ? atrasos[Number(m[1])] ?? 0 : 0;
+      if (atraso) await new Promise((r) => setTimeout(r, atraso));
+      await route.continue();
+    });
+
+    await pageAdmin.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
+    const conteudo = pageAdmin.locator('main').last();
+    const botoes = conteudo.getByRole('button').filter({ has: pageAdmin.locator('svg') });
+    const anterior = () => botoes.nth(0).click();
+    const seguinte = () => botoes.nth(1).click();
+    const rotulo = (m: { ano: number; mes: number }) =>
+      `${new Intl.DateTimeFormat('pt-PT', { month: 'long' }).format(new Date(m.ano, m.mes - 1, 1))} ${m.ano}`;
+    const linhaPrincipal = pageAdmin.locator('tr', { hasText: alunoPrincipal.nome! });
+
+    // Fase 1: mês atual → -1 → -2 → -3 → -2 (sem esperas) e termina em MES_ALVO.
+    await anterior(); await anterior(); await anterior(); await seguinte();
+    await expect(conteudo.getByText(rotulo(MES_ALVO), { exact: true })).toBeVisible();
+    await pageAdmin.waitForTimeout(4000); // deixa chegar todas as respostas atrasadas
+    await pageAdmin.waitForLoadState('networkidle');
+    await expect(conteudo.getByText(rotulo(MES_ALVO), { exact: true })).toBeVisible();
+    await expect(linhaPrincipal).toContainText('55.00€');
+    await expect(linhaPrincipal).toContainText('52.00€');
+
+    // Fase 2: de MES_ALVO → -1 → -2 → -3 (sem esperas). O mês final só tem uma
+    // explicação, sem linha de mensalidade: o aluno aparece mas sem os 55,00€
+    // de MES_ALVO (que só podiam vir de uma resposta tardia).
+    await seguinte(); await anterior(); await anterior();
+    await expect(conteudo.getByText(rotulo(MES_SEM_MENSALIDADE), { exact: true })).toBeVisible();
+    await pageAdmin.waitForTimeout(4000);
+    await pageAdmin.waitForLoadState('networkidle');
+    await expect(conteudo.getByText(rotulo(MES_SEM_MENSALIDADE), { exact: true })).toBeVisible();
+    await expect(linhaPrincipal).toBeVisible();
+    await expect(linhaPrincipal).not.toContainText('55.00€');
     await contextAdmin.close();
   });
 

@@ -116,7 +116,7 @@ export default function DashboardAdmin() {
       // ADICIONADO FILTRO PARA NÃO MOSTRAR ALUNOS APAGADOS NO CHECK-IN MANUAL
       const { data: aData } = await supabase
         .from('alunos')
-        .select('id, nome, ano_escolar, ativo, avatar_url, pacotes(nome), aluno_horarios(dia_semana)')
+        .select('id, nome, ano_escolar, ativo, avatar_url, telefone_encarregado, pacotes(nome), aluno_horarios(dia_semana)')
         .order('nome');
         
       const { data: subData } = await supabase.from('subjects').select('*').eq('centro_id', centro_id).order('name');
@@ -228,7 +228,7 @@ export default function DashboardAdmin() {
   };
 
   const handleWhatsApp = async (presencaId: string, telefone: string, nome: string, tipo: 'entrada' | 'saida') => {
-    if (!telefone) return alert("Este aluno não tem telefone registado.");
+    if (!telefone) { showError(`${nome} não tem telefone do encarregado registado.`); return; }
     window.open(urlWhatsApp(telefone, nome, tipo), '_blank');
     const erro = await marcarMensagemEnviada(supabase, presencaId, tipo);
     if (!erro) fetchDados();

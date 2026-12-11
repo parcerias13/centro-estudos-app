@@ -1,7 +1,8 @@
 'use client';
 
 import { obterFeriasMes, obterPagamentosFerias, totaisFerias } from '@/lib/ferias';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useGuardaPedidos } from '@/lib/guardaPedidos';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { garantirMesGerado } from '@/lib/mensalidades';
@@ -49,15 +50,10 @@ export default function AdminStats() {
   // Guarda contra chamadas sobrepostas (mesmo padrão de isFetchingRef/fetchPendingRef
   // já usado em Pagamentos/Explicações): esta página passou a ter navegação por mês,
   // e cliques rápidos nas setas disparariam processStats várias vezes em simultâneo.
-  const isFetchingRef = useRef(false);
-  const fetchPendingRef = useRef(false);
+  const guarda = useGuardaPedidos();
 
   const processStats = useCallback(async () => {
-    if (isFetchingRef.current) {
-      fetchPendingRef.current = true;
-      return;
-    }
-    isFetchingRef.current = true;
+    const idPedido = guarda.novo();
     setLoading(true);
     try {
       const diaAtual = Number(getHojeLisboa().slice(8, 10));
@@ -145,6 +141,7 @@ export default function AdminStats() {
       const lucroLiquido = accumulatedRevenue - totalDespesasMes;
       const margemPct = accumulatedRevenue > 0 ? (lucroLiquido / accumulatedRevenue) * 100 : 0;
 
+      if (!guarda.eAtual(idPedido)) return;
       setStats({
         accumulatedRevenue,
         projectedRevenue,
@@ -164,16 +161,13 @@ export default function AdminStats() {
     } catch (err) {
       console.error("Erro BI:", err);
     } finally {
-      setLoading(false);
-      isFetchingRef.current = false;
-      if (fetchPendingRef.current) {
-        fetchPendingRef.current = false;
-        processStats();
-      }
+      if (guarda.eAtual(idPedido)) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ano, mes, isMesAtual]);
 
+  // Carregamento de dados ao mudar de mês: o setLoading(true) inicial é o spinner.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { processStats(); }, [processStats]);
 
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
