@@ -1,15 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { getHojeLisboa, diaSemanaLisboa, dataLisboaDe, instanteLisboaParaUTC } from '@/lib/dataLisboa';
+import { getHojeLisboa, diaSemanaLisboa, dataLisboaDe, instanteLisboaParaUTC, janelaLarga } from '@/lib/dataLisboa';
 import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
 import { DISCIPLINA_ESTUDO_AUTONOMO } from '@/lib/diarioBordo';
 import { alunoForaDoHorarioHoje } from '@/lib/extrasCentro';
+import {
+  HORA_ENTRADA_PADRAO, HORA_SAIDA_PADRAO, limitesRetro, validarDiaRetro, validarHoras,
+  instantesRetro, diaSemanaDeData, mesAfetado,
+} from '@/lib/presencasRetro';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import {
-  Search, X, Plus, Undo2, MessageCircle, CheckCircle2, Loader2, AlertTriangle, Clock,
+  Search, X, Plus, Undo2, MessageCircle, CheckCircle2, Loader2, AlertTriangle, Clock, CalendarDays,
 } from 'lucide-react';
 
 // Chegadas marcadas pelo staff (toque ou "+ Aluno fora da lista") nunca
@@ -30,6 +34,11 @@ type Props = {
   handleRejeitarEntrada: (presencaId: string) => Promise<void>;
   valorDiaForaHorario: number; // config_extras_centro() — 0 desliga toda a etiqueta
   papel: string | null; // professor nunca vê o valor, só a etiqueta
+};
+
+type DiarioRetro = {
+  id: string; aluno_id: string; entrada: string; saida: string | null;
+  retroativa?: boolean | null; marcada_por?: string | null; marcada_em?: string | null;
 };
 
 type Estado = 'esperado' | 'por_validar' | 'chegou' | 'saiu';
@@ -61,6 +70,17 @@ export default function ListaDoDiaPresencas({
   const [whatsappAoTocar, setWhatsappAoTocar] = useState(false);
   const [processando, setProcessando] = useState<Set<string>>(new Set());
 
+  // Dia que está a ser marcado. Por omissão (e sempre que o ecrã abre) é hoje;
+  // um dia anterior (até 7 dias) é uma marcação retroativa. Nunca persiste.
+  const hoje = getHojeLisboa();
+  const [dia, setDia] = useState<string>(hoje);
+  const retro = dia !== hoje;
+  const [horaEntrada, setHoraEntrada] = useState(HORA_ENTRADA_PADRAO);
+  const [horaSaida, setHoraSaida] = useState(HORA_SAIDA_PADRAO);
+  const [diarioRetro, setDiarioRetro] = useState<DiarioRetro[]>([]);
+  const [marcadores, setMarcadores] = useState<Record<string, string>>({});
+  const pedidoRetro = useRef(0);
+
   const [mostrarForaLista, setMostrarForaLista] = useState(false);
   const [pesquisaForaLista, setPesquisaForaLista] = useState('');
 
@@ -83,35 +103,36 @@ export default function ListaDoDiaPresencas({
     try { localStorage.setItem(CHAVE_WHATSAPP_AO_TOCAR, novoValor ? '1' : '0'); } catch { /* ignora */ }
   };
 
-  const hoje = getHojeLisboa();
-  const diaSemanaHoje = diaSemanaLisboa();
+  const diaSemanaHoje = retro ? diaSemanaDeData(dia) : diaSemanaLisboa();
+  const limites = limitesRetro(hoje);
   // "sexta, 6 de novembro" — EEEE do date-fns em pt dá "sexta-feira"; para o
   // formato curto pedido, tira o sufixo "-feira" (só existe em 2ª a 6ª feira;
   // sábado/domingo ficam como estão).
-  const dataReferencia = new Date(`${hoje}T12:00:00`);
+  const dataReferencia = new Date(`${dia}T12:00:00`);
   const diaSemanaExtenso = format(dataReferencia, 'EEEE', { locale: pt }).replace('-feira', '');
   const dataExtensa = `${diaSemanaExtenso}, ${format(dataReferencia, "d 'de' MMMM", { locale: pt })}`;
 
   const diarioHojePorAluno = useMemo(() => {
     const mapa = new Map<string, any>();
-    for (const linha of diarioHoje) {
+    for (const linha of retro ? diarioRetro : diarioHoje) {
       const atual = mapa.get(linha.aluno_id);
       if (!atual || new Date(linha.entrada).getTime() > new Date(atual.entrada).getTime()) {
         mapa.set(linha.aluno_id, linha);
       }
     }
     return mapa;
-  }, [diarioHoje]);
+  }, [diarioHoje, diarioRetro, retro]);
 
   const sessoesAntigasPorAluno = useMemo(() => {
     const mapa = new Map<string, any>();
+    if (retro) return mapa; // num dia retroativo não há "sessões que ficaram abertas": o dia vê-se inteiro
     for (const p of presencasAbertas) {
       if (dataLisboaDe(p.entrada) !== hoje && !mapa.has(p.aluno_id)) {
         mapa.set(p.aluno_id, p);
       }
     }
     return mapa;
-  }, [presencasAbertas, hoje]);
+  }, [presencasAbertas, hoje, retro]);
 
   const linhas: Linha[] = useMemo(() => {
     const alunosAtivos = alunos.filter((a) => a.ativo !== false);
@@ -134,6 +155,7 @@ export default function ListaDoDiaPresencas({
       const foraDoHorario = valorDiaForaHorario > 0 && alunoForaDoHorarioHoje(aluno, diaSemanaHoje);
       let estado: Estado;
       if (!linhaHoje) estado = 'esperado';
+      else if (retro) estado = linhaHoje.saida ? 'saiu' : 'chegou'; // dia passado: ou veio (com saída) ou ficou sem saída
       else if (linhaHoje.saida) estado = 'saiu';
       else if (linhaHoje.status === 'validado') estado = 'chegou';
       else estado = 'por_validar';
@@ -143,7 +165,7 @@ export default function ListaDoDiaPresencas({
     const prioridade: Record<Estado, number> = { por_validar: 0, chegou: 1, esperado: 2, saiu: 3 };
     resultado.sort((a, b) => prioridade[a.estado] - prioridade[b.estado] || a.aluno.nome.localeCompare(b.aluno.nome));
     return resultado;
-  }, [alunos, diarioHojePorAluno, sessoesAntigasPorAluno, diaSemanaHoje, valorDiaForaHorario]);
+  }, [alunos, diarioHojePorAluno, sessoesAntigasPorAluno, diaSemanaHoje, valorDiaForaHorario, retro]);
 
   const contagens = useMemo(() => {
     let esperados = 0, naSala = 0, saiu = 0;
@@ -155,12 +177,57 @@ export default function ListaDoDiaPresencas({
     return { esperados, naSala, saiu };
   }, [linhas]);
 
+  const carregarRetro = useCallback(async () => {
+    if (dia === hoje) return; // o dia de hoje vem do Dashboard (diarioHoje)
+    const pedido = ++pedidoRetro.current;
+    const { data: { user } } = await supabase.auth.getUser();
+    const centro_id = user?.app_metadata?.centro_id;
+    if (!centro_id) { showError('Não foi possível identificar o centro. Recarrega a página.'); return; }
+    const { inicio, fim } = janelaLarga(dia);
+    const { data, error } = await supabase
+      .from('diario_bordo')
+      .select('*')
+      .eq('centro_id', centro_id)
+      .gte('entrada', inicio)
+      .lte('entrada', fim);
+    if (pedido !== pedidoRetro.current) return; // entretanto escolheu-se outro dia
+    if (error) { showError('Erro ao carregar o dia: ' + error.message); return; }
+    const doDia = ((data || []) as DiarioRetro[]).filter((d) => dataLisboaDe(d.entrada) === dia);
+    setDiarioRetro(doDia);
+    const ids = [...new Set(doDia.map((d) => d.marcada_por).filter((id): id is string => !!id))];
+    if (ids.length > 0) {
+      const { data: equipa } = await supabase.from('staff').select('id, name').in('id', ids);
+      if (pedido !== pedidoRetro.current) return;
+      setMarcadores(Object.fromEntries(((equipa || []) as { id: string; name: string }[]).map((m) => [m.id, m.name])));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dia, hoje]);
+
+  // Recarrega ao escolher o dia e quando o painel recebe alterações (tempo real).
+  // (carregamento de dados de fora: só atualiza o estado depois do pedido terminar)
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { carregarRetro(); }, [carregarRetro, presencasAbertas]);
+
+  const escolherDia = (novo: string) => {
+    if (!novo) return;
+    const erro = validarDiaRetro(novo, hoje);
+    if (erro) { showError(erro); return; }
+    setDiarioRetro([]);
+    setMostrarForaLista(false);
+    setDia(novo);
+  };
+
+  const atualizarDepois = () => { fetchDados(); if (retro) carregarRetro(); };
+
   const marcar = (id: string) => setProcessando((prev) => new Set(prev).add(id));
   const desmarcar = (id: string) => setProcessando((prev) => { const n = new Set(prev); n.delete(id); return n; });
 
   // Cria uma chegada por toque (Esperado -&gt; Chegou, ou Saiu -&gt; nova chegada).
   // Devolve o id da linha criada, ou null em erro.
   const criarChegada = async (aluno: any): Promise<string | null> => {
+    const erroHoras = retro ? validarHoras(horaEntrada, horaSaida) : null;
+    if (erroHoras) { showError(erroHoras); return null; }
+    const instantes = retro ? instantesRetro(dia, horaEntrada, horaSaida) : null;
     const { data: { user } } = await supabase.auth.getUser();
     const centro_id = user?.app_metadata?.centro_id;
     if (!centro_id || !user) {
@@ -174,7 +241,10 @@ export default function ListaDoDiaPresencas({
         subject_id: null,
         subject_name: DISCIPLINA_ESTUDO_AUTONOMO,
         sala_id: null,
-        entrada: new Date().toISOString(),
+        entrada: instantes ? instantes.entrada : new Date().toISOString(),
+        // Dia anterior: nasce já com saída (o fecho das 22:00 fecharia uma
+        // sessão aberta com a hora de agora). O gatilho carimba quem e quando.
+        ...(instantes ? { saida: instantes.saida } : {}),
         status: 'validado',
         verified_at: new Date().toISOString(),
         verified_by: user.id,
@@ -183,7 +253,7 @@ export default function ListaDoDiaPresencas({
       .select('id')
       .single();
     if (error) {
-      showError('Erro ao marcar chegada: ' + error.message);
+      showError(retro ? 'Erro ao marcar a presença: ' + error.message : 'Erro ao marcar chegada: ' + error.message);
       return null;
     }
     return data.id as string;
@@ -221,9 +291,25 @@ export default function ListaDoDiaPresencas({
     if (erro) showError('Erro ao registar envio de mensagem: ' + erro);
   };
 
+  const marcarPresencaRetro = async (aluno: { id: string; nome: string }) => {
+    const novoId = await criarChegada(aluno);
+    if (!novoId) return;
+    const mes = mesAfetado(dia, hoje);
+    showSuccess(`${aluno.nome} — presença de ${dataExtensa} marcada.${mes ? ` Conta para ${mes}, não para o mês corrente.` : ''}`);
+    atualizarDepois();
+  };
+
   const handleTocarLinha = async (item: Linha) => {
     if (processando.has(item.aluno.id) || isSubmitting) return;
     const telefone: string | null = item.aluno.telefone_encarregado || null;
+    if (retro) {
+      // Dia anterior: um toque marca "veio" (entrada e saída já gravadas). Quem já
+      // está marcado só se desfaz com o botão — nunca há nova chegada nem WhatsApp.
+      if (item.estado !== 'esperado') return;
+      marcar(item.aluno.id);
+      try { await marcarPresencaRetro(item.aluno); } finally { desmarcar(item.aluno.id); }
+      return;
+    }
     marcar(item.aluno.id);
     try {
       if (item.estado === 'esperado' || item.estado === 'saiu') {
@@ -270,7 +356,12 @@ export default function ListaDoDiaPresencas({
     if (processando.has(item.aluno.id)) return;
     marcar(item.aluno.id);
     try {
-      if (item.estado === 'chegou') {
+      if (retro) {
+        // Dia anterior: desfazer apaga a marca (nunca a deixa aberta nem "por validar").
+        const { error } = await supabase.from('diario_bordo').delete().eq('id', item.linhaHoje.id);
+        if (error) showError('Erro ao desfazer: ' + error.message);
+        else atualizarDepois();
+      } else if (item.estado === 'chegou') {
         // Distingue quem criou a chegada: se o próprio aluno fez o check-in e
         // o staff só validou mais tarde (verified_at bem depois da entrada),
         // "Desfazer" não pode apagar o check-in do aluno — só desfaz a
@@ -337,7 +428,7 @@ export default function ListaDoDiaPresencas({
     }
     showSuccess('Sessão fechada.');
     setFechandoSessao(null);
-    fetchDados();
+    atualizarDepois();
   };
 
   const alunosForaLista = useMemo(() => {
@@ -352,8 +443,8 @@ export default function ListaDoDiaPresencas({
     try {
       const novoId = await criarChegada(aluno);
       if (novoId) {
-        showSuccess(`${aluno.nome} — chegada marcada.`);
-        fetchDados();
+        showSuccess(retro ? `${aluno.nome} — presença de ${dataExtensa} marcada.${mesAfetado(dia, hoje) ? ` Conta para ${mesAfetado(dia, hoje)}, não para o mês corrente.` : ''}` : `${aluno.nome} — chegada marcada.`);
+        atualizarDepois();
       }
     } finally {
       desmarcar(aluno.id);
@@ -361,27 +452,94 @@ export default function ListaDoDiaPresencas({
   };
 
   const CORES: Record<Estado, { fundo: string; borda: string; texto: string; rotulo: string }> = {
-    esperado: { fundo: 'bg-raised', borda: 'border-border', texto: 'text-muted', rotulo: 'Esperado' },
+    esperado: { fundo: 'bg-raised', borda: 'border-border', texto: 'text-muted', rotulo: retro ? 'Faltou' : 'Esperado' },
     por_validar: { fundo: 'bg-warning-bg', borda: 'border-warning/40', texto: 'text-warning', rotulo: 'Por validar' },
-    chegou: { fundo: 'bg-success-bg', borda: 'border-success/40', texto: 'text-success', rotulo: 'Chegou' },
-    saiu: { fundo: 'bg-blue-500/10', borda: 'border-blue-500/30', texto: 'text-blue-500', rotulo: 'Saiu' },
+    chegou: { fundo: 'bg-success-bg', borda: 'border-success/40', texto: 'text-success', rotulo: retro ? 'Veio · sem saída' : 'Chegou' },
+    saiu: { fundo: 'bg-blue-500/10', borda: 'border-blue-500/30', texto: 'text-blue-500', rotulo: retro ? 'Veio' : 'Saiu' },
   };
 
   return (
     <div className="space-y-4">
       <div className="bg-surface border border-border rounded-3xl p-4 space-y-4">
-        <p className="text-xs font-bold text-secondary">{dataExtensa}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs font-bold text-secondary" data-testid="lista-dia-data">{dataExtensa}</p>
+          <label className="flex items-center gap-2 min-h-11 px-3 rounded-xl border border-border bg-page text-[10px] font-black uppercase tracking-widest text-muted">
+            <CalendarDays size={14} />
+            <span>Dia</span>
+            <input
+              type="date"
+              data-testid="lista-dia-seletor"
+              value={dia}
+              min={limites.min}
+              max={limites.max}
+              onChange={(e) => escolherDia(e.target.value)}
+              className="bg-transparent text-primary font-bold text-sm outline-none"
+            />
+          </label>
+          {retro && (
+            <button
+              type="button"
+              data-testid="lista-dia-voltar-hoje"
+              onClick={() => escolherDia(hoje)}
+              className="min-h-11 px-4 rounded-xl bg-accent text-on-accent text-[10px] font-black uppercase tracking-widest"
+            >
+              Voltar a hoje
+            </button>
+          )}
+        </div>
+
+        {retro && (
+          <div data-testid="faixa-retro" role="status" className="rounded-2xl border-2 border-warning bg-warning-bg p-4 space-y-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <p className="text-sm font-black text-warning">
+                  A marcar presenças de {dataExtensa} — não é hoje
+                </p>
+                <p className="text-[11px] text-secondary leading-snug mt-1">
+                  Toca em quem veio. Quem fica por marcar conta como falta. A marcação fica registada como feita
+                  depois do dia, com o teu nome e a hora de agora.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="text-[10px] font-black text-muted uppercase">
+                Hora assumida de entrada
+                <input type="time" data-testid="retro-hora-entrada" value={horaEntrada} onChange={(e) => setHoraEntrada(e.target.value)}
+                  className="block mt-1 min-h-11 bg-page border border-border px-3 rounded-xl font-bold text-sm text-primary" />
+              </label>
+              <label className="text-[10px] font-black text-muted uppercase">
+                Hora assumida de saída
+                <input type="time" data-testid="retro-hora-saida" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)}
+                  className="block mt-1 min-h-11 bg-page border border-border px-3 rounded-xl font-bold text-sm text-primary" />
+              </label>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-raised text-muted shrink-0">
-            Esperados {contagens.esperados}
-          </span>
-          <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-bg text-success shrink-0">
-            Na sala {contagens.naSala}
-          </span>
-          <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-500 shrink-0">
-            Já saíram {contagens.saiu}
-          </span>
+          {retro ? (
+            <>
+              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-raised text-muted shrink-0">
+                Faltaram {contagens.esperados}
+              </span>
+              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-bg text-success shrink-0">
+                Vieram {contagens.naSala + contagens.saiu}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-raised text-muted shrink-0">
+                Esperados {contagens.esperados}
+              </span>
+              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-bg text-success shrink-0">
+                Na sala {contagens.naSala}
+              </span>
+              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-500 shrink-0">
+                Já saíram {contagens.saiu}
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
@@ -393,7 +551,7 @@ export default function ListaDoDiaPresencas({
             <Plus size={14} /> Aluno fora da lista
           </button>
 
-          <div className="flex items-center gap-3 min-w-0">
+          {!retro && <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               role="switch"
@@ -412,7 +570,7 @@ export default function ListaDoDiaPresencas({
                 Ao marcar a chegada ou a saída, abre a mensagem pronta para o encarregado. Tu só carregas em enviar.
               </p>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -450,7 +608,7 @@ export default function ListaDoDiaPresencas({
 
       {linhas.length === 0 ? (
         <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[2.5rem] text-center italic opacity-50">
-          Sem alunos esperados hoje.
+          {retro ? 'Sem alunos esperados nesse dia.' : 'Sem alunos esperados hoje.'}
         </div>
       ) : (
         linhas.map((item) => {
@@ -482,6 +640,13 @@ export default function ListaDoDiaPresencas({
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`text-[9px] font-black uppercase tracking-widest ${cor.texto}`}>{cor.rotulo}</span>
+                      {temLinhaHoje && item.linhaHoje.retroativa && (
+                        <span className="text-[9px] font-bold text-warning" data-testid="marca-retroativa">
+                          Marcada depois do dia
+                          {item.linhaHoje.marcada_por && marcadores[item.linhaHoje.marcada_por] ? ` por ${marcadores[item.linhaHoje.marcada_por]}` : ''}
+                          {item.linhaHoje.marcada_em ? ` · ${new Date(item.linhaHoje.marcada_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
+                        </span>
+                      )}
                       {temLinhaHoje && item.linhaHoje.entrada && (
                         <span className="text-[10px] font-mono text-muted">
                           {new Date(item.linhaHoje.entrada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
@@ -495,7 +660,33 @@ export default function ListaDoDiaPresencas({
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end shrink-0">
-                  {temLinhaHoje && (
+                  {temLinhaHoje && retro && (
+                    <>
+                      {!item.linhaHoje.saida && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFechandoSessao({ presencaId: item.linhaHoje.id, nome: item.aluno.nome, entrada: item.linhaHoje.entrada });
+                            setHoraFechar('');
+                            setErroFechar(null);
+                          }}
+                          className="px-3 py-1.5 bg-warning text-on-warning rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1"
+                        >
+                          <Clock size={12} /> Fechar sessão
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => handleDesfazer(item, e)}
+                        disabled={aProcessar}
+                        className="min-h-11 px-3 rounded-lg bg-raised text-secondary text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Undo2 size={12} /> Desfazer
+                      </button>
+                    </>
+                  )}
+                  {temLinhaHoje && !retro && (
                     <>
                       <button
                         type="button"

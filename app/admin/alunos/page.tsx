@@ -70,8 +70,8 @@ export default function ListaAlunos() {
       const { data: dataPresencas, error: errPresencas } = await supabase
         .from('diario_bordo')
         .select('aluno_id')
-        .gte('created_at', inicioSemana.toISOString())
-        .lte('created_at', fimSemana.toISOString())
+        .gte('entrada', inicioSemana.toISOString())
+        .lte('entrada', fimSemana.toISOString())
         .neq('status', 'falta');
 
       // Mensalidade, NIF e morada do encarregado vivem em alunos_faturacao
