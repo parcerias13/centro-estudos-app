@@ -129,9 +129,12 @@ async function limparAvisos() {
 
 test.describe.configure({ mode: 'serial' });
 
+let ficheiroAnterior: string | undefined;
+
 test.describe('Avisos por email — resumo do dia 1 e lembrete', () => {
   test.beforeAll(async () => {
     process.env.EMAIL_MODO_TESTE = '1';
+    ficheiroAnterior = process.env.EMAIL_TESTE_FICHEIRO;
     process.env.EMAIL_TESTE_FICHEIRO = FICHEIRO;
     rmSync(FICHEIRO, { force: true });
 
@@ -181,6 +184,10 @@ test.describe('Avisos por email — resumo do dia 1 e lembrete', () => {
   });
 
   test.afterAll(async () => {
+    // O worker é reutilizado por outros specs (ex. ficha-link): não deixar o
+    // ficheiro de emails deste spec (já apagado) no ambiente deles.
+    if (ficheiroAnterior === undefined) delete process.env.EMAIL_TESTE_FICHEIRO;
+    else process.env.EMAIL_TESTE_FICHEIRO = ficheiroAnterior;
     rmSync(FICHEIRO, { force: true });
     const { data: alunos } = await supabaseAdmin.from('alunos').select('id').eq('centro_id', centroId);
     await supabaseAdmin.from('avisos_email').delete().eq('centro_id', centroId);
