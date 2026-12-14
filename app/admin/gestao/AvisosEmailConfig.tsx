@@ -100,7 +100,7 @@ export default function AvisosEmailConfig({ showError, showSuccess }: Props) {
   const lembreteSemDia = lembrete && Number.isFinite(diaEnvio) && diaEnvio < 1;
 
   return (
-    <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+    <section className="p-6 md:p-8">
       <div className="flex items-center gap-3 mb-6">
         <div className="p-3 bg-accent-soft rounded-2xl text-accent">
           <Mail size={24} />

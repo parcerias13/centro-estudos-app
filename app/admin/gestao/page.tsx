@@ -1954,9 +1954,11 @@ function GestaoTotalPageContent() {
 
       {abaAtiva === 'regras' && (
       <div role="tabpanel" id="painel-regras" aria-labelledby="tab-regras" className="grid grid-cols-1 max-w-3xl mx-auto gap-8">
-
-        {/* DADOS DO CENTRO */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+        <div role="group" aria-labelledby="grupo-centro" data-testid="grupo-centro" className="space-y-3">
+          <h2 id="grupo-centro" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">O centro</h2>
+          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+            {/* DADOS DO CENTRO */}
+        <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-accent-soft rounded-2xl text-accent">
               <Building2 size={24} />
@@ -1988,8 +1990,133 @@ function GestaoTotalPageContent() {
           </form>
         </section>
 
-        {/* MENSALIDADE E DIA FORA DO HORÁRIO */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+            {/* DADOS BANCÁRIOS */}
+        <section className="p-6 md:p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+              <Landmark size={24} />
+            </div>
+            <h3 className="text-primary font-bold text-base">Dados bancários</h3>
+          </div>
+
+          <form onSubmit={handleGuardarDadosBancarios} className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-[10px] font-black text-muted uppercase ml-1">IBAN do centro</label>
+              <input
+                type="text"
+                value={ibanTexto}
+                onChange={(e) => setIbanTexto(e.target.value)}
+                placeholder="PT50000000000000000000000"
+                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-mono font-bold text-sm focus:border-accent outline-none transition-all"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[10px] font-black text-muted uppercase ml-1">Nome do beneficiário</label>
+              <input
+                type="text"
+                value={beneficiarioTexto}
+                onChange={(e) => setBeneficiarioTexto(e.target.value)}
+                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={salvandoDadosBancarios}
+                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoDadosBancarios ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
+              >
+                {salvandoDadosBancarios ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+                {sucessoDadosBancarios ? 'Guardado' : 'Guardar'}
+              </button>
+              {erroDadosBancarios && <p className="text-danger text-[11px] font-bold">{erroDadosBancarios}</p>}
+            </div>
+          </form>
+        </section>
+
+            {/* PRESENÇAS NO DASHBOARD */}
+        <section className="p-6 md:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+                <Users size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-primary">Presenças no Dashboard</p>
+                <p className="text-[10px] text-muted mt-0.5">Como admin/professor/secretaria marcam presenças.</p>
+              </div>
+            </div>
+            <div className="w-full sm:w-auto shrink-0 flex items-center bg-page border border-border rounded-full overflow-hidden p-1">
+              <button
+                type="button"
+                onClick={() => handleAlterarModoPresencas('individual')}
+                disabled={salvandoModoPresencas}
+                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                  modoPresencas === 'individual' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
+                }`}
+              >
+                Individual
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAlterarModoPresencas('lista_dia')}
+                disabled={salvandoModoPresencas}
+                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                  modoPresencas === 'lista_dia' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
+                }`}
+              >
+                Lista do dia
+              </button>
+            </div>
+          </div>
+        </section>
+
+            {/* CHECK-IN DO ALUNO */}
+        <section className="p-6 md:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+                <LogIn size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-primary">Check-in do aluno</p>
+                <p className="text-[10px] text-muted mt-0.5">Como o aluno dá entrada e saída no seu ecrã inicial.</p>
+              </div>
+            </div>
+            <div className="w-full sm:w-auto shrink-0 flex flex-col sm:flex-row items-stretch gap-1 sm:gap-0 bg-page border border-border rounded-2xl sm:rounded-full overflow-hidden p-1">
+              <button
+                type="button"
+                onClick={() => handleAlterarCheckinAluno('botao_unico')}
+                disabled={salvandoCheckinAluno}
+                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                  checkinAluno === 'botao_unico' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
+                }`}
+              >
+                Botão único
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAlterarCheckinAluno('disciplina')}
+                disabled={salvandoCheckinAluno}
+                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                  checkinAluno === 'disciplina' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
+                }`}
+              >
+                Com escolha de disciplina
+              </button>
+            </div>
+          </div>
+          <p className="text-[10px] text-muted mt-3">
+            Botão único: o aluno só dá entrada e saída, sem escolher disciplina nem sala. Com escolha de disciplina: como até agora.
+          </p>
+        </section>
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="grupo-precos" data-testid="grupo-precos" className="space-y-3">
+          <h2 id="grupo-precos" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Preços e cobranças</h2>
+          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+            {/* MENSALIDADE E DIA FORA DO HORÁRIO */}
+        <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-accent-soft rounded-2xl text-accent">
               <CalendarClock size={24} />
@@ -2038,8 +2165,8 @@ function GestaoTotalPageContent() {
           </form>
         </section>
 
-        {/* JÓIA DE INSCRIÇÃO */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+            {/* JÓIA DE INSCRIÇÃO */}
+        <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-accent-soft rounded-2xl text-accent">
               <DollarSign size={24} />
@@ -2077,159 +2204,11 @@ function GestaoTotalPageContent() {
           </form>
         </section>
 
-        {/* FÉRIAS */}
+            {/* FÉRIAS */}
         <FeriasConfig showError={showError} showSuccess={showSuccess} />
 
-        {/* AVISOS POR EMAIL */}
-        <AvisosEmailConfig showError={showError} showSuccess={showSuccess} />
-
-        {/* DADOS BANCÁRIOS */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
-              <Landmark size={24} />
-            </div>
-            <h3 className="text-primary font-bold text-base">Dados bancários</h3>
-          </div>
-
-          <form onSubmit={handleGuardarDadosBancarios} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-[10px] font-black text-muted uppercase ml-1">IBAN do centro</label>
-              <input
-                type="text"
-                value={ibanTexto}
-                onChange={(e) => setIbanTexto(e.target.value)}
-                placeholder="PT50000000000000000000000"
-                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-mono font-bold text-sm focus:border-accent outline-none transition-all"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[10px] font-black text-muted uppercase ml-1">Nome do beneficiário</label>
-              <input
-                type="text"
-                value={beneficiarioTexto}
-                onChange={(e) => setBeneficiarioTexto(e.target.value)}
-                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
-              />
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="submit"
-                disabled={salvandoDadosBancarios}
-                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoDadosBancarios ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
-              >
-                {salvandoDadosBancarios ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                {sucessoDadosBancarios ? 'Guardado' : 'Guardar'}
-              </button>
-              {erroDadosBancarios && <p className="text-danger text-[11px] font-bold">{erroDadosBancarios}</p>}
-            </div>
-          </form>
-        </section>
-
-        {/* PRESENÇAS NO DASHBOARD */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
-                <Users size={18} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Presenças no Dashboard</p>
-                <p className="text-[10px] text-muted mt-0.5">Como admin/professor/secretaria marcam presenças.</p>
-              </div>
-            </div>
-            <div className="shrink-0 flex items-center bg-page border border-border rounded-full overflow-hidden p-1">
-              <button
-                type="button"
-                onClick={() => handleAlterarModoPresencas('individual')}
-                disabled={salvandoModoPresencas}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
-                  modoPresencas === 'individual' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
-                }`}
-              >
-                Individual
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAlterarModoPresencas('lista_dia')}
-                disabled={salvandoModoPresencas}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
-                  modoPresencas === 'lista_dia' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
-                }`}
-              >
-                Lista do dia
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* CHECK-IN DO ALUNO */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
-                <LogIn size={18} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Check-in do aluno</p>
-                <p className="text-[10px] text-muted mt-0.5">Como o aluno dá entrada e saída no seu ecrã inicial.</p>
-              </div>
-            </div>
-            <div className="w-full sm:w-auto shrink-0 flex flex-col sm:flex-row items-stretch gap-1 sm:gap-0 bg-page border border-border rounded-2xl sm:rounded-full overflow-hidden p-1">
-              <button
-                type="button"
-                onClick={() => handleAlterarCheckinAluno('botao_unico')}
-                disabled={salvandoCheckinAluno}
-                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
-                  checkinAluno === 'botao_unico' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
-                }`}
-              >
-                Botão único
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAlterarCheckinAluno('disciplina')}
-                disabled={salvandoCheckinAluno}
-                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
-                  checkinAluno === 'disciplina' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
-                }`}
-              >
-                Com escolha de disciplina
-              </button>
-            </div>
-          </div>
-          <p className="text-[10px] text-muted mt-3">
-            Botão único: o aluno só dá entrada e saída, sem escolher disciplina nem sala. Com escolha de disciplina: como até agora.
-          </p>
-        </section>
-
-        {/* AVISAR AS FAMÍLIAS */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
-                <Bell size={18} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Avisar as famílias das alterações às explicações</p>
-                <p className="text-[10px] text-muted mt-0.5">Cancelamentos, remarcações e trocas de professor.</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleToggleAvisoAlteracoes}
-              disabled={salvandoAviso}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all disabled:opacity-50 ${
-                avisoAlteracoesAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-raised text-muted border-border'
-              }`}
-            >
-              {salvandoAviso ? <Loader2 size={12} className="animate-spin" /> : avisoAlteracoesAtivo ? 'Ativo' : 'Inativo'}
-            </button>
-          </div>
-        </section>
-
-        {/* CANCELAMENTO DE EXPLICAÇÕES PELOS ALUNOS */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm space-y-4">
+            {/* CANCELAMENTO DE EXPLICAÇÕES PELOS ALUNOS */}
+        <section className="p-6 md:p-8 space-y-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
               <Ban size={18} />
@@ -2285,6 +2264,42 @@ function GestaoTotalPageContent() {
             </div>
           )}
         </section>
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="grupo-comunicacao" data-testid="grupo-comunicacao" className="space-y-3">
+          <h2 id="grupo-comunicacao" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Comunicação com os pais</h2>
+          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+            {/* AVISOS POR EMAIL */}
+        <AvisosEmailConfig showError={showError} showSuccess={showSuccess} />
+
+            {/* AVISAR AS FAMÍLIAS */}
+        <section className="p-6 md:p-8">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+                <Bell size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-primary">Avisar as famílias das alterações às explicações</p>
+                <p className="text-[10px] text-muted mt-0.5">Cancelamentos, remarcações e trocas de professor.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleToggleAvisoAlteracoes}
+              disabled={salvandoAviso}
+              className={`shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all disabled:opacity-50 ${
+                avisoAlteracoesAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-raised text-muted border-border'
+              }`}
+            >
+              {salvandoAviso ? <Loader2 size={12} className="animate-spin" /> : avisoAlteracoesAtivo ? 'Ativo' : 'Inativo'}
+            </button>
+          </div>
+        </section>
+          </div>
+        </div>
+
 
       </div>
       )}

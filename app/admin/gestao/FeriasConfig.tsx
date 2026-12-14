@@ -108,7 +108,7 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
   const sobrepostos = periodosSobrepostos(comRascunho);
 
   return (
-    <section data-testid="ferias-config" className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+    <section data-testid="ferias-config" className="p-6 md:p-8">
       <div className="flex items-center gap-3 mb-6">
         <div className="p-3 bg-accent-soft rounded-2xl text-accent"><CalendarDays size={24} /></div>
         <h3 className="text-primary font-bold text-base">Férias</h3>
