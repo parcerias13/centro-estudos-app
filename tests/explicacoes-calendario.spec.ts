@@ -279,7 +279,8 @@ test.describe('Explicações — calendário em lista compacta', () => {
     const modal = page.locator('div.fixed.inset-0');
 
     await login(page, ADMIN_EMAIL, adminPassword);
-    await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
+    // A direção abre em «Todos»; este fluxo é o da vista do professor.
+    await page.goto(`${BASE_URL}/admin/explicacoes?professor=${professorId}`, { waitUntil: 'networkidle' });
     await expect(page.locator('p:visible', { hasText: NOME_LONGO }).first()).toBeVisible({ timeout: 15_000 });
 
     // --- criar uma explicação pela modal (fluxo inalterado) ---

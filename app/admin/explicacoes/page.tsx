@@ -19,6 +19,7 @@ import { tipoNoMes } from '@/lib/remuneracaoProfessores';
 import { sanitizarPedidoExplicacao, type PedidoExplicacaoSeguro } from '@/lib/formatoMensagens';
 import { modalidadeDoAluno, filtrarAlunosParaExplicacao, AVISO_ALUNO_SALA_ESTUDO, SEM_RESULTADOS_SO_EXPLICACOES } from '@/lib/modalidadeAlunos';
 import { buscarAlunosFixosAtivos, idsDeAlunosFixos } from '@/lib/osMeusAlunos';
+import { VistaTodos, EscolherProfessorModal, type CartaoProfessor } from './VistaTodos';
 
 // «Nome · 7.º ano» — mesmo rótulo em toda a página (lista de alunos da
 // modal, banners de pedidos, e os nomes mostrados no detalhe da sessão).
@@ -141,6 +142,15 @@ function ExplicacoesPageContent() {
   const [centroId, setCentroId] = useState<string | null>(null);
   const [professores, setProfessores] = useState<any[]>([]);
   const [selectedProfessorId, setSelectedProfessorId] = useState<string | null>(null);
+  // Vista «Todos» (só direção): abre por omissão. Em ?professor=<id>|todos.
+  // Nesta vista selectedProfessorId fica a null.
+  const [vistaTodos, setVistaTodos] = useState(false);
+  const [sessoesHojeTodos, setSessoesHojeTodos] = useState<any[]>([]);
+  const [resumoSemanaTodos, setResumoSemanaTodos] = useState<any[]>([]);
+  const [fixasPorValidarPorProf, setFixasPorValidarPorProf] = useState<Record<string, number>>({});
+  const [loadingTodos, setLoadingTodos] = useState(true);
+  // Professor escolhido no passo prévio de «Nova Explicação» (vista Todos).
+  const [profParaNova, setProfParaNova] = useState<string | null>(null);
 
   const [subjects, setSubjects] = useState<any[]>([]);
   const [alunosAtivos, setAlunosAtivos] = useState<any[]>([]);
@@ -308,7 +318,8 @@ function ExplicacoesPageContent() {
         setPedidoPreSelecionado({ id: data.id, alunoId: data.aluno_id, disciplinaId: detalhe.disciplinaId != null ? String(detalhe.disciplinaId) : null, detalhe });
         setNovaModalOpen(true);
       }
-      router.replace('/admin/explicacoes');
+      const profParam = searchParams.get('professor');
+      router.replace(profParam ? `/admin/explicacoes?professor=${encodeURIComponent(profParam)}` : '/admin/explicacoes');
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, role]);
@@ -357,7 +368,11 @@ function ExplicacoesPageContent() {
       if (r === 'professor' && user) {
         setSelectedProfessorId(user.id);
       } else if (r === 'admin') {
-        if (professoresData && professoresData.length > 0) setSelectedProfessorId(professoresData[0].id);
+        // Direção: abre em «Todos», salvo ?professor=<id> válido.
+        const pedido = searchParams.get('professor');
+        const alvo = pedido && pedido !== 'todos' ? (professoresData || []).find((pr: any) => pr.id === pedido) : null;
+        if (alvo) setSelectedProfessorId(alvo.id);
+        else setVistaTodos(true);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -412,13 +427,66 @@ function ExplicacoesPageContent() {
 
   useEffect(() => { fetchSessoes(); }, [fetchSessoes]);
 
+  // --- VISTA «TODOS» (direção) ---
+  // Só leitura. «Hoje» é sempre o dia de Lisboa; os cartões seguem a semana
+  // visível. Pedidos sobrepostos: só o último resultado conta.
+  const todosPedidoRef = useRef(0);
+  const fetchTodos = useCallback(async () => {
+    if (!vistaTodos || !centroId) return;
+    const pedido = ++todosPedidoRef.current;
+    setLoadingTodos(true);
+    try {
+      const inicio = format(currentWeekStart, 'yyyy-MM-dd');
+      const fim = format(endOfWeek(currentWeekStart, { weekStartsOn: 1 }), 'yyyy-MM-dd');
+      const [semana, hoje, fixas] = await Promise.all([
+        supabase.from('explicacoes').select('id, professor_id, estado, horas_dadas').eq('centro_id', centroId).gte('data', inicio).lte('data', fim),
+        supabase
+          .from('explicacoes')
+          .select('*, explicacoes_alunos(id, aluno_id, valor_cobrado_familia, cancelado_em, cancelamento_tardio, alunos(nome, ano_escolar)), subjects(name)')
+          .eq('centro_id', centroId)
+          .eq('data', getHojeLisboa())
+          .order('hora_inicio', { ascending: true }),
+        supabase.from('series_explicacoes').select('id, professor_id').eq('centro_id', centroId).eq('estado_validacao', 'por_validar'),
+      ]);
+      if (pedido !== todosPedidoRef.current) return;
+      const erro = semana.error || hoje.error || fixas.error;
+      if (erro) {
+        showError('Erro ao carregar a vista Todos: ' + erro.message);
+        return;
+      }
+      setResumoSemanaTodos(semana.data || []);
+      setSessoesHojeTodos(hoje.data || []);
+      const porProf: Record<string, number> = {};
+      (fixas.data || []).forEach((f: any) => { porProf[f.professor_id] = (porProf[f.professor_id] || 0) + 1; });
+      setFixasPorValidarPorProf(porProf);
+    } finally {
+      if (pedido === todosPedidoRef.current) setLoadingTodos(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vistaTodos, centroId, currentWeekStart]);
+
+  useEffect(() => { fetchTodos(); }, [fetchTodos]);
+
+  // Escolha no seletor: guarda-se no endereço para o recarregamento não a perder.
+  const escolherVista = (valor: string) => {
+    if (valor === 'todos' || !valor) {
+      setVistaTodos(true);
+      setSelectedProfessorId(null);
+      router.replace('/admin/explicacoes?professor=todos', { scroll: false });
+    } else {
+      setVistaTodos(false);
+      setSelectedProfessorId(valor);
+      router.replace(`/admin/explicacoes?professor=${encodeURIComponent(valor)}`, { scroll: false });
+    }
+  };
+
   // Mapa serie_id -> estado_validacao, só para as sessões desta semana —
   // uma só consulta às séries referidas (RLS já filtra: o admin lê todas as
   // do centro, o professor só as suas), para a etiqueta "Fixa" passar a
   // "Fixa · por validar" enquanto a direção não validou a série.
   const [estadoPorSerie, setEstadoPorSerie] = useState<Record<string, string>>({});
   useEffect(() => {
-    const serieIds = Array.from(new Set(sessoes.map((s) => s.serie_id).filter(Boolean)));
+    const serieIds = Array.from(new Set([...sessoes, ...sessoesHojeTodos].map((s) => s.serie_id).filter(Boolean)));
     if (serieIds.length === 0) {
       setEstadoPorSerie({});
       return;
@@ -435,7 +503,7 @@ function ExplicacoesPageContent() {
         setEstadoPorSerie(mapa);
       });
     return () => { ativo = false; };
-  }, [sessoes]);
+  }, [sessoes, sessoesHojeTodos]);
 
   // Alunos fixos ativos do PRÓPRIO professor — só para o realce "Fixo" no
   // picker de Nova Explicação (NovaExplicacaoModal). Nunca para o admin:
@@ -462,6 +530,11 @@ function ExplicacoesPageContent() {
   });
 
   const handleSessaoAtualizada = (atualizada: any) => {
+    if (vistaTodos) {
+      setDetalheSessao(null);
+      fetchTodos();
+      return;
+    }
     // "Trocar professor" muda o professor_id — a sessão deixa de pertencer
     // à agenda do professor selecionado e tem de desaparecer da lista
     // atual, nunca só atualizar-se no lugar (que a deixaria visível na
@@ -475,6 +548,11 @@ function ExplicacoesPageContent() {
   };
 
   const handleSessaoApagada = (id: string) => {
+    if (vistaTodos) {
+      setDetalheSessao(null);
+      fetchTodos();
+      return;
+    }
     setSessoes((prev) => prev.filter((s) => s.id !== id));
     setDetalheSessao(null);
   };
@@ -486,6 +564,7 @@ function ExplicacoesPageContent() {
   // o resultado diz quantas). Query direta à base de dados (não ao estado
   // sessoes já carregado), porque "hoje" pode não estar na semana aberta.
   const nomeProfessorSelecionado = professores.find((p) => p.id === selectedProfessorId)?.name || 'professor';
+  const nomeDoProfessor = (id: string) => professores.find((p) => p.id === id)?.name || 'Professor';
 
   const handleMarcarHojeComoDadas = async () => {
     if (!selectedProfessorId || marcandoHoje) return;
@@ -573,22 +652,25 @@ function ExplicacoesPageContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-          <button
-            onClick={handleMarcarHojeComoDadas}
-            disabled={!selectedProfessorId || marcandoHoje}
-            className="flex items-center gap-2 bg-surface border border-border hover:border-success/40 text-secondary hover:text-success px-4 py-3 rounded-2xl font-black text-sm transition-all active:scale-95 disabled:opacity-40 min-w-0"
-          >
-            {marcandoHoje ? <Loader2 className="animate-spin shrink-0" size={16} /> : <CheckCheck className="shrink-0" size={16} />}
-            <span className="text-left break-words">Marcar as de hoje como dadas</span>
-          </button>
+          {!vistaTodos && (
+            <button
+              onClick={handleMarcarHojeComoDadas}
+              disabled={!selectedProfessorId || marcandoHoje}
+              className="flex items-center gap-2 bg-surface border border-border hover:border-success/40 text-secondary hover:text-success px-4 py-3 rounded-2xl font-black text-sm transition-all active:scale-95 disabled:opacity-40 min-w-0"
+            >
+              {marcandoHoje ? <Loader2 className="animate-spin shrink-0" size={16} /> : <CheckCheck className="shrink-0" size={16} />}
+              <span className="text-left break-words">Marcar as de hoje como dadas</span>
+            </button>
+          )}
 
           {role === 'admin' && (
             <select
-              value={selectedProfessorId || ''}
-              onChange={(e) => setSelectedProfessorId(e.target.value || null)}
+              aria-label="Vista da agenda"
+              value={vistaTodos ? 'todos' : (selectedProfessorId || '')}
+              onChange={(e) => escolherVista(e.target.value)}
               className="bg-surface border border-border p-3 rounded-2xl text-sm font-bold outline-none focus:border-accent/50 transition-all appearance-none min-w-0"
             >
-              {professores.length === 0 && <option value="">Sem professores</option>}
+              <option value="todos">Todos</option>
               {professores.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
@@ -619,7 +701,7 @@ function ExplicacoesPageContent() {
 
           <button
             onClick={() => setNovaModalOpen(true)}
-            disabled={!selectedProfessorId}
+            disabled={!selectedProfessorId && !vistaTodos}
             className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-3 rounded-2xl font-black text-sm transition-all active:scale-95 disabled:opacity-40 sm:ml-auto shrink-0"
           >
             <Plus size={18} /> Nova Explicação
@@ -711,7 +793,7 @@ function ExplicacoesPageContent() {
         </div>
       )}
 
-      {pedidoPreSelecionado && !selectedProfessorId && (
+      {pedidoPreSelecionado && !selectedProfessorId && !vistaTodos && (
         <div className="bg-warning-bg border border-warning/20 rounded-2xl p-4 mb-8">
           <p className="font-bold text-sm text-warning">
             Escolhe o professor para marcar o pedido de {(() => {
@@ -722,7 +804,44 @@ function ExplicacoesPageContent() {
         </div>
       )}
 
-      {!selectedProfessorId ? (
+      {vistaTodos ? (
+        professores.length === 0 ? (
+          <div className="bg-surface/70 border-2 border-dashed border-border p-16 rounded-[3rem] text-center flex flex-col items-center">
+            <GraduationCap size={48} className="mb-6 text-muted" />
+            <p className="text-muted font-bold text-lg">Sem professores disponíveis.</p>
+          </div>
+        ) : (
+          <VistaTodos
+            aCarregar={loadingTodos && sessoesHojeTodos.length === 0 && resumoSemanaTodos.length === 0}
+            tituloHoje={format(new Date(`${getHojeLisboa()}T00:00:00`), 'EEEE, d', { locale: pt })}
+            sessoesHoje={[...sessoesHojeTodos].sort((a, b) =>
+              (a.hora_inicio || '').localeCompare(b.hora_inicio || '') ||
+              nomeDoProfessor(a.professor_id).localeCompare(nomeDoProfessor(b.professor_id), 'pt'))}
+            nomeProfessor={nomeDoProfessor}
+            cartoes={professores.map((pr): CartaoProfessor => {
+              const dele = resumoSemanaTodos.filter((x) => x.professor_id === pr.id && x.estado !== 'cancelada');
+              return {
+                id: pr.id,
+                nome: pr.name,
+                nSessoes: dele.length,
+                horas: dele.reduce((soma, x) => soma + (Number(x.horas_dadas) || 0), 0),
+                fixasPorValidar: fixasPorValidarPorProf[pr.id] || 0,
+              };
+            })}
+            semanaLabel={intervaloSemanaLabel(currentWeekStart, endOfWeek(currentWeekStart, { weekStartsOn: 1 }))}
+            estadoPorSerie={estadoPorSerie}
+            estadoDaSessao={getEstadoSessaoResumido}
+            alunosDaSessao={nomesEAnoDaSessao}
+            formatarHoras={formatarHorasResumo}
+            onAbrirSessao={setDetalheSessao}
+            onAbrirProfessor={escolherVista}
+          />
+        )
+      ) : role === null ? (
+        <div className="flex items-center justify-center py-24">
+          <Loader2 className="animate-spin text-accent" size={32} />
+        </div>
+      ) : !selectedProfessorId ? (
         <div className="bg-surface/70 border-2 border-dashed border-border p-16 rounded-[3rem] text-center flex flex-col items-center">
           <GraduationCap size={48} className="mb-6 text-muted" />
           <p className="text-muted font-bold text-lg">
@@ -915,9 +1034,18 @@ function ExplicacoesPageContent() {
         />
       )}
 
-      {novaModalOpen && selectedProfessorId && centroId && (
+      {novaModalOpen && vistaTodos && !profParaNova && (
+        <EscolherProfessorModal
+          professores={professores}
+          aviso={pedidoPreSelecionado ? 'Escolhe o professor para marcar o pedido.' : null}
+          onEscolher={setProfParaNova}
+          onClose={() => { setNovaModalOpen(false); setPedidoPreSelecionado(null); }}
+        />
+      )}
+
+      {novaModalOpen && (vistaTodos ? profParaNova : selectedProfessorId) && centroId && (
         <NovaExplicacaoModal
-          professorId={selectedProfessorId}
+          professorId={(vistaTodos ? profParaNova : selectedProfessorId) as string}
           centroId={centroId}
           subjects={subjects}
           alunosAtivos={alunosAtivos}
@@ -927,11 +1055,13 @@ function ExplicacoesPageContent() {
           pedidoMensagemId={pedidoPreSelecionado?.id}
           pedidoAlunoId={pedidoPreSelecionado?.alunoId}
           pedidoDetalhe={pedidoPreSelecionado?.detalhe}
-          onClose={() => { setNovaModalOpen(false); setPedidoPreSelecionado(null); }}
+          onClose={() => { setNovaModalOpen(false); setPedidoPreSelecionado(null); setProfParaNova(null); }}
           onCreated={() => {
             setNovaModalOpen(false);
             setPedidoPreSelecionado(null);
+            setProfParaNova(null);
             fetchSessoes();
+            fetchTodos();
             if (centroId) carregarPedidosPendentes(centroId);
           }}
           showError={showError}

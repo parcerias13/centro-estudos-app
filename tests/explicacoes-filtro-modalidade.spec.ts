@@ -166,7 +166,9 @@ test.describe('Filtro por modalidade na escolha de alunos para explicações —
     const context = await browser.newContext();
     const page = await context.newPage();
     await loginUI(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
+    // A direção abre em «Todos» (onde «Nova Explicação» pergunta primeiro o
+    // professor); este teste é do formulário, na vista do professor.
+    await page.goto(`${BASE_URL}/admin/explicacoes?professor=${professor.id}`, { waitUntil: 'networkidle' });
 
     const modal = page.locator('div.fixed.inset-0');
     await page.getByRole('button', { name: /nova explicação/i }).click();
