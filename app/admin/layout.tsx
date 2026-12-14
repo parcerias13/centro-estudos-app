@@ -11,11 +11,11 @@ import { EVENTO_FICHAS_REVISTAS } from '@/lib/ficha/eventos'
 import { contarFichasPorRever } from '@/lib/pedidos'
 import { contarNotasPendentes } from '@/lib/notas'
 import { contarAlteracoesPorVer } from '@/lib/alteracoes'
-import { LayoutDashboard, Users, ClipboardCheck, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
+import { LayoutDashboard, Users, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
-  professor: ['Dashboard', 'Alunos', 'Notas', 'Agenda', 'Disciplinas e Materiais', 'Explicações', 'Os Meus Alunos', 'Horas de Trabalho', 'O Meu Perfil'],
-  secretaria: ['Dashboard', 'Alunos', 'Notas', 'Agenda', 'Refeitório', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
+  professor: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Disciplinas e Materiais', 'Explicações', 'Os Meus Alunos', 'Horas de Trabalho', 'O Meu Perfil'],
+  secretaria: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Refeitório', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
 }
 
 export default function AdminLayout({
@@ -84,7 +84,7 @@ export default function AdminLayout({
     }
   }, [role, centroId, carregarBadgeMensagens])
 
-  // Badge "Notas" na sidebar — só quem pode confirmar (admin, professor)
+  // Badge "Agenda e Notas" na sidebar (notas por confirmar) — só quem pode confirmar (admin, professor)
   // precisa de ver isto; a secretária vê a página mas nunca o selo. Sempre
   // filtrado por centro_id do utilizador (nunca conta de outro centro).
   // Mesmo padrão de atualização do badge de Mensagens: foco, 30s enquanto
@@ -187,8 +187,7 @@ export default function AdminLayout({
   const menuItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Alunos', href: '/admin/alunos', icon: Users },
-    { name: 'Notas', href: '/admin/notas', icon: ClipboardCheck },
-    { name: 'Agenda', href: '/admin/agenda', icon: Calendar },
+    { name: 'Agenda e Notas', href: '/admin/agenda', icon: Calendar },
     { name: 'Refeitório', href: '/admin/refeitorio', icon: Utensils }, // Novo item
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
@@ -239,7 +238,7 @@ export default function AdminLayout({
         <nav className="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
           {visibleMenuItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
-            const badge = item.name === 'Notas' && pendentesNotas > 0
+            const badge = item.name === 'Agenda e Notas' && pendentesNotas > 0
               ? pendentesNotas
               : item.name === 'Mensagens' && mensagensNaoLidas > 0
                 ? mensagensNaoLidas

@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: '.env.local' });
 
-// Fluxo completo da página /admin/notas: pendentes, confirmar uma, confirmar
+// Fluxo completo do separador Notas (/admin/agenda?separador=notas): pendentes, confirmar uma, confirmar
 // em lote, corrigir (valor inválido rejeitado, válido guarda e confirma),
 // papéis (secretaria vê sem botões/sem selo, professor confirma, aluno e
 // família não abrem), o selo "Alunos" já não existe, e regressão de que a
@@ -176,7 +176,7 @@ test.describe('Notas por confirmar', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     const linkNotas = page.getByRole('link', { name: /notas/i });
     await expect(linkNotas).toBeVisible({ timeout: 15_000 });
@@ -209,7 +209,7 @@ test.describe('Notas por confirmar', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     for (const sufixo of ['lote1', 'lote2', 'lote3']) {
       const linha = page.locator('tr', { hasText: `Aluno Notas ${SUFIXO}-${sufixo}` });
@@ -241,7 +241,7 @@ test.describe('Notas por confirmar', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, admin.email, admin.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     const nome = `Aluno Notas ${SUFIXO}-corrigir`;
     const linha = page.locator('tr', { hasText: nome });
@@ -274,7 +274,7 @@ test.describe('Notas por confirmar', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, secretaria.email, secretaria.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     await expect(page.getByText(/a secretaria vê a lista, mas não confirma/i)).toBeVisible({ timeout: 15_000 });
     const nome = `Aluno Notas ${SUFIXO}-prof`;
@@ -294,7 +294,7 @@ test.describe('Notas por confirmar', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, professor.email, professor.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     const nome = `Aluno Notas ${SUFIXO}-prof`;
     const linha = page.locator('tr', { hasText: nome });
@@ -310,15 +310,15 @@ test.describe('Notas por confirmar', () => {
     await context.close();
   });
 
-  test('aluno e família não abrem /admin/notas', async ({ browser }: { browser: Browser }) => {
+  test('aluno e família não abrem /admin/agenda?separador=notas nem /admin/notas', async ({ browser }: { browser: Browser }) => {
     // Não há um papel "família" à parte — a família entra com as mesmas
     // credenciais do aluno (código de encarregado é só um segundo portão
     // dentro de /encarregados). Testar com a conta do aluno cobre os dois.
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, alunoUnica.email, alunoUnica.password);
-    await page.goto(`${BASE_URL}/admin/notas`, { waitUntil: 'networkidle' });
-    await expect(page).not.toHaveURL(/\/admin\/notas/);
+    await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
+    await expect(page).not.toHaveURL(/\/admin\/(notas|agenda)/);
     await context.close();
   });
 
