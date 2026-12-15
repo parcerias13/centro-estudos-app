@@ -87,8 +87,8 @@ export default function StudentProfile() {
               <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
             </Link>
             <div className="text-right">
-                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">MEU PERFIL</h1>
-                <p className="text-[13px] font-normal text-accent">Gestão de Conta</p>
+                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Meu perfil</h1>
+                <p className="text-[13px] font-normal text-accent">Gestão de conta</p>
             </div>
         </header>
 
@@ -108,10 +108,10 @@ export default function StudentProfile() {
             </p>
             <div className="flex gap-2 mt-3">
                <span className="bg-page border border-border text-secondary text-xs px-3 py-1 rounded-md font-medium">
-                 {studentData?.ano_escolar || '?'}º Ano
+                 {studentData?.ano_escolar || '?'}º ano
                </span>
                <span className="bg-accent-soft border border-accent/20 text-accent text-xs px-3 py-1 rounded-md font-medium flex items-center gap-1">
-                 <ShieldCheck size={12} /> Aluno Ativo
+                 <ShieldCheck size={12} /> Aluno ativo
                </span>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function StudentProfile() {
                     <Clock size={20} />
                 </div>
                 <p className="text-3xl font-semibold text-primary">{stats.totalHours}<span className="text-sm font-semibold text-muted ml-1">h</span></p>
-                <p className="text-[13px] font-normal text-muted mt-1">Tempo de Estudo</p>
+                <p className="text-[13px] font-normal text-muted mt-1">Tempo de estudo</p>
             </div>
         </div>
 

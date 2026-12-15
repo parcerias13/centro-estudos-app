@@ -173,7 +173,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
                       ) : (
                         <button type="button" data-testid="joia-estado" onClick={() => alternarPago(j)}
                           className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${j.pago ? 'bg-success-bg text-success border-success/30' : 'bg-danger-bg text-danger border-danger/30'}`}>
-                          {j.pago ? 'Pago' : 'Não Pago'}
+                          {j.pago ? 'Pago' : 'Não pago'}
                         </button>
                       )}
                     </td>

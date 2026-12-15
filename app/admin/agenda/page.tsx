@@ -61,10 +61,10 @@ function AgendaENotasConteudo() {
   return (
     <div className="space-y-6">
       <h1 className="text-primary flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-        <CalendarDays className="text-accent" /> Agenda e Notas
+        <CalendarDays className="text-accent" /> Agenda e notas
       </h1>
 
-      <div role="tablist" aria-label="Agenda e Notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
+      <div role="tablist" aria-label="Agenda e notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
         {separadores.map((s) => (
           <button
             key={s.id}

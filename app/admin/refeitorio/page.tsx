@@ -177,7 +177,7 @@ export default function RefeitorioPage() {
         
         <div className="flex items-center gap-3">
           <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-6 py-3 bg-success-bg text-success border border-success/20 rounded-lg hover:bg-success hover:text-on-success transition-colors duration-150 text-xs font-medium">
-            <UserPlus size={16} /> Adicionar Aluno
+            <UserPlus size={16} /> Adicionar aluno
           </button>
           <button onClick={fetchDados} className="p-3 bg-surface rounded-lg border border-field-border hover:text-accent">
             <RefreshCw size={20} />
@@ -198,7 +198,7 @@ export default function RefeitorioPage() {
             <span>
               Ainda não há extras configurados.{' '}
               {isAdmin ? (
-                <Link href="/admin/gestao?aba=precos" className="underline underline-offset-2 inline-flex items-center min-h-11">Gestão › Extras</Link>
+                <Link href="/admin/gestao?aba=precos" className="underline underline-offset-2 inline-flex items-center min-h-11">Gestão › extras</Link>
               ) : (
                 'Pede à direção para os configurar.'
               )}
@@ -207,7 +207,7 @@ export default function RefeitorioPage() {
         )}
         <div className="flex items-center justify-between px-2 mb-2">
           <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px]">
-            <Clock size={14} /> Alunos no Centro
+            <Clock size={14} /> Alunos no centro
           </h2>
         </div>
 
@@ -226,7 +226,7 @@ export default function RefeitorioPage() {
                   <div>
                     <h3 className="group-hover:text-accent transition-colors font-semibold text-[15px]">{aluno.aluno_nome}</h3>
                     <p className="text-[13px] text-success font-normal flex items-center gap-1">
-                      <CheckCircle2 size={10} /> Em Sala
+                      <CheckCircle2 size={10} /> Em sala
                     </p>
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function RefeitorioPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/90">
           <div className="bg-surface border border-border w-full max-w-xl rounded-[10px] shadow-3xl p-8 animate-in zoom-in duration-150">
             <div className="flex justify-between items-center mb-8">
-              <h3 className="text-primary font-serif font-semibold text-lg">Registar Serviço Extra</h3>
+              <h3 className="text-primary font-serif font-semibold text-lg">Registar serviço extra</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-secondary hover:text-primary transition-colors"><X size={24}/></button>
             </div>
             

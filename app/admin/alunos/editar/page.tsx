@@ -390,9 +390,9 @@ function EditarAlunoContent() {
         </Link>
         <div>
           <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <UserCheck className="text-accent" /> Editar Ficha do Aluno <EtiquetaEstado aluno={estadoAluno} comData />
+            <UserCheck className="text-accent" /> Editar ficha do aluno <EtiquetaEstado aluno={estadoAluno} comData />
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Atualização de Perfil e Conformidade</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Atualização de perfil e conformidade</p>
         </div>
       </div>
 
@@ -407,7 +407,7 @@ function EditarAlunoContent() {
 
         {/* 1. IDENTIFICAÇÃO E PERFIL */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">1. Identificação e Perfil</h2>
+          <h2 className="text-[13px] font-normal text-accent">1. Identificação e perfil</h2>
           
           <section className="flex flex-col items-center gap-4 py-4">
             <div className="relative">
@@ -434,23 +434,23 @@ function EditarAlunoContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Nome Completo</label>
+              <label className="text-[13px] font-normal text-muted">Nome completo</label>
               <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Data de Nascimento (opcional)</label>
+              <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
               <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
 
             {ehEmailFachada(email) ? (
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted">Nome de Utilizador</label>
+                <label className="text-[13px] font-normal text-muted">Nome de utilizador</label>
                 <p className="w-full bg-page border border-border p-4 rounded-[10px] text-secondary tabular-nums">{usernameSemSufixo(email)}</p>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted">Email de Acesso (Aluno)</label>
+                <label className="text-[13px] font-normal text-muted">Email de acesso (aluno)</label>
                 <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
               </div>
             )}
@@ -462,24 +462,24 @@ function EditarAlunoContent() {
                 onClick={() => { setShowResetPassword(v => !v); setResetError(null); setResetSuccess(false); }}
                 className="w-full flex items-center justify-center gap-2 bg-surface border border-field-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-lg font-normal text-[13px] transition-colors duration-150"
               >
-                <KeyRound size={16} /> Redefinir Password
+                <KeyRound size={16} /> Redefinir password
               </button>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Código dos Encarregados</label>
+              <label className="text-[13px] font-normal text-muted">Código dos encarregados</label>
               <button
                 type="button"
                 onClick={() => { setShowGerarCodigo(v => !v); setCodigoError(null); setCodigoGerado(null); }}
                 className="w-full flex items-center justify-center gap-2 bg-surface border border-field-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-lg font-normal text-[13px] transition-colors duration-150"
               >
-                <KeyRound size={16} /> Gerar Código
+                <KeyRound size={16} /> Gerar código
               </button>
             </div>
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <GraduationCap size={12} /> Ano Escolar
+                <GraduationCap size={12} /> Ano escolar
               </label>
               <select 
                 value={anoEscolar} 
@@ -488,7 +488,7 @@ function EditarAlunoContent() {
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>
+                  <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
                 ))}
               </select>
             </div>
@@ -508,18 +508,18 @@ function EditarAlunoContent() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
               <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
               <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <Mail size={12}/> Email do Encarregado (Relatórios)
+                <Mail size={12}/> Email do encarregado (relatórios)
               </label>
               <input 
                 type="email" 
@@ -535,7 +535,7 @@ function EditarAlunoContent() {
             <>
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <FileText size={12}/> NIF do Encarregado
+                <FileText size={12}/> NIF do encarregado
               </label>
               <input
                 type="text"
@@ -548,7 +548,7 @@ function EditarAlunoContent() {
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <MapPin size={12}/> Morada do Encarregado
+                <MapPin size={12}/> Morada do encarregado
               </label>
               <input
                 type="text"
@@ -564,7 +564,7 @@ function EditarAlunoContent() {
 
           {showResetPassword && (
             <div className="bg-page border border-warning/20 rounded-[10px] p-5 space-y-4 mt-2">
-              <p className="text-[13px] font-normal text-warning">Nova Password</p>
+              <p className="text-[13px] font-normal text-warning">Nova password</p>
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <input
@@ -611,7 +611,7 @@ function EditarAlunoContent() {
                   className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {resetLoading ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
-                  Guardar Nova Password
+                  Guardar nova password
                 </button>
                 <button
                   type="button"
@@ -626,7 +626,7 @@ function EditarAlunoContent() {
 
           {showGerarCodigo && (
             <div className="bg-page border border-warning/20 rounded-[10px] p-5 space-y-4 mt-2">
-              <p className="text-[13px] font-normal text-warning">Código dos Encarregados</p>
+              <p className="text-[13px] font-normal text-warning">Código dos encarregados</p>
               <p className="text-xs text-muted">
                 Gera um novo código de 4 dígitos. É mostrado uma única vez — comunica-o logo ao encarregado.
               </p>
@@ -652,7 +652,7 @@ function EditarAlunoContent() {
                   className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {gerandoCodigo ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
-                  {codigoGerado ? 'Gerar Outro Código' : 'Gerar Código'}
+                  {codigoGerado ? 'Gerar outro código' : 'Gerar código'}
                 </button>
                 <button
                   type="button"
@@ -670,14 +670,14 @@ function EditarAlunoContent() {
 
         {/* 2. PLANO FINANCEIRO E FREQUÊNCIA */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">2. Plano Financeiro e Frequência</h2>
+          <h2 className="text-[13px] font-normal text-accent">2. Plano financeiro e frequência</h2>
 
           <div className="space-y-2">
             <label className="text-[13px] font-normal text-muted">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
-                { id: 'sala_estudo', label: 'Sala de Estudo' },
-                { id: 'so_explicacoes', label: 'Só Explicações' },
+                { id: 'sala_estudo', label: 'Sala de estudo' },
+                { id: 'so_explicacoes', label: 'Só explicações' },
                 { id: 'ambos', label: 'Ambos' },
               ] as const).map((opcao) => (
                 <button
@@ -696,7 +696,7 @@ function EditarAlunoContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-success flex items-center gap-2">
-                <DollarSign size={12} /> Mensalidade Base (€)
+                <DollarSign size={12} /> Mensalidade base (€)
               </label>
               <input 
                 type="number" 
@@ -711,7 +711,7 @@ function EditarAlunoContent() {
           )}
 
           <div className="space-y-3">
-            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
+            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
                 <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
@@ -726,12 +726,12 @@ function EditarAlunoContent() {
 
         {/* 3. PERMISSÕES E COMPLIANCE */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">3. Permissões e Compliance</h2>
+          <h2 className="text-[13px] font-normal text-accent">3. Permissões e compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h4 className="font-semibold text-sm flex items-center gap-2">Estado do Aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
+                <h4 className="font-semibold text-sm flex items-center gap-2">Estado do aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
                 <p className="text-[13px] text-muted font-normal">
                   {estadoDoAluno(estadoAluno) === 'ativo' ? 'A frequentar o centro' : 'Fora da app e das novas mensalidades'}
                 </p>
@@ -749,8 +749,8 @@ function EditarAlunoContent() {
                   <Smartphone size={20} className={usaApp ? '' : 'opacity-40'} />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm">Autonomia Digital</h4>
-                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Check-in via App' : 'Check-in via Admin'}</p>
+                  <h4 className="font-semibold text-sm">Autonomia digital</h4>
+                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Check-in via app' : 'Check-in via admin'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
@@ -760,7 +760,7 @@ function EditarAlunoContent() {
 
             <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-sm">Saída Autorizada</h4>
+                <h4 className="font-semibold text-sm">Saída autorizada</h4>
                 <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
               </div>
               <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
@@ -775,7 +775,7 @@ function EditarAlunoContent() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm flex items-center gap-2">LabAI { !eMaiorDe13() && <span className="bg-danger-bg text-danger text-xs px-2 py-0.5 rounded-md">Bloqueado</span> }</h4>
-                  <p className="text-[13px] text-muted font-normal">Consentimento Parental</p>
+                  <p className="text-[13px] text-muted font-normal">Consentimento parental</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
@@ -799,7 +799,7 @@ function EditarAlunoContent() {
           className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium flex items-center justify-center gap-3 transition-colors duration-150 active:scale-[0.98] disabled:opacity-50"
         >
           {isSubmitting ? <Loader2 className="animate-spin" /> : <Save size={20} />}
-          {isSubmitting ? 'A ATUALIZAR...' : 'GRAVAR ALTERAÇÕES'}
+          {isSubmitting ? 'A atualizar...' : 'Gravar alterações'}
         </button>
       </form>
 
@@ -807,7 +807,7 @@ function EditarAlunoContent() {
           o apagar de vez só existe na lista de Apagados, para a direção. */}
       <div className="mt-8 bg-danger-bg/40 border border-danger/20 rounded-[10px] p-6 flex items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-sm text-danger">Zona de Perigo</h3>
+          <h3 className="font-semibold text-sm text-danger">Zona de perigo</h3>
           <p className="text-xs text-muted mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
         </div>
         <button
@@ -816,7 +816,7 @@ function EditarAlunoContent() {
           className="shrink-0 flex items-center gap-2 bg-surface border border-danger/30 text-danger hover:bg-danger hover:text-on-danger px-5 py-3 min-h-11 rounded-lg font-medium text-xs transition-colors duration-150"
         >
           <Trash2 size={16} />
-          Apagar Aluno
+          Apagar aluno
         </button>
       </div>
 

@@ -80,7 +80,7 @@ export default function MinhasFixasPage() {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
         <ShieldAlert size={64} className="text-danger mb-4" />
-        <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso Restrito</h1>
+        <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso restrito</h1>
         <p className="text-muted mt-2">Área reservada a professores.</p>
       </div>
     );
@@ -94,15 +94,15 @@ export default function MinhasFixasPage() {
         </Link>
         <div>
           <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <ListTree className="text-accent" /> As Minhas Fixas
+            <ListTree className="text-accent" /> As minhas fixas
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Explicações Fixas</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Explicações fixas</p>
         </div>
       </div>
 
       <div className="bg-surface border border-border/60 rounded-[10px] p-6 md:p-8 mb-8">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-primary font-semibold text-sm">Nova Explicação Fixa</h2>
+          <h2 className="text-primary font-semibold text-sm">Nova explicação fixa</h2>
           <button
             type="button"
             aria-label="Nova explicação fixa"

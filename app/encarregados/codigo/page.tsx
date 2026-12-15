@@ -108,14 +108,14 @@ export default function AlterarCodigoPage() {
 
       <div>
         <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-          <KeyRound className="text-accent" /> Alterar Código
+          <KeyRound className="text-accent" /> Alterar código
         </h1>
-        <p className="text-secondary text-[13px] font-normal mt-1">Área dos Encarregados</p>
+        <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
         <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Código Atual</label>
+          <label className="text-[13px] font-normal text-muted ml-1">Código atual</label>
           <input
             type="text"
             inputMode="numeric"
@@ -129,7 +129,7 @@ export default function AlterarCodigoPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Código Novo</label>
+          <label className="text-[13px] font-normal text-muted ml-1">Código novo</label>
           <input
             type="text"
             inputMode="numeric"
@@ -163,7 +163,7 @@ export default function AlterarCodigoPage() {
           className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <KeyRound size={18} />}
-          Guardar Novo Código
+          Guardar novo código
         </button>
       </form>
 

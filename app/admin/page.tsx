@@ -504,12 +504,12 @@ export default function DashboardAdmin() {
         <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
           {modoPresencas === 'individual' && (
             <button onClick={() => setIsModalOpen(true)} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-colors duration-150">
-              <UserPlus size={20} /> ENTRADA MANUAL
+              <UserPlus size={20} /> Entrada manual
             </button>
           )}
 
           <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-[10px] font-semibold flex items-center gap-2 border border-border transition-colors duration-150">
-            <MapPin size={18} /> GESTÃO DE SALAS
+            <MapPin size={18} /> Gestão de salas
           </Link>
 
           <button onClick={fetchDados} className="p-3 bg-surface rounded-lg border border-field-border hover:text-accent transition-colors duration-150">
@@ -524,9 +524,9 @@ export default function DashboardAdmin() {
 
           <div className="flex items-center justify-between px-2">
             <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px]">
-              <Clock size={14} /> Monitorização de Sala
+              <Clock size={14} /> Monitorização de sala
             </h2>
-            <span className="text-[13px] text-success font-normal">● Ao Vivo</span>
+            <span className="text-[13px] text-success font-normal">● ao vivo</span>
           </div>
 
           {(papel === 'admin' || papel === 'secretaria') && (
@@ -563,7 +563,7 @@ export default function DashboardAdmin() {
               const diaAtual = new Date().getDay(); 
               const diaContratado = aluno?.aluno_horarios?.some((h: any) => h.dia_semana === diaAtual);
               const estaValidado = p.status === 'validado';
-              const nomeSala = salas.find(s => s.id === p.sala_id)?.nome || 'Sem Sala';
+              const nomeSala = salas.find(s => s.id === p.sala_id)?.nome || 'Sem sala';
               const corBase = !diaContratado ? 'bg-danger' : (estaValidado ? 'bg-success' : 'bg-accent');
 
               return (
@@ -575,10 +575,10 @@ export default function DashboardAdmin() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold text-[15px]">{aluno?.nome}</h3>
-                        {!diaContratado && <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium">Fora de Horário</span>}
+                        {!diaContratado && <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium">Fora de horário</span>}
                       </div>
                       <p className="text-xs text-muted font-medium">
-                        {p.subject_name || 'Sessão Livre'} • <span className="capitalize">{nomeSala}</span>
+                        {p.subject_name || 'Sessão livre'} • <span className="capitalize">{nomeSala}</span>
                       </p>
                     </div>
                   </div>
@@ -596,12 +596,12 @@ export default function DashboardAdmin() {
                         </button>
                         <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'entrada'))} className={`${p.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2.5 rounded-lg transition-colors duration-150 min-w-14 relative disabled:opacity-50`}>
                           <MessageCircle size={16} className="mx-auto" />
-                          <span className="text-[13px] font-normal block mt-1">{p.msg_in_enviada ? 'Enviada' : 'Msg In'}</span>
+                          <span className="text-[13px] font-normal block mt-1">{p.msg_in_enviada ? 'Enviada' : 'Avisar entrada'}</span>
                           {p.msg_in_enviada && <CheckCircle2 size={10} className="absolute top-1 right-1" />}
                         </button>
                         <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'saida'))} className={`${p.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} p-2.5 rounded-lg transition-colors duration-150 min-w-14 relative disabled:opacity-50`}>
                           <MessageCircle size={16} className="mx-auto" />
-                          <span className="text-[13px] font-normal block mt-1">{p.msg_out_enviada ? 'Enviada' : 'Msg Out'}</span>
+                          <span className="text-[13px] font-normal block mt-1">{p.msg_out_enviada ? 'Enviada' : 'Avisar saída'}</span>
                           {p.msg_out_enviada && <CheckCircle2 size={10} className="absolute top-1 right-1" />}
                         </button>
                         <button disabled={isSubmitting} onClick={() => safeAction(() => handleRejeitarEntrada(p.id))} className="bg-surface text-secondary hover:bg-danger hover:text-on-danger p-2.5 rounded-lg transition-colors duration-150 disabled:opacity-50">
@@ -618,13 +618,13 @@ export default function DashboardAdmin() {
         <div className="space-y-6">
           <div className="bg-accent p-8 rounded-[10px] relative overflow-hidden group">
             <Users size={80} className="absolute top-0 right-0 p-4 opacity-10" />
-            <p className="text-on-accent font-normal text-[13px] relative z-10">Total no Centro</p>
+            <p className="text-on-accent font-normal text-[13px] relative z-10">Total no centro</p>
             <h4 className="text-7xl font-semibold mt-2 relative z-10 text-on-accent">{presencas.length}</h4>
           </div>
           
           <div className="bg-surface border border-border p-8 rounded-[10px]">
             <h4 className="font-semibold text-sm text-muted mb-6 flex items-center gap-2">
-              <MapPin size={16} className="text-accent" /> Lotação das Salas
+              <MapPin size={16} className="text-accent" /> Lotação das salas
             </h4>
             <div className="space-y-5">
               {salasStatus.map(sala => (
@@ -643,7 +643,7 @@ export default function DashboardAdmin() {
 
           <div className="bg-surface border border-border p-8 rounded-[10px]">
             <h4 className="font-semibold text-sm text-muted mb-6 flex items-center justify-between">
-              <div className="flex items-center gap-2"><AlertTriangle size={16} className="text-warning" /> Próximos Testes</div>
+              <div className="flex items-center gap-2"><AlertTriangle size={16} className="text-warning" /> Próximos testes</div>
               <button onClick={() => setIsExamModalOpen(true)} className="p-1 bg-surface hover:bg-warning-bg hover:text-warning rounded-md transition-colors duration-150">
                 <Plus size={16} />
               </button>
@@ -665,7 +665,7 @@ export default function DashboardAdmin() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
           <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-serif font-semibold text-lg">Check-in Manual</h3>
+              <h3 className="font-serif font-semibold text-lg">Check-in manual</h3>
               <button onClick={handleCloseCheckinModal}><X size={20}/></button>
             </div>
 
@@ -715,14 +715,14 @@ export default function DashboardAdmin() {
       {isExamModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
           <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6"><h3 className="font-serif font-semibold text-lg">Agendar Teste</h3><button onClick={fecharModalExame}><X size={20}/></button></div>
+            <div className="flex justify-between items-center mb-6"><h3 className="font-serif font-semibold text-lg">Agendar teste</h3><button onClick={fecharModalExame}><X size={20}/></button></div>
 
             <div className="space-y-4">
               {/* ATALHO: ADICIONAR ANO ESCOLAR INTEIRO */}
               <div className="flex items-center gap-2">
                 <select value={examAnoInteiro} onChange={(e) => setExamAnoInteiro(e.target.value)} className="flex-1 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold text-primary">
                   <option value="">Ano escolar...</option>
-                  {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>)}
+                  {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º ano</option>)}
                 </select>
                 <button type="button" onClick={handleAdicionarAnoInteiro} disabled={!examAnoInteiro || examAlunosComConta === null} className="px-4 py-3 bg-warning-bg text-warning font-medium text-xs rounded-lg disabled:opacity-40 whitespace-nowrap">
                   Adicionar ano inteiro
@@ -798,7 +798,7 @@ export default function DashboardAdmin() {
               disabled={isSubmitting || selectedExamStudents.length === 0 || !examDate || !examSubject || semDisciplinaComum}
               className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium disabled:opacity-50"
             >
-              CONFIRMAR AGENDAMENTO{selectedExamStudents.length > 1 ? ` (${selectedExamStudents.length} alunos)` : ''}
+              Confirmar agendamento{selectedExamStudents.length > 1 ? ` (${selectedExamStudents.length} alunos)` : ''}
             </button>
           </div>
         </div>

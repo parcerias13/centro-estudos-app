@@ -35,9 +35,9 @@ const ANOS = Array.from({ length: 12 }, (_, i) => i + 1);
 // Atalhos por ciclo — marcam/desmarcam o grupo inteiro de uma vez, sem
 // substituir os botões individuais 1º-12º (continuam a ter a palavra final).
 const CICLOS = [
-  { label: '1º Ciclo', anos: [1, 2, 3, 4] },
-  { label: '2º Ciclo', anos: [5, 6] },
-  { label: '3º Ciclo', anos: [7, 8, 9] },
+  { label: '1º ciclo', anos: [1, 2, 3, 4] },
+  { label: '2º ciclo', anos: [5, 6] },
+  { label: '3º ciclo', anos: [7, 8, 9] },
   { label: 'Secundário', anos: [10, 11, 12] },
 ];
 
@@ -359,7 +359,7 @@ export default function DisciplinasEMateriais() {
               <Library size={24} />
             </div>
             <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-              Disciplinas e Materiais
+              Disciplinas e materiais
             </h1>
             <p className="text-muted text-[13px] font-normal mt-2">
               Gere as disciplinas e os materiais de estudo
@@ -369,7 +369,7 @@ export default function DisciplinasEMateriais() {
             onClick={() => { setShowAddSubject(true); setNewSubjectName(''); setSubjectError(null); }}
             className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent font-medium py-3 px-5 rounded-lg transition-colors duration-150 text-sm shrink-0 mt-2"
           >
-            <Plus size={18} /> Adicionar Disciplina
+            <Plus size={18} /> Adicionar disciplina
           </button>
         </header>
 
@@ -463,7 +463,7 @@ export default function DisciplinasEMateriais() {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="p-2 text-muted hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-150"
-                                  title="Download / Abrir"
+                                  title="Download / abrir"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <Download size={15} />
@@ -489,7 +489,7 @@ export default function DisciplinasEMateriais() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-[13px] font-normal text-secondary">
-                              Novo Material
+                              Novo material
                             </span>
                             <button
                               type="button"
@@ -517,7 +517,7 @@ export default function DisciplinasEMateriais() {
                             </div>
                             <div>
                               <label className="text-[13px] font-normal text-muted">
-                                Ano Escolar
+                                Ano escolar
                               </label>
                               <select
                                 value={matAno}
@@ -525,7 +525,7 @@ export default function DisciplinasEMateriais() {
                                 className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent font-semibold mt-1 text-sm appearance-none"
                               >
                                 {Array.from({ length: 12 }, (_, i) => i + 1).map((ano) => (
-                                  <option key={ano} value={ano}>{ano}º Ano</option>
+                                  <option key={ano} value={ano}>{ano}º ano</option>
                                 ))}
                               </select>
                             </div>
@@ -590,7 +590,7 @@ export default function DisciplinasEMateriais() {
                           >
                             {uploadingMat
                               ? <><Loader2 className="animate-spin" size={16} /> A publicar...</>
-                              : <><Plus size={16} /> Publicar Material</>
+                              : <><Plus size={16} /> Publicar material</>
                             }
                           </button>
                         </form>
@@ -616,7 +616,7 @@ export default function DisciplinasEMateriais() {
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-border rounded-[10px] p-8 w-full max-w-md shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-primary font-serif font-semibold text-[21px]">Nova Disciplina</h2>
+              <h2 className="text-primary font-serif font-semibold text-[21px]">Nova disciplina</h2>
               <button
                 onClick={() => { setShowAddSubject(false); setNewSubjectName(''); setNewSubjectYears([]); setSubjectError(null); }}
                 className="text-muted hover:text-primary transition-colors"
@@ -627,7 +627,7 @@ export default function DisciplinasEMateriais() {
             <form onSubmit={handleAddSubject} className="space-y-4">
               <div>
                 <label className="text-[13px] font-normal text-muted">
-                  Nome da Disciplina
+                  Nome da disciplina
                 </label>
                 <input
                   type="text"
@@ -686,7 +686,7 @@ export default function DisciplinasEMateriais() {
               >
                 {creatingSubject
                   ? <><Loader2 className="animate-spin" size={18} /> A criar...</>
-                  : <><Plus size={18} /> Criar Disciplina</>
+                  : <><Plus size={18} /> Criar disciplina</>
                 }
               </button>
             </form>

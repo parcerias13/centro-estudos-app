@@ -127,7 +127,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="palavra-passe" className="text-sm font-medium text-primary">Password</label>
+            <label htmlFor="palavra-passe" className="text-sm font-medium text-primary">Palavra-passe</label>
             <input
               id="palavra-passe"
               type="password"

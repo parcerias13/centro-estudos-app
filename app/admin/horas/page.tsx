@@ -118,7 +118,7 @@ export default function HorasTrabalhoProfessorPage() {
           </Link>
           <div>
             <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-              <Clock className="text-accent" /> Horas de Trabalho
+              <Clock className="text-accent" /> Horas de trabalho
             </h1>
           </div>
         </div>
@@ -139,14 +139,14 @@ export default function HorasTrabalhoProfessorPage() {
       </div>
 
       <div className="bg-surface border border-border rounded-[10px] p-6 md:p-8 mb-6">
-        <p className="text-[13px] font-normal text-muted mb-2">Total do Mês</p>
+        <p className="text-[13px] font-normal text-muted mb-2">Total do mês</p>
         <p className="text-3xl font-semibold text-primary">{formatarDuracao(totalMinutos)}</p>
       </div>
 
       {isMesAtual && (
         <div className="bg-surface border border-border rounded-[10px] p-6 mb-6">
           <h2 className="text-[13px] font-normal text-muted mb-4 flex items-center gap-2">
-            <Plus size={14} /> Registar Horas em Falta
+            <Plus size={14} /> Registar horas em falta
           </h2>
           <div className="space-y-3">
             <div>

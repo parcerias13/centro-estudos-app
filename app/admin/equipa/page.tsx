@@ -718,7 +718,7 @@ export default function AdminTeam() {
           <div>
             <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
               <Shield className="text-info" />
-              Gestão de Equipa
+              Gestão de equipa
             </h1>
             <p className="text-muted text-xs">Quem tem a chave do centro?</p>
           </div>
@@ -728,13 +728,13 @@ export default function AdminTeam() {
             href="/admin/perfil"
             className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
           >
-            <UserCog size={16} /> O Meu Perfil
+            <UserCog size={16} /> O meu perfil
           </Link>
           <Link
             href="/admin/equipa/horas-trabalho"
             className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
           >
-            <CalendarClock size={16} /> Horas de Trabalho
+            <CalendarClock size={16} /> Horas de trabalho
           </Link>
         </div>
       </div>
@@ -743,7 +743,7 @@ export default function AdminTeam() {
 
         <div className="md:col-span-1 bg-surface border border-border p-6 rounded-[10px] h-fit">
           <h2 className="mb-4 flex items-center gap-2 text-primary font-serif font-semibold text-[21px]">
-            <Plus size={20} className="text-success" /> Novo Membro
+            <Plus size={20} className="text-success" /> Novo membro
           </h2>
 
           <form onSubmit={handleAdd} className="space-y-4">
@@ -763,7 +763,7 @@ export default function AdminTeam() {
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Email de Acesso</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Email de acesso</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3.5 text-muted" size={16} />
                 <input
@@ -779,7 +779,7 @@ export default function AdminTeam() {
 
             {/* CAMPO DA PASSWORD ADICIONADO NO LOCAL CORRETO */}
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Password Provisória</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Password provisória</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3.5 text-muted" size={16} />
                 <input
@@ -814,13 +814,13 @@ export default function AdminTeam() {
               disabled={submitting}
               className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium py-3 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-4"
             >
-              {submitting ? <Loader2 className="animate-spin" /> : <><Save size={18} /> Dar Acesso</>}
+              {submitting ? <Loader2 className="animate-spin" /> : <><Save size={18} /> Dar acesso</>}
             </button>
           </form>
         </div>
 
         <div className="md:col-span-2 space-y-3">
-          <h3 className="text-muted font-normal text-[13px] mb-2">Equipa Ativa ({team.length})</h3>
+          <h3 className="text-muted font-normal text-[13px] mb-2">Equipa ativa ({team.length})</h3>
 
           {team.map((member) => {
             const isProfessor = member.role?.toLowerCase() === 'professor';
@@ -923,7 +923,7 @@ export default function AdminTeam() {
                   tipoRemuneracaoSelecionado === 'salario' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
                 }`}
               >
-                Salário Mensal
+                Salário mensal
               </button>
               <button
                 type="button"
@@ -963,7 +963,7 @@ export default function AdminTeam() {
             ) : (
               <div className="space-y-6">
                 <div>
-                  <label className="text-[13px] font-normal text-muted ml-1">Tipo de Tarifa</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Tipo de tarifa</label>
                   <select
                     value={tarifaTipo}
                     onChange={(e) => setTarifaTipo(e.target.value)}
@@ -1003,13 +1003,13 @@ export default function AdminTeam() {
                   className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {savingTarifa ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-                  Guardar Tarifa
+                  Guardar tarifa
                 </button>
 
                 {/* EXCEÇÕES POR DISCIPLINA/ANO — vencem sobre a tarifa geral acima */}
                 <div className="pt-6 border-t border-border">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-[13px] font-normal text-muted">Exceções por Disciplina</h3>
+                    <h3 className="text-[13px] font-normal text-muted">Exceções por disciplina</h3>
                     {excecaoEditandoId === null && (
                       <button
                         type="button"
@@ -1078,7 +1078,7 @@ export default function AdminTeam() {
                       >
                         <option value="">Todos os anos</option>
                         {anosParaDisciplina(excecaoDisciplinaId).map((ano) => (
-                          <option key={ano} value={ano}>{ano}º Ano</option>
+                          <option key={ano} value={ano}>{ano}º ano</option>
                         ))}
                       </select>
 
@@ -1136,7 +1136,7 @@ export default function AdminTeam() {
 
                 {/* VALOR POR HORA DE TRABALHO — mesmo editor de período, tipo valor_hora */}
                 <div className="pt-6 border-t border-border">
-                  <h3 className="text-[13px] font-normal text-muted mb-3">Valor por Hora de Trabalho</h3>
+                  <h3 className="text-[13px] font-normal text-muted mb-3">Valor por hora de trabalho</h3>
                   <BlocoPeriodoRemuneracao
                     periodos={periodosValorHora}
                     mesAtual={mesAtual}

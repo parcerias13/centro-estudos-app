@@ -14,18 +14,18 @@ import { contarAlteracoesPorVer } from '@/lib/alteracoes'
 import { LayoutDashboard, Users, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
-  professor: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Disciplinas e Materiais', 'Explicações', 'Os Meus Alunos', 'Horas de Trabalho', 'O Meu Perfil'],
-  secretaria: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Extras do dia', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
+  professor: ['Hoje', 'Alunos', 'Agenda e notas', 'Disciplinas e materiais', 'Explicações', 'Os meus alunos', 'Horas de trabalho', 'O meu perfil'],
+  secretaria: ['Hoje', 'Alunos', 'Agenda e notas', 'Extras do dia', 'Histórico', 'Mensagens', 'Pedidos', 'O meu perfil'],
 }
 
 // Agrupamento visual do menu (folha «Caderno»). Não decide permissões: quem vê o quê
 // continua a ser ROLE_ALLOWED_MENU / o filtro por papel abaixo; um grupo sem itens
 // visíveis não aparece.
 const GRUPOS_MENU: { titulo: string; itens: string[] }[] = [
-  { titulo: 'Dia a dia', itens: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Explicações', 'Os Meus Alunos', 'Extras do dia', 'Histórico'] },
+  { titulo: 'Dia a dia', itens: ['Hoje', 'Alunos', 'Agenda e notas', 'Explicações', 'Os meus alunos', 'Extras do dia', 'Histórico'] },
   { titulo: 'Famílias', itens: ['Mensagens', 'Pedidos'] },
   { titulo: 'Dinheiro', itens: ['Pagamentos', 'Performance'] },
-  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e Materiais', 'Horas de Trabalho', 'O Meu Perfil'] },
+  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e materiais', 'Horas de trabalho', 'O meu perfil'] },
 ]
 
 export default function AdminLayout({
@@ -94,7 +94,7 @@ export default function AdminLayout({
     }
   }, [role, centroId, carregarBadgeMensagens])
 
-  // Badge "Agenda e Notas" na sidebar (notas por confirmar) — só quem pode confirmar (admin, professor)
+  // Badge "Agenda e notas" na sidebar (notas por confirmar) — só quem pode confirmar (admin, professor)
   // precisa de ver isto; a secretária vê a página mas nunca o selo. Sempre
   // filtrado por centro_id do utilizador (nunca conta de outro centro).
   // Mesmo padrão de atualização do badge de Mensagens: foco, 30s enquanto
@@ -195,27 +195,27 @@ export default function AdminLayout({
 
   // Itens do menu (nomes e rotas inalterados; o agrupamento está em GRUPOS_MENU)
   const menuItems = [
-    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { name: 'Hoje', href: '/admin', icon: LayoutDashboard },
     { name: 'Alunos', href: '/admin/alunos', icon: Users },
-    { name: 'Agenda e Notas', href: '/admin/agenda', icon: Calendar },
+    { name: 'Agenda e notas', href: '/admin/agenda', icon: Calendar },
     { name: 'Extras do dia', href: '/admin/refeitorio', icon: Utensils },
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
     { name: 'Pedidos', href: '/admin/pedidos', icon: Inbox },
-    { name: 'Disciplinas e Materiais', href: '/admin/disciplinas', icon: BookOpen },
+    { name: 'Disciplinas e materiais', href: '/admin/disciplinas', icon: BookOpen },
     { name: 'Explicações', href: '/admin/explicacoes', icon: GraduationCap },
-    { name: 'Os Meus Alunos', href: '/admin/os-meus-alunos', icon: Star },
+    { name: 'Os meus alunos', href: '/admin/os-meus-alunos', icon: Star },
     { name: 'Performance', href: '/admin/performance', icon: BarChart3 },
     { name: 'Pagamentos', href: '/admin/pagamentos', icon: Wallet },
     { name: 'Equipa', href: '/admin/equipa', icon: Shield },
     { name: 'Gestão', href: '/admin/gestao', icon: Settings },
-    { name: 'Horas de Trabalho', href: '/admin/horas', icon: Clock },
-    { name: 'O Meu Perfil', href: '/admin/perfil', icon: UserCog },
+    { name: 'Horas de trabalho', href: '/admin/horas', icon: Clock },
+    { name: 'O meu perfil', href: '/admin/perfil', icon: UserCog },
   ]
 
   const visibleMenuItems =
     role === 'admin'
-      ? menuItems.filter((item) => item.name !== 'O Meu Perfil' && item.name !== 'Horas de Trabalho' && item.name !== 'Os Meus Alunos')
+      ? menuItems.filter((item) => item.name !== 'O meu perfil' && item.name !== 'Horas de trabalho' && item.name !== 'Os meus alunos')
       : role && ROLE_ALLOWED_MENU[role]
         ? menuItems.filter((item) => ROLE_ALLOWED_MENU[role].includes(item.name))
         : []
@@ -260,7 +260,7 @@ export default function AdminLayout({
               <span className="text-xs text-sidebar-text-secondary px-3 pb-1.5">{grupo.titulo}</span>
               {grupo.itens.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
-                const badge = item.name === 'Agenda e Notas' && pendentesNotas > 0
+                const badge = item.name === 'Agenda e notas' && pendentesNotas > 0
                   ? pendentesNotas
                   : item.name === 'Mensagens' && mensagensNaoLidas > 0
                     ? mensagensNaoLidas
@@ -302,7 +302,7 @@ export default function AdminLayout({
             onClick={async () => { await supabase.auth.signOut(); window.location.href = '/login'; }}
             className="flex items-center gap-2 min-h-9 px-3 text-[13px] text-sidebar-text-secondary hover:text-sidebar-text transition-colors duration-150 focus-visible:outline-sidebar-text"
           >
-            <LogOut size={14} aria-hidden="true" /> Terminar Sessão
+            <LogOut size={14} aria-hidden="true" /> Terminar sessão
           </button>
         </div>
       </aside>

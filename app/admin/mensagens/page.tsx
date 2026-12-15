@@ -140,7 +140,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
     const p = msg.payload || {};
     return (
       <div className={estilo}>
-        <div className="flex items-center gap-1.5"><FileText size={13} /><p className="font-normal text-[13px]">Relatório Mensal</p></div>
+        <div className="flex items-center gap-1.5"><FileText size={13} /><p className="font-normal text-[13px]">Relatório mensal</p></div>
         <div className="text-xs space-y-0.5">
           {p.mes != null && p.ano != null && <p>Período: {String(p.mes).padStart(2, '0')}/{p.ano}</p>}
           {p.horas != null && <p>Horas: {p.horas}</p>}
@@ -158,7 +158,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
     return (
       <div className={estilo}>
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5"><HelpCircle size={13} /><p className="font-normal text-[13px]">Pedido de Explicação</p></div>
+          <div className="flex items-center gap-1.5"><HelpCircle size={13} /><p className="font-normal text-[13px]">Pedido de explicação</p></div>
           <ChipPedido estado={msg.estado} />
         </div>
         {p.disciplina && <p className="text-xs">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}º ano` : ''}</p>}
@@ -176,7 +176,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
     if (!a) {
       return (
         <div className={estilo}>
-          <div className="flex items-center gap-1.5"><CalendarDays size={13} /><p className="font-normal text-[13px]">Alteração a uma Explicação</p></div>
+          <div className="flex items-center gap-1.5"><CalendarDays size={13} /><p className="font-normal text-[13px]">Alteração a uma explicação</p></div>
           {rodape}
         </div>
       );
@@ -196,7 +196,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
   const p = msg.payload || {};
   return (
     <div className={estilo}>
-      <div className="flex items-center gap-1.5"><CalendarCheck size={13} /><p className="font-normal text-[13px]">Explicação Confirmada</p></div>
+      <div className="flex items-center gap-1.5"><CalendarCheck size={13} /><p className="font-normal text-[13px]">Explicação confirmada</p></div>
       <div className="text-xs space-y-0.5">
         {p.data && <p>Data: {format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</p>}
         {p.hora_inicio && <p>Hora: {p.hora_inicio}</p>}

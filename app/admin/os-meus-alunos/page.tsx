@@ -171,9 +171,9 @@ export default function OsMeusAlunosPage() {
         </Link>
         <div className="min-w-0">
           <h1 className="flex items-center gap-3 break-words font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <Star className="text-accent shrink-0" /> Os Meus Alunos
+            <Star className="text-accent shrink-0" /> Os meus alunos
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Explicações Fixas</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Explicações fixas</p>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export default function OsMeusAlunosPage() {
             href="/admin/explicacoes/minhas-fixas"
             className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-semibold text-sm transition-colors duration-150"
           >
-            <ListTree size={16} /> Ir para As Minhas Fixas
+            <ListTree size={16} /> Ir para as minhas fixas
           </Link>
         </div>
       ) : (

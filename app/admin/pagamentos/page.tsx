@@ -59,7 +59,7 @@ export default function PagamentosPage() {
               <Wallet className="text-accent" /> Pagamentos
             </h1>
             <p className="text-muted text-[13px] font-normal mt-1">
-              {aba === 'mensalidades' ? 'Mensalidades por Mês' : 'A Pagar a Professores'}
+              {aba === 'mensalidades' ? 'Mensalidades por mês' : 'A pagar a professores'}
             </p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export default function PagamentosPage() {
                 aba === 'a_pagar' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
               }`}
             >
-              A Pagar
+              A pagar
             </button>
           </div>
 
@@ -564,26 +564,26 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           <p className="text-[13px] font-normal text-accent mb-3">Mensalidades</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Total Esperado</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Total esperado</p>
               <p className="text-2xl font-semibold text-primary">{totalEsperadoMensalidade.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Total Pago</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Total pago</p>
               <p className="text-2xl font-semibold text-success">{totalPagoMensalidade.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Em Falta</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Em falta</p>
               <p className={`text-2xl font-semibold ${emFaltaMensalidade > 0 ? 'text-danger' : 'text-muted'}`}>{emFaltaMensalidade.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">% Cobrança</p>
+              <p className="text-[13px] font-normal text-muted mb-2">% cobrança</p>
               <p className="text-2xl font-semibold text-accent">{pctCobrancaMensalidade.toFixed(0)}%</p>
             </div>
           </div>
         </div>
 
         <div data-testid="resumo-extras" className="border-t border-border pt-6">
-          <p className="text-[13px] font-normal text-accent mb-3">Extras do Mês</p>
+          <p className="text-[13px] font-normal text-accent mb-3">Extras do mês</p>
           <div className="grid grid-cols-3 gap-3 md:gap-6">
             <div>
               <p className="text-[13px] font-normal text-muted mb-2">Esperado</p>
@@ -594,7 +594,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
               <p className="text-xl font-semibold text-success">{totalPagoExtras.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Em Falta</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Em falta</p>
               <p className={`text-xl font-semibold ${emFaltaExtras > 0 ? 'text-danger' : 'text-muted'}`}>{emFaltaExtras.toFixed(2)}€</p>
             </div>
           </div>
@@ -612,7 +612,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
               <p className="text-xl font-semibold text-success">{totalPagoExplicacoes.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Em Falta</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Em falta</p>
               <p className={`text-xl font-semibold ${emFaltaExplicacoes > 0 ? 'text-danger' : 'text-muted'}`}>{emFaltaExplicacoes.toFixed(2)}€</p>
             </div>
           </div>
@@ -630,11 +630,11 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
               <p className="text-2xl font-semibold text-success">{totalPagoGeral.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">Em Falta</p>
+              <p className="text-[13px] font-normal text-muted mb-2">Em falta</p>
               <p className={`text-2xl font-semibold ${emFaltaGeral > 0 ? 'text-danger' : 'text-muted'}`}>{emFaltaGeral.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[13px] font-normal text-muted mb-2">% Cobrança</p>
+              <p className="text-[13px] font-normal text-muted mb-2">% cobrança</p>
               <p className="text-2xl font-semibold text-accent">{pctCobrancaGeral.toFixed(0)}%</p>
             </div>
           </div>
@@ -696,18 +696,18 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
               <tr className="bg-page/50 border-b border-border text-xs text-muted">
                 <th className="p-6 font-semibold" rowSpan={2}>Aluno</th>
                 <th className="p-3 font-semibold text-center border-l border-border" colSpan={4}>Mensalidade</th>
-                <th className="p-3 font-semibold text-center border-l border-border" colSpan={4}>Extras do Mês</th>
+                <th className="p-3 font-semibold text-center border-l border-border" colSpan={4}>Extras do mês</th>
                 <th className="p-3 font-semibold text-center border-l border-border" colSpan={2}>Explicações</th>
               </tr>
               <tr className="bg-page/50 border-b border-border text-xs text-muted">
-                <th className="p-4 font-semibold text-right border-l border-border">Valor Esperado</th>
+                <th className="p-4 font-semibold text-right border-l border-border">Valor esperado</th>
                 <th className="p-4 font-semibold text-center">Estado</th>
-                <th className="p-4 font-semibold text-right">Valor Pago</th>
-                <th className="p-4 font-semibold text-center">Data de Pagamento</th>
+                <th className="p-4 font-semibold text-right">Valor pago</th>
+                <th className="p-4 font-semibold text-center">Data de pagamento</th>
                 <th className="p-4 font-semibold text-right border-l border-border">Total</th>
                 <th className="p-4 font-semibold text-center">Estado</th>
-                <th className="p-4 font-semibold text-right">Valor Pago</th>
-                <th className="p-4 font-semibold text-center">Data de Pagamento</th>
+                <th className="p-4 font-semibold text-right">Valor pago</th>
+                <th className="p-4 font-semibold text-center">Data de pagamento</th>
                 <th className="p-4 font-semibold text-right border-l border-border">Valor</th>
                 <th className="p-4 font-semibold text-center">Estado</th>
               </tr>
@@ -742,7 +742,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                   // Aluno só com dias fora do horário por decidir (ou só
                   // dispensados): tem entrada (para a etiqueta "N dias por
                   // decidir" e o painel aparecerem), mas nada para pagar
-                  // ainda — estado/valor/data ficam "—", sem botão "Não Pago".
+                  // ainda — estado/valor/data ficam "—", sem botão "Não pago".
                   const extrasSemNadaAPagar = !!extra && extra.total === 0 && !extra.pagamentoId;
 
                   return (
@@ -848,7 +848,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                   : 'bg-danger-bg text-danger border-danger/30'
                               }`}
                             >
-                              {row.pago ? 'Pago' : 'Não Pago'}
+                              {row.pago ? 'Pago' : 'Não pago'}
                             </button>
                             )
                           )}
@@ -918,7 +918,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                     : 'bg-danger-bg text-danger border-danger/30'
                                 }`}
                               >
-                                {extra.pago ? 'Pago' : 'Não Pago'}
+                                {extra.pago ? 'Pago' : 'Não pago'}
                               </button>
                               {valorMudouExtras && (
                                 <p data-testid="extras-valor-mudou" className="text-xs text-warning font-semibold mt-1">
@@ -997,7 +997,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               }`}
                             >
                               {!explicacoes!.pagoRegistrado
-                                ? 'Não Pago'
+                                ? 'Não pago'
                                 : faltamExplicacoes != null
                                   ? `Pago, faltam ${faltamExplicacoes.toFixed(2)}€`
                                   : 'Pago'}
@@ -1089,7 +1089,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                 ))}
                               </div>
                               <div className="shrink-0 space-y-1">
-                                <label className="text-[13px] font-normal text-muted ml-1">Data de Pagamento</label>
+                                <label className="text-[13px] font-normal text-muted ml-1">Data de pagamento</label>
                                 <input
                                   key={`dpe-${row.aluno_id}-${explicacoes!.dataPagamento}`}
                                   type="date"
@@ -1266,15 +1266,15 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
       {/* BARRA DE RESUMO */}
       <div className="bg-surface border border-border rounded-[10px] p-8 mb-8 grid grid-cols-2 md:grid-cols-4 gap-6">
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Sessões Dadas</p>
+          <p className="text-[13px] font-normal text-muted mb-2">Sessões dadas</p>
           <p className="text-2xl font-semibold text-primary">{totalSessoes}</p>
         </div>
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Horas Totais</p>
+          <p className="text-[13px] font-normal text-muted mb-2">Horas totais</p>
           <p className="text-2xl font-semibold text-primary">{totalHoras.toFixed(1)}h</p>
         </div>
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Total Acordado</p>
+          <p className="text-[13px] font-normal text-muted mb-2">Total acordado</p>
           <p className={`text-2xl font-semibold ${totalGeral < 0 ? 'text-danger' : 'text-success'}`}>{totalGeral.toFixed(2)}€</p>
         </div>
         <div>
@@ -1310,10 +1310,10 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
             <thead>
               <tr className="bg-page/50 border-b border-border text-xs text-muted">
                 <th className="p-6 font-semibold">Professor</th>
-                <th className="p-6 font-semibold text-center">Sessões Dadas</th>
-                <th className="p-6 font-semibold text-center">Horas Totais</th>
+                <th className="p-6 font-semibold text-center">Sessões dadas</th>
+                <th className="p-6 font-semibold text-center">Horas totais</th>
                 <th className="p-6 font-semibold text-right">
-                  Valor Acordado
+                  Valor acordado
                   <span className="block text-xs font-semibold text-muted normal-case mt-0.5">não inclui descontos nem Seg. Social</span>
                 </th>
                 <th className="p-6 font-semibold text-center">Estado</th>
@@ -1378,7 +1378,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                                 : 'bg-danger-bg text-danger border-danger/30'
                             }`}
                           >
-                            {linha.pago ? 'Pago' : 'Não Pago'}
+                            {linha.pago ? 'Pago' : 'Não pago'}
                           </button>
                         </td>
                       </tr>

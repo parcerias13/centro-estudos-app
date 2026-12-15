@@ -37,7 +37,7 @@ export default function RecoverPage() {
       <div className="w-full max-w-sm bg-surface border border-border p-8 rounded-[10px] relative z-10">
         
         <Link href="/login" className="text-muted hover:text-primary flex items-center gap-2 mb-6 text-sm font-semibold transition-colors w-fit">
-          <ArrowLeft size={16} /> Voltar ao Login
+          <ArrowLeft size={16} /> Voltar ao login
         </Link>
 
         {!RECUPERAR_POR_EMAIL_ATIVO ? (
@@ -49,7 +49,7 @@ export default function RecoverPage() {
             <div className="bg-warning-bg text-warning w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-warning/20">
               <KeyRound size={32} />
             </div>
-            <h1 className="mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Recuperar Conta</h1>
+            <h1 className="mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Recuperar conta</h1>
             <p className="text-secondary text-sm">Peça ao centro que reponha a sua palavra-passe.</p>
           </div>
         ) : success ? (
@@ -57,7 +57,7 @@ export default function RecoverPage() {
             <div className="bg-success-bg text-success w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border border-success/20">
               <CheckCircle size={32} />
             </div>
-            <h1 className="mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Email Enviado!</h1>
+            <h1 className="mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Email enviado!</h1>
             <p className="text-secondary text-sm">
               Verifica a tua caixa de correio ({email}).<br/>
               Clica no link para entrares e criares uma nova password.
@@ -69,13 +69,13 @@ export default function RecoverPage() {
               <div className="w-12 h-12 bg-warning-bg text-warning rounded-[10px] flex items-center justify-center mb-4 border border-warning/20">
                 <KeyRound size={24} />
               </div>
-              <h1 className="text-primary mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Recuperar Conta</h1>
+              <h1 className="text-primary mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Recuperar conta</h1>
               <p className="text-secondary text-sm">Insere o teu email para receberes um link de acesso de emergência.</p>
             </div>
 
             <form onSubmit={handleRecover} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted ml-1">Email do Aluno</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Email do aluno</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
                   <input
@@ -100,7 +100,7 @@ export default function RecoverPage() {
                 disabled={loading}
                 className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium py-4 rounded-lg flex items-center justify-center gap-2 mt-6 transition-colors duration-150 disabled:opacity-50"
               >
-                {loading ? <Loader2 className="animate-spin" /> : 'ENVIAR LINK DE RECUPERAÇÃO'}
+                {loading ? <Loader2 className="animate-spin" /> : 'Enviar link de recuperação'}
               </button>
             </form>
           </>

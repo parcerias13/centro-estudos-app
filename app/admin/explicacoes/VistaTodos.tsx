@@ -167,7 +167,7 @@ export function EscolherProfessorModal({
       <div role="dialog" aria-label="Escolher professor" data-testid="escolher-professor" className="bg-surface border border-border rounded-[10px] w-full max-w-md max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between gap-3 p-5 border-b border-border">
           <div className="min-w-0">
-            <h2 className="font-semibold text-primary">Nova Explicação</h2>
+            <h2 className="font-semibold text-primary">Nova explicação</h2>
             <p className="text-xs text-muted">{aviso || 'Para que professor?'}</p>
           </div>
           <button type="button" aria-label="Fechar" onClick={onClose} className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-secondary hover:text-primary shrink-0">

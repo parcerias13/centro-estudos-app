@@ -229,9 +229,9 @@ export default function ListaAlunos() {
           </Link>
           <div>
             <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-                <Users className="text-accent" size={28} /> Gerir Alunos
+                <Users className="text-accent" size={28} /> Gerir alunos
             </h1>
-            <p className="text-muted text-[13px] font-normal">{totalAtivos} Matrículas Ativas</p>
+            <p className="text-muted text-[13px] font-normal">{totalAtivos} matrículas ativas</p>
           </div>
         </div>
         
@@ -242,14 +242,14 @@ export default function ListaAlunos() {
                 onClick={handleDownloadTemplate}
                 className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-lg font-medium flex items-center gap-2 border border-field-border transition-colors duration-150"
               >
-                <FileSpreadsheet size={18} /> TEMPLATE
+                <FileSpreadsheet size={18} /> Template
               </button>
 
               <button
                 onClick={() => inputImportacaoRef.current?.click()}
                 className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-lg font-medium flex items-center gap-2 border border-field-border transition-colors duration-150"
               >
-                <UploadCloud size={18} /> IMPORTAR EXCEL
+                <UploadCloud size={18} /> Importar Excel
               </button>
               <input
                 ref={inputImportacaoRef}
@@ -263,7 +263,7 @@ export default function ListaAlunos() {
                 onClick={() => setMostrarExportarFaturacao(true)}
                 className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-lg font-medium flex items-center gap-2 border border-field-border transition-colors duration-150"
               >
-                <Receipt size={18} /> EXPORTAR FATURAÇÃO
+                <Receipt size={18} /> Exportar faturação
               </button>
             </>
           )}
@@ -273,12 +273,12 @@ export default function ListaAlunos() {
               onClick={() => setMostrarGerarCodigos(true)}
               className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-lg font-medium flex items-center gap-2 border border-field-border transition-colors duration-150"
             >
-              <KeyRound size={18} /> CÓDIGOS DOS ENCARREGADOS
+              <KeyRound size={18} /> Códigos dos encarregados
             </button>
           )}
 
           <Link href="/admin/alunos/novo" className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-semibold flex items-center gap-2 transition-colors duration-150">
-            <UserPlus size={20} /> NOVA MATRÍCULA
+            <UserPlus size={20} /> Nova matrícula
           </Link>
         </div>
       </header>
@@ -331,9 +331,9 @@ export default function ListaAlunos() {
             onChange={(e) => setFiltroAno(e.target.value)}
             className="w-full bg-surface/50 border border-field-border p-5 pl-14 rounded-lg focus:border-accent transition-colors duration-150 text-lg font-medium appearance-none cursor-pointer text-secondary"
           >
-            <option value="">Todos os Anos</option>
+            <option value="">Todos os anos</option>
             {[...Array(12)].map((_, i) => (
-              <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>
+              <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
             ))}
           </select>
         </div>
@@ -361,8 +361,8 @@ export default function ListaAlunos() {
             className="w-full bg-surface/50 border border-field-border p-5 pl-14 rounded-lg focus:border-accent transition-colors duration-150 text-lg font-medium appearance-none cursor-pointer text-secondary"
           >
             <option value="todos">Todos ({alunos.length})</option>
-            <option value="sala_estudo">Sala de Estudo ({contagemModalidade.sala_estudo})</option>
-            <option value="so_explicacoes">Só Explicações ({contagemModalidade.so_explicacoes})</option>
+            <option value="sala_estudo">Sala de estudo ({contagemModalidade.sala_estudo})</option>
+            <option value="so_explicacoes">Só explicações ({contagemModalidade.so_explicacoes})</option>
             <option value="ambos">Ambos ({contagemModalidade.ambos})</option>
           </select>
         </div>
@@ -386,7 +386,7 @@ export default function ListaAlunos() {
                   <div className="mt-1"><EtiquetaEstado aluno={aluno} comData /></div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
                     <span className="text-xs font-medium px-2 py-0.5 bg-raised text-secondary rounded-md border border-border">
-                      {aluno.ano_escolar}º ANO
+                      {aluno.ano_escolar}º ano
                     </span>
                     <span className={`text-[13px] font-normal px-2 py-0.5 rounded-md flex items-center gap-1 ${aluno.saida_autorizada ? 'bg-success-bg text-success border border-success/20' : 'bg-danger-bg text-danger border border-danger/20'}`}>
                       {aluno.saida_autorizada ? <ShieldCheck size={10} /> : <ShieldAlert size={10} />}
@@ -394,7 +394,7 @@ export default function ListaAlunos() {
                     </span>
                     {(aluno.sala_estudo ?? true) && (
                       <span className="text-xs font-medium px-2 py-0.5 bg-success-bg text-success border border-success/20 rounded-md">
-                        Sala de Estudo
+                        Sala de estudo
                       </span>
                     )}
                     {aluno.faz_explicacoes && (
@@ -412,7 +412,7 @@ export default function ListaAlunos() {
                   <Link
                     href={`/admin/alunos/extrato?id=${aluno.id}`}
                     className="p-3 bg-raised text-accent hover:bg-accent hover:text-on-accent rounded-lg transition-colors duration-150 border border-field-border hover:border-accent"
-                    title="Extrato Detalhado por Dia"
+                    title="Extrato detalhado por dia"
                   >
                     <FileText size={20} />
                   </Link>
@@ -421,7 +421,7 @@ export default function ListaAlunos() {
                 <Link
                   href={`/admin/relatorio?id=${aluno.id}`}
                   className="p-3 bg-raised text-secondary hover:bg-accent hover:text-on-accent rounded-lg transition-colors duration-150 border border-field-border hover:border-accent"
-                  title="Ver Relatório de Performance"
+                  title="Ver relatório de performance"
                 >
                   <FileBarChart size={20} />
                 </Link>
@@ -450,7 +450,7 @@ export default function ListaAlunos() {
                   <Link
                     href={`/admin/alunos/editar?id=${aluno.id}`}
                     className="p-3 bg-raised text-secondary hover:bg-accent hover:text-on-accent rounded-lg transition-colors duration-150 border border-field-border hover:border-accent"
-                    title="Editar Aluno"
+                    title="Editar aluno"
                   >
                     <Edit size={20} />
                   </Link>
@@ -459,7 +459,7 @@ export default function ListaAlunos() {
                 <Link
                   href={`/admin/alunos/ficha?id=${aluno.id}`}
                   className="p-3 bg-raised text-secondary hover:bg-accent hover:text-on-accent rounded-lg transition-colors duration-150 border border-field-border hover:border-accent"
-                  title="Ver Notas"
+                  title="Ver notas"
                 >
                   <ClipboardList size={20} />
                 </Link>

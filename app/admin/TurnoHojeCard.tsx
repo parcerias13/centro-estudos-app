@@ -131,7 +131,7 @@ export default function TurnoHojeCard({
   return (
     <div className="bg-surface border border-border rounded-[10px] p-5 md:p-6 mb-6">
       <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px] mb-4">
-        <Clock size={14} /> Turno de Hoje
+        <Clock size={14} /> Turno de hoje
       </h2>
 
       {!turno && (

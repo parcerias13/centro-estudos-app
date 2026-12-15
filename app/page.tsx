@@ -240,8 +240,8 @@ export default function StudentHome() {
                 <CheckCircle2 size={28} />
               </div>
               <div>
-                <p className="text-lg font-semibold text-primary">Bom Estudo, {studentName}!</p>
-                <p className="text-sm font-semibold text-accent mt-1">{currentSession.subject_name || 'Sessão Livre'}</p>
+                <p className="text-lg font-semibold text-primary">Bom estudo, {studentName}!</p>
+                <p className="text-sm font-semibold text-accent mt-1">{currentSession.subject_name || 'Sessão livre'}</p>
                 {currentSession.salas?.nome && (
                   <div className="mt-3 bg-success-bg border border-success/30 rounded-[10px] p-3 flex items-center justify-center gap-2">
                     <MapPin size={16} className="text-success" />
@@ -255,7 +255,7 @@ export default function StudentHome() {
                 className="w-full min-h-11 py-3 bg-surface hover:bg-border text-secondary rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors duration-150"
               >
                 <RefreshCw size={14} className={showSwitchList ? 'animate-spin' : ''} />
-                {showSwitchList ? 'Cancelar Troca' : 'Trocar Disciplina'}
+                {showSwitchList ? 'Cancelar troca' : 'Trocar disciplina'}
               </button>
 
               {showSwitchList && (
@@ -273,7 +273,7 @@ export default function StudentHome() {
               )}
 
               <button onClick={() => safeAction(handleCheckout)} disabled={isSubmitting} className="w-full min-h-11 bg-surface hover:bg-danger-bg text-secondary hover:text-danger border border-field-border py-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150">
-                {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <LogOut size={20} />} TERMINAR SESSÃO
+                {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <LogOut size={20} />} Terminar sessão
               </button>
             </div>
           ) : (
@@ -314,7 +314,7 @@ export default function StudentHome() {
           <Link href="/notas" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
             <ClipboardList size={18} className="text-accent" />
             <span className="font-semibold text-sm text-primary">Notas</span>
-            <p className="text-xs text-secondary font-normal">Testes e Notas de Período</p>
+            <p className="text-xs text-secondary font-normal">Testes e notas de período</p>
           </Link>
 
           <Link href="/biblioteca" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
@@ -334,7 +334,7 @@ export default function StudentHome() {
 
           <Link href="/minhas-explicacoes" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
             <CalendarClock size={18} className="text-info" />
-            <span className="font-semibold text-sm text-primary">As Minhas Explicações</span>
+            <span className="font-semibold text-sm text-primary">As minhas explicações</span>
             <p className="text-xs text-secondary font-normal">Sessões marcadas e cancelamentos</p>
           </Link>
         </div>
@@ -342,7 +342,7 @@ export default function StudentHome() {
         <Link href="/encarregados" className="flex items-center gap-3 min-h-11 py-2">
           <Lock size={16} className="text-muted shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-secondary truncate">Área dos Encarregados</p>
+            <p className="text-xs font-semibold text-secondary truncate">Área dos encarregados</p>
             <p className="text-xs font-normal text-muted truncate">Só para encarregados, com código</p>
           </div>
           <span className="flex items-center gap-1.5 shrink-0">

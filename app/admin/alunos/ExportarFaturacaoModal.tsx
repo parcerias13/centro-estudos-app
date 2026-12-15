@@ -228,7 +228,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <Receipt className="text-accent" size={22} />
-            <h2 className="text-primary font-serif font-semibold text-[21px]">Exportar Faturação</h2>
+            <h2 className="text-primary font-serif font-semibold text-[21px]">Exportar faturação</h2>
           </div>
           <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
             <X size={22} />
@@ -243,7 +243,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           )}
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-3">Alunos a Incluir</p>
+            <p className="text-[13px] font-normal text-muted mb-3">Alunos a incluir</p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setModo('todos')}
@@ -251,7 +251,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
               >
                 <Users size={20} />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">Todos os Alunos</p>
+                  <p className="font-semibold text-sm">Todos os alunos</p>
                   <p className="text-[13px] font-normal text-muted">{alunosOrdenados.length} no total</p>
                 </div>
               </button>
@@ -261,7 +261,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
               >
                 <UserCheck size={20} />
                 <div className="text-left">
-                  <p className="font-semibold text-sm">Selecionar Alunos</p>
+                  <p className="font-semibold text-sm">Selecionar alunos</p>
                   <p className="text-[13px] font-normal text-muted">{selecionados.size} selecionado(s)</p>
                 </div>
               </button>
@@ -271,9 +271,9 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           {modo === 'selecionar' && (
             <div>
               <div className="flex justify-between items-center mb-2">
-                <p className="text-[13px] font-normal text-muted">Lista de Alunos</p>
+                <p className="text-[13px] font-normal text-muted">Lista de alunos</p>
                 <div className="flex gap-3">
-                  <button onClick={selecionarTodos} className="text-sm font-medium text-accent hover:text-accent">Selecionar Todos</button>
+                  <button onClick={selecionarTodos} className="text-sm font-medium text-accent hover:text-accent">Selecionar todos</button>
                   <button onClick={limparSelecao} className="text-sm font-medium text-muted hover:text-secondary">Limpar</button>
                 </div>
               </div>
@@ -294,7 +294,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           )}
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-3">Mês de Referência</p>
+            <p className="text-[13px] font-normal text-muted mb-3">Mês de referência</p>
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={mes}

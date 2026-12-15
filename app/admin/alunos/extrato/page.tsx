@@ -177,19 +177,19 @@ function ExtratoDetalhadoContent() {
         <section className="bg-surface border border-border rounded-[10px] p-8 mb-8 relative overflow-hidden">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
             <div>
-              <p className="text-accent font-normal text-[13px] mb-1">Dossier de Faturação</p>
+              <p className="text-accent font-normal text-[13px] mb-1">Dossier de faturação</p>
               <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">{student?.nome}</h1>
-              <p className="text-[13px] text-muted font-normal mt-1">Regime de Mensalidade Acordada</p>
+              <p className="text-[13px] text-muted font-normal mt-1">Regime de mensalidade acordada</p>
             </div>
             <div className="text-right">
-              <p className="text-[13px] text-muted font-normal mb-1">Total do Mês</p>
+              <p className="text-[13px] text-muted font-normal mb-1">Total do mês</p>
               <p className="text-5xl font-semibold text-primary">{resumo.totalGeral.toFixed(2)}€</p>
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-border/50">
             <div>
-              <p className="text-[13px] text-muted font-normal mb-1">Mensalidade Base</p>
+              <p className="text-[13px] text-muted font-normal mb-1">Mensalidade base</p>
               <p className="tabular-nums font-semibold text-lg text-primary">{resumo.mensalidadeFixa.toFixed(2)}€</p>
             </div>
             {resumo.temJoia && (
@@ -210,7 +210,7 @@ function ExtratoDetalhadoContent() {
               </p>
             )}
             <div>
-              <p className="text-[13px] text-warning font-normal mb-1">Total Extras</p>
+              <p className="text-[13px] text-warning font-normal mb-1">Total extras</p>
               <p className="tabular-nums font-semibold text-lg text-warning">+{resumo.totalExtras.toFixed(2)}€</p>
             </div>
             <div>
@@ -232,7 +232,7 @@ function ExtratoDetalhadoContent() {
 
         {/* DETALHE DIÁRIO (AUDIT TRAIL) */}
         <section className="space-y-4">
-          <h3 className="text-[13px] font-normal text-muted ml-4">Histórico de Presenças e Consumos</h3>
+          <h3 className="text-[13px] font-normal text-muted ml-4">Histórico de presenças e consumos</h3>
           {diasDetalhados.length > 0 ? diasDetalhados.map((dia) => (
             <div key={dia.data} className="bg-surface border border-border p-5 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4 transition-hover hover:border-border">
               <div className="flex items-center gap-4">

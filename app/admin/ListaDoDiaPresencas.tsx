@@ -694,7 +694,7 @@ export default function ListaDoDiaPresencas({
                         disabled={isSubmitting}
                         className={`${item.linhaHoje.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
                       >
-                        <MessageCircle size={12} /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Msg In'}
+                        <MessageCircle size={12} /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Avisar entrada'}
                       </button>
                       <button
                         type="button"
@@ -702,7 +702,7 @@ export default function ListaDoDiaPresencas({
                         disabled={isSubmitting || item.estado !== 'saiu'}
                         className={`${item.linhaHoje.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
                       >
-                        <MessageCircle size={12} /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Msg Out'}
+                        <MessageCircle size={12} /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Avisar saída'}
                       </button>
                       <button
                         type="button"

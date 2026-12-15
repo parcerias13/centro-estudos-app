@@ -339,7 +339,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
           className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {criando ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-          Criar Explicação Fixa
+          Criar explicação fixa
         </button>
         <button
           type="button"

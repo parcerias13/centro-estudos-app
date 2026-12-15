@@ -230,12 +230,12 @@ export default function AsMinhasNotas() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
       <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
+        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
       </Link>
 
       <div>
         <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-          <ClipboardList className="text-accent" /> As Minhas Notas
+          <ClipboardList className="text-accent" /> As minhas notas
         </h1>
         <p className="text-secondary text-[13px] font-normal mt-1">{anoLetivoAtual}</p>
       </div>
@@ -243,7 +243,7 @@ export default function AsMinhasNotas() {
       {/* NOTAS DE TESTES */}
       <section className="space-y-3">
         <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <BookOpen size={14} /> Notas de Testes
+          <BookOpen size={14} /> Notas de testes
         </h2>
 
         {exams.length === 0 ? (
@@ -327,7 +327,7 @@ export default function AsMinhasNotas() {
       {/* NOTAS DE PERÍODO */}
       <section className="space-y-3">
         <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <ClipboardList size={14} /> Notas de Período
+          <ClipboardList size={14} /> Notas de período
         </h2>
 
         <div className="bg-surface border border-border rounded-[10px] p-4 overflow-x-auto">

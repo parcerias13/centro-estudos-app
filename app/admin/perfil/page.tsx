@@ -240,8 +240,8 @@ export default function PerfilStaffPage() {
             <ArrowLeft size={20} className="text-secondary" />
           </Link>
           <div>
-            <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O Meu Perfil</h1>
-            <p className="text-muted text-[13px] font-normal mt-1">Dados da Conta</p>
+            <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O meu perfil</h1>
+            <p className="text-muted text-[13px] font-normal mt-1">Dados da conta</p>
           </div>
         </div>
 
@@ -404,9 +404,9 @@ export default function PerfilStaffPage() {
         </Link>
         <div>
           <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <Shield className="text-accent" /> O Meu Perfil
+            <Shield className="text-accent" /> O meu perfil
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Dados da Conta</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Dados da conta</p>
         </div>
       </div>
 
@@ -441,7 +441,7 @@ export default function PerfilStaffPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Palavra-Passe Atual</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Palavra-passe atual</label>
             <div className="relative mt-1">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
               <input
@@ -483,7 +483,7 @@ export default function PerfilStaffPage() {
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Repetir Nova Palavra-Passe</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Repetir nova palavra-passe</label>
             <div className="relative mt-1">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
               <input
@@ -508,7 +508,7 @@ export default function PerfilStaffPage() {
             className="w-full bg-warning hover:bg-warning disabled:opacity-50 disabled:cursor-not-allowed text-warning font-medium py-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-2"
           >
             {enviando ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
-            {enviando ? 'A ATUALIZAR...' : 'GRAVAR NOVA PALAVRA-PASSE'}
+            {enviando ? 'A atualizar...' : 'Gravar nova palavra-passe'}
           </button>
         </form>
       </div>

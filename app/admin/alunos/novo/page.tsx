@@ -221,7 +221,7 @@ export default function NovoAluno() {
           </p>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted">Nome de Utilizador</p>
+            <p className="text-[13px] font-normal text-muted">Nome de utilizador</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.nomeUtilizador}</code>
               <button type="button" onClick={() => copiar(resultado.nomeUtilizador, 'Nome de utilizador')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
@@ -231,7 +231,7 @@ export default function NovoAluno() {
           </div>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted">Password do Aluno</p>
+            <p className="text-[13px] font-normal text-muted">Password do aluno</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.password}</code>
               <button type="button" onClick={() => copiar(resultado.password, 'Password')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
@@ -241,7 +241,7 @@ export default function NovoAluno() {
           </div>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted flex items-center gap-1.5"><KeyRound size={11} /> Código dos Encarregados</p>
+            <p className="text-[13px] font-normal text-muted flex items-center gap-1.5"><KeyRound size={11} /> Código dos encarregados</p>
             {resultado.codigo ? (
               <div className="flex items-center gap-2">
                 <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.codigo}</code>
@@ -263,7 +263,7 @@ export default function NovoAluno() {
 
           {resultado.eProfessor && (
             <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-              <p className="text-[13px] font-normal text-muted">Mensalidade Fixada</p>
+              <p className="text-[13px] font-normal text-muted">Mensalidade fixada</p>
               <p className="text-lg font-semibold text-primary">{resultado.mensalidadeBase.toFixed(2)} €</p>
               {resultado.avisoSemTabela && (
                 <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
@@ -296,9 +296,9 @@ export default function NovoAluno() {
         </Link>
         <div>
           <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <UserPlus className="text-accent" /> Nova Matrícula
+            <UserPlus className="text-accent" /> Nova matrícula
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Contrato de Mensalidade Fixa</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Contrato de mensalidade fixa</p>
         </div>
       </div>
 
@@ -313,7 +313,7 @@ export default function NovoAluno() {
 
         {/* 1. IDENTIFICAÇÃO */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">1. Identificação e Perfil</h2>
+          <h2 className="text-[13px] font-normal text-accent">1. Identificação e perfil</h2>
           <div className="flex flex-col items-center gap-4 py-4">
             <div className="relative group">
               <div className={`w-24 h-24 rounded-[10px] border border-border overflow-hidden flex items-center justify-center transition-colors duration-150 ${!avatarPreviewUrl ? 'bg-page' : ''}`}>
@@ -339,17 +339,17 @@ export default function NovoAluno() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Nome Completo</label>
+              <label className="text-[13px] font-normal text-muted">Nome completo</label>
               <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
               <p className="text-xs text-muted">O nome de utilizador, a password e o código dos encarregados são gerados automaticamente ao finalizar — vais vê-los uma vez só.</p>
             </div>
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Data de Nascimento (opcional)</label>
+              <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
               <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <GraduationCap size={12} /> Ano Escolar
+                <GraduationCap size={12} /> Ano escolar
               </label>
               <select 
                 value={anoEscolar} 
@@ -358,24 +358,24 @@ export default function NovoAluno() {
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>
+                  <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
                 ))}
               </select>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
               <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
             
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
               <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <Mail size={12}/> Email do Encarregado (Relatórios)
+                <Mail size={12}/> Email do encarregado (relatórios)
               </label>
               <input 
                 type="email" 
@@ -389,7 +389,7 @@ export default function NovoAluno() {
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <FileText size={12}/> NIF do Encarregado
+                <FileText size={12}/> NIF do encarregado
               </label>
               <input
                 type="text"
@@ -402,7 +402,7 @@ export default function NovoAluno() {
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
-                <MapPin size={12}/> Morada do Encarregado
+                <MapPin size={12}/> Morada do encarregado
               </label>
               <input
                 type="text"
@@ -419,14 +419,14 @@ export default function NovoAluno() {
 
         {/* 2. PLANO FINANCEIRO E FREQUÊNCIA */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">2. Plano Financeiro e Frequência</h2>
+          <h2 className="text-[13px] font-normal text-accent">2. Plano financeiro e frequência</h2>
 
           <div className="space-y-2">
             <label className="text-[13px] font-normal text-muted">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
-                { id: 'sala_estudo', label: 'Sala de Estudo' },
-                { id: 'so_explicacoes', label: 'Só Explicações' },
+                { id: 'sala_estudo', label: 'Sala de estudo' },
+                { id: 'so_explicacoes', label: 'Só explicações' },
                 { id: 'ambos', label: 'Ambos' },
               ] as const).map((opcao) => (
                 <button
@@ -444,7 +444,7 @@ export default function NovoAluno() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-success flex items-center gap-2">
-                <DollarSign size={12} /> Mensalidade Base (€)
+                <DollarSign size={12} /> Mensalidade base (€)
               </label>
               {eProfessor ? (
                 <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-[10px] text-success font-semibold">
@@ -469,7 +469,7 @@ export default function NovoAluno() {
           </div>
 
           <div className="space-y-3">
-            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
+            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
                 <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
@@ -484,7 +484,7 @@ export default function NovoAluno() {
 
         {/* 3. PERMISSÕES E COMPLIANCE */}
         <div className="space-y-6">
-          <h2 className="text-[13px] font-normal text-accent">3. Permissões e Compliance</h2>
+          <h2 className="text-[13px] font-normal text-accent">3. Permissões e compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {valorJoia !== null && (
@@ -505,8 +505,8 @@ export default function NovoAluno() {
               <div className="flex items-center gap-3">
                 <Smartphone size={20} className={usaApp ? 'text-accent' : 'text-muted'} />
                 <div>
-                  <p className="font-semibold text-sm">Usa Telemóvel?</p>
-                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo Admin'}</p>
+                  <p className="font-semibold text-sm">Usa telemóvel?</p>
+                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo admin'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
@@ -516,7 +516,7 @@ export default function NovoAluno() {
 
             <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
               <div>
-                <p className="font-semibold text-sm">Saída Autorizada</p>
+                <p className="font-semibold text-sm">Saída autorizada</p>
                 <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
               </div>
               <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
@@ -529,7 +529,7 @@ export default function NovoAluno() {
                 <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-warning'} />
                 <div>
                   <p className="font-semibold text-sm">Acesso LabAI</p>
-                  <p className="text-[13px] text-muted font-normal">{eMaiorDe13() ? 'Consentimento Parental' : 'Bloqueado < 13 anos'}</p>
+                  <p className="text-[13px] text-muted font-normal">{eMaiorDe13() ? 'Consentimento parental' : 'Bloqueado < 13 anos'}</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
@@ -555,7 +555,7 @@ export default function NovoAluno() {
           className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium flex items-center justify-center gap-3 transition-colors duration-150 active:scale-[0.98] disabled:opacity-50"
         >
           {isSubmitting ? <Loader2 className="animate-spin" /> : <Save size={20} />}
-          {isSubmitting ? 'A CRIAR ACESSOS...' : 'FINALIZAR MATRÍCULA'}
+          {isSubmitting ? 'A criar acessos...' : 'Finalizar matrícula'}
         </button>
       </form>
       <StatusToast toast={toast} />

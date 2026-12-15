@@ -345,11 +345,11 @@ export default function PedidosExplicacoes() {
                   <tr>
                     <th className="p-3 text-left">Tipo</th>
                     <th className="p-3 text-left">Disciplina</th>
-                    <th className="p-3 text-left">Data / Hora</th>
+                    <th className="p-3 text-left">Data / hora</th>
                     <th className="p-3 text-left">Alunos</th>
-                    <th className="p-3 text-left">Antes → Depois</th>
+                    <th className="p-3 text-left">Antes → depois</th>
                     <th className="p-3 text-left">Motivo</th>
-                    <th className="p-3 text-left">Quem / Quando</th>
+                    <th className="p-3 text-left">Quem / quando</th>
                     <th className="p-3 text-left">Aviso à família</th>
                     <th className="p-3 text-left w-48"></th>
                   </tr>

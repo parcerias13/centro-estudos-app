@@ -625,7 +625,7 @@ function ExplicacoesPageContent() {
               <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
                 <GraduationCap className="text-accent shrink-0" /> Explicações
               </h1>
-              <p className="text-muted text-[13px] font-normal mt-1">Agenda de Sessões</p>
+              <p className="text-muted text-[13px] font-normal mt-1">Agenda de sessões</p>
             </div>
           </div>
           {role === 'admin' && (
@@ -646,7 +646,7 @@ function ExplicacoesPageContent() {
               href="/admin/explicacoes/minhas-fixas"
               className="flex items-center gap-1.5 bg-surface border border-border hover:border-accent/50 text-secondary hover:text-primary px-3 py-2 rounded-md text-xs font-medium transition-colors duration-150 shrink-0"
             >
-              <ListTree size={14} /> As Minhas Fixas
+              <ListTree size={14} /> As minhas fixas
             </Link>
           )}
         </div>
@@ -704,7 +704,7 @@ function ExplicacoesPageContent() {
             disabled={!selectedProfessorId && !vistaTodos}
             className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-3 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-40 sm:ml-auto shrink-0"
           >
-            <Plus size={18} /> Nova Explicação
+            <Plus size={18} /> Nova explicação
           </button>
         </div>
       </div>
@@ -1325,7 +1325,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
           )}
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Horas Dadas</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Horas dadas</label>
             <input
               type="number"
               step="0.25"
@@ -1337,7 +1337,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Notas / Materiais</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Notas / materiais</label>
             <textarea
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
@@ -1705,7 +1705,7 @@ function NovaExplicacaoModal({
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) handleTentarFechar(); }}>
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-primary font-serif font-semibold text-[21px]">Nova Explicação</h2>
+          <h2 className="text-primary font-serif font-semibold text-[21px]">Nova explicação</h2>
           <button onClick={handleTentarFechar} className="text-muted hover:text-primary transition-colors">
             <X size={20} />
           </button>
@@ -1848,7 +1848,7 @@ function NovaExplicacaoModal({
           className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {saving ? <Loader2 className="animate-spin" size={18} /> : <Plus size={18} />}
-          {etapa === 'alunos' ? 'Repetir: Associar Alunos' : etapa === 'rpc' ? 'Repetir: Marcar Pedido como Atendido' : 'Marcar Explicação'}
+          {etapa === 'alunos' ? 'Repetir: associar alunos' : etapa === 'rpc' ? 'Repetir: marcar pedido como atendido' : 'Marcar explicação'}
         </button>
       </div>
     </div>

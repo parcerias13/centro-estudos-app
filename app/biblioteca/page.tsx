@@ -98,8 +98,8 @@ export default function StudentLibrary() {
               <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
             </Link>
             <div className="text-right">
-                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">BIBLIOTECA</h1>
-                <p className="text-[13px] font-normal text-warning">Fichas e Resumos</p>
+                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Biblioteca</h1>
+                <p className="text-[13px] font-normal text-warning">Fichas e resumos</p>
             </div>
         </header>
 
@@ -110,7 +110,7 @@ export default function StudentLibrary() {
                     <Library size={24} />
                 </div>
                 <div>
-                    <h2 className="text-primary font-serif font-semibold text-[21px]">Acervo de Estudo</h2>
+                    <h2 className="text-primary font-serif font-semibold text-[21px]">Acervo de estudo</h2>
                     <p className="text-[13px] text-muted font-normal">Encontra o teu material</p>
                 </div>
             </div>
@@ -146,7 +146,7 @@ export default function StudentLibrary() {
         {/* GRID DE RECURSOS */}
         <section className="space-y-4 pt-2">
             <div className="flex items-center justify-between mb-4">
-               <h2 className="text-[13px] font-normal text-muted">Documentos & Links</h2>
+               <h2 className="text-[13px] font-normal text-muted">Documentos & links</h2>
                <span className="text-xs bg-surface border border-border px-3 py-1 rounded-full font-medium text-secondary">
                  {filteredResources.length} resultados para o teu ano
                </span>

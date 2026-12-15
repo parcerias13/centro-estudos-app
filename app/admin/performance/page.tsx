@@ -190,7 +190,7 @@ export default function AdminStats() {
             <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
                <Activity size={32} className="text-accent" /> Performance BI
             </h1>
-            <p className="text-muted text-[13px] font-normal mt-1">Analytics: Financeiro do Mês</p>
+            <p className="text-muted text-[13px] font-normal mt-1">Analytics: financeiro do mês</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -225,7 +225,7 @@ export default function AdminStats() {
         {/* 1. FILA DO TOPO */}
         <div className="flex justify-between items-start gap-8">
           <div>
-            <p className="text-sm font-semibold text-secondary">Lucro Líquido do Mês</p>
+            <p className="text-sm font-semibold text-secondary">Lucro líquido do mês</p>
             <p className={`text-5xl font-semibold tabular-nums mt-2 ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.lucroLiquido.toFixed(2)}€</p>
             <p className="text-secondary mt-2">
               Margem de <span className={`font-semibold ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.margemPct.toFixed(1)}%</span>
@@ -233,7 +233,7 @@ export default function AdminStats() {
           </div>
           <div className="text-right shrink-0">
             <p className="text-[13px] font-normal text-muted">
-              {isMesAtual ? 'Projeção (Forecast)' : 'Total do Mês'}
+              {isMesAtual ? 'Projeção (Forecast)' : 'Total do mês'}
             </p>
             <p className="text-xl font-semibold text-primary mt-1">{stats.projectedRevenue.toFixed(0)}€</p>
             {semDadosMensalidades && (
@@ -255,22 +255,22 @@ export default function AdminStats() {
         </div>
 
         {/* 4. LEGENDA SOB A BARRA */}
-        <p className="text-[13px] text-muted mt-2">Receita Real — {stats.accumulatedRevenue.toFixed(2)}€</p>
+        <p className="text-[13px] text-muted mt-2">Receita real — {stats.accumulatedRevenue.toFixed(2)}€</p>
 
         {/* 5. DIVISÓRIA + 2 BLOCOS */}
         <div className="border-t border-border mt-10 pt-7 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <p className="text-[13px] font-normal text-muted mb-2">Receita Real</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Receita real</p>
             <p className="text-2xl font-semibold text-primary">{stats.accumulatedRevenue.toFixed(2)}€</p>
-            <p className="text-sm font-semibold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€ · Férias: {stats.totalPagoFerias.toFixed(2)}€</p>
+            <p className="text-sm font-semibold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · extras: {stats.totalExtrasMes.toFixed(2)}€ · explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · jóias: {stats.totalPagoJoias.toFixed(2)}€ · férias: {stats.totalPagoFerias.toFixed(2)}€</p>
             {semDadosMensalidades && (
               <p className="text-[13px] text-warning font-normal mt-1">Sem mensalidades registadas para este mês</p>
             )}
           </div>
           <div>
-            <p className="text-[13px] font-normal text-muted mb-2">Despesas Totais</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Despesas totais</p>
             <p className="text-2xl font-semibold text-primary">{stats.totalDespesasMes.toFixed(2)}€</p>
-            <p className="text-sm font-semibold text-muted mt-2">Fixas: {stats.despesasFixas.toFixed(2)}€ · Variáveis: {stats.despesasVariaveis.toFixed(2)}€ · Professores: {stats.totalExplicacoesMes.toFixed(2)}€</p>
+            <p className="text-sm font-semibold text-muted mt-2">Fixas: {stats.despesasFixas.toFixed(2)}€ · variáveis: {stats.despesasVariaveis.toFixed(2)}€ · professores: {stats.totalExplicacoesMes.toFixed(2)}€</p>
             {!integridadeOk && (
               <p className="text-[13px] text-danger font-normal mt-1">Soma não bate com o total</p>
             )}

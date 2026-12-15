@@ -261,11 +261,11 @@ export default function StudentAgenda() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
       <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
+        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
       </Link>
 
       <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-        <Calendar className="text-accent" /> A Minha Agenda
+        <Calendar className="text-accent" /> A minha agenda
       </h1>
 
       {/* CALENDÁRIO DO MÊS */}
@@ -356,13 +356,13 @@ export default function StudentAgenda() {
       {/* PRÓXIMOS TESTES */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13px] font-normal text-muted">Próximos Testes</h2>
+          <h2 className="text-[13px] font-normal text-muted">Próximos testes</h2>
           <button
             type="button"
             onClick={() => abrirNovoTeste()}
             className="flex items-center gap-1 text-xs font-medium text-on-accent bg-accent px-3 py-2 rounded-lg min-h-11 hover:brightness-110 transition-colors duration-150"
           >
-            <Plus size={14} /> Novo Teste
+            <Plus size={14} /> Novo teste
           </button>
         </div>
 
@@ -489,7 +489,7 @@ export default function StudentAgenda() {
           >
             <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
               <h3 className="text-primary flex items-center gap-2 font-serif font-semibold text-lg">
-                <Plus className="text-accent" size={18} /> {editingId ? 'Editar Teste' : 'Marcar Novo Teste'}
+                <Plus className="text-accent" size={18} /> {editingId ? 'Editar teste' : 'Marcar novo teste'}
               </h3>
               <button
                 onClick={fecharForm}
@@ -509,17 +509,17 @@ export default function StudentAgenda() {
                   onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                   className="w-full box-border bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary cursor-pointer"
                 >
-                  <option value="">Selecionar Disciplina...</option>
+                  <option value="">Selecionar disciplina...</option>
                   {subjects.length > 0 ? (
                     subjects.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)
                   ) : (
-                    <option value="Outra">Outra (Carregar disciplinas no Admin)</option>
+                    <option value="Outra">Outra (carregar disciplinas no admin)</option>
                   )}
                 </select>
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[13px] font-normal text-muted ml-1">Data do Teste</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Data do teste</label>
                 <input
                   type="date"
                   required
@@ -531,7 +531,7 @@ export default function StudentAgenda() {
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[13px] font-normal text-muted ml-1">Matéria / Tópicos</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Matéria / tópicos</label>
                 <textarea
                   placeholder="Ex: Capítulos 1 a 3"
                   value={form.topics}
@@ -545,7 +545,7 @@ export default function StudentAgenda() {
                 disabled={sending}
                 className="w-full bg-accent hover:brightness-110 text-on-accent font-medium py-4 rounded-lg transition-colors duration-150 disabled:opacity-50 min-h-11"
               >
-                {sending ? 'A GUARDAR...' : 'GUARDAR'}
+                {sending ? 'A guardar...' : 'GUARDAR'}
               </button>
             </form>
           </div>

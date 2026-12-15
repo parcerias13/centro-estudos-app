@@ -107,7 +107,7 @@ export default function GestaoSalas() {
         </Link>
         <div>
           <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-             <MapPin size={28} className="text-accent" /> Logística e Salas
+             <MapPin size={28} className="text-accent" /> Logística e salas
           </h1>
           <p className="text-muted text-[13px] font-normal mt-1">Mapeamento de recursos físicos</p>
         </div>
@@ -121,11 +121,11 @@ export default function GestaoSalas() {
           {/* FORM NOVA SALA */}
           <section className="bg-surface border border-border rounded-[10px] p-6">
             <h2 className="text-sm font-semibold text-secondary mb-6 flex items-center gap-2">
-              <Plus size={16} className="text-accent" /> Adicionar Sala
+              <Plus size={16} className="text-accent" /> Adicionar sala
             </h2>
             <form onSubmit={handleCriarSala} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted ml-1">Nome da Sala</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Nome da sala</label>
                 <input 
                   type="text" required value={novaSalaNome} onChange={(e)=>setNovaSalaNome(e.target.value)}
                   className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-sm font-semibold"
@@ -143,14 +143,14 @@ export default function GestaoSalas() {
                 <p className="text-danger text-xs font-semibold px-1">{salaError}</p>
               )}
               <button type="submit" disabled={savingSala} className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium py-4 rounded-lg transition-colors duration-150 flex justify-center items-center gap-2 mt-2">
-                {savingSala ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />} GRAVAR SALA
+                {savingSala ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />} Gravar sala
               </button>
             </form>
           </section>
 
           {/* LISTA DE SALAS */}
           <section className="space-y-3">
-             <h2 className="text-[13px] font-normal text-muted mb-4 ml-2">Salas Ativas</h2>
+             <h2 className="text-[13px] font-normal text-muted mb-4 ml-2">Salas ativas</h2>
              {salas.length === 0 ? (
                <div className="text-center p-8 bg-surface/70 border-2 border-dashed border-border rounded-[10px] text-muted text-xs font-semibold">Nenhuma sala registada.</div>
              ) : (
@@ -166,7 +166,7 @@ export default function GestaoSalas() {
                      <button 
                        onClick={() => handleEliminarSala(sala.id)}
                        className="p-2.5 bg-danger-bg text-danger border border-danger/20 rounded-lg hover:bg-danger hover:text-on-danger transition-colors duration-150"
-                       title="Eliminar Sala"
+                       title="Eliminar sala"
                      >
                        <Trash2 size={18} />
                      </button>
@@ -185,7 +185,7 @@ export default function GestaoSalas() {
           <section className="bg-surface border border-border rounded-[10px] p-6 md:p-8 h-full">
             <div className="flex items-center justify-between mb-8 pb-6 border-b border-border/50">
               <h2 className="text-sm font-semibold text-secondary flex items-center gap-2">
-                <BookOpen size={18} className="text-success" /> Roteamento de Disciplinas
+                <BookOpen size={18} className="text-success" /> Roteamento de disciplinas
               </h2>
               <span className="text-xs bg-raised text-secondary px-3 py-1 rounded-full font-medium border border-border">
                 {disciplinas.length} Registadas
@@ -198,7 +198,7 @@ export default function GestaoSalas() {
                   <div>
                     <p className="font-semibold text-primary text-base">{disc.name}</p>
                     <p className={`text-[13px] font-normal mt-1 ${disc.sala_id ? 'text-success' : 'text-muted'}`}>
-                      {disc.sala_id ? 'Alocada à Sala' : 'Sem Sala Definida'}
+                      {disc.sala_id ? 'Alocada à sala' : 'Sem sala definida'}
                     </p>
                   </div>
                   
@@ -211,7 +211,7 @@ export default function GestaoSalas() {
                         : 'bg-surface border-field-border text-secondary'
                     }`}
                   >
-                    <option value="">Não Atribuir Sala</option>
+                    <option value="">Não atribuir sala</option>
                     {salas.map(s => (
                       <option key={s.id} value={s.id}>{s.nome} (Máx: {s.capacidade})</option>
                     ))}

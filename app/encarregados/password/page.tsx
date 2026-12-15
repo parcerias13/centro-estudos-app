@@ -102,7 +102,7 @@ export default function AlterarPasswordEncarregadoPage() {
         <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
           <Lock className="text-accent" /> Alterar Palavra-Passe
         </h1>
-        <p className="text-secondary text-[13px] font-normal mt-1">Área dos Encarregados</p>
+        <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
       <p className="text-xs font-medium text-warning bg-warning-bg border border-warning/20 rounded-md px-4 py-3">
@@ -111,7 +111,7 @@ export default function AlterarPasswordEncarregadoPage() {
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
         <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Palavra-Passe Atual</label>
+          <label className="text-[13px] font-normal text-muted ml-1">Palavra-passe atual</label>
           <div className="relative">
             <input
               type={mostrarAtual ? 'text' : 'password'}
@@ -153,7 +153,7 @@ export default function AlterarPasswordEncarregadoPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Repetir Nova Palavra-Passe</label>
+          <label className="text-[13px] font-normal text-muted ml-1">Repetir nova palavra-passe</label>
           <input
             type={mostrarNova ? 'text' : 'password'}
             value={repetirNova}
@@ -177,7 +177,7 @@ export default function AlterarPasswordEncarregadoPage() {
           className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <KeyRound size={18} />}
-          Guardar Nova Palavra-Passe
+          Guardar nova palavra-passe
         </button>
       </form>
 

@@ -80,7 +80,7 @@ function RelatorioContent() {
                 <p className="font-semibold text-xl">{student.nome}</p>
                 <div className="mt-2 inline-flex items-center gap-2 bg-border px-3 py-1 rounded-full text-xs font-medium">
                     <ShieldAlert size={14} className={student.saida_autorizada ? "text-success" : "text-danger"} />
-                    {student.saida_autorizada ? "Saída Autorizada" : "Requer Acompanhante"}
+                    {student.saida_autorizada ? "Saída autorizada" : "Requer acompanhante"}
                 </div>
             </div>
         </div>
@@ -91,7 +91,7 @@ function RelatorioContent() {
                 <div className="bg-raised p-6 rounded-[10px] border border-border">
                     <div className="flex items-center gap-2 text-accent mb-2">
                         <Clock size={20} />
-                        <h3 className="font-normal text-[13px]">Horas Acumuladas</h3>
+                        <h3 className="font-normal text-[13px]">Horas acumuladas</h3>
                     </div>
                     <p className="text-4xl font-semibold">{stats.totalHours}<span className="text-sm text-muted font-normal ml-1">h</span></p>
                 </div>
@@ -101,19 +101,19 @@ function RelatorioContent() {
                         <h3 className="font-normal text-[13px]">Frequência</h3>
                     </div>
                     <p className="text-4xl font-semibold">{stats.totalVisits}</p>
-                    <p className="text-[13px] text-secondary mt-1 font-normal">Sessões Concluídas</p>
+                    <p className="text-[13px] text-secondary mt-1 font-normal">Sessões concluídas</p>
                 </div>
                  <div className="bg-raised p-6 rounded-[10px] border border-border">
                      <div className="flex items-center gap-2 text-warning mb-2">
                         <BookOpen size={20} />
-                        <h3 className="font-normal text-[13px]">Principal Foco</h3>
+                        <h3 className="font-normal text-[13px]">Principal foco</h3>
                     </div>
                     <p className="text-lg font-semibold truncate" title={stats.topSubject}>{stats.topSubject}</p>
                 </div>
             </div>
 
             {/* HISTORY TABLE */}
-            <h2 className="mb-4 text-secondary font-serif font-semibold text-[21px]">Linha do Tempo</h2>
+            <h2 className="mb-4 text-secondary font-serif font-semibold text-[21px]">Linha do tempo</h2>
             <div className="border border-border rounded-[10px] overflow-hidden overflow-x-auto">
                 <table className="w-full text-left">
                     <thead className="bg-raised text-secondary text-xs font-semibold">
@@ -131,7 +131,7 @@ function RelatorioContent() {
                             history.map(entry => (
                                 <tr key={entry.id} className="hover:bg-raised transition-colors">
                                     <td className="p-4 font-semibold text-muted">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</td>
-                                    <td className="p-4 text-sm font-medium">{entry.subject_name || 'Estudo Geral'}</td>
+                                    <td className="p-4 text-sm font-medium">{entry.subject_name || 'Estudo geral'}</td>
                                     <td className="p-4 tabular-nums text-xs text-secondary">
                                         {new Date(entry.entrada).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})} 
                                         {entry.saida ? ` → ${new Date(entry.saida).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})}` : ' (Em curso...)'}
@@ -151,7 +151,7 @@ function RelatorioContent() {
             {/* ACTIONS */}
             <div className="mt-10 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-6 no-print">
                 <Link href="/admin/alunos" className="flex items-center gap-2 text-secondary hover:text-primary font-semibold transition-colors text-sm">
-                    <ArrowLeft size={16} /> Painel de Gestão
+                    <ArrowLeft size={16} /> Painel de gestão
                 </Link>
                 <button onClick={() => window.print()} className="bg-accent hover:bg-accent-hover text-on-accent px-8 py-4 rounded-lg font-medium flex items-center gap-3">
                     <Download size={20} /> PDF

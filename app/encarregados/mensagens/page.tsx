@@ -165,7 +165,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <div className="flex items-center gap-2 text-accent">
           <FileText size={16} />
-          <p className="font-normal text-[13px]">Relatório Mensal</p>
+          <p className="font-normal text-[13px]">Relatório mensal</p>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
           {p.mes != null && p.ano != null && (
@@ -188,7 +188,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-on-accent">
             <HelpCircle size={16} />
-            <p className="font-normal text-[13px]">Pedido de Explicação</p>
+            <p className="font-normal text-[13px]">Pedido de explicação</p>
           </div>
           <ChipPedido estado={msg.estado} />
         </div>
@@ -211,7 +211,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className={estilo}>
           <div className="flex items-center gap-2 text-accent">
             <CalendarDays size={16} />
-            <p className="font-normal text-[13px]">Alteração a uma Explicação</p>
+            <p className="font-normal text-[13px]">Alteração a uma explicação</p>
           </div>
           <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
         </div>
@@ -238,7 +238,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
     <div className={estilo}>
       <div className="flex items-center gap-2 text-accent">
         <CalendarCheck size={16} />
-        <p className="font-normal text-[13px]">Explicação Confirmada</p>
+        <p className="font-normal text-[13px]">Explicação confirmada</p>
       </div>
       <div className="text-xs space-y-0.5">
         {p.data && <p className="text-muted">Data: <span className="font-semibold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
@@ -578,7 +578,7 @@ export default function MensagensEncarregadoPage() {
           title={disciplinasDisponiveis.length === 0 ? 'Sem disciplinas disponíveis' : undefined}
           className="flex items-center gap-1.5 text-xs font-medium bg-accent-soft text-accent px-3 py-2 rounded-lg transition-colors duration-150 disabled:opacity-40 shrink-0"
         >
-          <HelpCircle size={14} /> Pedir Explicação
+          <HelpCircle size={14} /> Pedir explicação
         </button>
       </header>
 
@@ -782,7 +782,7 @@ function ModalPedirExplicacao({
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-primary flex items-center gap-2 font-serif font-semibold text-[21px]"><HelpCircle className="text-accent" size={20} /> Pedir Explicação</h2>
+          <h2 className="text-primary flex items-center gap-2 font-serif font-semibold text-[21px]"><HelpCircle className="text-accent" size={20} /> Pedir explicação</h2>
           <button onClick={onClose} className="text-muted hover:text-primary transition-colors"><X size={20} /></button>
         </div>
 
@@ -850,7 +850,7 @@ function ModalPedirExplicacao({
           className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <Plus size={18} />}
-          Enviar Pedido
+          Enviar pedido
         </button>
       </div>
     </div>

@@ -368,14 +368,14 @@ export default function EncarregadosPage() {
     return (
       <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
         <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-          <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
+          <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
         </Link>
 
         <div className="flex flex-col items-center text-center gap-3 pt-8">
           <div className="bg-accent-soft text-accent p-4 rounded-full">
             <Lock size={28} />
           </div>
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Área dos Encarregados</h1>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Área dos encarregados</h1>
           <p className="text-secondary text-sm">Introduz o código de 4 dígitos para entrar.</p>
         </div>
 
@@ -431,13 +431,13 @@ export default function EncarregadosPage() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-6 pb-20">
       <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
+        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
       </Link>
 
       <header className="flex items-center justify-between">
         <div>
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Olá{nome ? `, ${nome}` : ''}</h1>
-          <p className="text-secondary text-[13px] font-normal mt-1">Área dos Encarregados</p>
+          <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
         </div>
         <button onClick={handleBloquear} className="bg-surface p-3 rounded-lg border border-field-border text-secondary hover:text-danger transition-colors" title="Bloquear">
           <Lock size={20} />
@@ -446,7 +446,7 @@ export default function EncarregadosPage() {
 
       <section data-testid="resumo-mes" className="bg-surface border border-border rounded-[10px] p-6 space-y-5">
         <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <DollarSign size={14} className="text-accent" /> Resumo do Mês
+          <DollarSign size={14} className="text-accent" /> Resumo do mês
         </h2>
 
         <div className="flex items-center justify-between gap-2">
@@ -679,7 +679,7 @@ export default function EncarregadosPage() {
             {/* Total do mês — mensalidade + explicações + extras (consumos + dias fora do horário) */}
             <div className="border-t border-border pt-4 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-normal text-muted">Total do Mês</p>
+                <p className="text-[13px] font-normal text-muted">Total do mês</p>
                 <p data-testid="total-mes" className="tabular-nums font-semibold text-xl text-primary">
                   {euro(extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes)}
                 </p>
@@ -776,7 +776,7 @@ export default function EncarregadosPage() {
 
       <div className="flex items-center justify-center gap-6">
         <Link href="/encarregados/codigo" className="flex items-center justify-center gap-2 text-muted hover:text-primary text-[13px] font-normal transition-colors py-2">
-          <KeyRound size={14} /> Alterar Código
+          <KeyRound size={14} /> Alterar código
         </Link>
         <Link href="/encarregados/password" className="flex items-center justify-center gap-2 text-muted hover:text-primary text-[13px] font-normal transition-colors py-2">
           <Lock size={14} /> Alterar Palavra-Passe

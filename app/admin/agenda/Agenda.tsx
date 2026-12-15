@@ -169,15 +169,15 @@ export default function AgendaConteudo() {
           <div className="relative">
             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
             <select value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
-              <option value="">Todas as Disciplinas</option>
+              <option value="">Todas as disciplinas</option>
               {subjects.map((sub) => <option key={sub.id} value={sub.name}>{sub.name}</option>)}
             </select>
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
             <select value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
-              <option value="">Todos os Anos</option>
-              {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>)}
+              <option value="">Todos os anos</option>
+              {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º ano</option>)}
             </select>
           </div>
         </div>

@@ -136,7 +136,7 @@ export default function FeriasDoMes({ ano, mes, diaLimite, showError, showSucces
                   <td className="p-4 text-center whitespace-nowrap">
                     <button type="button" data-testid="ferias-estado" disabled={aGravar === l.alunoId} onClick={() => alternarPago(l)}
                       className={`px-3 py-1.5 min-h-8 rounded-full text-xs font-medium border transition-colors duration-150 disabled:opacity-50 ${pago ? 'bg-success-bg text-success border-success/30' : 'bg-danger-bg text-danger border-danger/30'}`}>
-                      {pago ? 'Pago' : 'Não Pago'}
+                      {pago ? 'Pago' : 'Não pago'}
                     </button>
                   </td>
                   <td data-testid="ferias-valor-pago" className="p-4 text-right tabular-nums text-secondary">{pago && p?.valorPago != null ? formatarEuro(p.valorPago) : '—'}</td>

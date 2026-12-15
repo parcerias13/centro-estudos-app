@@ -102,7 +102,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <KeyRound className="text-accent" size={22} />
-            <h2 className="text-primary font-serif font-semibold text-[21px]">Códigos dos Encarregados</h2>
+            <h2 className="text-primary font-serif font-semibold text-[21px]">Códigos dos encarregados</h2>
           </div>
           {!gerando && (
             <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
@@ -197,7 +197,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
               disabled={gerando || loading || semCodigo.length === 0}
               className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150"
             >
-              Gerar para Todos ({semCodigo.length})
+              Gerar para todos ({semCodigo.length})
             </button>
           </div>
         )}

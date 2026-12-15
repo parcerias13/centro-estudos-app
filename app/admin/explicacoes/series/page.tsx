@@ -120,7 +120,7 @@ export default function SeriesExplicacoesPage() {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
         <ShieldAlert size={64} className="text-danger mb-4" />
-        <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso Restrito</h1>
+        <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso restrito</h1>
         <p className="text-muted mt-2">Área reservada a administradores.</p>
       </div>
     );
@@ -136,7 +136,7 @@ export default function SeriesExplicacoesPage() {
           <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <ListTree className="text-accent" /> Fixas
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Explicações Fixas</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Explicações fixas</p>
         </div>
       </div>
 
@@ -189,7 +189,7 @@ export default function SeriesExplicacoesPage() {
 
       <div className="bg-surface border border-border/60 rounded-[10px] p-6 md:p-8 mb-8">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-primary font-semibold text-sm">Nova Explicação Fixa</h2>
+          <h2 className="text-primary font-semibold text-sm">Nova explicação fixa</h2>
           <button
             type="button"
             aria-label="Nova explicação fixa"
@@ -435,7 +435,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
               disabled={processando || calculandoContagem}
               className="flex-1 py-2.5 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
             >
-              {processando ? <Loader2 size={14} className="animate-spin" /> : <Pause size={14} />} Confirmar Pausa
+              {processando ? <Loader2 size={14} className="animate-spin" /> : <Pause size={14} />} Confirmar pausa
             </button>
           </div>
         </div>

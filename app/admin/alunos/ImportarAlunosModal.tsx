@@ -253,7 +253,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <UploadCloud className="text-accent" size={22} />
-            <h2 className="text-primary font-serif font-semibold text-[21px]">Importar Alunos</h2>
+            <h2 className="text-primary font-serif font-semibold text-[21px]">Importar alunos</h2>
           </div>
           {estado !== 'a_importar' && (
             <button onClick={handleFechar} className="text-muted hover:text-primary transition-colors">
@@ -309,9 +309,9 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                     <tr>
                       <th className="p-3 text-left">Linha</th>
                       <th className="p-3 text-left">Nome</th>
-                      <th className="p-3 text-left">Data Nasc.</th>
-                      <th className="p-3 text-left">Utilizador Previsto</th>
-                      <th className="p-3 text-left">Email Encarregado</th>
+                      <th className="p-3 text-left">Data nasc.</th>
+                      <th className="p-3 text-left">Utilizador previsto</th>
+                      <th className="p-3 text-left">Email encarregado</th>
                       <th className="p-3 text-left">Ano</th>
                       <th className="p-3 text-left">Mensalidade</th>
                       <th className="p-3 text-left">Erros</th>
@@ -435,7 +435,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                 disabled={linhasValidas.length === 0}
                 className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150"
               >
-                Confirmar Importação
+                Confirmar importação
               </button>
             </>
           )}

@@ -49,7 +49,7 @@ async function processarEmLotes<T>(itens: T[], tamanhoLote: number, worker: (ite
 }
 
 function periodoLabel(periodo: number, anoLetivo: string) {
-  return `${periodo}º Período · ${anoLetivo}`;
+  return `${periodo}º período · ${anoLetivo}`;
 }
 
 export default function NotasConteudo() {
@@ -512,7 +512,7 @@ export default function NotasConteudo() {
                     <th className="p-3 text-left">Aluno</th>
                     <th className="p-3 text-left">Tipo</th>
                     <th className="p-3 text-left">Disciplina</th>
-                    <th className="p-3 text-left">Data / Período</th>
+                    <th className="p-3 text-left">Data / período</th>
                     <th className="p-3 text-left">Nota</th>
                     <th className="p-3 text-left">{aba === 'pendentes' ? 'Registada por' : 'Confirmada por'}</th>
                     {aba === 'pendentes' && podeAgir && <th className="p-3 text-left w-40"></th>}

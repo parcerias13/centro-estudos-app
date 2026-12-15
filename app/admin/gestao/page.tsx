@@ -332,7 +332,7 @@ function GestaoTotalPageContent() {
 
     if (res.ok) {
       setModoPresencas(novoValor);
-      showSuccess(novoValor === 'lista_dia' ? 'Dashboard a mostrar a Lista do Dia.' : 'Dashboard a mostrar o check-in individual.');
+      showSuccess(novoValor === 'lista_dia' ? 'Hoje a mostrar a lista do dia.' : 'Hoje a mostrar o check-in individual.');
     } else {
       const body = await res.json().catch(() => ({}));
       showError(body?.error || `Erro ao guardar (${res.status}). Tenta novamente.`);
@@ -1018,7 +1018,7 @@ function GestaoTotalPageContent() {
   if (isAdmin === false) return (
     <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
       <ShieldAlert size={64} className="text-danger mb-4" />
-      <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso Restrito</h1>
+      <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso restrito</h1>
       <p className="text-muted mt-2">Área reservada a administradores.</p>
     </div>
   );
@@ -1068,8 +1068,8 @@ function GestaoTotalPageContent() {
     <main className="min-h-screen min-w-0 bg-page p-4 md:p-12 text-primary font-sans">
       <header className="mb-8 flex justify-between items-end max-w-6xl mx-auto">
         <div>
-          <p className="text-accent font-normal text-[13px] mb-2">Painel de Controlo</p>
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Gestão Operacional</h1>
+          <p className="text-accent font-normal text-[13px] mb-2">Painel de controlo</p>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Gestão operacional</h1>
         </div>
         <button
           onClick={loadTudo}
@@ -1112,7 +1112,7 @@ function GestaoTotalPageContent() {
               <div className="p-3 bg-warning-bg rounded-[10px] text-warning shrink-0">
                 <Receipt size={24} />
               </div>
-              <h3 className="text-primary font-semibold text-base">Custos do Centro</h3>
+              <h3 className="text-primary font-semibold text-base">Custos do centro</h3>
             </div>
             <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 shrink-0 self-start sm:self-auto">
               <button
@@ -1164,7 +1164,7 @@ function GestaoTotalPageContent() {
               {/* CUSTOS FIXOS */}
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="font-normal text-[13px] text-secondary">Custos Fixos</h4>
+                  <h4 className="font-normal text-[13px] text-secondary">Custos fixos</h4>
                   <button
                     type="button"
                     onClick={() => { setShowNovoFixo(v => !v); setCriarFixoError(null); }}
@@ -1228,7 +1228,7 @@ function GestaoTotalPageContent() {
                         className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                       >
                         {criandoFixo ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                        Criar Custo Fixo
+                        Criar custo fixo
                       </button>
                       <button
                         type="button"
@@ -1389,7 +1389,7 @@ function GestaoTotalPageContent() {
               {/* CUSTOS VARIÁVEIS */}
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="font-normal text-[13px] text-secondary">Custos Variáveis</h4>
+                  <h4 className="font-normal text-[13px] text-secondary">Custos variáveis</h4>
                   <button
                     type="button"
                     onClick={() => (showNovoVariavel ? setShowNovoVariavel(false) : abrirNovoVariavel())}
@@ -1454,7 +1454,7 @@ function GestaoTotalPageContent() {
                         className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                       >
                         {criandoVariavel ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                        Registar Custo Variável
+                        Registar custo variável
                       </button>
                       <button
                         type="button"
@@ -1616,7 +1616,7 @@ function GestaoTotalPageContent() {
             className="mt-6 w-full sm:w-auto min-h-11 px-8 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
           >
             {salvandoCiclo ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            Guardar Preços
+            Guardar preços
           </button>
 
           <p className="text-xs text-muted mt-4 pt-4 border-t border-border">
@@ -1741,7 +1741,7 @@ function GestaoTotalPageContent() {
                   className="flex-1 py-3 bg-success hover:bg-success-hover text-on-success rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {criando ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                  Criar Serviço
+                  Criar serviço
                 </button>
                 <button
                   type="button"
@@ -1766,7 +1766,7 @@ function GestaoTotalPageContent() {
                     onClick={() => handleDeleteService(s.id, s.nome)}
                     className="text-[13px] text-danger/40 font-normal mt-1 opacity-0 group-hover:opacity-100 transition-colors duration-150 hover:text-danger text-left"
                   >
-                    Remover Serviço
+                    Remover serviço
                   </button>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -1863,7 +1863,7 @@ function GestaoTotalPageContent() {
                 >
                   <option value="">Todos os anos</option>
                   {anosParaDisciplina(precoDisciplinaId).map((ano) => (
-                    <option key={ano} value={ano}>{ano}º Ano</option>
+                    <option key={ano} value={ano}>{ano}º ano</option>
                   ))}
                 </select>
               </div>
@@ -1903,7 +1903,7 @@ function GestaoTotalPageContent() {
                   className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {savingPreco ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-                  Guardar Preço
+                  Guardar preço
                 </button>
                 <button
                   type="button"
@@ -1967,7 +1967,7 @@ function GestaoTotalPageContent() {
           </div>
 
           <form onSubmit={handleSaveCentro} className="space-y-2">
-            <label className="text-[13px] font-normal text-muted ml-1">Nome da Instituição</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Nome da instituição</label>
             <div className="flex gap-3">
               <input
                 type="text"
@@ -2041,7 +2041,7 @@ function GestaoTotalPageContent() {
                 <Users size={18} />
               </div>
               <div className="min-w-0">
-                <p className="font-semibold text-sm text-primary">Presenças no Dashboard</p>
+                <p className="font-semibold text-sm text-primary">Presenças no ecrã Hoje</p>
                 <p className="text-xs text-muted mt-0.5">Como admin/professor/secretaria marcam presenças.</p>
               </div>
             </div>

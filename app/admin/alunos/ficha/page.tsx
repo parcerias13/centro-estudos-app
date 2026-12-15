@@ -247,7 +247,7 @@ function FichaAlunoContent() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs font-semibold text-secondary">
               <span className="flex items-center gap-1"><School size={12} className="text-muted" /> {aluno.escola || 'Escola não definida'}</span>
               <span className="flex items-center gap-1"><Users2 size={12} className="text-muted" /> {aluno.turma || 'Turma não definida'}</span>
-              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}º Ano</span>
+              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}º ano</span>
             </div>
             {criadoPor && (
               <p className="mt-1 text-xs font-semibold text-muted">Matrícula criada por {criadoPor}</p>
@@ -263,7 +263,7 @@ function FichaAlunoContent() {
       {/* NOTAS DE TESTES */}
       <section className="bg-surface border border-border rounded-[10px] p-6 mb-8">
         <h2 className="text-sm font-semibold text-accent mb-5 flex items-center gap-2">
-          <BookOpen size={16} /> Notas de Testes
+          <BookOpen size={16} /> Notas de testes
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
@@ -337,16 +337,16 @@ function FichaAlunoContent() {
       {/* NOTAS DE PERÍODO */}
       <section className="bg-surface border border-border rounded-[10px] p-6">
         <h2 className="text-sm font-semibold text-accent mb-5 flex items-center gap-2">
-          <ClipboardList size={16} /> Notas de Período — {anoLetivoAtual}
+          <ClipboardList size={16} /> Notas de período — {anoLetivoAtual}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border text-[13px] text-muted">
                 <th className="p-3 font-semibold">Disciplina</th>
-                <th className="p-3 font-semibold text-center">1º Período</th>
-                <th className="p-3 font-semibold text-center">2º Período</th>
-                <th className="p-3 font-semibold text-center">3º Período</th>
+                <th className="p-3 font-semibold text-center">1º período</th>
+                <th className="p-3 font-semibold text-center">2º período</th>
+                <th className="p-3 font-semibold text-center">3º período</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">

@@ -93,7 +93,7 @@ export default function MaterialAlunoPage() {
             <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
           </Link>
           <div className="text-right">
-            <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O MEU MATERIAL</h1>
+            <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O meu material</h1>
             <p className="text-[13px] font-normal text-accent">Fichas, resumos e apontamentos</p>
           </div>
         </header>

@@ -262,7 +262,7 @@ function HorasTrabalhoContent() {
           </Link>
           <div>
             <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-              <Clock className="text-accent" /> Horas de Trabalho
+              <Clock className="text-accent" /> Horas de trabalho
             </h1>
           </div>
         </div>
@@ -307,7 +307,7 @@ function HorasTrabalhoContent() {
 
       <div className="bg-surface border border-border rounded-[10px] p-6 mb-6 flex items-center justify-between flex-wrap gap-3">
         <div>
-          <p className="text-[13px] font-normal text-muted mb-1">Total do Mês</p>
+          <p className="text-[13px] font-normal text-muted mb-1">Total do mês</p>
           <p className="text-2xl font-semibold text-primary">{formatarDuracao(totalMinutos)}</p>
         </div>
         {mesPago ? (
@@ -321,7 +321,7 @@ function HorasTrabalhoContent() {
               onClick={() => { setFormAbertoNovo(true); setNovoDia(getHojeLisboa()); }}
               className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2.5 rounded-lg text-xs font-medium transition-colors duration-150"
             >
-              <Plus size={14} /> Adicionar Horas
+              <Plus size={14} /> Adicionar horas
             </button>
           )
         )}
@@ -329,7 +329,7 @@ function HorasTrabalhoContent() {
 
       {formAbertoNovo && !mesPago && (
         <div className="bg-surface border border-border rounded-[10px] p-6 mb-6 space-y-3">
-          <h3 className="text-[13px] font-normal text-muted">Adicionar Horas de {professorSelecionado?.name}</h3>
+          <h3 className="text-[13px] font-normal text-muted">Adicionar horas de {professorSelecionado?.name}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="text-[13px] font-normal text-muted ml-1">Dia</label>

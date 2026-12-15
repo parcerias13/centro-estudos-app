@@ -96,9 +96,9 @@ export default function HistoryPage() {
               <FileText size={24} />
             </div>
           </div>
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Arquivo Diário</h1>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Arquivo diário</h1>
           <p className="text-muted text-[13px] font-normal mt-2">
-            Registo de Assiduidade
+            Registo de assiduidade
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function HistoryPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
             <input 
               type="text" 
-              placeholder="Pesquisar aluno (Modo Auditoria)..."
+              placeholder="Pesquisar aluno (modo auditoria)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-accent w-full transition-colors duration-150 placeholder:text-muted"
@@ -145,7 +145,7 @@ export default function HistoryPage() {
                 <th className="p-6 font-semibold text-center">Entrada</th>
                 <th className="p-6 font-semibold text-center">Saída</th>
                 <th className="p-6 font-semibold text-center">Duração</th>
-                <th className="p-6 font-semibold text-right">Status Operacional</th>
+                <th className="p-6 font-semibold text-right">Status operacional</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
@@ -180,7 +180,7 @@ export default function HistoryPage() {
                       <td className="p-6 text-secondary font-medium whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <BookOpen size={14} className="text-muted" />
-                          {entry.subject_name || 'Sessão Livre'}
+                          {entry.subject_name || 'Sessão livre'}
                         </div>
                       </td>
 
@@ -199,7 +199,7 @@ export default function HistoryPage() {
                       <td className="p-6 text-right whitespace-nowrap">
                         {isAtivo ? (
                           <span className="bg-warning-bg text-warning border border-warning/20 px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
-                            <Clock size={10} /> Em Estudo
+                            <Clock size={10} /> Em estudo
                           </span>
                         ) : (
                           <span className="bg-raised text-secondary border border-border px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
@@ -218,7 +218,7 @@ export default function HistoryPage() {
         <div className="bg-page/80 p-5 text-xs font-semibold text-muted flex justify-between items-center border-t border-border">
           <span>Total: {entries.length} {entries.length === 1 ? 'Sessão' : 'Sessões'}</span>
           <span className={search.trim().length > 0 ? 'text-warning' : ''}>
-            {search.trim().length > 0 ? 'Visualização de Auditoria (60 dias)' : 'Visualização Diária'}
+            {search.trim().length > 0 ? 'Visualização de auditoria (60 dias)' : 'Visualização diária'}
           </span>
         </div>
       </div>

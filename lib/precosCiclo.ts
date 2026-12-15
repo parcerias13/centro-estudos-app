@@ -34,16 +34,16 @@ export interface LinhaCicloFormulario {
 }
 
 export const CICLOS_INFO: { ciclo: Ciclo; label: string; anos: string }[] = [
-  { ciclo: '1_ciclo', label: '1.º Ciclo', anos: '1.º ao 4.º ano' },
-  { ciclo: '2_ciclo', label: '2.º Ciclo', anos: '5.º e 6.º ano' },
-  { ciclo: '3_ciclo', label: '3.º Ciclo', anos: '7.º ao 9.º ano' },
+  { ciclo: '1_ciclo', label: '1.º ciclo', anos: '1.º ao 4.º ano' },
+  { ciclo: '2_ciclo', label: '2.º ciclo', anos: '5.º e 6.º ano' },
+  { ciclo: '3_ciclo', label: '3.º ciclo', anos: '7.º ao 9.º ano' },
   { ciclo: 'secundario', label: 'Secundário', anos: '10.º ao 12.º ano' },
 ];
 
 export const LABEL_CICLO: Record<Ciclo, string> = {
-  '1_ciclo': '1.º Ciclo',
-  '2_ciclo': '2.º Ciclo',
-  '3_ciclo': '3.º Ciclo',
+  '1_ciclo': '1.º ciclo',
+  '2_ciclo': '2.º ciclo',
+  '3_ciclo': '3.º ciclo',
   secundario: 'Secundário',
 };
 
