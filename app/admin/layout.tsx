@@ -18,6 +18,16 @@ const ROLE_ALLOWED_MENU: Record<string, string[]> = {
   secretaria: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Extras do dia', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
 }
 
+// Agrupamento visual do menu (folha «Caderno»). Não decide permissões: quem vê o quê
+// continua a ser ROLE_ALLOWED_MENU / o filtro por papel abaixo; um grupo sem itens
+// visíveis não aparece.
+const GRUPOS_MENU: { titulo: string; itens: string[] }[] = [
+  { titulo: 'Dia a dia', itens: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Explicações', 'Os Meus Alunos', 'Extras do dia', 'Histórico'] },
+  { titulo: 'Famílias', itens: ['Mensagens', 'Pedidos'] },
+  { titulo: 'Dinheiro', itens: ['Pagamentos', 'Performance'] },
+  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e Materiais', 'Horas de Trabalho', 'O Meu Perfil'] },
+]
+
 export default function AdminLayout({
   children,
 }: {
@@ -183,12 +193,12 @@ export default function AdminLayout({
     }
   }, [role, centroId, pathname])
 
-  // Lista de items atualizada com Refeitório
+  // Itens do menu (nomes e rotas inalterados; o agrupamento está em GRUPOS_MENU)
   const menuItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Alunos', href: '/admin/alunos', icon: Users },
     { name: 'Agenda e Notas', href: '/admin/agenda', icon: Calendar },
-    { name: 'Extras do dia', href: '/admin/refeitorio', icon: Utensils }, // Novo item
+    { name: 'Extras do dia', href: '/admin/refeitorio', icon: Utensils },
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
     { name: 'Pedidos', href: '/admin/pedidos', icon: Inbox },
@@ -210,13 +220,22 @@ export default function AdminLayout({
         ? menuItems.filter((item) => ROLE_ALLOWED_MENU[role].includes(item.name))
         : []
 
+  const gruposVisiveis = GRUPOS_MENU
+    .map((g) => ({
+      titulo: g.titulo,
+      itens: g.itens
+        .map((nome) => visibleMenuItems.find((item) => item.name === nome))
+        .filter((item): item is (typeof menuItems)[number] => Boolean(item)),
+    }))
+    .filter((g) => g.itens.length > 0)
+
   return (
     <div className="flex min-h-screen bg-page">
-      
+
       {/* Overlay Mobile */}
       {isMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm"
+        <div
+          className="fixed inset-0 bg-black/60 z-40 md:hidden"
           onClick={() => setIsMenuOpen(false)}
         />
       )}
@@ -224,76 +243,81 @@ export default function AdminLayout({
       {/* Sidebar */}
       <aside className={`
         ${isMenuOpen ? 'flex' : 'hidden'}
-        md:flex w-64 bg-sidebar-bg border-r border-white/10 flex-col fixed h-full shadow-2xl z-50 transition-all duration-300
+        md:flex w-[232px] bg-sidebar-bg flex-col fixed h-full z-50 px-5 py-6 gap-4
       `}>
-        <div className="p-6 border-b border-white/10 flex justify-between items-center">
-          <div>
-            <h2 className="text-xl font-black text-sidebar-text tracking-tighter italic">
-              Study<span className="text-sidebar-accent">Cloud</span>
-            </h2>
-          </div>
-          <button onClick={() => setIsMenuOpen(false)} className="md:hidden text-sidebar-text"><X size={24} /></button>
+        <div className="flex justify-between items-center">
+          <span className="font-serif text-2xl font-semibold tracking-[-0.01em] text-sidebar-text">StudyCloud</span>
+          <button
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Fechar menu"
+            className="md:hidden text-sidebar-text min-w-11 min-h-11 flex items-center justify-center rounded-lg focus-visible:outline-sidebar-text"
+          ><X size={24} aria-hidden="true" /></button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
-          {visibleMenuItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
-            const badge = item.name === 'Agenda e Notas' && pendentesNotas > 0
-              ? pendentesNotas
-              : item.name === 'Mensagens' && mensagensNaoLidas > 0
-                ? mensagensNaoLidas
-                : item.name === 'Pedidos' && alteracoesPorVer + fichasPorRever > 0
-                  ? alteracoesPorVer + fichasPorRever
-                  : null
-            const tituloBadge = item.name === 'Mensagens'
-              ? `${badge} mensagem(ns) por ler`
-              : item.name === 'Pedidos'
-                ? `${badge} pedido(s) por tratar`
-                : `${badge} nota(s) por confirmar`
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsMenuOpen(false)}
-                title={badge !== null ? tituloBadge : undefined}
-                className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 group ${
-                  isActive ? 'bg-white/10 text-sidebar-text' : 'text-sidebar-text-secondary hover:text-sidebar-text hover:bg-white/5'
-                }`}
-              >
-                <item.icon size={18} className="shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="text-sm font-medium flex-1">{item.name}</span>
-                {badge !== null && (
-                  <span className="bg-danger text-on-danger text-[10px] font-black min-w-5 h-5 px-1.5 rounded-full shrink-0 flex items-center justify-center">
-                    {badge}
-                  </span>
-                )}
-              </Link>
-            )
-          })}
+        <nav aria-label="Menu principal" className="flex-1 overflow-y-auto flex flex-col gap-[18px] custom-scrollbar">
+          {gruposVisiveis.map((grupo) => (
+            <div key={grupo.titulo} className="flex flex-col gap-0.5">
+              <span className="text-xs text-sidebar-text-secondary px-3 pb-1.5">{grupo.titulo}</span>
+              {grupo.itens.map((item) => {
+                const isActive = pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
+                const badge = item.name === 'Agenda e Notas' && pendentesNotas > 0
+                  ? pendentesNotas
+                  : item.name === 'Mensagens' && mensagensNaoLidas > 0
+                    ? mensagensNaoLidas
+                    : item.name === 'Pedidos' && alteracoesPorVer + fichasPorRever > 0
+                      ? alteracoesPorVer + fichasPorRever
+                      : null
+                const tituloBadge = item.name === 'Mensagens'
+                  ? `${badge} mensagem(ns) por ler`
+                  : item.name === 'Pedidos'
+                    ? `${badge} pedido(s) por tratar`
+                    : `${badge} nota(s) por confirmar`
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    title={badge !== null ? tituloBadge : undefined}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-3 py-[7px] min-h-11 md:min-h-0 rounded-lg transition-colors duration-150 focus-visible:outline-sidebar-text ${
+                      isActive ? 'bg-white/10 text-white' : 'text-sidebar-text hover:bg-white/5'
+                    }`}
+                  >
+                    <item.icon size={18} className="shrink-0" aria-hidden="true" />
+                    <span className={`text-sm flex-1 ${isActive ? 'font-medium' : ''}`}>{item.name}</span>
+                    {badge !== null && (
+                      <span className="bg-danger text-on-danger text-xs font-semibold min-w-5 h-5 px-1.5 rounded-full shrink-0 flex items-center justify-center">
+                        {badge}
+                      </span>
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
+          ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
+        <div className="pt-3 border-t border-white/10">
           <button
             onClick={async () => { await supabase.auth.signOut(); window.location.href = '/login'; }}
-            className="flex items-center gap-2 text-xs text-sidebar-text-secondary hover:text-danger transition font-bold uppercase tracking-tighter"
+            className="flex items-center gap-2 min-h-9 px-3 text-[13px] text-sidebar-text-secondary hover:text-sidebar-text transition-colors duration-150 focus-visible:outline-sidebar-text"
           >
-            <LogOut size={14} /> Terminar Sessão
+            <LogOut size={14} aria-hidden="true" /> Terminar Sessão
           </button>
         </div>
       </aside>
 
       {/* Conteúdo Principal */}
-      <main className="flex-1 md:ml-64 min-h-screen w-full">
+      <main className="flex-1 md:ml-[232px] min-h-screen w-full">
         {/* Header Mobile */}
-        <header className="md:hidden bg-raised p-4 border-b border-border flex justify-between items-center sticky top-0 z-30">
-          <h2 className="text-lg font-black text-primary italic">
-            Study<span className="text-accent">Cloud</span>
-          </h2>
+        <header className="md:hidden bg-page px-[18px] pt-5 pb-2 flex justify-between items-center sticky top-0 z-30">
+          <span className="font-serif text-xl font-semibold text-primary">StudyCloud</span>
           <button
             onClick={() => setIsMenuOpen(true)}
-            className="text-primary p-2 hover:bg-raised rounded-lg transition"
+            aria-label="Abrir menu"
+            className="w-11 h-11 flex items-center justify-center bg-surface border border-field-border rounded-lg text-primary transition-colors duration-150 hover:bg-raised"
           >
-            <Menu size={24} />
+            <Menu size={18} aria-hidden="true" />
           </button>
         </header>
 

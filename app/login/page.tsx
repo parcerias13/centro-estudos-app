@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
-import { Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { RECUPERAR_POR_EMAIL_ATIVO } from '@/lib/features';
 import { identificadorParaEmailLogin } from '@/lib/username';
 import { MSG_CONTA_DESATIVADA } from '@/lib/estadoAluno';
@@ -19,7 +19,7 @@ const ROLES_RECONHECIDOS = ['admin', 'professor', 'secretaria'];
 function AvisoContaDesativada() {
   const params = useSearchParams();
   if (params.get('conta') !== 'desativada') return null;
-  return <p role="alert" className="mb-4 text-center text-sm font-bold text-secondary bg-raised border border-border rounded-xl px-4 py-3">{MSG_CONTA_DESATIVADA}</p>;
+  return <p role="alert" className="mb-4 text-center text-sm font-semibold text-secondary bg-raised border border-border rounded-[10px] px-4 py-3">{MSG_CONTA_DESATIVADA}</p>;
 }
 
 export default function LoginPage() {
@@ -95,92 +95,78 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-page text-primary flex items-center justify-center p-6 relative overflow-hidden">
-      
-      {/* Fundo Decorativo */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-blue-600 via-purple-600 to-pink-600"></div>
+    <main className="min-h-screen bg-page text-primary flex items-center justify-center px-6 py-10">
       <div suppressHydrationWarning={true}></div>
-      <div className="absolute -top-20 -left-20 w-64 h-64 bg-accent-soft rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="w-full max-w-sm bg-surface backdrop-blur-md border border-border p-8 rounded-3xl shadow-2xl relative">
-        
-        {/* ÍCONE */}
-        <div className="flex justify-center mb-8">
-          <div className="bg-raised p-4 rounded-2xl shadow-lg border border-border">
-            <Lock size={32} className="text-accent" />
-          </div>
-        </div>
-
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-black text-primary mb-2">Acesso Reservado</h1>
-          <p className="text-secondary text-sm">Insere as tuas credenciais para entrar.</p>
+      <div className="w-full max-w-[380px] flex flex-col gap-7">
+        <div className="flex flex-col gap-2.5">
+          <span className="font-serif font-semibold text-[22px] text-accent">StudyCloud</span>
+          <h1 className="text-[30px] md:text-[34px] text-primary">Entrar</h1>
+          <p className="text-[15px] leading-normal text-secondary">Usa o email ou o nome de utilizador que o teu centro te deu.</p>
         </div>
 
         <Suspense fallback={null}><AvisoContaDesativada /></Suspense>
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-muted uppercase ml-1">Email ou nome de utilizador</label>
-            <div className="relative">
-              <Mail className="absolute left-4 top-3.5 text-muted" size={18} />
-              <input
-                type="text"
-                name="identificador"
-                required
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                value={identificador}
-                onChange={(e) => setIdentificador(e.target.value)}
-                placeholder="maria.costa ou exemplo@centro.pt"
-                className="w-full bg-page border border-border focus:border-accent text-primary pl-12 pr-4 py-3 rounded-xl outline-none transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex justify-between items-center px-1">
-                <label className="text-xs font-bold text-muted uppercase">Password</label>
-                
-                {/* SOLUÇÃO BULLETPROOF: Botão em vez de Link para evitar conflitos com o Form */}
-                <button 
-                  type="button" 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    router.push('/recuperar');
-                  }}
-                  className="text-xs font-bold text-accent hover:text-accent hover:underline transition-colors cursor-pointer bg-transparent border-none p-0"
-                >
-                    {RECUPERAR_POR_EMAIL_ATIVO ? 'Esqueci-me da password' : 'Peça ao centro que reponha a sua palavra-passe'}
-                </button>
-            </div>
+        <form onSubmit={handleLogin} className="flex flex-col gap-[18px]">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="identificador" className="text-sm font-medium text-primary">Email ou nome de utilizador</label>
             <input
-              type="password"
+              id="identificador"
+              type="text"
+              name="identificador"
               required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full bg-page border border-border focus:border-accent text-primary px-4 py-3 rounded-xl outline-none transition-all font-mono"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={identificador}
+              onChange={(e) => setIdentificador(e.target.value)}
+              placeholder="maria.costa ou exemplo@centro.pt"
+              className="w-full h-[46px] bg-surface border border-field-border focus:border-accent text-primary px-3.5 text-[15px] rounded-lg transition-colors duration-150"
             />
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="palavra-passe" className="text-sm font-medium text-primary">Password</label>
+            <input
+              id="palavra-passe"
+              type="password"
+              name="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full h-[46px] bg-surface border border-field-border focus:border-accent text-primary px-3.5 text-[15px] rounded-lg transition-colors duration-150"
+            />
+            {/* SOLUÇÃO BULLETPROOF: Botão em vez de Link para evitar conflitos com o Form */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                router.push('/recuperar');
+              }}
+              className="self-start min-h-8 text-[13px] text-accent hover:text-accent-hover hover:underline transition-colors duration-150 cursor-pointer bg-transparent border-none p-0 text-left"
+            >
+              {RECUPERAR_POR_EMAIL_ATIVO ? 'Esqueci-me da password' : 'Peça ao centro que reponha a sua palavra-passe'}
+            </button>
+          </div>
+
           {loginError && (
-            <p className="text-danger text-xs font-bold bg-danger-bg border border-danger/20 px-4 py-3 rounded-xl">
+            <p role="alert" className="text-danger text-[13px] bg-danger-bg border border-danger/20 px-4 py-3 rounded-lg">
               {loginError}
             </p>
           )}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-accent hover:bg-accent-hover text-on-accent font-bold py-4 rounded-xl flex items-center justify-center gap-2 mt-6 transition-all active:scale-95 shadow-lg shadow-accent/20"
+            className="w-full h-12 bg-accent hover:bg-accent-hover disabled:opacity-60 text-on-accent text-[15px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors duration-150"
           >
-            {loading ? <Loader2 className="animate-spin" /> : <>Entrar <ArrowRight size={18} /></>}
+            {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <>Entrar <ArrowRight size={18} aria-hidden="true" /></>}
           </button>
         </form>
 
-        <p className="text-center mt-8 text-xs text-muted">
+        <p className="text-[13px] text-secondary">
           Problemas no acesso? Contacta a Secretaria.
         </p>
       </div>
