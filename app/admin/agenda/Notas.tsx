@@ -424,7 +424,7 @@ export default function NotasConteudo() {
   };
 
   if (loadingPagina) {
-    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
   const totalSelecionados = selecionados.size;
@@ -432,214 +432,165 @@ export default function NotasConteudo() {
     confirmadas: Array.from(resultadosLote.values()).filter((r) => r.status === 'ok').length,
     falhadas: Array.from(resultadosLote.entries()).filter(([, r]) => r.status === 'falhou'),
   };
+  const classeFiltro = 'min-h-11 bg-surface border border-field-border text-primary text-[15px] px-3 rounded-lg transition-colors duration-150';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <p className="text-secondary text-sm">Testes e notas de período por confirmar.</p>
 
-      <div className="bg-surface border border-border rounded-[10px] p-5 space-y-5">
-        {/* Separadores */}
-        <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
-          <button
-            onClick={() => setAba('pendentes')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'pendentes' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
-          >
-            Por confirmar {totalPendentes > 0 ? `(${totalPendentes})` : ''}
-          </button>
-          <button
-            onClick={() => setAba('confirmadas')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'confirmadas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
-          >
-            Confirmadas
-          </button>
-        </div>
-
-        {!podeAgir && (
-          <div className="bg-page border border-border rounded-[10px] p-3 flex items-center gap-2 text-xs text-muted font-semibold">
-            <AlertTriangle size={14} className="shrink-0 text-warning" />
-            A secretaria vê a lista, mas não confirma.
-          </div>
-        )}
-
-        {/* Filtros */}
-        <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-48">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              value={pesquisa}
-              onChange={(e) => setPesquisa(e.target.value)}
-              placeholder="Pesquisar aluno..."
-              className="w-full bg-surface border border-field-border text-primary text-sm pl-9 pr-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
-            />
-          </div>
-          <select
-            value={filtroAno}
-            onChange={(e) => setFiltroAno(e.target.value)}
-            className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
-          >
-            <option value="">Todos os anos</option>
-            {anosDisponiveis.map((a) => <option key={a} value={a}>{a}.º ano</option>)}
-          </select>
-          <select
-            value={filtroDisciplina}
-            onChange={(e) => setFiltroDisciplina(e.target.value)}
-            className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
-          >
-            <option value="">Todas as disciplinas</option>
-            {disciplinasDisponiveis.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </div>
-
-        {/* Lista */}
-        {loadingLista || listaAtiva === null ? (
-          <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
-        ) : linhasFiltradas.length === 0 ? (
-          <p className="text-muted text-sm text-center py-10">
-            {aba === 'pendentes' ? 'Sem notas por confirmar.' : 'Sem notas confirmadas nos últimos 30 dias.'}
-          </p>
-        ) : (
-          <>
-            {/* Desktop: tabela */}
-            <div className="hidden md:block overflow-x-auto border border-border rounded-[10px]">
-              <table className="w-full text-sm">
-                <thead className="bg-page text-muted text-xs font-semibold">
-                  <tr>
-                    {aba === 'pendentes' && podeAgir && (
-                      <th className="p-3 text-left w-10">
-                        <input type="checkbox" className="accent-accent" checked={linhasVisiveis.length > 0 && linhasVisiveis.every((l) => selecionados.has(l.chave))} onChange={toggleSelecionarTodosVisiveis} />
-                      </th>
-                    )}
-                    <th className="p-3 text-left">Aluno</th>
-                    <th className="p-3 text-left">Tipo</th>
-                    <th className="p-3 text-left">Disciplina</th>
-                    <th className="p-3 text-left">Data / período</th>
-                    <th className="p-3 text-left">Nota</th>
-                    <th className="p-3 text-left">{aba === 'pendentes' ? 'Registada por' : 'Confirmada por'}</th>
-                    {aba === 'pendentes' && podeAgir && <th className="p-3 text-left w-40"></th>}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-divider">
-                  {linhasVisiveis.map((l) => (
-                    <LinhaDesktop
-                      key={l.chave}
-                      linha={l}
-                      aba={aba}
-                      podeAgir={podeAgir}
-                      selecionado={selecionados.has(l.chave)}
-                      toggleSelecionado={() => toggleSelecionado(l.chave)}
-                      nomeRegistadoPor={nomeRegistadoPor(l)}
-                      nomeConfirmadoPor={nomeConfirmadoPor(l)}
-                      confirmando={confirmandoUnicaChave === l.chave}
-                      onConfirmar={() => handleConfirmarUnica(l)}
-                      aCorrigir={corrigindoChave === l.chave}
-                      onAbrirCorrigir={() => abrirCorrecao(l)}
-                      onFecharCorrigir={fecharCorrecao}
-                      valorCorrecao={valorCorrecao}
-                      onMudarValorCorrecao={setValorCorrecao}
-                      onGuardarCorrecao={() => handleGuardarECorrigir(l)}
-                      guardandoCorrecao={guardandoCorrecao}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile: cartões */}
-            <div className="md:hidden space-y-3">
-              {linhasVisiveis.map((l) => (
-                <CartaoMobile
-                  key={l.chave}
-                  linha={l}
-                  aba={aba}
-                  podeAgir={podeAgir}
-                  selecionado={selecionados.has(l.chave)}
-                  toggleSelecionado={() => toggleSelecionado(l.chave)}
-                  nomeRegistadoPor={nomeRegistadoPor(l)}
-                  nomeConfirmadoPor={nomeConfirmadoPor(l)}
-                  confirmando={confirmandoUnicaChave === l.chave}
-                  onConfirmar={() => handleConfirmarUnica(l)}
-                  aCorrigir={corrigindoChave === l.chave}
-                  onAbrirCorrigir={() => abrirCorrecao(l)}
-                  onFecharCorrigir={fecharCorrecao}
-                  valorCorrecao={valorCorrecao}
-                  onMudarValorCorrecao={setValorCorrecao}
-                  onGuardarCorrecao={() => handleGuardarECorrigir(l)}
-                  guardandoCorrecao={guardandoCorrecao}
-                />
-              ))}
-            </div>
-
-            {linhasFiltradas.length > visivel && (
-              <div className="flex justify-center pt-2">
-                <button
-                  onClick={() => setVisivel((v) => v + PAGINA)}
-                  className="text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-4 py-2 rounded-full transition-colors duration-150"
-                >
-                  Carregar mais
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* Barra de seleção em lote */}
-        {aba === 'pendentes' && podeAgir && totalSelecionados > 0 && (
-          <div className="flex flex-col gap-3 border-t border-border pt-4">
-            {confirmandoLote && (
-              <div className="space-y-2">
-                <div className="h-2 bg-page rounded-full overflow-hidden">
-                  <div className="h-full bg-accent transition-colors duration-150" style={{ width: `${progressoLote.total > 0 ? (progressoLote.concluidos / progressoLote.total) * 100 : 0}%` }} />
-                </div>
-                <p className="text-xs text-muted font-semibold">{progressoLote.concluidos} / {progressoLote.total}</p>
-              </div>
-            )}
-
-            {!aConfirmarLote ? (
-              <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-sm font-semibold text-primary">{totalSelecionados} selecionada{totalSelecionados === 1 ? '' : 's'}</p>
-                <button
-                  onClick={() => setAConfirmarLote(true)}
-                  disabled={confirmandoLote}
-                  className="bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-5 py-2.5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150"
-                >
-                  <Check size={16} /> Confirmar selecionadas
-                </button>
-              </div>
-            ) : (
-              <div className="bg-warning-bg border border-warning/30 rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-primary">Confirmar {totalSelecionados} nota{totalSelecionados === 1 ? '' : 's'}?</p>
-                <div className="flex gap-2">
-                  <button onClick={() => setAConfirmarLote(false)} disabled={confirmandoLote} className="px-4 py-2 rounded-lg font-medium text-secondary hover:text-primary transition-colors text-sm">Cancelar</button>
-                  <button onClick={handleConfirmarSelecionadas} disabled={confirmandoLote} className="bg-accent hover:bg-accent-hover text-on-accent px-5 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150">
-                    {confirmandoLote ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />} Confirmar
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {resumoLoteVisivel && !confirmandoLote && (
-          <div className="bg-page border border-border rounded-[10px] p-4 text-sm space-y-1">
-            <p className="font-semibold text-primary">Resumo da confirmação em lote</p>
-            <p className="text-success">{resumoLote.confirmadas} confirmada(s)</p>
-            {resumoLote.falhadas.length > 0 && (
-              <div className="text-danger space-y-1">
-                <p>{resumoLote.falhadas.length} falhada(s):</p>
-                <ul className="list-disc list-inside">
-                  {resumoLote.falhadas.map(([chave, r]) => {
-                    const linha = (linhasPendentes || []).find((l) => l.chave === chave);
-                    return <li key={chave}>{linha ? `${linha.alunoNome} · ${linha.disciplina}` : chave}: {r.motivo}</li>;
-                  })}
-                </ul>
-                <button onClick={handleRepetirFalhadas} className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-                  <RotateCcw size={12} /> Repetir só as falhadas
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+      {/* Separadores */}
+      <div role="group" aria-label="Estado das notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
+        <button
+          onClick={() => setAba('pendentes')}
+          className={`min-h-10 px-4 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'pendentes' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+        >
+          Por confirmar {totalPendentes > 0 ? `(${totalPendentes})` : ''}
+        </button>
+        <button
+          onClick={() => setAba('confirmadas')}
+          className={`min-h-10 px-4 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'confirmadas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+        >
+          Confirmadas
+        </button>
       </div>
+
+      {!podeAgir && (
+        <p className="flex items-center gap-2 text-[13px] text-secondary">
+          <AlertTriangle size={14} className="shrink-0 text-warning" aria-hidden="true" />
+          A secretaria vê a lista, mas não confirma.
+        </p>
+      )}
+
+      {/* Filtros */}
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-48">
+          <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            aria-label="Pesquisar aluno"
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+            placeholder="Nome do aluno"
+            className={`${classeFiltro} w-full pl-10 placeholder:text-muted`}
+          />
+        </div>
+        <select aria-label="Filtrar por ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className={classeFiltro}>
+          <option value="">Todos os anos</option>
+          {anosDisponiveis.map((a) => <option key={a} value={a}>{a}.º ano</option>)}
+        </select>
+        <select aria-label="Filtrar por disciplina" value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className={classeFiltro}>
+          <option value="">Todas as disciplinas</option>
+          {disciplinasDisponiveis.map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+      </div>
+
+      {/* Lista */}
+      {loadingLista || listaAtiva === null ? (
+        <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>
+      ) : linhasFiltradas.length === 0 ? (
+        <div className="bg-surface border border-border rounded-[10px] py-14 px-6 text-center">
+          <p className="text-secondary text-sm">
+            {aba === 'pendentes' ? 'Sem notas por confirmar.' : 'Sem notas confirmadas nos últimos 30 dias.'}
+            {aba === 'pendentes' && (
+              <> <button type="button" onClick={() => setAba('confirmadas')} className="text-accent font-medium underline underline-offset-2">Ver as confirmadas</button></>
+            )}
+          </p>
+        </div>
+      ) : (
+        <>
+          <ul className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
+            {linhasVisiveis.map((l) => (
+              <LinhaNotaItem
+                key={l.chave}
+                linha={l}
+                aba={aba}
+                podeAgir={podeAgir}
+                selecionado={selecionados.has(l.chave)}
+                toggleSelecionado={() => toggleSelecionado(l.chave)}
+                nomeRegistadoPor={nomeRegistadoPor(l)}
+                nomeConfirmadoPor={nomeConfirmadoPor(l)}
+                confirmando={confirmandoUnicaChave === l.chave}
+                onConfirmar={() => handleConfirmarUnica(l)}
+                aCorrigir={corrigindoChave === l.chave}
+                onAbrirCorrigir={() => abrirCorrecao(l)}
+                onFecharCorrigir={fecharCorrecao}
+                valorCorrecao={valorCorrecao}
+                onMudarValorCorrecao={setValorCorrecao}
+                onGuardarCorrecao={() => handleGuardarECorrigir(l)}
+                guardandoCorrecao={guardandoCorrecao}
+              />
+            ))}
+          </ul>
+
+          {linhasFiltradas.length > visivel && (
+            <div className="flex justify-center pt-2">
+              <button
+                onClick={() => setVisivel((v) => v + PAGINA)}
+                className="min-h-11 text-sm font-medium text-secondary hover:text-primary bg-surface border border-field-border px-5 rounded-lg transition-colors duration-150"
+              >
+                Carregar mais
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Barra de seleção em lote */}
+      {aba === 'pendentes' && podeAgir && totalSelecionados > 0 && (
+        <div className="flex flex-col gap-3 border-t border-border pt-4">
+          {confirmandoLote && (
+            <div className="space-y-2">
+              <div className="h-2 bg-raised rounded-full overflow-hidden">
+                <div className="h-full bg-accent transition-colors duration-150" style={{ width: `${progressoLote.total > 0 ? (progressoLote.concluidos / progressoLote.total) * 100 : 0}%` }} />
+              </div>
+              <p className="text-[13px] text-secondary tabular-nums">{progressoLote.concluidos} / {progressoLote.total}</p>
+            </div>
+          )}
+
+          {!aConfirmarLote ? (
+            <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-sm font-semibold text-primary">{totalSelecionados} selecionada{totalSelecionados === 1 ? '' : 's'}</p>
+              <button
+                onClick={() => setAConfirmarLote(true)}
+                disabled={confirmandoLote}
+                className="min-h-11 bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150"
+              >
+                <Check size={16} aria-hidden="true" /> Confirmar selecionadas
+              </button>
+            </div>
+          ) : (
+            <div className="bg-warning-bg border border-warning/30 rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-primary">Confirmar {totalSelecionados} nota{totalSelecionados === 1 ? '' : 's'}?</p>
+              <div className="flex gap-2">
+                <button onClick={() => setAConfirmarLote(false)} disabled={confirmandoLote} className="min-h-11 px-4 rounded-lg font-medium text-secondary hover:text-primary transition-colors duration-150 text-sm">Cancelar</button>
+                <button onClick={handleConfirmarSelecionadas} disabled={confirmandoLote} className="min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150">
+                  {confirmandoLote ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />} Confirmar
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {resumoLoteVisivel && !confirmandoLote && (
+        <div className="bg-surface border border-border rounded-[10px] p-4 text-sm space-y-1">
+          <p className="font-semibold text-primary">Resumo da confirmação em lote</p>
+          <p className="text-success">{resumoLote.confirmadas} confirmada(s)</p>
+          {resumoLote.falhadas.length > 0 && (
+            <div className="text-danger space-y-1">
+              <p>{resumoLote.falhadas.length} falhada(s):</p>
+              <ul className="list-disc list-inside">
+                {resumoLote.falhadas.map(([chave, r]) => {
+                  const linha = (linhasPendentes || []).find((l) => l.chave === chave);
+                  return <li key={chave}>{linha ? `${linha.alunoNome} · ${linha.disciplina}` : chave}: {r.motivo}</li>;
+                })}
+              </ul>
+              <button onClick={handleRepetirFalhadas} className="mt-1 min-h-11 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+                <RotateCcw size={14} aria-hidden="true" /> Repetir só as falhadas
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       <StatusToast toast={toast} />
     </div>
@@ -649,17 +600,9 @@ export default function NotasConteudo() {
 // --- Chip de tipo (Teste / Período) ---
 function ChipTipo({ tipo }: { tipo: Tipo }) {
   return tipo === 'teste' ? (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-accent-soft text-accent">Teste</span>
+    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-accent-soft text-accent">Teste</span>
   ) : (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-info-bg text-info">Período</span>
-  );
-}
-
-function ChipEstado({ confirmada }: { confirmada: boolean }) {
-  return confirmada ? (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success"><CheckCircle2 size={11} /> Confirmada</span>
-  ) : (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning"><Clock size={11} /> Por confirmar</span>
+    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-info-bg text-info">Período</span>
   );
 }
 
@@ -685,119 +628,83 @@ type PropsLinha = {
 function FormCorrecao({ linha, valorCorrecao, onMudarValorCorrecao, onGuardarCorrecao, onFecharCorrigir, guardandoCorrecao }: PropsLinha) {
   const escala = linha.tipo === 'teste' ? getEscalaTeste(linha.anoEscolar) : getEscalaPeriodo(linha.anoEscolar);
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-page border border-border rounded-[10px] p-2.5">
+    <div className="flex flex-wrap items-center gap-2 pt-1">
       <input
         type="number"
+        aria-label={`Nota corrigida de ${linha.alunoNome}`}
         step={linha.tipo === 'teste' ? '0.01' : '1'}
         min={escala.min}
         max={escala.max}
         value={valorCorrecao}
         onChange={(e) => onMudarValorCorrecao(e.target.value)}
         placeholder={`${escala.min}-${escala.max}`}
-        className="w-24 bg-surface border border-field-border text-primary py-2 px-2.5 rounded-lg tabular-nums font-semibold focus:border-accent/50"
+        className="w-24 min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg tabular-nums text-[15px]"
       />
-      <span className="text-xs text-muted font-semibold">/{escala.escala}</span>
+      <span className="text-[13px] text-secondary">/{escala.escala}</span>
       <button
         onClick={onGuardarCorrecao}
         disabled={guardandoCorrecao}
-        className="bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-2 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors duration-150"
+        className="min-h-11 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-4 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors duration-150"
       >
-        {guardandoCorrecao ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />} Guardar e confirmar
+        {guardandoCorrecao ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />} Guardar e confirmar
       </button>
-      <button onClick={onFecharCorrigir} disabled={guardandoCorrecao} className="text-muted hover:text-danger p-2 transition-colors">
-        <X size={14} />
+      <button onClick={onFecharCorrigir} disabled={guardandoCorrecao} aria-label="Cancelar correção" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-danger transition-colors duration-150">
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
   );
 }
 
-function LinhaDesktop(props: PropsLinha) {
+// Uma linha só, do telemóvel ao computador: aluno e disciplina à esquerda,
+// nota e estado à direita, ações por baixo (telemóvel) ou ao lado (computador).
+function LinhaNotaItem(props: PropsLinha) {
   const { linha: l, aba, podeAgir, selecionado, toggleSelecionado, nomeRegistadoPor, nomeConfirmadoPor, confirmando, onConfirmar, aCorrigir, onAbrirCorrigir } = props;
+  const quem = aba === 'pendentes'
+    ? `Registada por ${nomeRegistadoPor}`
+    : `Confirmada por ${nomeConfirmadoPor}${l.notaConfirmadaEm ? `, ${format(new Date(l.notaConfirmadaEm), 'dd/MM/yyyy HH:mm')}` : ''}`;
   return (
-    <>
-      <tr className="text-secondary hover:bg-raised/20 transition-colors">
+    <li data-testid="nota-linha" className="px-4 md:px-6 py-3.5">
+      <div className="flex items-start gap-3">
         {aba === 'pendentes' && podeAgir && (
-          <td className="p-3"><input type="checkbox" className="accent-accent" checked={selecionado} onChange={toggleSelecionado} /></td>
+          <input
+            type="checkbox"
+            aria-label={`Selecionar ${l.alunoNome}`}
+            className="accent-accent mt-1 shrink-0 w-5 h-5"
+            checked={selecionado}
+            onChange={toggleSelecionado}
+          />
         )}
-        <td className="p-3 font-semibold text-primary whitespace-nowrap">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º` : ''}</td>
-        <td className="p-3"><ChipTipo tipo={l.tipo} /></td>
-        <td className="p-3">{l.disciplina}</td>
-        <td className="p-3 whitespace-nowrap">{l.dataLabel}</td>
-        <td className="p-3 tabular-nums font-semibold text-primary whitespace-nowrap">{l.notaValor}/{l.notaEscala}</td>
-        <td className="p-3 whitespace-nowrap">
-          {aba === 'pendentes' ? nomeRegistadoPor : (
-            <span>Confirmada por {nomeConfirmadoPor}{l.notaConfirmadaEm ? `, ${format(new Date(l.notaConfirmadaEm), 'dd/MM/yyyy HH:mm')}` : ''}</span>
-          )}
-        </td>
-        {aba === 'pendentes' && podeAgir && (
-          <td className="p-3">
-            <div className="flex items-center gap-2">
-              <button onClick={onConfirmar} disabled={confirmando} className="text-success hover:underline text-sm font-medium flex items-center gap-1">
-                {confirmando ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />} Confirmar
-              </button>
-              <button onClick={onAbrirCorrigir} className="text-accent hover:underline text-sm font-medium flex items-center gap-1">
-                <Pencil size={12} /> Corrigir
-              </button>
-            </div>
-          </td>
-        )}
-      </tr>
-      {aCorrigir && (
-        <tr>
-          <td colSpan={7} className="p-3 pt-0">
-            <FormCorrecao {...props} />
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-function CartaoMobile(props: PropsLinha) {
-  const { linha: l, aba, podeAgir, selecionado, toggleSelecionado, nomeRegistadoPor, nomeConfirmadoPor, confirmando, onConfirmar, aCorrigir, onAbrirCorrigir } = props;
-  return (
-    <div className="bg-page border border-border rounded-[10px] p-4 space-y-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-3 min-w-0">
-          {aba === 'pendentes' && podeAgir && (
-            <input type="checkbox" className="accent-accent mt-1 shrink-0 w-5 h-5" checked={selecionado} onChange={toggleSelecionado} />
-          )}
+        <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center md:gap-x-6">
           <div className="min-w-0">
-            <p className="font-semibold text-primary truncate">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}.º ano` : ''}</p>
-            <p className="text-xs text-muted">{l.disciplina} · {l.dataLabel}</p>
+            <p className="font-semibold text-[15px] leading-snug text-primary break-words">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}.º ano` : ''}</p>
+            <p className="text-[13px] text-secondary mt-0.5 break-words">{l.disciplina} · {l.dataLabel}</p>
+          </div>
+          <div className="mt-1 md:mt-0 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <ChipTipo tipo={l.tipo} />
+            <span className="text-[13px] text-secondary">{quem}</span>
+          </div>
+          <div className="mt-1 md:mt-0 md:text-right">
+            <p className="tabular-nums font-semibold text-lg text-primary">{l.notaValor}<span className="text-sm text-secondary font-normal">/{l.notaEscala}</span></p>
+            <p className="text-[13px] text-secondary flex items-center gap-2 md:justify-end">
+              <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${l.notaConfirmada ? 'bg-success' : 'bg-warning'}`} />
+              {l.notaConfirmada ? 'Confirmada' : 'Por confirmar'}
+            </p>
           </div>
         </div>
-        <ChipTipo tipo={l.tipo} />
       </div>
 
-      <div className="flex items-center justify-between">
-        <p className="tabular-nums font-semibold text-lg text-primary">{l.notaValor}<span className="text-sm text-muted">/{l.notaEscala}</span></p>
-        <ChipEstado confirmada={l.notaConfirmada} />
-      </div>
-
-      <p className="text-xs text-muted">
-        {aba === 'pendentes' ? `Registada por ${nomeRegistadoPor}` : `Confirmada por ${nomeConfirmadoPor}${l.notaConfirmadaEm ? `, ${format(new Date(l.notaConfirmadaEm), 'dd/MM/yyyy HH:mm')}` : ''}`}
-      </p>
-
-      {aCorrigir && <FormCorrecao {...props} />}
+      {aCorrigir && <div className={aba === 'pendentes' && podeAgir ? 'pl-8' : ''}><FormCorrecao {...props} /></div>}
 
       {aba === 'pendentes' && podeAgir && !aCorrigir && (
-        <div className="flex gap-2 pt-1">
-          <button
-            onClick={onConfirmar}
-            disabled={confirmando}
-            className="flex-1 bg-success-bg text-success border border-success/30 px-4 py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
-          >
-            {confirmando ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />} Confirmar
+        <div className="flex gap-x-5 mt-1 pl-8">
+          <button onClick={onConfirmar} disabled={confirmando} className="min-h-11 text-success hover:underline text-sm font-medium flex items-center gap-1.5">
+            {confirmando ? <Loader2 className="animate-spin" size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />} Confirmar
           </button>
-          <button
-            onClick={onAbrirCorrigir}
-            className="flex-1 bg-accent-soft text-accent border border-accent/30 px-4 py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
-          >
-            <Pencil size={14} /> Corrigir
+          <button onClick={onAbrirCorrigir} className="min-h-11 text-accent hover:underline text-sm font-medium flex items-center gap-1.5">
+            <Pencil size={14} aria-hidden="true" /> Corrigir
           </button>
         </div>
       )}
-    </div>
+    </li>
   );
 }

@@ -398,7 +398,7 @@ export default function ListaAlunos() {
                     <h3 className="text-primary font-semibold text-[15px] leading-snug break-words">{aluno.nome}</h3>
                     <div className="mt-0.5"><EtiquetaEstado aluno={aluno} comData /></div>
                   </div>
-                  <div className="hidden md:flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="hidden md:flex min-w-0 flex-col items-start gap-1">
                     <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
                     {aluno.saida_autorizada === true && (
                       <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>
@@ -433,7 +433,7 @@ export default function ListaAlunos() {
                     itens={itensDoAluno(aluno)}
                   />
                 </div>
-                  <div className="md:hidden basis-full min-w-0 pl-[52px] -mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="md:hidden basis-full min-w-0 pl-[52px] -mt-1 flex flex-col items-start gap-1">
                   <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
                   {aluno.saida_autorizada === true && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>

@@ -1,12 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { getHojeLisboa, horaLisboaDe, dataLisboaDe } from '@/lib/dataLisboa';
 import { janelaMesLisboa, somaMinutosFechados, formatarDuracao, type RegistoHoraProfessor } from '@/lib/registosHoras';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Clock, Lock, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Lock, Plus } from 'lucide-react';
 import { startOfMonth, addMonths, addDays, format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
@@ -109,52 +108,49 @@ export default function HorasTrabalhoProfessorPage() {
     fetchRegistos();
   };
 
+  const classeCampo = 'w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] transition-colors duration-150';
+  const classeRotulo = 'block text-sm font-medium text-secondary mb-1.5';
+  const nomeMes = format(currentMonth, "MMMM 'de' yyyy", { locale: pt });
+
   return (
-    <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-3xl mx-auto font-sans">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-6">
-        <div className="flex items-center gap-4">
-          <Link href="/admin" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors">
-            <ArrowLeft size={20} className="text-secondary" />
-          </Link>
-          <div>
-            <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-              <Clock className="text-accent" /> Horas de trabalho
-            </h1>
-          </div>
+    <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-3xl mx-auto font-sans">
+      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
+        <div>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Horas de trabalho</h1>
+          <p className="text-secondary text-sm mt-1.5">
+            <span className="capitalize">{nomeMes}</span> · {registos.length} {registos.length === 1 ? 'registo' : 'registos'}
+          </p>
         </div>
 
-        <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1">
-          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-            <ChevronLeft size={20} />
+        <div className="flex items-center bg-surface border border-field-border rounded-lg overflow-hidden">
+          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} aria-label="Mês anterior" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+            <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <div className="px-4 py-1 text-center min-w-40">
-            <p className="text-sm font-semibold text-primary capitalize">
-              {format(currentMonth, 'MMMM yyyy', { locale: pt })}
-            </p>
-          </div>
-          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-            <ChevronRight size={20} />
+          <p className="px-3 text-sm font-medium text-primary capitalize min-w-36 text-center">
+            {format(currentMonth, 'MMMM yyyy', { locale: pt })}
+          </p>
+          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))} aria-label="Mês seguinte" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+            <ChevronRight size={20} aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="bg-surface border border-border rounded-[10px] p-6 md:p-8 mb-6">
-        <p className="text-[13px] font-normal text-muted mb-2">Total do mês</p>
-        <p className="text-3xl font-semibold text-primary">{formatarDuracao(totalMinutos)}</p>
-      </div>
+      <section className="bg-surface border border-border rounded-[10px] p-5 md:p-6 mb-6">
+        <p className="text-[13px] text-secondary">Total do mês</p>
+        <p className="serif-caderno text-[40px] leading-none text-accent mt-2 tabular-nums">{formatarDuracao(totalMinutos)}</p>
+      </section>
 
       {isMesAtual && (
-        <div className="bg-surface border border-border rounded-[10px] p-6 mb-6">
-          <h2 className="text-[13px] font-normal text-muted mb-4 flex items-center gap-2">
-            <Plus size={14} /> Registar horas em falta
-          </h2>
-          <div className="space-y-3">
+        <section className="bg-surface border border-border rounded-[10px] p-5 md:p-6 mb-6">
+          <h2 className="font-serif font-semibold text-[18px] mb-4">Registar horas em falta</h2>
+          <div className="space-y-4">
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Dia</label>
+              <label htmlFor="horas-dia" className={classeRotulo}>Dia</label>
               <select
+                id="horas-dia"
                 value={diaForm}
                 onChange={(e) => setDiaForm(e.target.value as 'hoje' | 'ontem')}
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                className={classeCampo}
               >
                 <option value="hoje">Hoje</option>
                 <option value="ontem">Ontem</option>
@@ -162,80 +158,69 @@ export default function HorasTrabalhoProfessorPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[13px] font-normal text-muted ml-1">Entrada</label>
-                <input
-                  type="time"
-                  value={entradaForm}
-                  onChange={(e) => setEntradaForm(e.target.value)}
-                  className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 min-h-11"
-                />
+                <label htmlFor="horas-entrada" className={classeRotulo}>Entrada</label>
+                <input id="horas-entrada" type="time" value={entradaForm} onChange={(e) => setEntradaForm(e.target.value)} className={classeCampo} />
               </div>
               <div>
-                <label className="text-[13px] font-normal text-muted ml-1">Saída</label>
-                <input
-                  type="time"
-                  value={saidaForm}
-                  onChange={(e) => setSaidaForm(e.target.value)}
-                  className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 min-h-11"
-                />
+                <label htmlFor="horas-saida" className={classeRotulo}>Saída</label>
+                <input id="horas-saida" type="time" value={saidaForm} onChange={(e) => setSaidaForm(e.target.value)} className={classeCampo} />
               </div>
             </div>
             <button
               type="button"
               onClick={handleRegistarHorasEmFalta}
               disabled={salvando}
-              className="w-full min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+              className="w-full min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
             >
-              {salvando ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />} Registar
+              {salvando ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />} Registar
             </button>
-            <p className="text-xs text-muted">
+            <p className="text-[13px] text-secondary">
               Só hoje e ontem. Para outros dias, fala com a direção. Fica marcado como registo manual.
             </p>
           </div>
-        </div>
+        </section>
       )}
 
       {!isMesAtual && (
-        <p className="text-xs text-muted font-semibold flex items-center gap-1.5 mb-6">
-          <Lock size={12} /> Mês anterior — só leitura
+        <p className="text-[13px] text-secondary flex items-center gap-1.5 mb-6">
+          <Lock size={14} aria-hidden="true" /> Mês anterior: só leitura
         </p>
       )}
 
-      <div className="bg-surface border border-border rounded-[10px] overflow-hidden relative min-h-32">
+      <div className="bg-surface border border-border rounded-[10px] relative min-h-32">
         {loading && (
-          <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10">
-            <Loader2 className="animate-spin text-accent" size={28} />
+          <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10 rounded-[10px]">
+            <Loader2 className="animate-spin text-accent" size={28} aria-label="A carregar" />
           </div>
         )}
         {!loading && registos.length === 0 ? (
-          <div className="p-12 text-center text-muted font-medium">
-            <Clock size={40} className="mx-auto mb-3 opacity-20" />
-            Sem registos este mês.
-          </div>
+          <p className="py-12 px-6 text-center text-secondary text-sm">
+            Sem registos este mês.{isMesAtual ? ' Quando marcares a entrada, aparece aqui.' : ''}
+          </p>
         ) : (
-          <div className="divide-y divide-divider">
+          <ul className="divide-y divide-divider">
             {registos.map((r) => (
-              <div key={r.id} className="p-5 flex items-center justify-between gap-3 flex-wrap">
+              <li key={r.id} className="px-4 md:px-6 py-3.5 flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-primary">
+                  <p className="text-[15px] font-semibold">
                     {format(new Date(`${dataLisboaDe(r.entrada)}T00:00:00`), "d 'de' MMMM", { locale: pt })}
                   </p>
                   {r.saida ? (
-                    <p className="text-xs text-secondary font-semibold mt-0.5">
+                    <p className="text-[13px] text-secondary mt-0.5 tabular-nums">
                       {horaLisboaDe(r.entrada)} às {horaLisboaDe(r.saida)} · conta {formatarDuracao(r.minutos ?? 0)}
                     </p>
                   ) : (
-                    <p className="text-xs text-warning font-semibold mt-0.5">em aberto desde {horaLisboaDe(r.entrada)}</p>
+                    <p className="text-[13px] text-warning mt-0.5 tabular-nums">em aberto desde {horaLisboaDe(r.entrada)}</p>
                   )}
                 </div>
                 {r.origem !== 'toque' && (
-                  <span className="text-xs font-medium px-2 py-0.5 bg-border/40 text-muted border border-border rounded-md shrink-0">
-                    {r.origem === 'manual' ? 'manual' : 'direção'}
+                  <span className="text-xs font-medium px-2 py-0.5 bg-raised text-secondary rounded-md shrink-0">
+                    {r.origem === 'manual' ? 'Manual' : 'Direção'}
                   </span>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 

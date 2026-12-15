@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, Shield, Plus, Trash2, Loader2, Save, Mail, User, Lock, X, AlertTriangle, Pencil, CalendarClock, KeyRound, Eye, EyeOff, Copy, UserCog } from 'lucide-react';
+import { MoreHorizontal, Plus, Trash2, Loader2, Save, Mail, User, Lock, X, AlertTriangle, Pencil, CalendarClock, KeyRound, Eye, EyeOff, Copy, UserCog } from 'lucide-react';
+import MenuAcoes, { type ItemMenu } from '../alunos/MenuAcoes';
+import { formatarMoeda } from '@/lib/moeda';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import { estadoCustoFixoNoMes, mesParaData, mensagemErroCusto, type PeriodoCustoFixo } from '@/lib/custos';
@@ -62,7 +64,7 @@ function BlocoPeriodoRemuneracao({
   return (
     <div className="space-y-3">
       {notaBloqueio && (
-        <p className="text-xs text-warning font-medium flex items-center gap-1.5 bg-warning/10 border border-warning/20 rounded-md px-3 py-2">
+        <p className="text-[13px] text-warning flex items-center gap-1.5 bg-warning-bg rounded-lg px-3 py-2">
           <AlertTriangle size={12} className="shrink-0" /> {notaBloqueio}
         </p>
       )}
@@ -70,14 +72,14 @@ function BlocoPeriodoRemuneracao({
       {estado.estado === 'ativo' ? (
         <>
           <p className="text-2xl font-semibold text-primary">
-            {Number(estado.valor).toFixed(2)}€{sufixo}
+            {formatarMoeda(estado.valor)}{sufixo}
           </p>
           {!formAberto && (
             <div className="flex gap-3">
-              <button type="button" onClick={onAbrirValor} className="text-xs font-medium text-accent hover:text-accent-hover">
+              <button type="button" onClick={onAbrirValor} className="min-h-11 text-sm font-medium text-accent hover:text-accent-hover">
                 Alterar valor a partir de...
               </button>
-              <button type="button" onClick={onAbrirTerminar} className="text-xs font-medium text-danger hover:text-danger/80">
+              <button type="button" onClick={onAbrirTerminar} className="min-h-11 text-sm font-medium text-danger hover:underline">
                 Terminar a partir de...
               </button>
             </div>
@@ -85,11 +87,11 @@ function BlocoPeriodoRemuneracao({
         </>
       ) : (
         <>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-secondary">
             {estado.estado === 'terminado' ? `Terminado em ${formatarMesAno(estado.terminouEm!)}` : 'Ainda sem valor definido.'}
           </p>
           {!formAberto && (
-            <button type="button" onClick={onAbrirValor} className="text-xs font-medium text-accent hover:text-accent-hover">
+            <button type="button" onClick={onAbrirValor} className="min-h-11 text-sm font-medium text-accent hover:text-accent-hover">
               Definir valor a partir de...
             </button>
           )}
@@ -99,24 +101,24 @@ function BlocoPeriodoRemuneracao({
       {formAberto && (
         <div className="bg-surface border border-border p-4 rounded-[10px] space-y-3">
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Mês</label>
+            <label className="block text-sm font-medium text-secondary mb-1.5">Mês</label>
             <input
               type="month"
               value={formDe}
               onChange={(e) => setFormDe(e.target.value)}
-              className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
+              className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] mt-1"
             />
           </div>
           {formModo !== 'terminar' && (
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Valor (€){sufixo}</label>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Valor (€){sufixo}</label>
               <input
                 type="number"
                 step="0.01"
                 value={formValor}
                 onChange={(e) => setFormValor(e.target.value)}
                 placeholder="0.00"
-                className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
+                className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] mt-1"
               />
             </div>
           )}
@@ -125,12 +127,12 @@ function BlocoPeriodoRemuneracao({
               type="button"
               onClick={onConfirmar}
               disabled={salvando}
-              className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="flex-1 min-h-11 bg-accent hover:bg-accent-hover text-on-accent text-sm font-medium rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {salvando ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />}
               {formModo === 'terminar' ? 'Terminar' : 'Guardar'}
             </button>
-            <button type="button" onClick={onFechar} disabled={salvando} className="px-4 text-xs font-medium text-muted hover:text-secondary">
+            <button type="button" onClick={onFechar} disabled={salvando} className="px-4 min-h-11 text-sm font-medium text-secondary hover:text-primary">
               Cancelar
             </button>
           </div>
@@ -139,15 +141,15 @@ function BlocoPeriodoRemuneracao({
 
       {temHistorico && (
         <div className="space-y-1.5 pt-3 border-t border-border">
-          <p className="text-[13px] font-normal text-muted">Histórico</p>
+          <p className="font-serif font-semibold text-[18px]">Histórico</p>
           {[...periodos]
             .sort((a, b) => b.de.localeCompare(a.de))
             .map((p, i) => (
-              <div key={i} className="flex items-center justify-between text-xs bg-surface border border-border/60 rounded-md px-3 py-1.5">
+              <div key={i} className="flex items-center justify-between text-[13px] border-b border-divider py-2">
                 <span className="text-secondary font-semibold">
                   {formatarMesAno(p.de)} — {p.ate ? formatarMesAno(p.ate) : 'em aberto'}
                 </span>
-                <span className="tabular-nums font-semibold text-primary">{Number(p.valor).toFixed(2)}€</span>
+                <span className="tabular-nums font-semibold text-primary">{formatarMoeda(p.valor)}</span>
               </div>
             ))}
         </div>
@@ -702,103 +704,95 @@ export default function AdminTeam() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
 
   const estadoSalarioAtual = tarifaModalMember ? estadoCustoFixoNoMes(periodosSalario, mesAtual) : null;
   const estadoValorHoraAtual = tarifaModalMember ? estadoCustoFixoNoMes(periodosValorHora, mesAtual) : null;
 
-  return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-5xl mx-auto">
+  const classeCampoEquipa = 'w-full min-h-11 bg-surface border border-field-border text-primary pl-10 pr-3 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted';
+  const classeRotuloEquipa = 'block text-sm font-medium text-secondary mb-1.5';
+  const nProfessores = team.filter((m) => m.role?.toLowerCase() === 'professor').length;
+  const classeSecundarioEquipa = 'min-h-11 flex items-center gap-2 bg-surface border border-field-border px-4 rounded-lg text-sm font-medium text-primary hover:bg-raised transition-colors duration-150';
 
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-4">
-          <Link href="/admin" className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
-            <ArrowLeft size={20} className="text-secondary" />
-          </Link>
-          <div>
-            <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-              <Shield className="text-info" />
-              Gestão de equipa
-            </h1>
-            <p className="text-muted text-xs">Quem tem a chave do centro?</p>
-          </div>
+  return (
+    <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-5xl mx-auto">
+
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Equipa</h1>
+          <p className="text-secondary text-sm mt-1.5">{team.length} {team.length === 1 ? 'pessoa' : 'pessoas'} com acesso · {nProfessores} {nProfessores === 1 ? 'professor' : 'professores'}</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Link
-            href="/admin/perfil"
-            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
-          >
-            <UserCog size={16} /> O meu perfil
+        <div className="flex items-center gap-3 flex-wrap">
+          <Link href="/admin/perfil" className={classeSecundarioEquipa}>
+            <UserCog size={16} aria-hidden="true" /> O meu perfil
           </Link>
-          <Link
-            href="/admin/equipa/horas-trabalho"
-            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
-          >
-            <CalendarClock size={16} /> Horas de trabalho
+          <Link href="/admin/equipa/horas-trabalho" className={classeSecundarioEquipa}>
+            <CalendarClock size={16} aria-hidden="true" /> Horas de trabalho
           </Link>
         </div>
-      </div>
+      </header>
 
       <div className="grid md:grid-cols-3 gap-8">
 
-        <div className="md:col-span-1 bg-surface border border-border p-6 rounded-[10px] h-fit">
-          <h2 className="mb-4 flex items-center gap-2 text-primary font-serif font-semibold text-[21px]">
-            <Plus size={20} className="text-success" /> Novo membro
-          </h2>
+        <section className="md:col-span-1 bg-surface border border-border p-5 md:p-6 rounded-[10px] h-fit">
+          <h2 className="mb-4 text-primary font-serif font-semibold text-[21px]">Novo membro</h2>
 
           <form onSubmit={handleAdd} className="space-y-4">
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Nome</label>
+              <label htmlFor="equipa-nome" className={classeRotuloEquipa}>Nome</label>
               <div className="relative">
-                <User className="absolute left-3 top-3.5 text-muted" size={16} />
+                <User className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
                 <input
+                    id="equipa-nome"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Maria Santos"
-                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
+                    className={classeCampoEquipa}
                     required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Email de acesso</label>
+              <label htmlFor="equipa-email" className={classeRotuloEquipa}>Email de acesso</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 text-muted" size={16} />
+                <Mail className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
                 <input
+                    id="equipa-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@gmail.com"
-                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
+                    className={classeCampoEquipa}
                     required
                 />
               </div>
             </div>
 
-            {/* CAMPO DA PASSWORD ADICIONADO NO LOCAL CORRETO */}
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Password provisória</label>
+              <label htmlFor="equipa-password" className={classeRotuloEquipa}>Palavra-passe provisória</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3.5 text-muted" size={16} />
+                <Lock className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
                 <input
+                    id="equipa-password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
+                    className={classeCampoEquipa}
                     required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Cargo</label>
+              <label htmlFor="equipa-cargo" className={classeRotuloEquipa}>Cargo</label>
               <select
+                id="equipa-cargo"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-info"
+                className="w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px]"
               >
                 <option value="professor">Professor</option>
                 <option value="Secretaria">Secretaria</option>
@@ -807,109 +801,103 @@ export default function AdminTeam() {
             </div>
 
             {formError && (
-              <p className="text-danger text-xs font-semibold px-1">{formError}</p>
+              <p className="text-danger text-[13px]">{formError}</p>
             )}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium py-3 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-4"
+              className="w-full min-h-11 bg-accent hover:bg-accent-hover text-on-accent font-medium rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-2 disabled:opacity-60"
             >
-              {submitting ? <Loader2 className="animate-spin" /> : <><Save size={18} /> Dar acesso</>}
+              {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <><Save size={16} aria-hidden="true" /> Dar acesso</>}
             </button>
           </form>
-        </div>
+        </section>
 
-        <div className="md:col-span-2 space-y-3">
-          <h3 className="text-muted font-normal text-[13px] mb-2">Equipa ativa ({team.length})</h3>
+        <section className="md:col-span-2">
+          <h2 className="font-serif font-semibold text-[21px] mb-3">Equipa ativa ({team.length})</h2>
 
+          {team.length === 0 ? (
+            <div className="bg-surface border border-border rounded-[10px] py-12 px-6 text-center">
+              <p className="text-secondary text-sm">Ainda não há ninguém na equipa. Preenche «Novo membro» para dar o primeiro acesso.</p>
+            </div>
+          ) : (
+          <ul className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
           {team.map((member) => {
             const isProfessor = member.role?.toLowerCase() === 'professor';
             const isAdminMember = member.role?.toLowerCase() === 'admin';
             const tipoAtual = tipoAtualPorProfessor[member.id];
+            const itensMembro: ItemMenu[] = [];
+            if (!isAdminMember) {
+              itensMembro.push({ chave: 'repor', rotulo: 'Repor palavra-passe', icone: <KeyRound size={16} aria-hidden="true" className="text-muted" />, onClick: () => handleReporPasswordStaff(member), testId: `repor-password-${member.id}` });
+            }
+            itensMembro.push({ chave: 'remover', rotulo: 'Remover da equipa', icone: <Trash2 size={16} aria-hidden="true" className="text-danger" />, onClick: () => handleDelete(member.id), testId: `remover-membro-${member.id}` });
             return (
-              <div key={member.id} data-testid={`membro-${member.id}`} className="bg-surface border border-border p-4 rounded-[10px] flex justify-between items-center group hover:border-border transition-colors duration-150">
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-primary ${
-                      member.role === 'Admin' || member.role === 'CEO' ? 'bg-info' : 'bg-border'
-                  }`}>
-                    {member.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-primary">{member.name}</h4>
-                    <div className="flex items-center gap-2 text-xs text-secondary">
-                        <span>{member.email}</span>
-                        <span className="w-1 h-1 rounded-full bg-border"></span>
-                        <span className="text-info font-semibold">{member.role}</span>
-                        {isProfessor && tipoAtual && (
-                          <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
-                            tipoAtual === 'salario'
-                              ? 'bg-info-bg text-info border-info/20'
-                              : 'bg-border/40 text-muted border-border'
-                          }`}>
-                            {tipoAtual === 'salario' ? 'Salário' : 'Variável'}
-                          </span>
-                        )}
-                    </div>
-                    {isProfessor && tipoAtual === 'variavel' && member.tarifa_tipo && (
-                      <p className="text-xs text-accent font-semibold mt-1">
-                        {member.tarifa_tipo === 'fixo'
-                          ? `${Number(member.tarifa_valor).toFixed(2)}€ fixo por sessão`
-                          : `${Number(member.tarifa_valor).toFixed(2)}€/hora`}
-                        {member.tarifa_escala_aluno ? ' · escala por aluno' : ''}
-                      </p>
+              <li key={member.id} data-testid={`membro-${member.id}`} className="px-4 md:px-6 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-4 gap-y-2">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-raised flex items-center justify-center text-sm font-semibold text-secondary" aria-hidden="true">
+                  {member.name.charAt(0)}
+                </div>
+                <div className="min-w-0 flex-1 basis-[calc(100%-120px)] md:basis-auto">
+                  <h3 className="font-semibold text-[15px] leading-snug text-primary break-words">{member.name}</h3>
+                  <p className="text-[13px] text-secondary break-all">{member.email}</p>
+                  <p className="text-[13px] text-secondary flex flex-wrap items-center gap-x-2">
+                    <span>{member.role}</span>
+                    {isProfessor && tipoAtual && (
+                      <span className="flex items-center gap-1.5">
+                        <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${tipoAtual === 'salario' ? 'bg-info' : 'bg-muted'}`} />
+                        {tipoAtual === 'salario' ? 'Salário' : 'Variável'}
+                      </span>
                     )}
-                    {isProfessor && tipoAtual === 'variavel' && !member.tarifa_tipo && sessoesSemTarifaCount[member.id] > 0 && (
-                      <p className="text-xs text-warning font-semibold mt-1 flex items-center gap-1">
-                        <AlertTriangle size={11} />
-                        Tarifa não definida — {sessoesSemTarifaCount[member.id]} {sessoesSemTarifaCount[member.id] === 1 ? 'sessão dada' : 'sessões dadas'} sem valor
-                      </p>
-                    )}
-                  </div>
+                  </p>
+                  {isProfessor && tipoAtual === 'variavel' && member.tarifa_tipo && (
+                    <p className="text-[13px] text-accent mt-0.5 tabular-nums">
+                      {member.tarifa_tipo === 'fixo'
+                        ? `${formatarMoeda(member.tarifa_valor)} fixo por sessão`
+                        : `${formatarMoeda(member.tarifa_valor)} por hora`}
+                      {member.tarifa_escala_aluno ? ' · escala por aluno' : ''}
+                    </p>
+                  )}
+                  {isProfessor && tipoAtual === 'variavel' && !member.tarifa_tipo && sessoesSemTarifaCount[member.id] > 0 && (
+                    <p className="text-[13px] text-warning mt-0.5 flex items-start gap-1.5">
+                      <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
+                      Tarifa não definida: {sessoesSemTarifaCount[member.id]} {sessoesSemTarifaCount[member.id] === 1 ? 'sessão dada' : 'sessões dadas'} sem valor
+                    </p>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
                   {isProfessor && (
                     <button
                       onClick={() => abrirTarifaModal(member)}
-                      className="px-3 py-2 text-xs font-medium text-accent hover:bg-accent-soft rounded-md transition-colors"
+                      className="min-h-11 px-4 rounded-lg border border-field-border bg-surface text-sm font-medium text-primary hover:bg-raised transition-colors duration-150"
                     >
                       Remuneração
                     </button>
                   )}
-                  {!isAdminMember && (
-                    <button
-                      onClick={() => handleReporPasswordStaff(member)}
-                      disabled={resetLoadingId === member.id}
-                      title="Repor palavra-passe"
-                      className="px-3 py-2 text-xs font-medium text-warning hover:bg-warning/10 rounded-md transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                    >
-                      {resetLoadingId === member.id ? <Loader2 size={13} className="animate-spin" /> : <KeyRound size={13} />}
-                      Repor Palavra-Passe
-                    </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(member.id)}
-                    className="p-2 text-muted hover:text-danger hover:bg-danger-bg rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                  >
-                    <Trash2 size={18} />
-                  </button>
+                  <MenuAcoes
+                    ariaLabel={`Mais ações para ${member.name}`}
+                    botao={resetLoadingId === member.id ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <MoreHorizontal size={18} aria-hidden="true" />}
+                    classeBotao="min-h-11 min-w-11 rounded-lg border border-field-border bg-surface text-secondary flex items-center justify-center hover:bg-raised transition-colors duration-150"
+                    itens={itensMembro}
+                  />
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+          </ul>
+          )}
+        </section>
       </div>
 
       {tarifaModalMember && (
         <div
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharTarifaModal(); }}
         >
-          <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 md:p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-primary font-serif font-semibold text-[21px]">Remuneração de {tarifaModalMember.name}</h2>
-              <button onClick={fecharTarifaModal} className="text-muted hover:text-primary transition-colors">
-                <X size={20} />
+              <button onClick={fecharTarifaModal} aria-label="Fechar" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150">
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
@@ -963,11 +951,11 @@ export default function AdminTeam() {
             ) : (
               <div className="space-y-6">
                 <div>
-                  <label className="text-[13px] font-normal text-muted ml-1">Tipo de tarifa</label>
+                  <label className="block text-sm font-medium text-secondary mb-1.5">Tipo de tarifa</label>
                   <select
                     value={tarifaTipo}
                     onChange={(e) => setTarifaTipo(e.target.value)}
-                    className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                    className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] mt-1"
                   >
                     <option value="">Selecionar...</option>
                     <option value="fixo">Fixo por sessão</option>
@@ -976,14 +964,14 @@ export default function AdminTeam() {
                 </div>
 
                 <div>
-                  <label className="text-[13px] font-normal text-muted ml-1">Valor (€)</label>
+                  <label className="block text-sm font-medium text-secondary mb-1.5">Valor (€)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={tarifaValor}
                     onChange={(e) => setTarifaValor(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                    className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] mt-1"
                   />
                 </div>
 
@@ -1009,12 +997,12 @@ export default function AdminTeam() {
                 {/* EXCEÇÕES POR DISCIPLINA/ANO — vencem sobre a tarifa geral acima */}
                 <div className="pt-6 border-t border-border">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-[13px] font-normal text-muted">Exceções por disciplina</h3>
+                    <h3 className="font-serif font-semibold text-[18px]">Exceções por disciplina</h3>
                     {excecaoEditandoId === null && (
                       <button
                         type="button"
                         onClick={abrirNovaExcecao}
-                        className="text-xs font-medium text-accent hover:text-accent-hover flex items-center gap-1"
+                        className="min-h-11 text-sm font-medium text-accent hover:text-accent-hover flex items-center gap-1"
                       >
                         <Plus size={12} /> Adicionar exceção
                       </button>
@@ -1026,29 +1014,29 @@ export default function AdminTeam() {
                   ) : (
                     <div className="space-y-2 mb-3">
                       {excecoes.length === 0 && excecaoEditandoId === null && (
-                        <p className="text-xs text-muted">Sem exceções — usa sempre a tarifa geral acima.</p>
+                        <p className="text-[13px] text-secondary">Sem exceções — usa sempre a tarifa geral acima.</p>
                       )}
                       {excecoes.map((exc) => (
-                        <div key={exc.id} className="bg-page border border-border p-3 rounded-[10px] flex items-center justify-between gap-2">
+                        <div key={exc.id} className="border-b border-divider py-3 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-primary truncate">
+                            <p className="text-[13px] font-medium text-primary truncate">
                               {exc.subjects?.name}{' '}
-                              <span className="text-muted font-normal">
+                              <span className="text-secondary font-normal">
                                 · {exc.ano_escolar != null ? `${exc.ano_escolar}.º ano` : 'Todos os anos'}
                               </span>
                             </p>
-                            <p className="text-xs text-accent font-semibold">
+                            <p className="text-[13px] text-accent">
                               {exc.tarifa_tipo === 'fixo'
-                                ? `${Number(exc.tarifa_valor).toFixed(2)}€ fixo`
-                                : `${Number(exc.tarifa_valor).toFixed(2)}€/hora`}
+                                ? `${formatarMoeda(exc.tarifa_valor)} fixo`
+                                : `${formatarMoeda(exc.tarifa_valor)}/hora`}
                               {exc.tarifa_escala_aluno ? ' · escala por aluno' : ''}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
-                            <button type="button" onClick={() => editarExcecao(exc)} className="p-1.5 text-muted hover:text-accent transition-colors">
+                            <button type="button" onClick={() => editarExcecao(exc)} aria-label="Editar exceção" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-accent transition-colors duration-150">
                               <Pencil size={14} />
                             </button>
-                            <button type="button" onClick={() => handleApagarExcecao(exc.id)} className="p-1.5 text-muted hover:text-danger transition-colors">
+                            <button type="button" onClick={() => handleApagarExcecao(exc.id)} aria-label="Apagar exceção" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-danger transition-colors duration-150">
                               <Trash2 size={14} />
                             </button>
                           </div>
@@ -1058,11 +1046,11 @@ export default function AdminTeam() {
                   )}
 
                   {excecaoEditandoId !== null && (
-                    <div className="bg-page border border-border p-4 rounded-[10px] space-y-3">
+                    <div className="border-t border-divider pt-4 space-y-3">
                       <select
                         value={excecaoDisciplinaId}
                         onChange={(e) => { setExcecaoDisciplinaId(e.target.value); setExcecaoAno(''); }}
-                        className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
+                        className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px]"
                       >
                         <option value="">Disciplina...</option>
                         {subjects.map((s: any) => (
@@ -1074,7 +1062,7 @@ export default function AdminTeam() {
                         value={excecaoAno}
                         onChange={(e) => setExcecaoAno(e.target.value)}
                         disabled={!excecaoDisciplinaId}
-                        className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm disabled:opacity-50"
+                        className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] disabled:opacity-50"
                       >
                         <option value="">Todos os anos</option>
                         {anosParaDisciplina(excecaoDisciplinaId).map((ano) => (
@@ -1086,7 +1074,7 @@ export default function AdminTeam() {
                         <select
                           value={excecaoTipo}
                           onChange={(e) => setExcecaoTipo(e.target.value)}
-                          className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
+                          className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px]"
                         >
                           <option value="">Tipo...</option>
                           <option value="fixo">Fixo por sessão</option>
@@ -1098,11 +1086,11 @@ export default function AdminTeam() {
                           value={excecaoValor}
                           onChange={(e) => setExcecaoValor(e.target.value)}
                           placeholder="0.00€"
-                          className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
+                          className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px]"
                         />
                       </div>
 
-                      <label className="flex items-center gap-2 text-xs font-semibold text-primary cursor-pointer">
+                      <label className="flex items-center gap-2 text-[13px] font-medium text-primary cursor-pointer">
                         <input
                           type="checkbox"
                           checked={excecaoEscalaAluno}
@@ -1117,7 +1105,7 @@ export default function AdminTeam() {
                           type="button"
                           onClick={handleSalvarExcecao}
                           disabled={savingExcecao}
-                          className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
+                          className="flex-1 min-h-11 bg-accent hover:bg-accent-hover text-on-accent text-sm font-medium rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
                         >
                           {savingExcecao ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Guardar
                         </button>
@@ -1125,7 +1113,7 @@ export default function AdminTeam() {
                           type="button"
                           onClick={fecharFormExcecao}
                           disabled={savingExcecao}
-                          className="px-4 text-xs font-medium text-muted hover:text-secondary"
+                          className="px-4 min-h-11 text-sm font-medium text-secondary hover:text-primary"
                         >
                           Cancelar
                         </button>
@@ -1136,7 +1124,7 @@ export default function AdminTeam() {
 
                 {/* VALOR POR HORA DE TRABALHO — mesmo editor de período, tipo valor_hora */}
                 <div className="pt-6 border-t border-border">
-                  <h3 className="text-[13px] font-normal text-muted mb-3">Valor por hora de trabalho</h3>
+                  <h3 className="font-serif font-semibold text-[18px] mb-3">Valor por hora de trabalho</h3>
                   <BlocoPeriodoRemuneracao
                     periodos={periodosValorHora}
                     mesAtual={mesAtual}
@@ -1167,18 +1155,18 @@ export default function AdminTeam() {
 
       {resetResultado && (
         <div
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharResetResultado(); }}
         >
           <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-primary font-serif font-semibold text-[21px]">Palavra-Passe de {resetResultado.member.name}</h2>
-              <button onClick={fecharResetResultado} className="text-muted hover:text-primary transition-colors">
+              <button onClick={fecharResetResultado} aria-label="Fechar" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150">
                 <X size={20} />
               </button>
             </div>
 
-            <p className="text-xs font-medium text-warning bg-warning/10 border border-warning/20 rounded-md px-4 py-3 mb-4">
+            <p className="text-[13px] text-warning bg-warning-bg rounded-lg px-4 py-3 mb-4">
               Mostrada uma só vez. Entregue-a pessoalmente.
             </p>
 
@@ -1188,12 +1176,12 @@ export default function AdminTeam() {
                   type={mostrarResetResultado ? 'text' : 'password'}
                   readOnly
                   value={resetResultado.password}
-                  className="w-full bg-surface border border-field-border p-4 pr-12 rounded-lg tabular-nums text-sm text-primary"
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 pr-12 rounded-lg tabular-nums text-[15px] text-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setMostrarResetResultado((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150"
                 >
                   {mostrarResetResultado ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -1211,7 +1199,7 @@ export default function AdminTeam() {
             <button
               type="button"
               onClick={fecharResetResultado}
-              className="w-full mt-6 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm transition-colors duration-150"
+              className="w-full mt-6 min-h-11 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm transition-colors duration-150"
             >
               Concluído
             </button>

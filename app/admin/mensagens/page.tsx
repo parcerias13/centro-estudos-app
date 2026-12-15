@@ -13,7 +13,7 @@ import {
   construirCaminhoAnexo, formatarTamanhoFicheiro, type TipoPermitido,
 } from '@/lib/mensagensAnexos';
 import {
-  Loader2, Search, MessageCircle, Send, ArrowLeft, ExternalLink, ChevronUp,
+  Loader2, Search, Send, ArrowLeft, ExternalLink, ChevronUp,
   FileText, HelpCircle, CalendarCheck, CheckCircle2, Clock, XCircle, Check, Paperclip, X,
   CalendarX, CalendarDays, UserCog, PauseCircle, UserX,
 } from 'lucide-react';
@@ -54,15 +54,28 @@ const PAGINA = 200;
 const LIMITE_RESUMO = 1000;
 const SELECT_MENSAGEM = '*, anexos:mensagens_anexos(*)';
 
+/** Resumo legível da última mensagem de uma conversa, por tipo (nunca «[mensagem]»). */
+function resumoUltimaMensagem(m: UltimaMensagem | null): string {
+  if (!m) return 'Sem mensagens';
+  switch (m.tipo) {
+    case 'texto': return m.texto && m.texto.trim() ? m.texto : 'Anexo';
+    case 'relatorio_mensal': return 'Relatório enviado';
+    case 'pedido_explicacao': return 'Pedido de explicação';
+    case 'confirmacao_explicacao': return 'Explicação confirmada';
+    case 'alteracao_explicacao': return 'Alteração a uma explicação';
+    default: return 'Mensagem';
+  }
+}
+
 function ChipPedido({ estado }: { estado: string | null }) {
   const valor = (estado || 'pendente').toLowerCase();
   if (valor === 'marcada') {
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success"><CheckCircle2 size={10} /> Marcada</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success-bg text-success"><CheckCircle2 size={12} aria-hidden="true" /> Marcada</span>;
   }
   if (valor === 'recusada') {
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger"><XCircle size={10} /> Recusada</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger"><XCircle size={12} aria-hidden="true" /> Recusada</span>;
   }
-  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning"><Clock size={10} /> Pendente</span>;
+  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning"><Clock size={12} aria-hidden="true" /> Pendente</span>;
 }
 
 function TagAnexo({ anexo, showError }: { anexo: Anexo; showError: (msg: string) => void }) {
@@ -102,7 +115,7 @@ function TagAnexo({ anexo, showError }: { anexo: Anexo; showError: (msg: string)
     <button
       onClick={handleAbrir}
       disabled={abrindo}
-      className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-current/20 bg-black/10 hover:bg-black/20 transition-colors duration-150 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border border-current/20 bg-black/10 hover:bg-black/20 transition-colors duration-150 disabled:opacity-50"
     >
       {abrindo ? <Loader2 className="animate-spin" size={10} /> : <Paperclip size={10} />}
       {anexo.nome_original} · {formatarTamanhoFicheiro(anexo.tamanho)}
@@ -141,7 +154,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
     return (
       <div className={estilo}>
         <div className="flex items-center gap-1.5"><FileText size={13} /><p className="font-normal text-[13px]">Relatório mensal</p></div>
-        <div className="text-xs space-y-0.5">
+        <div className="text-[13px] space-y-0.5">
           {p.mes != null && p.ano != null && <p>Período: {String(p.mes).padStart(2, '0')}/{p.ano}</p>}
           {p.horas != null && <p>Horas: {p.horas}</p>}
           {p.sessoes != null && <p>Sessões: {p.sessoes}</p>}
@@ -161,10 +174,10 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
           <div className="flex items-center gap-1.5"><HelpCircle size={13} /><p className="font-normal text-[13px]">Pedido de explicação</p></div>
           <ChipPedido estado={msg.estado} />
         </div>
-        {p.disciplina && <p className="text-xs">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
-        {p.dias.length > 0 && <p className="text-xs">Dias: {p.dias.map((d) => DIAS_SEMANA_ROTULO[d] ?? d).join(', ')}</p>}
-        {p.horario && <p className="text-xs">Horário: {p.horario}</p>}
-        {p.nota && <p className="text-xs">"{p.nota}"</p>}
+        {p.disciplina && <p className="text-[13px]">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
+        {p.dias.length > 0 && <p className="text-[13px]">Dias: {p.dias.map((d) => DIAS_SEMANA_ROTULO[d] ?? d).join(', ')}</p>}
+        {p.horario && <p className="text-[13px]">Horário: {p.horario}</p>}
+        {p.nota && <p className="text-[13px]">"{p.nota}"</p>}
         {anexos}
         {rodape}
       </div>
@@ -185,7 +198,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
     return (
       <div className={estilo}>
         <div className="flex items-center gap-1.5"><Icone size={13} /><p className="font-normal text-[13px]">{tituloAlteracao(a)}</p></div>
-        <div className="text-xs space-y-0.5">
+        <div className="text-[13px] space-y-0.5">
           {linhasAlteracao(a).map((linha, i) => <p key={i}>{linha}</p>)}
         </div>
         {rodape}
@@ -197,7 +210,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
   return (
     <div className={estilo}>
       <div className="flex items-center gap-1.5"><CalendarCheck size={13} /><p className="font-normal text-[13px]">Explicação confirmada</p></div>
-      <div className="text-xs space-y-0.5">
+      <div className="text-[13px] space-y-0.5">
         {p.data && <p>Data: {format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</p>}
         {p.hora_inicio && <p>Hora: {p.hora_inicio}</p>}
         {p.professor && <p>Professor: {p.professor}</p>}
@@ -631,19 +644,21 @@ export default function MensagensAdminPage() {
   };
 
   if (loading) {
-    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-primary flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-          <MessageCircle className="text-accent" /> Mensagens
+        <h1 className="text-primary flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+          Mensagens
           {totalNaoLidas > 0 && (
-            <span className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{totalNaoLidas}</span>
+            <span aria-label={`${totalNaoLidas} por ler`} className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{totalNaoLidas}</span>
           )}
         </h1>
-        <p className="text-secondary text-sm">Conversas com as famílias dos alunos.</p>
+        <p className="text-secondary text-sm mt-1.5">
+          {listaConversas.length} {listaConversas.length === 1 ? 'conversa' : 'conversas'} com famílias · {totalNaoLidas > 0 ? `${totalNaoLidas} por ler` : 'tudo lido'}
+        </p>
       </div>
 
       <div className="bg-surface border border-border rounded-[10px] overflow-hidden grid md:grid-cols-[320px_1fr] min-h-[65vh]">
@@ -651,24 +666,25 @@ export default function MensagensAdminPage() {
         <div className={`border-r border-border flex flex-col ${alunoSelecionadoId ? 'hidden md:flex' : 'flex'}`}>
           <div className="p-4 border-b border-border space-y-3">
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
+                aria-label="Pesquisar aluno"
                 value={pesquisa}
                 onChange={(e) => setPesquisa(e.target.value)}
-                placeholder="Pesquisar aluno..."
-                className="w-full bg-surface border border-field-border text-primary text-sm pl-9 pr-3 py-2 rounded-lg focus:border-accent transition-colors duration-150"
+                placeholder="Nome do aluno"
+                className="w-full min-h-11 bg-surface border border-field-border text-primary text-[15px] pl-10 pr-3 rounded-lg placeholder:text-muted transition-colors duration-150"
               />
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => setFiltro('todas')}
-                className={`flex-1 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${filtro === 'todas' ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-muted border-field-border'}`}
+                className={`flex-1 min-h-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${filtro === 'todas' ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-secondary border-field-border hover:bg-raised'}`}
               >
                 Todas
               </button>
               <button
                 onClick={() => setFiltro('nao_lidas')}
-                className={`flex-1 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${filtro === 'nao_lidas' ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-muted border-field-border'}`}
+                className={`flex-1 min-h-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${filtro === 'nao_lidas' ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-secondary border-field-border hover:bg-raised'}`}
               >
                 Não lidas
               </button>
@@ -677,22 +693,22 @@ export default function MensagensAdminPage() {
 
           <div className="flex-1 overflow-y-auto">
             {listaConversas.length === 0 ? (
-              <p className="text-muted text-sm text-center p-6">Nenhuma conversa encontrada.</p>
+              <p className="text-secondary text-sm text-center p-6">{pesquisa || filtro === 'nao_lidas' ? 'Nenhuma conversa com estes filtros.' : 'Ainda não há conversas. Quando uma família escrever, aparece aqui.'}</p>
             ) : (
               listaConversas.map((c) => (
                 <button
                   key={c.aluno.id}
                   onClick={() => abrirConversa(c.aluno.id)}
-                  className={`w-full text-left p-4 border-b border-field-border flex items-center justify-between gap-2 transition-colors ${alunoSelecionadoId === c.aluno.id ? 'bg-accent-soft' : 'hover:bg-raised'}`}
+                  className={`w-full text-left min-h-[64px] px-4 py-3 border-b border-divider flex items-center justify-between gap-3 transition-colors duration-150 ${alunoSelecionadoId === c.aluno.id ? 'bg-accent-soft' : 'hover:bg-raised'}`}
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm text-primary truncate">{c.aluno.nome}{c.aluno.ano_escolar ? ` · ${c.aluno.ano_escolar}º` : ''}</p>
-                    <p className="text-xs text-muted truncate">
-                      {c.ultimaMensagem ? (c.ultimaMensagem.tipo === 'texto' ? c.ultimaMensagem.texto : '[mensagem]') : 'Sem mensagens'}
+                    <p className="font-semibold text-[15px] leading-snug text-primary break-words">{c.aluno.nome}{c.aluno.ano_escolar ? ` · ${c.aluno.ano_escolar}.º ano` : ''}</p>
+                    <p className="text-[13px] text-secondary truncate">
+                      {resumoUltimaMensagem(c.ultimaMensagem)}
                     </p>
                   </div>
                   <div className="shrink-0 text-right space-y-1">
-                    {c.ultimaMensagem && <p className="text-xs text-muted font-semibold">{horaOuDataMensagem(c.ultimaMensagem.criada_em)}</p>}
+                    {c.ultimaMensagem && <p className="text-[13px] text-secondary tabular-nums">{horaOuDataMensagem(c.ultimaMensagem.criada_em)}</p>}
                     {c.naoLidas > 0 && (
                       <span className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center ml-auto">{c.naoLidas}</span>
                     )}
@@ -706,16 +722,16 @@ export default function MensagensAdminPage() {
         {/* Conversa ativa */}
         <div className={`flex flex-col ${alunoSelecionadoId ? 'flex' : 'hidden md:flex'}`}>
           {!resumoAtivo ? (
-            <div className="flex-1 flex items-center justify-center text-muted text-sm">Seleciona uma conversa.</div>
+            <div className="flex-1 flex items-center justify-center text-secondary text-sm">Seleciona uma conversa à esquerda para a ler e responder.</div>
           ) : (
             <>
               <div className="p-4 border-b border-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <button onClick={() => setAlunoSelecionadoId(null)} className="md:hidden text-muted shrink-0"><ArrowLeft size={18} /></button>
-                  <p className="font-semibold text-primary truncate">{resumoAtivo.aluno.nome}{resumoAtivo.aluno.ano_escolar ? ` · ${resumoAtivo.aluno.ano_escolar}.º ano` : ''}</p>
+                  <button onClick={() => setAlunoSelecionadoId(null)} aria-label="Voltar às conversas" className="md:hidden min-h-11 min-w-11 flex items-center justify-center text-secondary shrink-0"><ArrowLeft size={18} aria-hidden="true" /></button>
+                  <p className="font-semibold text-primary break-words">{resumoAtivo.aluno.nome}{resumoAtivo.aluno.ano_escolar ? ` · ${resumoAtivo.aluno.ano_escolar}.º ano` : ''}</p>
                 </div>
-                <Link href={`/admin/alunos/ficha?id=${resumoAtivo.aluno.id}`} className="text-muted hover:text-accent transition-colors shrink-0" title="Abrir ficha do aluno">
-                  <ExternalLink size={16} />
+                <Link href={`/admin/alunos/ficha?id=${resumoAtivo.aluno.id}`} aria-label="Abrir ficha do aluno" className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-accent transition-colors duration-150 shrink-0" title="Abrir ficha do aluno">
+                  <ExternalLink size={16} aria-hidden="true" />
                 </Link>
               </div>
 
@@ -723,7 +739,7 @@ export default function MensagensAdminPage() {
                 {mensagensAtivas === null ? (
                   <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
                 ) : mensagensAtivas.length === 0 ? (
-                  <p className="text-muted text-sm text-center pt-10">Ainda não há mensagens com este aluno.</p>
+                  <p className="text-secondary text-sm text-center pt-10">Ainda não há mensagens com este aluno. Escreve a primeira em baixo.</p>
                 ) : (
                   <>
                     {temAnterioresAtivo && (
@@ -731,7 +747,7 @@ export default function MensagensAdminPage() {
                         <button
                           onClick={() => { if (alunoSelecionadoId) carregarAnteriores(alunoSelecionadoId); }}
                           disabled={carregandoAnteriores}
-                          className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-3 py-1.5 rounded-full transition-colors duration-150 disabled:opacity-50"
+                          className="min-h-11 flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-primary bg-surface border border-field-border px-4 rounded-lg transition-colors duration-150 disabled:opacity-50"
                         >
                           {carregandoAnteriores ? <Loader2 className="animate-spin" size={12} /> : <ChevronUp size={12} />}
                           Carregar anteriores
@@ -741,7 +757,7 @@ export default function MensagensAdminPage() {
                     {comSeparadoresDeDia(mensagensAtivas).map((it) =>
                       it.tipo === 'separador' ? (
                         <div key={it.chave} className="flex justify-center py-1">
-                          <span className="text-xs font-medium text-muted bg-page border border-border px-3 py-1 rounded-full">
+                          <span className="text-xs font-medium text-secondary bg-raised px-3 py-1 rounded-md">
                             {it.rotulo}
                           </span>
                         </div>
@@ -752,16 +768,16 @@ export default function MensagensAdminPage() {
                             <div className="flex gap-2 max-w-[85%]">
                               <Link
                                 href={`/admin/explicacoes?pedido=${it.item.id}`}
-                                className="flex-1 flex items-center justify-center gap-1.5 bg-success-bg text-success border border-success/30 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-success/10 transition-colors duration-150"
+                                className="flex-1 min-h-11 flex items-center justify-center gap-1.5 bg-success-bg text-success border border-success/30 px-3 rounded-lg text-sm font-medium hover:bg-success/10 transition-colors duration-150"
                               >
-                                <Check size={11} /> Marcar
+                                <Check size={14} aria-hidden="true" /> Marcar
                               </Link>
                               <button
                                 onClick={() => handleRecusar(it.item)}
                                 disabled={recusandoId === it.item.id}
-                                className="flex-1 flex items-center justify-center gap-1.5 bg-danger-bg text-danger border border-danger/30 px-3 py-1.5 rounded-full text-xs font-medium hover:bg-danger/10 transition-colors duration-150 disabled:opacity-50"
+                                className="flex-1 min-h-11 flex items-center justify-center gap-1.5 bg-danger-bg text-danger border border-danger/30 px-3 rounded-lg text-sm font-medium hover:bg-danger/10 transition-colors duration-150 disabled:opacity-50"
                               >
-                                {recusandoId === it.item.id ? <Loader2 className="animate-spin" size={11} /> : <XCircle size={11} />} Recusar
+                                {recusandoId === it.item.id ? <Loader2 className="animate-spin" size={14} aria-hidden="true" /> : <XCircle size={14} aria-hidden="true" />} Recusar
                               </button>
                             </div>
                           )}
@@ -779,17 +795,17 @@ export default function MensagensAdminPage() {
                     {anexosEscolhidos.map((a) => (
                       <span
                         key={a.id}
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border ${
                           a.estado === 'erro' ? 'bg-danger-bg text-danger border-danger/30'
                             : a.estado === 'enviado' ? 'bg-success-bg text-success border-success/30'
-                            : 'bg-page text-muted border-border'
+                            : 'bg-raised text-secondary border-border'
                         }`}
                       >
                         <Paperclip size={10} />
                         {higienizarNomeFicheiro(a.file.name)} · {formatarTamanhoFicheiro(a.file.size)}
                         {a.estado !== 'enviado' && (
-                          <button onClick={() => handleRemoverAnexo(a.id)} className="hover:text-danger" title="Remover">
-                            <X size={10} />
+                          <button onClick={() => handleRemoverAnexo(a.id)} className="min-h-6 min-w-6 flex items-center justify-center hover:text-danger" aria-label="Remover anexo" title="Remover">
+                            <X size={12} aria-hidden="true" />
                           </button>
                         )}
                       </span>
@@ -809,7 +825,8 @@ export default function MensagensAdminPage() {
                     onClick={() => fileInputRef.current?.click()}
                     disabled={enviando || anexosEscolhidos.length >= MAX_ANEXOS_POR_MENSAGEM}
                     title="Anexar ficheiro"
-                    className="bg-surface border border-field-border text-muted hover:text-primary p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
+                    aria-label="Anexar ficheiro"
+                    className="min-h-11 min-w-11 bg-surface border border-field-border text-secondary hover:text-primary rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
                   >
                     <Paperclip size={18} />
                   </button>
@@ -819,17 +836,18 @@ export default function MensagensAdminPage() {
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleEnviar(); } }}
                     maxLength={TEXTO_MAX}
                     rows={1}
-                    placeholder="Responder..."
+                    placeholder="Escreve a resposta"
+                    aria-label="Resposta"
                     disabled={enviando}
-                    className="flex-1 bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent transition-colors duration-150 resize-none disabled:opacity-50 text-sm"
+                    className="flex-1 min-h-11 bg-surface border border-field-border text-primary px-3 py-2.5 rounded-lg placeholder:text-muted transition-colors duration-150 resize-none disabled:opacity-50 text-[15px]"
                   />
                   <button
                     onClick={handleEnviar}
                     disabled={enviando || (!texto.trim() && anexosEscolhidos.length === 0)}
                     aria-label="Enviar mensagem"
-                    className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
+                    className="min-h-11 min-w-11 bg-accent hover:bg-accent-hover text-on-accent rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
                   >
-                    {enviando ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
+                    {enviando ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
                   </button>
                 </div>
               </div>

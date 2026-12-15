@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import Link from 'next/link';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
-import { ArrowLeft, Search, FileText, Loader2, Clock, CheckCircle2, User, BookOpen } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 
 export default function HistoryPage() {
   const { toast, showError } = useStatusToast();
@@ -82,145 +81,100 @@ export default function HistoryPage() {
     return new Date(isoString).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
   };
 
+  const pesquisa = search.trim().length > 0;
+  const nomeDe = (entry: any) => (Array.isArray(entry.alunos) ? entry.alunos[0]?.nome : entry.alunos?.nome) || 'Desconhecido';
+  const colunas = 'md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_80px_80px_90px_130px]';
+  const classeCampo = 'min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] w-full transition-colors duration-150 placeholder:text-muted';
+
   return (
-    <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-7xl mx-auto font-sans">
-      
-      {/* CABEÇALHO E FILTROS */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-10 gap-6">
+    <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-7xl mx-auto font-sans">
+
+      <header className="mb-8 flex flex-col lg:flex-row justify-between items-start lg:items-end gap-5">
         <div>
-          <div className="flex items-center gap-4 mb-4">
-            <Link href="/admin" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
-              <ArrowLeft size={20} className="text-secondary group-hover:text-primary" />
-            </Link>
-            <div className="bg-accent-soft text-accent p-3 rounded-[10px] border border-accent/20">
-              <FileText size={24} />
-            </div>
-          </div>
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Arquivo diário</h1>
-          <p className="text-muted text-[13px] font-normal mt-2">
-            Registo de assiduidade
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Histórico</h1>
+          <p className="text-secondary text-sm mt-1.5">
+            {loading ? 'A carregar o registo de assiduidade' : `${entries.length} ${entries.length === 1 ? 'sessão' : 'sessões'} · ${pesquisa ? 'auditoria dos últimos 60 dias' : 'registo do dia'}`}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
-          {/* Escolher Data */}
-          <div className="relative">
-            <input 
-              type="date" 
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div>
+            <label htmlFor="historico-data" className="block text-sm font-medium text-secondary mb-1.5">Dia</label>
+            <input
+              id="historico-data"
+              type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              disabled={search.trim().length > 0} // Desativa se estiver em modo auditoria
-              className={`bg-surface border border-field-border text-primary p-4 rounded-lg focus:border-accent w-full cursor-pointer font-semibold transition-colors duration-150 ${search.trim().length > 0 ? 'opacity-30' : ''}`}
+              disabled={pesquisa}
+              className={`${classeCampo} cursor-pointer ${pesquisa ? 'opacity-40' : ''}`}
             />
           </div>
 
-          {/* Pesquisar */}
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
-            <input 
-              type="text" 
-              placeholder="Pesquisar aluno (modo auditoria)..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-accent w-full transition-colors duration-150 placeholder:text-muted"
-            />
+          <div className="sm:w-72">
+            <label htmlFor="historico-pesquisa" className="block text-sm font-medium text-secondary mb-1.5">Pesquisar</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <input
+                id="historico-pesquisa"
+                type="text"
+                placeholder="Aluno ou disciplina (auditoria)"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={`${classeCampo} pl-10`}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="bg-surface border border-border rounded-[10px] overflow-hidden relative min-h-100">
-        
+      <div className="bg-surface border border-border rounded-[10px] relative min-h-40">
         {loading && (
-           <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10">
-               <Loader2 className="animate-spin text-accent" size={32} />
-           </div>
+          <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10 rounded-[10px]">
+            <Loader2 className="animate-spin text-accent" size={28} aria-label="A carregar" />
+          </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-page/50 border-b border-border text-xs text-muted">
-                <th className="p-6 font-semibold">Aluno</th>
-                <th className="p-6 font-semibold">Disciplina</th>
-                <th className="p-6 font-semibold text-center">Entrada</th>
-                <th className="p-6 font-semibold text-center">Saída</th>
-                <th className="p-6 font-semibold text-center">Duração</th>
-                <th className="p-6 font-semibold text-right">Status operacional</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-divider">
-              {!loading && entries.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-16 text-center text-muted font-medium">
-                    <FileText size={48} className="mx-auto mb-4 opacity-20" />
-                    Nenhum registo encontrado para os filtros selecionados.
-                  </td>
-                </tr>
-              ) : (
-                entries.map((entry) => {
-                  const alunoNome = Array.isArray(entry.alunos) ? entry.alunos[0]?.nome : entry.alunos?.nome;
-                  const isAtivo = !entry.saida;
-
-                  return (
-                    <tr key={entry.id} className="hover:bg-raised/20 transition-colors group">
-                      <td className="p-6 font-semibold text-primary whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg ${isAtivo ? 'bg-warning-bg text-warning' : 'bg-accent-soft text-accent'}`}>
-                            <User size={16} />
-                          </div>
-                          <div>
-                            <p>{alunoNome || 'Desconhecido'}</p>
-                            {search.trim().length > 0 && (
-                              <p className="text-[13px] text-muted font-normal">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="p-6 text-secondary font-medium whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <BookOpen size={14} className="text-muted" />
-                          {entry.subject_name || 'Sessão livre'}
-                        </div>
-                      </td>
-
-                      <td className="p-6 text-center text-accent tabular-nums font-semibold whitespace-nowrap">
-                        {formatTime(entry.entrada)}
-                      </td>
-
-                      <td className="p-6 text-center tabular-nums font-semibold text-secondary whitespace-nowrap">
-                        {isAtivo ? '---' : formatTime(entry.saida)}
-                      </td>
-
-                      <td className="p-6 text-center tabular-nums font-semibold text-success whitespace-nowrap">
-                        {calculateDuration(entry.entrada, entry.saida)}
-                      </td>
-
-                      <td className="p-6 text-right whitespace-nowrap">
-                        {isAtivo ? (
-                          <span className="bg-warning-bg text-warning border border-warning/20 px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
-                            <Clock size={10} /> Em estudo
-                          </span>
-                        ) : (
-                          <span className="bg-raised text-secondary border border-border px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
-                            <CheckCircle2 size={10} /> Concluída
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-        
-        <div className="bg-page/80 p-5 text-xs font-semibold text-muted flex justify-between items-center border-t border-border">
-          <span>Total: {entries.length} {entries.length === 1 ? 'Sessão' : 'Sessões'}</span>
-          <span className={search.trim().length > 0 ? 'text-warning' : ''}>
-            {search.trim().length > 0 ? 'Visualização de auditoria (60 dias)' : 'Visualização diária'}
-          </span>
-        </div>
+        {!loading && entries.length === 0 ? (
+          <p className="py-14 px-6 text-center text-secondary text-sm">
+            Nenhum registo para estes filtros. {pesquisa ? 'Experimenta outro nome ou apaga a pesquisa para voltar ao dia.' : 'Escolhe outro dia no calendário ou pesquisa um aluno.'}
+          </p>
+        ) : (
+          <>
+            <div className={`hidden md:grid ${colunas} gap-4 px-6 py-3 text-[13px] text-secondary border-b border-divider`}>
+              <span>Aluno</span>
+              <span>Disciplina</span>
+              <span>Entrada</span>
+              <span>Saída</span>
+              <span>Duração</span>
+              <span>Estado</span>
+            </div>
+            <ul className="divide-y divide-divider">
+              {entries.map((entry) => {
+                const isAtivo = !entry.saida;
+                return (
+                  <li key={entry.id} className={`px-4 md:px-6 py-3.5 grid grid-cols-[minmax(0,1fr)_auto] ${colunas} gap-x-4 gap-y-1 items-center`}>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[15px] leading-snug break-words">{nomeDe(entry)}</p>
+                      {pesquisa && <p className="text-[13px] text-secondary">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</p>}
+                    </div>
+                    <p className="order-last md:order-none col-span-2 md:col-span-1 text-sm text-secondary break-words">{entry.subject_name || 'Sessão livre'}</p>
+                    <p className="hidden md:block text-sm tabular-nums">{formatTime(entry.entrada)}</p>
+                    <p className="hidden md:block text-sm tabular-nums text-secondary">{isAtivo ? '—' : formatTime(entry.saida)}</p>
+                    <p className="hidden md:block text-sm tabular-nums text-secondary">{calculateDuration(entry.entrada, entry.saida)}</p>
+                    <p className="md:hidden text-sm tabular-nums text-secondary text-right">
+                      {formatTime(entry.entrada)} → {isAtivo ? 'agora' : formatTime(entry.saida)}
+                    </p>
+                    <p className="order-last md:order-none col-span-2 md:col-span-1 text-[13px] text-secondary flex items-center gap-2">
+                      <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${isAtivo ? 'bg-warning' : 'bg-success'}`} />
+                      {isAtivo ? 'Em estudo' : 'Concluída'}
+                      <span className="md:hidden text-muted">· {calculateDuration(entry.entrada, entry.saida)}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
       </div>
 
       <StatusToast toast={toast} />

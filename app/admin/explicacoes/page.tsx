@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { disciplinasComuns } from '@/lib/disciplinas';
+import { formatarMoeda } from '@/lib/moeda';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import {
-  ArrowLeft, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, X, GraduationCap, Loader2,
+  ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, X, Loader2,
   Clock, Trash2, Save, Search, Users, AlertTriangle, HelpCircle, CalendarDays,
   CheckCheck, Ban, RotateCcw, UserCog, CalendarClock, ListTree, Bell,
 } from 'lucide-react';
@@ -80,15 +81,15 @@ const getEstadoSessaoResumido = (sessao: any) => {
   const canceladaPeloAluno = (sessao.explicacoes_alunos || []).some((ea: any) => ea.cancelado_em);
   if (sessao.estado === 'cancelada') {
     return canceladaPeloAluno
-      ? { label: 'Cancelada pelo aluno', classes: 'bg-warning-bg text-warning border-warning/30' }
-      : { label: 'Cancelada', classes: 'bg-page text-muted border-border' };
+      ? { label: 'Cancelada pelo aluno', classes: 'bg-warning' }
+      : { label: 'Cancelada', classes: 'bg-muted' };
   }
   if (canceladaTardeIndividual(sessao)) {
-    return { label: 'Cancelada tarde (cobrada)', classes: 'bg-danger-bg text-danger border-danger/30' };
+    return { label: 'Cancelada tarde (cobrada)', classes: 'bg-danger' };
   }
   return sessao.dado
-    ? { label: 'Dada', classes: 'bg-success-bg text-success border-success/30' }
-    : { label: 'Por dar', classes: 'bg-page text-muted border-border' };
+    ? { label: 'Dada', classes: 'bg-success' }
+    : { label: 'Por dar', classes: 'bg-info' };
 };
 
 // Nomes separados por vírgula (sem o "· N.º ano" por nome, que rotuloAluno/
@@ -613,52 +614,43 @@ function ExplicacoesPageContent() {
     }
   };
 
+  const semanaTxt = intervaloSemanaLabel(currentWeekStart, endOfWeek(currentWeekStart, { weekStartsOn: 1 }));
+  const nSessoesLinha = (vistaTodos ? resumoSemanaTodos : sessoes).filter((x: any) => x.estado !== 'cancelada').length;
+  const linhaFactual = `Semana de ${semanaTxt} · ${nSessoesLinha} ${nSessoesLinha === 1 ? 'sessão' : 'sessões'}`;
+  const classeSecundario = 'min-h-11 bg-surface border border-field-border hover:bg-raised text-primary px-4 rounded-lg font-medium text-sm transition-colors duration-150 flex items-center gap-2';
+
   return (
-    <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-7xl mx-auto font-sans">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-6">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-4 min-w-0">
-            <Link href="/admin" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors shrink-0">
-              <ArrowLeft size={20} className="text-secondary" />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-                <GraduationCap className="text-accent shrink-0" /> Explicações
-              </h1>
-              <p className="text-muted text-[13px] font-normal mt-1">Agenda de sessões</p>
-            </div>
-          </div>
+    <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-7xl mx-auto font-sans">
+      <header className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 gap-5">
+        <div className="min-w-0">
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Explicações</h1>
+          <p className="text-secondary text-sm mt-1.5">{linhaFactual}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {role === 'admin' && (
-            <Link
-              href="/admin/explicacoes/series"
-              className="relative flex items-center gap-1.5 bg-surface border border-border hover:border-accent/50 text-secondary hover:text-primary px-3 py-2 rounded-md text-xs font-medium transition-colors duration-150 shrink-0"
-            >
-              <ListTree size={14} /> Fixas
+            <Link href="/admin/explicacoes/series" className={`relative ${classeSecundario}`}>
+              <ListTree size={16} aria-hidden="true" /> Fixas
               {fixasPorValidar > 0 && (
-                <span className="absolute -top-2 -right-2 bg-danger text-on-danger text-xs font-medium min-w-4 h-4 px-1 rounded-full flex items-center justify-center">
+                <span aria-label={`${fixasPorValidar} por validar`} className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">
                   {fixasPorValidar}
                 </span>
               )}
             </Link>
           )}
           {role === 'professor' && (
-            <Link
-              href="/admin/explicacoes/minhas-fixas"
-              className="flex items-center gap-1.5 bg-surface border border-border hover:border-accent/50 text-secondary hover:text-primary px-3 py-2 rounded-md text-xs font-medium transition-colors duration-150 shrink-0"
-            >
-              <ListTree size={14} /> As minhas fixas
+            <Link href="/admin/explicacoes/minhas-fixas" className={classeSecundario}>
+              <ListTree size={16} aria-hidden="true" /> As minhas fixas
             </Link>
           )}
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {!vistaTodos && (
             <button
               onClick={handleMarcarHojeComoDadas}
               disabled={!selectedProfessorId || marcandoHoje}
-              className="flex items-center gap-2 bg-surface border border-field-border hover:border-success/40 text-secondary hover:text-success px-4 py-3 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-40 min-w-0"
+              className={`${classeSecundario} disabled:opacity-40 min-w-0`}
             >
-              {marcandoHoje ? <Loader2 className="animate-spin shrink-0" size={16} /> : <CheckCheck className="shrink-0" size={16} />}
+              {marcandoHoje ? <Loader2 className="animate-spin shrink-0" size={16} aria-hidden="true" /> : <CheckCheck className="shrink-0" size={16} aria-hidden="true" />}
               <span className="text-left break-words">Marcar as de hoje como dadas</span>
             </button>
           )}
@@ -668,7 +660,7 @@ function ExplicacoesPageContent() {
               aria-label="Vista da agenda"
               value={vistaTodos ? 'todos' : (selectedProfessorId || '')}
               onChange={(e) => escolherVista(e.target.value)}
-              className="bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent/50 transition-colors duration-150 appearance-none min-w-0"
+              className="min-h-11 bg-surface border border-field-border px-3 rounded-lg text-sm font-medium transition-colors duration-150 min-w-0"
             >
               <option value="todos">Todos</option>
               {professores.map((p) => (
@@ -678,23 +670,19 @@ function ExplicacoesPageContent() {
           )}
 
           {/* SELETOR DE SEMANA */}
-          <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1 shrink-0">
-            <button aria-label="Semana anterior" onClick={() => setCurrentWeekStart((prev) => addWeeks(prev, -1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-              <ChevronLeft size={20} />
+          <div className="flex items-center bg-surface border border-field-border rounded-lg overflow-hidden shrink-0">
+            <button aria-label="Semana anterior" onClick={() => setCurrentWeekStart((prev) => addWeeks(prev, -1))} className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+              <ChevronLeft size={20} aria-hidden="true" />
             </button>
-            <div className="px-3 py-1 text-center">
-              <p className="text-xs font-semibold text-primary whitespace-nowrap">
-                {intervaloSemanaLabel(currentWeekStart, endOfWeek(currentWeekStart, { weekStartsOn: 1 }))}
-              </p>
-            </div>
-            <button aria-label="Semana seguinte" onClick={() => setCurrentWeekStart((prev) => addWeeks(prev, 1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-              <ChevronRight size={20} />
+            <p className="px-2 text-sm font-medium text-primary whitespace-nowrap">{semanaTxt}</p>
+            <button aria-label="Semana seguinte" onClick={() => setCurrentWeekStart((prev) => addWeeks(prev, 1))} className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+              <ChevronRight size={20} aria-hidden="true" />
             </button>
           </div>
 
           <button
             onClick={() => setCurrentWeekStart(startOfWeek(new Date(`${getHojeLisboa()}T00:00:00`), { weekStartsOn: 1 }))}
-            className="bg-surface border border-field-border hover:bg-raised text-primary px-4 py-3 rounded-lg font-medium text-sm transition-colors duration-150 shrink-0"
+            className={`${classeSecundario} shrink-0`}
           >
             Hoje
           </button>
@@ -702,19 +690,20 @@ function ExplicacoesPageContent() {
           <button
             onClick={() => setNovaModalOpen(true)}
             disabled={!selectedProfessorId && !vistaTodos}
-            className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-3 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-40 sm:ml-auto shrink-0"
+            className="min-h-11 flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-40 lg:ml-2 shrink-0"
           >
-            <Plus size={18} /> Nova explicação
+            <Plus size={16} aria-hidden="true" /> Nova explicação
           </button>
         </div>
-      </div>
+      </header>
 
       {role === 'admin' && pedidosPendentes.length > 0 && (
         <div className="bg-warning-bg border border-warning/20 rounded-[10px] mb-8 overflow-hidden">
           <button
             type="button"
+            aria-expanded={pedidosAbertos}
             onClick={() => setPedidosAbertos((v) => !v)}
-            className="w-full flex items-center justify-between gap-2 p-4 text-warning"
+            className="w-full min-h-11 flex items-center justify-between gap-2 px-4 py-3 text-warning"
           >
             <span className="flex items-center gap-2 min-w-0">
               <HelpCircle size={18} className="shrink-0" />
@@ -723,17 +712,17 @@ function ExplicacoesPageContent() {
             {pedidosAbertos ? <ChevronUp size={18} className="shrink-0" /> : <ChevronDown size={18} className="shrink-0" />}
           </button>
           {pedidosAbertos && (
-            <div className="space-y-1.5 px-4 pb-4">
+            <div className="px-4 pb-2 divide-y divide-warning/15">
               {pedidosPendentes.map((p) => (
                 <Link
                   key={p.id}
                   href={`/admin/explicacoes?pedido=${p.id}`}
-                  className="flex items-center justify-between gap-2 bg-page/60 hover:bg-page rounded-lg px-3 py-2 text-sm transition-colors"
+                  className="flex items-center justify-between gap-2 min-h-11 py-2 text-sm"
                 >
                   <span className="font-semibold text-primary min-w-0 break-words">
                     {rotuloAluno(p.alunos?.nome ?? 'Aluno', p.alunos?.ano_escolar)} — {sanitizarPedidoExplicacao(p.payload).disciplina ?? 'Disciplina'}
                   </span>
-                  <span className="text-[13px] font-normal text-warning shrink-0">Marcar</span>
+                  <span className="text-sm font-medium text-warning shrink-0 underline underline-offset-2">Marcar</span>
                 </Link>
               ))}
             </div>
@@ -745,8 +734,9 @@ function ExplicacoesPageContent() {
         <div className="bg-warning-bg border border-warning/20 rounded-[10px] mb-8 overflow-hidden">
           <button
             type="button"
+            aria-expanded={avisosAlunosAbertos}
             onClick={() => setAvisosAlunosAbertos((v) => !v)}
-            className="w-full flex items-center justify-between gap-2 p-4 text-warning"
+            className="w-full min-h-11 flex items-center justify-between gap-2 px-4 py-3 text-warning"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Bell size={18} className="shrink-0" />
@@ -755,24 +745,24 @@ function ExplicacoesPageContent() {
             {avisosAlunosAbertos ? <ChevronUp size={18} className="shrink-0" /> : <ChevronDown size={18} className="shrink-0" />}
           </button>
           {avisosAlunosAbertos && (
-            <div className="space-y-2 px-4 pb-4">
+            <div className="px-4 pb-4 divide-y divide-warning/15">
               {avisosAlunos.map((a) => {
                 const c = a.contexto || {};
                 return (
-                  <div key={a.id} className="bg-page/60 rounded-[10px] px-3 py-2.5 text-sm space-y-1">
+                  <div key={a.id} className="py-3 text-sm space-y-1">
                     <p className="font-semibold text-primary break-words">
                       {c.aluno ?? 'Aluno'} — {c.disciplina ?? 'Disciplina'}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="text-[13px] text-secondary">
                       {c.data ? format(new Date(`${c.data}T00:00:00`), "d 'de' MMMM", { locale: pt }) : ''}{c.hora_inicio ? ` · ${c.hora_inicio.slice(0, 5)}` : ''}
                     </p>
-                    {a.motivo && <p className="text-xs text-secondary break-words">"{a.motivo}"</p>}
+                    {a.motivo && <p className="text-[13px] text-secondary break-words">"{a.motivo}"</p>}
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`px-2 py-0.5 rounded-full text-[13px] font-normal ${c.tardio ? 'bg-danger-bg text-danger' : 'bg-page text-muted border border-border'}`}>
+                      <span className={`px-2 py-0.5 rounded-md text-xs font-medium ${c.tardio ? 'bg-danger-bg text-danger' : 'bg-surface text-secondary'}`}>
                         {c.tardio ? 'Cobrada à família' : 'Não cobrada'}
                       </span>
                       {c.grupo && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-page text-muted border border-border">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-surface text-secondary">
                           A sessão continua marcada
                         </span>
                       )}
@@ -784,9 +774,9 @@ function ExplicacoesPageContent() {
                 type="button"
                 onClick={handleMarcarAvisosLidos}
                 disabled={marcandoAvisosLidos}
-                className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-4 py-2 rounded-lg font-medium text-xs transition-colors duration-150"
+                className="mt-3 min-h-11 flex items-center gap-2 bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-4 rounded-lg font-medium text-sm transition-colors duration-150"
               >
-                {marcandoAvisosLidos ? <Loader2 className="animate-spin" size={14} /> : <CheckCheck size={14} />} Marcar como lido
+                {marcandoAvisosLidos ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <CheckCheck size={16} aria-hidden="true" />} Marcar como lido
               </button>
             </div>
           )}
@@ -795,7 +785,7 @@ function ExplicacoesPageContent() {
 
       {pedidoPreSelecionado && !selectedProfessorId && !vistaTodos && (
         <div className="bg-warning-bg border border-warning/20 rounded-[10px] p-4 mb-8">
-          <p className="font-semibold text-sm text-warning">
+          <p className="font-medium text-sm text-warning">
             Escolhe o professor para marcar o pedido de {(() => {
               const a = alunosAtivos.find((a: any) => a.id === pedidoPreSelecionado.alunoId);
               return a ? rotuloAluno(a.nome, a.ano_escolar) : 'aluno';
@@ -806,9 +796,8 @@ function ExplicacoesPageContent() {
 
       {vistaTodos ? (
         professores.length === 0 ? (
-          <div className="bg-surface/70 border-2 border-dashed border-border p-16 rounded-[10px] text-center flex flex-col items-center">
-            <GraduationCap size={48} className="mb-6 text-muted" />
-            <p className="text-muted font-semibold text-lg">Sem professores disponíveis.</p>
+          <div className="bg-surface border border-border p-12 rounded-[10px] text-center">
+            <p className="text-secondary text-sm">Ainda não há professores no centro. <Link href="/admin/equipa" className="text-accent font-medium underline underline-offset-2">Adiciona-os em Equipa</Link>.</p>
           </div>
         ) : (
           <VistaTodos
@@ -839,13 +828,14 @@ function ExplicacoesPageContent() {
         )
       ) : role === null ? (
         <div className="flex items-center justify-center py-24">
-          <Loader2 className="animate-spin text-accent" size={32} />
+          <Loader2 className="animate-spin text-accent" size={32} aria-label="A carregar" />
         </div>
       ) : !selectedProfessorId ? (
-        <div className="bg-surface/70 border-2 border-dashed border-border p-16 rounded-[10px] text-center flex flex-col items-center">
-          <GraduationCap size={48} className="mb-6 text-muted" />
-          <p className="text-muted font-semibold text-lg">
-            {role === 'admin' ? 'Sem professores disponíveis.' : 'Não foi possível identificar o professor.'}
+        <div className="bg-surface border border-border p-12 rounded-[10px] text-center">
+          <p className="text-secondary text-sm">
+            {role === 'admin'
+              ? <>Ainda não há professores no centro. <Link href="/admin/equipa" className="text-accent font-medium underline underline-offset-2">Adiciona-os em Equipa</Link>.</>
+              : 'Não foi possível identificar o professor. Sai e volta a entrar; se continuar, fala com a direção.'}
           </p>
         </div>
       ) : loading ? (
@@ -886,7 +876,7 @@ function ExplicacoesPageContent() {
                 <button
                   key={diaISO}
                   onClick={() => irParaDia(diaISO)}
-                  className={`min-w-0 flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2.5 transition-colors duration-150 ${
+                  className={`min-w-0 min-h-11 flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2.5 transition-colors duration-150 ${
                     diaFocoISO === diaISO
                       ? 'bg-accent-soft border-accent text-accent'
                       : ehHoje
@@ -896,50 +886,48 @@ function ExplicacoesPageContent() {
                 >
                   <span className="text-[13px] font-normal opacity-80">{format(dia, 'EEEEE', { locale: pt })}</span>
                   <span className="text-base font-semibold leading-none">{format(dia, 'd')}</span>
-                  <span className="text-xs font-semibold leading-tight text-center break-words">
-                    {sessoesAtivasDoDia.length > 0 ? `${sessoesAtivasDoDia.length} sess.` : 'livre'}
+                  <span className="text-xs font-medium leading-tight text-center break-words">
+                    {sessoesAtivasDoDia.length > 0 ? `${sessoesAtivasDoDia.length} ${sessoesAtivasDoDia.length === 1 ? 'sessão' : 'sessões'}` : 'livre'}
                   </span>
                 </button>
               ))}
             </div>
 
             {/* GRUPOS POR DIA */}
-            <div className="space-y-5">
+            <div className="bg-surface border border-border rounded-[10px] divide-y divide-border overflow-hidden">
               {sessoesPorDia.map(({ dia, diaISO, ehHoje, sessoesDoDia, sessoesAtivasDoDia }) => (
                 <div
                   key={diaISO}
                   id={`dia-grupo-${diaISO}`}
-                  className={`rounded-[10px] border transition-colors scroll-mt-4 ${
-                    diaFocoISO === diaISO ? 'bg-accent-soft/40 border-accent/40' : 'bg-surface border-border'
-                  }`}
+                  className={`transition-colors duration-150 scroll-mt-4 ${diaFocoISO === diaISO ? 'bg-accent-soft/40' : ''}`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-6 pt-4 pb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <h2 className="text-sm font-semibold text-primary capitalize break-words">
+                      <h2 className="font-serif font-semibold text-[18px] text-primary capitalize break-words">
                         {format(dia, 'EEEE, d', { locale: pt })}
                       </h2>
                       {ehHoje && (
-                        <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium bg-accent text-on-accent">hoje</span>
+                        <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-medium bg-accent text-on-accent">hoje</span>
                       )}
                     </div>
                     <div className="shrink-0 flex items-center gap-3">
-                      <span className="text-xs font-semibold text-muted whitespace-nowrap">
+                      <span className="text-[13px] text-secondary whitespace-nowrap">
                         {sessoesAtivasDoDia.length > 0 ? `${sessoesAtivasDoDia.length} ${sessoesAtivasDoDia.length === 1 ? 'sessão' : 'sessões'}` : 'livre'}
                       </span>
                       {sessoesDoDia.length === 0 && (
                         <button
                           onClick={() => setNovaModalOpen(true)}
                           disabled={!selectedProfessorId}
-                          className="flex items-center gap-1 bg-accent hover:bg-accent-hover text-on-accent px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 disabled:opacity-40"
+                          className="min-h-11 flex items-center gap-1.5 bg-accent-soft hover:brightness-95 text-accent px-4 rounded-lg text-sm font-medium transition-colors duration-150 disabled:opacity-40"
                         >
-                          <Plus size={12} /> Marcar
+                          <Plus size={14} aria-hidden="true" /> Marcar
                         </button>
                       )}
                     </div>
                   </div>
 
                   {sessoesDoDia.length > 0 && (
-                    <div className="divide-y divide-divider border-t border-border">
+                    <div className="divide-y divide-divider border-t border-divider">
                       {sessoesDoDia.map((sessao) => {
                         const estado = getEstadoSessaoResumido(sessao);
                         const cancelada = sessao.estado === 'cancelada';
@@ -948,7 +936,7 @@ function ExplicacoesPageContent() {
                         const duracao = sessao.horas_dadas != null ? formatarHorasResumo(Number(sessao.horas_dadas)) : null;
                         const disciplina = sessao.subjects?.name || '—';
                         const etiquetaFixa = sessao.serie_id && (
-                          <span className="shrink-0 px-1.5 py-0.5 rounded-md text-xs font-medium bg-page text-muted border border-border">
+                          <span className="inline-block ml-1.5 px-1.5 py-0.5 rounded-md text-xs font-medium bg-raised text-secondary">
                             {estadoPorSerie[sessao.serie_id] === 'por_validar' ? 'Fixa · por validar' : 'Fixa'}
                           </span>
                         );
@@ -959,44 +947,44 @@ function ExplicacoesPageContent() {
                             data-sessao-estado={sessao.estado}
                             data-sessao-dado={String(sessao.dado)}
                             onClick={() => setDetalheSessao(sessao)}
-                            className={`w-full text-left px-4 py-3.5 hover:bg-raised/40 transition-colors ${cancelada ? 'opacity-50' : ''}`}
+                            className={`w-full text-left px-4 md:px-6 py-3.5 min-h-11 hover:bg-raised/60 transition-colors duration-150 ${cancelada ? 'opacity-60' : ''}`}
                           >
                             {/* < 768px: hora/disciplina/estado em cima, alunos por baixo */}
                             <div className="md:hidden space-y-1.5">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-start gap-3 min-w-0 flex-1">
                                   <div className="shrink-0">
-                                    <p className={`font-semibold text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-muted line-through' : 'text-accent'}`}><Clock size={13} />{hora}</p>
-                                    {duracao && <p className="text-xs text-muted mt-0.5 whitespace-nowrap">{duracao}</p>}
+                                    <p className={`font-semibold text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-secondary line-through' : 'text-accent'}`}><Clock size={13} />{hora}</p>
+                                    {duracao && <p className="text-[13px] text-secondary mt-0.5 whitespace-nowrap">{duracao}</p>}
                                   </div>
-                                  <p className={`min-w-0 break-words text-sm font-semibold flex items-center gap-1.5 ${cancelada ? 'text-muted line-through' : 'text-primary'}`}>
+                                  <p className={`min-w-0 break-words text-sm font-semibold block ${cancelada ? 'text-secondary line-through' : 'text-primary'}`}>
                                     {disciplina} {etiquetaFixa}
                                   </p>
                                 </div>
-                                <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${estado.classes}`}>
-                                  {estado.label}
+                                <span className="shrink-0 flex items-center gap-2 text-[13px] text-secondary">
+                                  <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${estado.classes}`} />{estado.label}
                                 </span>
                               </div>
-                              <p className={`min-w-0 break-words text-sm ${cancelada ? 'text-muted line-through' : 'text-secondary'}`}>
-                                {nomes || 'Sem alunos'}{anoEscolar && <span className="text-muted"> · {anoEscolar}.º ano</span>}
+                              <p className={`min-w-0 break-words text-sm ${cancelada ? 'text-secondary line-through' : 'text-secondary'}`}>
+                                {nomes || 'Sem alunos'}{anoEscolar && <span className="text-secondary"> · {anoEscolar}.º ano</span>}
                               </p>
                             </div>
 
                             {/* >= 768px: hora | disciplina | alunos | estado, uma linha só */}
                             <div className="hidden md:grid md:grid-cols-4 md:gap-4 md:items-start">
                               <div className="min-w-0">
-                                <p className={`font-semibold text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-muted line-through' : 'text-accent'}`}><Clock size={14} />{hora}</p>
-                                {duracao && <p className="text-xs text-muted mt-0.5 whitespace-nowrap">{duracao}</p>}
+                                <p className={`font-semibold text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-secondary line-through' : 'text-accent'}`}><Clock size={14} />{hora}</p>
+                                {duracao && <p className="text-[13px] text-secondary mt-0.5 whitespace-nowrap">{duracao}</p>}
                               </div>
-                              <p className={`min-w-0 break-words text-sm font-semibold flex items-center gap-1.5 ${cancelada ? 'text-muted line-through' : 'text-primary'}`}>
+                              <p className={`min-w-0 break-words text-sm font-semibold block ${cancelada ? 'text-secondary line-through' : 'text-primary'}`}>
                                 {disciplina} {etiquetaFixa}
                               </p>
-                              <p className={`min-w-0 break-words text-sm ${cancelada ? 'text-muted line-through' : 'text-secondary'}`}>
-                                {nomes || 'Sem alunos'}{anoEscolar && <span className="text-muted"> · {anoEscolar}.º ano</span>}
+                              <p className={`min-w-0 break-words text-sm ${cancelada ? 'text-secondary line-through' : 'text-secondary'}`}>
+                                {nomes || 'Sem alunos'}{anoEscolar && <span className="text-secondary"> · {anoEscolar}.º ano</span>}
                               </p>
                               <div className="min-w-0 flex justify-end">
-                                <span className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${estado.classes}`}>
-                                  {estado.label}
+                                <span className="flex items-center gap-2 text-[13px] text-secondary">
+                                  <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${estado.classes}`} />{estado.label}
                                 </span>
                               </div>
                             </div>
@@ -1010,9 +998,9 @@ function ExplicacoesPageContent() {
             </div>
 
             {/* RESUMO */}
-            <div className="flex items-center gap-2 text-muted px-1">
-              <CalendarDays size={14} className="shrink-0" />
-              <p className="text-xs font-semibold break-words">
+            <div className="flex items-center gap-2 text-secondary px-1">
+              <CalendarDays size={14} className="shrink-0" aria-hidden="true" />
+              <p className="text-[13px] break-words">
                 Esta semana: {totalSessoesSemana} {totalSessoesSemana === 1 ? 'sessão' : 'sessões'}, {formatarHorasResumo(totalHorasSemana)}
               </p>
             </div>
@@ -1349,7 +1337,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
 
           {sessao.valor_calculado != null && !escondeValorCalculado && (
             <p className="text-xs text-muted">
-              Último valor calculado: <span className="font-semibold text-primary">{Number(sessao.valor_calculado).toFixed(2)}€</span>
+              Último valor calculado: <span className="font-semibold text-primary">{formatarMoeda(sessao.valor_calculado)}</span>
             </p>
           )}
 
@@ -1369,7 +1357,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
                     )}
                   </span>
                   {ea.valor_cobrado_familia != null ? (
-                    <span className="font-semibold text-primary">{Number(ea.valor_cobrado_familia).toFixed(2)}€</span>
+                    <span className="font-semibold text-primary">{formatarMoeda(ea.valor_cobrado_familia)}</span>
                   ) : (
                     <span className="font-semibold text-warning flex items-center gap-1">
                       <AlertTriangle size={10} /> Sem preço

@@ -96,35 +96,35 @@ function AnosAplicaveisEditor({
       : 'Todos';
 
   return (
-    <div className="bg-page border border-border p-4 rounded-[10px] mb-4">
+    <div className="pb-4 mb-4 border-b border-divider">
       {!editando ? (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold text-secondary">
-            <span className="text-[13px] font-normal text-muted">Anos aplicáveis:</span>{' '}
+          <p className="text-sm text-primary">
+            <span className="text-[13px] text-secondary">Anos aplicáveis:</span>{' '}
             {resumo}
           </p>
           <button
             type="button"
             onClick={() => setEditando(true)}
-            className="text-xs font-medium text-accent hover:text-accent-hover transition-colors shrink-0"
+            className="min-h-11 px-2 text-sm font-medium text-accent hover:underline shrink-0"
           >
             Editar
           </button>
         </div>
       ) : (
         <>
-          <p className="text-[13px] font-normal text-muted">Anos aplicáveis</p>
-          <p className="text-xs text-muted mb-2">Nenhum ano marcado = aparece para todos os anos.</p>
+          <p className="text-sm font-medium text-secondary">Anos aplicáveis</p>
+          <p className="text-[13px] text-secondary mb-2">Nenhum ano marcado = aparece para todos os anos.</p>
           <div className="flex flex-wrap gap-1.5 mb-2">
             {CICLOS.map((ciclo) => (
               <button
                 key={ciclo.label}
                 type="button"
                 onClick={() => setSel((prev) => proximoEstadoCiclo(prev, ciclo.anos))}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ${
+                className={`min-h-11 min-w-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${
                   ciclo.anos.every((a) => sel.includes(a))
                     ? 'bg-accent-soft border-accent text-accent'
-                    : 'bg-surface border-field-border text-muted hover:border-accent/40'
+                    : 'bg-surface border-field-border text-secondary hover:bg-raised'
                 }`}
               >
                 {ciclo.label}
@@ -137,10 +137,10 @@ function AnosAplicaveisEditor({
                 key={ano}
                 type="button"
                 onClick={() => toggle(ano)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ${
+                className={`min-h-11 min-w-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${
                   sel.includes(ano)
                     ? 'bg-accent border-accent text-on-accent'
-                    : 'bg-surface border-field-border text-muted hover:border-accent/40'
+                    : 'bg-surface border-field-border text-secondary hover:bg-raised'
                 }`}
               >
                 {ano}º
@@ -152,15 +152,15 @@ function AnosAplicaveisEditor({
               type="button"
               onClick={guardar}
               disabled={saving || !dirty}
-              className="flex items-center gap-2 text-xs font-medium text-accent hover:text-accent-hover transition-colors disabled:opacity-50"
+              className="min-h-11 flex items-center gap-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
             >
-              {saving ? <Loader2 className="animate-spin" size={14} /> : <Plus size={14} />} Guardar
+              {saving ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />} Guardar
             </button>
             <button
               type="button"
               onClick={cancelar}
               disabled={saving}
-              className="text-xs font-medium text-muted hover:text-secondary transition-colors disabled:opacity-50"
+              className="min-h-11 text-sm font-medium text-secondary hover:text-primary disabled:opacity-50"
             >
               Cancelar
             </button>
@@ -349,36 +349,32 @@ export default function DisciplinasEMateriais() {
   );
 
   return (
-    <main className="min-h-screen bg-page p-8 text-primary font-sans">
+    <main className="min-h-screen bg-page p-5 md:px-12 md:py-10 text-primary font-sans">
       <div className="max-w-4xl mx-auto">
 
         {/* CABEÇALHO */}
-        <header className="mb-10 flex items-start justify-between gap-4">
+        <header className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="bg-accent-soft text-accent p-3 rounded-[10px] border border-accent/20 inline-flex mb-4">
-              <Library size={24} />
-            </div>
             <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
               Disciplinas e materiais
             </h1>
-            <p className="text-muted text-[13px] font-normal mt-2">
-              Gere as disciplinas e os materiais de estudo
+            <p className="text-secondary text-sm mt-1.5">
+              {subjects.length} {subjects.length === 1 ? 'disciplina' : 'disciplinas'} · {resources.length} {resources.length === 1 ? 'material publicado' : 'materiais publicados'}
             </p>
           </div>
           <button
             onClick={() => { setShowAddSubject(true); setNewSubjectName(''); setSubjectError(null); }}
-            className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent font-medium py-3 px-5 rounded-lg transition-colors duration-150 text-sm shrink-0 mt-2"
+            className="min-h-11 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-on-accent font-medium px-5 rounded-lg transition-colors duration-150 text-sm shrink-0"
           >
-            <Plus size={18} /> Adicionar disciplina
+            <Plus size={16} aria-hidden="true" /> Adicionar disciplina
           </button>
         </header>
 
         {/* LISTA DE DISCIPLINAS */}
-        <div className="space-y-3">
+        <div className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
           {subjects.length === 0 ? (
-            <div className="bg-surface/70 border-2 border-dashed border-border p-12 rounded-[10px] text-center">
-              <AlertCircle size={32} className="mx-auto mb-3 text-muted" />
-              <p className="text-muted font-semibold">Nenhuma disciplina registada.</p>
+            <div className="p-12 text-center">
+              <p className="text-secondary text-sm">Ainda não há disciplinas. Usa «Adicionar disciplina» para criar a primeira.</p>
             </div>
           ) : (
             subjects.map((subj) => {
@@ -387,72 +383,65 @@ export default function DisciplinasEMateriais() {
               const isExpanded = expandedId === subj.id;
 
               return (
-                <div key={subj.id} className="bg-surface border border-border rounded-[10px] overflow-hidden">
+                <div key={subj.id}>
 
                   {/* ROW CLICÁVEL */}
                   <div
-                    className="flex items-center justify-between p-5 cursor-pointer hover:bg-raised/50 transition-colors group"
+                    className="flex items-center justify-between gap-3 px-4 md:px-6 py-3.5 cursor-pointer hover:bg-raised/60 transition-colors duration-150"
                     onClick={() => setExpandedId(isExpanded ? null : subj.id)}
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="bg-page p-2.5 rounded-[10px] border border-border group-hover:border-accent/30 transition-colors">
-                        <BookOpen size={18} className="text-secondary group-hover:text-accent transition-colors" />
-                      </div>
-                      <div>
-                        <span className="font-semibold text-lg text-primary">{subj.name}</span>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          {years && (
-                            <>
-                              <span className="text-xs font-semibold text-muted">{years}</span>
-                              <span className="text-muted text-xs">·</span>
-                            </>
-                          )}
-                          <span className="text-xs font-semibold text-muted">
-                            {subjResources.length}{' '}
-                            {subjResources.length === 1 ? 'material' : 'materiais'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={(e) => { e.stopPropagation(); setExpandedId(isExpanded ? null : subj.id); }}
+                      className="min-w-0 flex-1 min-h-11 text-left"
+                    >
+                      <span className="font-semibold text-[15px] leading-snug text-primary break-words block">{subj.name}</span>
+                      <span className="text-[13px] text-secondary">
+                        {years ? `${years} · ` : ''}{subjResources.length}{' '}
+                        {subjResources.length === 1 ? 'material' : 'materiais'}
+                      </span>
+                    </button>
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDeleteSubject(subj.id, subj.name); }}
-                        className="p-2 text-muted hover:text-danger hover:bg-danger-bg rounded-lg transition-colors duration-150 opacity-0 group-hover:opacity-100"
+                        className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-danger hover:bg-danger-bg rounded-lg transition-colors duration-150"
                         title="Eliminar disciplina"
+                        aria-label={`Eliminar ${subj.name}`}
                       >
-                        <Trash2 size={16} />
+                        <Trash2 size={16} aria-hidden="true" />
                       </button>
                       {isExpanded
-                        ? <ChevronDown size={18} className="text-secondary" />
-                        : <ChevronRight size={18} className="text-muted" />
+                        ? <ChevronDown size={18} className="text-secondary" aria-hidden="true" />
+                        : <ChevronRight size={18} className="text-secondary" aria-hidden="true" />
                       }
                     </div>
                   </div>
 
                   {/* PAINEL EXPANDIDO */}
                   {isExpanded && (
-                    <div className="border-t border-border px-5 pb-5 pt-4">
+                    <div className="border-t border-divider bg-page/60 px-4 md:px-6 pb-5 pt-4">
 
                       {/* RESTRIÇÃO DE ANOS */}
                       <AnosAplicaveisEditor subject={subj} onSaved={fetchAll} showError={showError} />
 
                       {/* LISTA DE MATERIAIS */}
                       {subjResources.length === 0 ? (
-                        <p className="text-muted text-sm font-semibold py-3 text-center">
-                          Sem materiais publicados nesta disciplina.
+                        <p className="text-secondary text-sm py-3 text-center">
+                          Sem materiais publicados nesta disciplina. Usa «Adicionar material» para publicar o primeiro.
                         </p>
                       ) : (
-                        <div className="space-y-2 mb-4">
+                        <div className="divide-y divide-divider border-y border-divider mb-4">
                           {subjResources.map((res) => (
                             <div
                               key={res.id}
-                              className="flex items-center justify-between bg-page border border-border p-4 rounded-[10px] group/res"
+                              className="flex items-center justify-between py-3"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 {getTypeIcon(res.type)}
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-sm text-primary truncate">{res.title}</p>
-                                  <p className="text-xs text-muted font-semibold">
+                                  <p className="font-semibold text-[15px] text-primary break-words">{res.title}</p>
+                                  <p className="text-[13px] text-secondary">
                                     {res.ano_escolar}.º ano · {new Date(res.created_at).toLocaleDateString('pt-PT')}
                                   </p>
                                 </div>
@@ -462,18 +451,20 @@ export default function DisciplinasEMateriais() {
                                   href={res.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-2 text-muted hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-150"
+                                  className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-accent hover:bg-accent-soft rounded-lg transition-colors duration-150"
                                   title="Download / abrir"
+                                  aria-label={`Abrir ${res.title}`}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <Download size={15} />
+                                  <Download size={16} aria-hidden="true" />
                                 </a>
                                 <button
                                   onClick={() => handleDeleteMaterial(res.id, res.url)}
-                                  className="p-2 text-muted hover:text-danger hover:bg-danger-bg rounded-lg transition-colors duration-150 opacity-0 group-hover/res:opacity-100"
+                                  className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-danger hover:bg-danger-bg rounded-lg transition-colors duration-150"
                                   title="Remover material"
+                                  aria-label={`Remover ${res.title}`}
                                 >
-                                  <Trash2 size={15} />
+                                  <Trash2 size={16} aria-hidden="true" />
                                 </button>
                               </div>
                             </div>
@@ -485,24 +476,25 @@ export default function DisciplinasEMateriais() {
                       {addingMaterialFor === subj.id ? (
                         <form
                           onSubmit={(e) => handleAddMaterial(e, subj.id)}
-                          className="bg-page border border-border p-5 rounded-[10px] space-y-4 mt-2"
+                          className="space-y-4 mt-2"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[13px] font-normal text-secondary">
+                            <span className="font-serif font-semibold text-[18px]">
                               Novo material
                             </span>
                             <button
                               type="button"
                               onClick={() => setAddingMaterialFor(null)}
-                              className="text-muted hover:text-secondary transition-colors"
+                              aria-label="Fechar formulário"
+                              className="min-h-11 min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150"
                             >
-                              <X size={16} />
+                              <X size={16} aria-hidden="true" />
                             </button>
                           </div>
 
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="text-[13px] font-normal text-muted">
+                              <label className="block text-sm font-medium text-secondary mb-1.5">
                                 Título
                               </label>
                               <input
@@ -512,17 +504,17 @@ export default function DisciplinasEMateriais() {
                                 value={matTitle}
                                 onChange={(e) => setMatTitle(e.target.value)}
                                 placeholder="Ex: Resumo Cap. 1"
-                                className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent text-primary text-sm font-semibold mt-1 placeholder:text-muted"
+                                className="w-full min-h-11 bg-surface border border-field-border px-3 rounded-lg text-primary text-[15px] placeholder:text-muted"
                               />
                             </div>
                             <div>
-                              <label className="text-[13px] font-normal text-muted">
+                              <label className="block text-sm font-medium text-secondary mb-1.5">
                                 Ano escolar
                               </label>
                               <select
                                 value={matAno}
                                 onChange={(e) => setMatAno(e.target.value)}
-                                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent font-semibold mt-1 text-sm appearance-none"
+                                className="w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px]"
                               >
                                 {Array.from({ length: 12 }, (_, i) => i + 1).map((ano) => (
                                   <option key={ano} value={ano}>{ano}.º ano</option>
@@ -532,19 +524,19 @@ export default function DisciplinasEMateriais() {
                           </div>
 
                           <div>
-                            <label className="text-[13px] font-normal text-muted">
+                            <label className="block text-sm font-medium text-secondary mb-1.5">
                               Tipo
                             </label>
-                            <div className="flex gap-2 mt-1">
+                            <div className="flex gap-2">
                               {['pdf', 'link', 'video'].map((t) => (
                                 <button
                                   key={t}
                                   type="button"
                                   onClick={() => { setMatType(t); setMatFile(null); setMatUrl(''); }}
-                                  className={`px-4 py-2 rounded-lg text-xs font-medium border transition-colors duration-150 ${
+                                  className={`min-h-11 px-4 rounded-lg text-sm font-medium border transition-colors duration-150 ${
                                     matType === t
                                       ? 'bg-accent border-accent text-on-accent'
-                                      : 'bg-surface border-field-border text-muted hover:border-border'
+                                      : 'bg-surface border-field-border text-secondary hover:bg-raised'
                                   }`}
                                 >
                                   {t}
@@ -553,11 +545,11 @@ export default function DisciplinasEMateriais() {
                             </div>
                           </div>
 
-                          <div className="bg-surface border border-border p-3 rounded-[10px]">
+                          <div className="bg-surface border border-field-border px-3 min-h-11 flex items-center rounded-lg">
                             {matType === 'pdf' ? (
                               <label className="cursor-pointer flex items-center gap-3">
-                                <Upload size={18} className={matFile ? 'text-success' : 'text-muted'} />
-                                <span className="text-sm font-semibold text-secondary">
+                                <Upload size={18} aria-hidden="true" className={matFile ? 'text-success' : 'text-secondary'} />
+                                <span className="text-sm text-secondary">
                                   {matFile ? matFile.name : 'Selecionar PDF'}
                                 </span>
                                 <input
@@ -574,19 +566,19 @@ export default function DisciplinasEMateriais() {
                                 value={matUrl}
                                 onChange={(e) => setMatUrl(e.target.value)}
                                 placeholder={matType === 'video' ? 'Link do YouTube...' : 'https://...'}
-                                className="w-full bg-transparent text-primary font-semibold text-sm placeholder:text-muted"
+                                className="w-full bg-transparent text-primary text-[15px] placeholder:text-muted"
                               />
                             )}
                           </div>
 
                           {matError && (
-                            <p className="text-danger text-xs font-semibold">{matError}</p>
+                            <p className="text-danger text-[13px]">{matError}</p>
                           )}
 
                           <button
                             type="submit"
                             disabled={uploadingMat}
-                            className="w-full bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent font-medium py-3 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 text-sm"
+                            className="w-full min-h-11 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent font-medium rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 text-sm"
                           >
                             {uploadingMat
                               ? <><Loader2 className="animate-spin" size={16} /> A publicar...</>
@@ -597,9 +589,9 @@ export default function DisciplinasEMateriais() {
                       ) : (
                         <button
                           onClick={() => openAddMaterial(subj.id)}
-                          className="flex items-center gap-2 text-sm font-medium text-muted hover:text-accent transition-colors py-2 mt-1"
+                          className="min-h-11 flex items-center gap-2 text-sm font-medium text-accent hover:underline mt-1"
                         >
-                          <Plus size={16} /> Adicionar material
+                          <Plus size={16} aria-hidden="true" /> Adicionar material
                         </button>
                       )}
                     </div>
@@ -614,7 +606,7 @@ export default function DisciplinasEMateriais() {
       {/* MODAL: ADICIONAR DISCIPLINA */}
       {showAddSubject && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-[10px] p-8 w-full max-w-md shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
+          <div className="bg-surface border border-border rounded-[10px] p-6 md:p-8 w-full max-w-md shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-primary font-serif font-semibold text-[21px]">Nova disciplina</h2>
               <button
@@ -626,7 +618,7 @@ export default function DisciplinasEMateriais() {
             </div>
             <form onSubmit={handleAddSubject} className="space-y-4">
               <div>
-                <label className="text-[13px] font-normal text-muted">
+                <label className="block text-sm font-medium text-secondary mb-1.5">
                   Nome da disciplina
                 </label>
                 <input
@@ -640,20 +632,20 @@ export default function DisciplinasEMateriais() {
                 />
               </div>
               <div>
-                <label className="text-[13px] font-normal text-muted">
+                <label className="block text-sm font-medium text-secondary mb-1.5">
                   Anos aplicáveis
                 </label>
-                <p className="text-xs text-muted mt-1">Nenhum marcado = aparece para todos os anos.</p>
+                <p className="text-[13px] text-secondary mt-1">Nenhum marcado = aparece para todos os anos.</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {CICLOS.map((ciclo) => (
                     <button
                       key={ciclo.label}
                       type="button"
                       onClick={() => setNewSubjectYears((prev) => proximoEstadoCiclo(prev, ciclo.anos))}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ${
+                      className={`min-h-11 min-w-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${
                         ciclo.anos.every((a) => newSubjectYears.includes(a))
                           ? 'bg-accent-soft border-accent text-accent'
-                          : 'bg-surface border-field-border text-muted hover:border-accent/40'
+                          : 'bg-surface border-field-border text-secondary hover:bg-raised'
                       }`}
                     >
                       {ciclo.label}
@@ -666,10 +658,10 @@ export default function DisciplinasEMateriais() {
                       key={ano}
                       type="button"
                       onClick={() => setNewSubjectYears((prev) => prev.includes(ano) ? prev.filter((a) => a !== ano) : [...prev, ano])}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ${
+                      className={`min-h-11 min-w-11 px-3 rounded-lg text-sm font-medium border transition-colors duration-150 ${
                         newSubjectYears.includes(ano)
                           ? 'bg-accent border-accent text-on-accent'
-                          : 'bg-surface border-field-border text-muted hover:border-accent/40'
+                          : 'bg-surface border-field-border text-secondary hover:bg-raised'
                       }`}
                     >
                       {ano}º
@@ -678,7 +670,7 @@ export default function DisciplinasEMateriais() {
                 </div>
               </div>
               {subjectError && (
-                <p className="text-danger text-xs font-semibold">{subjectError}</p>
+                <p className="text-danger text-[13px]">{subjectError}</p>
               )}
               <button
                 disabled={creatingSubject || !newSubjectName.trim()}

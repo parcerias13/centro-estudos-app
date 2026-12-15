@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Inbox, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { contarAlteracoesPorVer } from '@/lib/alteracoes';
 import { contarFichasPorRever } from '@/lib/pedidos';
@@ -65,7 +65,7 @@ function PedidosConteudo() {
   };
 
   if (!pronto) {
-    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
   const separadores: { id: Separador; nome: string; n: number }[] = [
@@ -75,9 +75,10 @@ function PedidosConteudo() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-primary flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-        <Inbox className="text-accent" /> Pedidos
-      </h1>
+      <div>
+        <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Pedidos</h1>
+        <p className="text-secondary text-sm mt-1.5">{nExplicacoes + nFichas > 0 ? `${nExplicacoes + nFichas} ${nExplicacoes + nFichas === 1 ? 'pedido por ver' : 'pedidos por ver'}` : 'Nada por ver neste momento'}</p>
+      </div>
 
       <div role="tablist" aria-label="Pedidos" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
         {separadores.map((s) => (
@@ -103,7 +104,7 @@ function PedidosConteudo() {
 
 export default function PedidosPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>}>
+    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>}>
       <PedidosConteudo />
     </Suspense>
   );

@@ -56,16 +56,16 @@ export function nomesEAlunosDaSerie(serie: any): { nAlunos: number; nomesAlunos:
 export type EstadoValidacaoSerie = 'por_validar' | 'validada' | 'recusada';
 
 const ESTADO_SELO: Record<EstadoValidacaoSerie, { label: string; classes: string }> = {
-  por_validar: { label: 'Por validar', classes: 'bg-warning-bg text-warning border-warning/30' },
-  validada: { label: 'Validada', classes: 'bg-success-bg text-success border-success/30' },
-  recusada: { label: 'Recusada', classes: 'bg-page text-muted border-border' },
+  por_validar: { label: 'Por validar', classes: 'bg-warning' },
+  validada: { label: 'Validada', classes: 'bg-success' },
+  recusada: { label: 'Recusada', classes: 'bg-muted' },
 };
 
 export function SeloEstadoSerie({ estado }: { estado: EstadoValidacaoSerie | null | undefined }) {
   const cfg = ESTADO_SELO[estado ?? 'validada'] ?? ESTADO_SELO.validada;
   return (
-    <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${cfg.classes}`}>
-      {cfg.label}
+    <span className="shrink-0 flex items-center gap-2 text-[13px] text-secondary whitespace-nowrap">
+      <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${cfg.classes}`} />{cfg.label}
     </span>
   );
 }
@@ -160,15 +160,15 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
   };
 
   return (
-    <div className="mt-4 bg-page/50 border border-border rounded-[10px] p-5 space-y-4">
+    <div className="mt-4 border-t border-divider pt-5 space-y-4">
       {modo === 'admin' && (
         <div>
-          <label className="text-[13px] font-normal text-muted ml-1">Professor</label>
+          <label className="block text-sm font-medium text-secondary mb-1.5">Professor</label>
           <select
             aria-label="Professor"
             value={professorId}
             onChange={(e) => setProfessorId(e.target.value)}
-            className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none mt-1"
+            className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150 appearance-none mt-1"
           >
             <option value="">Escolhe...</option>
             {(professores || []).map((p: any) => (
@@ -179,20 +179,20 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
       )}
 
       <div>
-        <label className="text-[13px] font-normal text-muted ml-1 flex items-center gap-1.5">
+        <label className="text-sm font-medium text-secondary flex items-center gap-1.5 mb-1.5">
           <Users size={12} /> Aluno(s)
         </label>
         <div className="relative mt-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={14} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
           <input
             type="text"
             placeholder="Pesquisar aluno..."
             value={buscaAluno}
             onChange={(e) => setBuscaAluno(e.target.value)}
-            className="w-full bg-surface border border-field-border text-primary pl-9 pr-3 py-2.5 rounded-lg focus:border-accent text-sm"
+            className="w-full bg-surface border border-field-border text-primary min-h-11 pl-9 pr-3 rounded-lg text-[15px]"
           />
         </div>
-        <label className="flex items-center gap-2 min-h-11 text-xs font-semibold text-secondary cursor-pointer">
+        <label className="flex items-center gap-2 min-h-11 text-sm text-secondary cursor-pointer">
           <input
             type="checkbox"
             checked={mostrarSalaEstudo}
@@ -203,7 +203,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
         </label>
         <div className="max-h-40 overflow-y-auto mt-2 space-y-1 border border-border rounded-[10px] p-2">
           {alunosFiltrados.length === 0 ? (
-            <p className="text-xs text-muted p-2">
+            <p className="text-[13px] text-secondary p-2">
               {mostrarSalaEstudo ? 'Nenhum aluno encontrado.' : SEM_RESULTADOS_SO_EXPLICACOES}
             </p>
           ) : (
@@ -222,7 +222,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
                     {rotuloAluno(aluno.nome, aluno.ano_escolar)}
                   </button>
                   {avisoSalaEstudo && (
-                    <p className="text-xs text-warning font-semibold mt-1 px-1">{AVISO_ALUNO_SALA_ESTUDO}</p>
+                    <p className="text-[13px] text-warning mt-1 px-1">{AVISO_ALUNO_SALA_ESTUDO}</p>
                   )}
                 </div>
               );
@@ -230,19 +230,19 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
           )}
         </div>
         {alunoIds.length > 0 && (
-          <p className="text-xs text-accent font-semibold mt-1.5">{alunoIds.length} selecionado(s)</p>
+          <p className="text-[13px] text-accent mt-1.5">{alunoIds.length} selecionado(s)</p>
         )}
       </div>
 
       <div>
-        <label className="text-[13px] font-normal text-muted ml-1">Dia da semana</label>
+        <label className="block text-sm font-medium text-secondary mb-1.5">Dia da semana</label>
         <div className="grid grid-cols-7 gap-1.5 mt-1">
           {DIAS_SEMANA.map((d) => (
             <button
               key={d.valor}
               type="button"
               onClick={() => setDiaSemana(d.valor)}
-              className={`py-2.5 rounded-lg text-xs font-medium transition-colors duration-150 border ${
+              className={`min-h-11 rounded-lg text-sm font-medium transition-colors duration-150 border ${
                 diaSemana === d.valor ? 'bg-accent text-on-accent border-accent' : 'bg-surface border-field-border text-secondary hover:border-accent/40'
               }`}
             >
@@ -254,17 +254,17 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Hora de início</label>
+          <label className="block text-sm font-medium text-secondary mb-1.5">Hora de início</label>
           <input
             type="time"
             aria-label="Hora de início"
             value={horaInicio}
             onChange={(e) => setHoraInicio(e.target.value)}
-            className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
+            className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
           />
         </div>
         <div className="flex-1 space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Duração (horas)</label>
+          <label className="block text-sm font-medium text-secondary mb-1.5">Duração (horas)</label>
           <input
             type="number"
             step="0.25"
@@ -273,18 +273,18 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
             value={duracaoHoras}
             onChange={(e) => setDuracaoHoras(e.target.value)}
             placeholder="Ex: 1.5"
-            className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
+            className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
           />
         </div>
       </div>
 
       <div>
-        <label className="text-[13px] font-normal text-muted ml-1">Disciplina (opcional)</label>
+        <label className="block text-sm font-medium text-secondary mb-1.5">Disciplina (opcional)</label>
         <select
           aria-label="Disciplina (opcional)"
           value={disciplinaId}
           onChange={(e) => setDisciplinaId(e.target.value)}
-          className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none mt-1"
+          className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150 appearance-none mt-1"
         >
           <option value="">Sem disciplina</option>
           {disciplinasComunsSerie.map((s: any) => (
@@ -294,17 +294,17 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
       </div>
 
       <div>
-        <label className="text-[13px] font-normal text-muted ml-1">Início</label>
+        <label className="block text-sm font-medium text-secondary mb-1.5">Início</label>
         <input
           type="date"
           aria-label="Início"
           value={dataInicio}
           onChange={(e) => setDataInicio(e.target.value)}
-          className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
+          className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
         />
       </div>
 
-      <label className="flex items-start gap-2 text-xs font-semibold text-secondary cursor-pointer">
+      <label className="flex items-start gap-2 text-sm text-secondary cursor-pointer">
         <input
           type="checkbox"
           checked={semDataFim}
@@ -316,18 +316,18 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
 
       {!semDataFim && (
         <div>
-          <label className="text-[13px] font-normal text-muted ml-1">Data de fim</label>
+          <label className="block text-sm font-medium text-secondary mb-1.5">Data de fim</label>
           <input
             type="date"
             aria-label="Data de fim"
             value={dataFim}
             onChange={(e) => setDataFim(e.target.value)}
-            className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
+            className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
           />
         </div>
       )}
 
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-secondary">
         As próximas 12 semanas ficam logo marcadas e depois vão-se marcando sozinhas, semana a semana.
       </p>
 
@@ -336,16 +336,16 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
           type="button"
           onClick={handleCriar}
           disabled={criando}
-          className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+          className="flex-1 min-h-11 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
-          {criando ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+          {criando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
           Criar explicação fixa
         </button>
         <button
           type="button"
           onClick={onCancel}
           disabled={criando}
-          className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
+          className="min-h-11 px-5 bg-surface border border-field-border hover:bg-raised rounded-lg font-medium text-sm transition-colors duration-150"
         >
           Cancelar
         </button>

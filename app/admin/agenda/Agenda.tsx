@@ -139,22 +139,22 @@ export default function AgendaConteudo() {
     <div className="text-primary font-sans" onClick={() => setPinnedExamId(null)}>
 
       <header className="mb-8 max-w-6xl mx-auto">
-        <div className="flex justify-end items-start mb-6 flex-wrap gap-4">
+        <div className="flex justify-start md:justify-end items-start mb-4 flex-wrap gap-3">
 
           {/* NAVEGAÇÃO MENSAL */}
-          <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1">
-            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, -1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-              <ChevronLeft size={20} />
+          <div className="flex items-center bg-surface border border-field-border rounded-lg overflow-hidden">
+            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, -1)); }} aria-label="Mês anterior" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+              <ChevronLeft size={20} aria-hidden="true" />
             </button>
-            <div className="px-4 py-1 text-center min-w-40">
-              <p className="text-sm font-semibold text-primary capitalize">
+            <div className="px-3 text-center min-w-36">
+              <p className="text-sm font-medium text-primary capitalize">
                 {format(currentMonth, 'MMMM yyyy', { locale: pt })}
               </p>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, 1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
-              <ChevronRight size={20} />
+            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, 1)); }} aria-label="Mês seguinte" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
+              <ChevronRight size={20} aria-hidden="true" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); irParaHoje(); }} className="ml-1 px-3 py-2 text-xs font-medium text-accent bg-accent-soft rounded-lg hover:brightness-95 transition-colors duration-150">
+            <button onClick={(e) => { e.stopPropagation(); irParaHoje(); }} className="min-h-11 px-4 text-sm font-medium text-accent bg-accent-soft rounded-lg hover:brightness-95 transition-colors duration-150">
               Hoje
             </button>
           </div>
@@ -163,19 +163,19 @@ export default function AgendaConteudo() {
         {/* BARRA DE FILTROS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <input type="text" placeholder="Aluno..." value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
+            <input type="text" aria-label="Filtrar por aluno" placeholder="Nome do aluno" value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)} className="w-full min-h-11 bg-surface border border-field-border px-3 pl-10 rounded-lg text-[15px] placeholder:text-muted transition-colors duration-150" />
           </div>
           <div className="relative">
-            <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <select value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
+            <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
+            <select aria-label="Filtrar por disciplina" value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className="w-full min-h-11 bg-surface border border-field-border px-3 pl-10 rounded-lg text-[15px] placeholder:text-muted transition-colors duration-150 appearance-none">
               <option value="">Todas as disciplinas</option>
               {subjects.map((sub) => <option key={sub.id} value={sub.name}>{sub.name}</option>)}
             </select>
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <select value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
+            <select aria-label="Filtrar por ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full min-h-11 bg-surface border border-field-border px-3 pl-10 rounded-lg text-[15px] placeholder:text-muted transition-colors duration-150 appearance-none">
               <option value="">Todos os anos</option>
               {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>)}
             </select>
@@ -185,7 +185,7 @@ export default function AgendaConteudo() {
 
       {/* GRELHA DO CALENDÁRIO */}
       <div className="max-w-6xl mx-auto">
-        <div className="border border-border rounded-[10px] overflow-hidden bg-page">
+        <div className="border border-border rounded-[10px] overflow-hidden bg-surface">
           <div className="grid grid-cols-7 bg-surface border-b border-border">
             {DIAS_SEMANA.map((dia) => (
               <div key={dia} className="text-center py-3 text-[13px] font-normal text-muted">
@@ -209,11 +209,21 @@ export default function AgendaConteudo() {
               return (
                 <div
                   key={dayKey}
-                  className={`min-h-28 md:min-h-32 p-2 border-r border-b border-border last:border-r-0 [&:nth-child(7n)]:border-r-0 flex flex-col gap-1 ${foraDoMes ? 'bg-surface/40' : 'bg-page'} ${hoje ? 'bg-accent-soft/40' : ''}`}
+                  className={`min-h-28 md:min-h-32 p-2 border-r border-b border-border last:border-r-0 [&:nth-child(7n)]:border-r-0 flex flex-col gap-1 ${foraDoMes ? 'bg-page' : 'bg-surface'} ${hoje ? 'bg-accent-soft/60' : ''}`}
                 >
                   <span className={`text-xs font-semibold ${foraDoMes ? 'text-muted' : hoje ? 'text-accent' : 'text-secondary'}`}>
                     {format(day, 'd')}
                   </span>
+
+                  {gruposDoDia.length > 0 && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setPinnedExamId(null); setGrupoSelecionadoIds(null); setSelectedDayKey(dayKey); }}
+                      aria-label={`${examsDoDia.length} ${examsDoDia.length === 1 ? 'teste' : 'testes'} a ${format(day, "d 'de' MMMM", { locale: pt })}`}
+                      className={`md:hidden self-start min-h-6 min-w-6 px-1.5 rounded-md text-xs font-medium tabular-nums ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
+                    >
+                      {examsDoDia.length}
+                    </button>
+                  )}
 
                   {visiveis.map((grupo) => {
                     const primeiro = grupo[0];
@@ -231,7 +241,7 @@ export default function AgendaConteudo() {
                             setGrupoSelecionadoIds(grupo.map((g: any) => g.id));
                             setSelectedDayKey(dayKey);
                           }}
-                          className={`w-full text-left text-xs font-medium px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
+                          className={`hidden md:block w-full text-left text-xs font-medium px-2 py-1 rounded-md truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
                         >
                           {primeiro.subject_name} · {grupo.length} alunos
                         </button>
@@ -244,7 +254,7 @@ export default function AgendaConteudo() {
                     const isPinned = pinnedExamId === exam.id;
 
                     return (
-                      <div key={exam.id} className="relative group/chip">
+                      <div key={exam.id} className="relative group/chip hidden md:block">
                         <button
                           onClick={(e) => { e.stopPropagation(); setPinnedExamId(isPinned ? null : exam.id); }}
                           className={`w-full text-left text-xs font-medium px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
@@ -271,7 +281,7 @@ export default function AgendaConteudo() {
                   {excedente > 0 && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setPinnedExamId(null); setGrupoSelecionadoIds(null); setSelectedDayKey(dayKey); }}
-                      className="text-xs font-medium text-accent hover:underline text-left px-2"
+                      className="hidden md:block text-xs font-medium text-accent hover:underline text-left px-2"
                     >
                       +{excedente} mais
                     </button>
@@ -311,21 +321,21 @@ export default function AgendaConteudo() {
                     {examsParaMostrar.length} {examsParaMostrar.length === 1 ? 'teste agendado' : 'testes agendados'}
                   </p>
                 </div>
-                <button onClick={() => { setSelectedDayKey(null); setGrupoSelecionadoIds(null); }} className="p-2 bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary">
-                  <X size={16} />
+                <button onClick={() => { setSelectedDayKey(null); setGrupoSelecionadoIds(null); }} aria-label="Fechar" className="min-h-11 min-w-11 flex items-center justify-center bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary">
+                  <X size={16} aria-hidden="true" />
                 </button>
               </div>
-              <div className="p-3 space-y-1">
+              <div className="p-3 divide-y divide-divider">
                 {examsParaMostrar.map((exam: any) => {
                   const aluno = Array.isArray(exam.alunos) ? exam.alunos[0] : exam.alunos;
                   const intensidade = getIntensityClasses(examsDoDiaCompleto.length);
                   return (
-                    <div key={exam.id} className="flex justify-between items-start gap-3 p-3 rounded-[10px] hover:bg-page/60 transition-colors">
+                    <div key={exam.id} className="flex justify-between items-start gap-3 py-3 px-2">
                       <div>
                         <p className="font-semibold text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
-                        <p className="text-xs text-muted mt-0.5">{exam.topics || 'Sem matéria especificada'}</p>
+                        <p className="text-[13px] text-secondary mt-0.5">{exam.topics || 'Sem matéria especificada'}</p>
                       </div>
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap ${intensidade}`}>
+                      <span className={`text-xs font-medium px-2.5 py-1 rounded-md shrink-0 ${intensidade}`}>
                         {exam.subject_name} · {aluno?.ano_escolar}º
                       </span>
                     </div>

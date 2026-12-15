@@ -527,21 +527,22 @@ export default function DashboardAdmin() {
         <div className="lg:col-span-2 space-y-4">
           <TurnoHojeCard showError={showError} showSuccess={showSuccess} />
 
-          <div className="flex items-center justify-between px-2">
-            <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px]">
-              <Clock size={14} /> Monitorização de sala
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 className="flex items-center gap-2 text-secondary text-[13px]">
+              Monitorização de sala
+              <span className="flex items-center gap-1.5 text-success">
+                <span className="w-[7px] h-[7px] rounded-full bg-success" aria-hidden="true" /> ao vivo
+              </span>
             </h2>
-            <span className="text-[13px] text-success font-normal">● ao vivo</span>
+            {(papel === 'admin' || papel === 'secretaria') && (
+              <SaidaTodosAlunos
+                presentes={new Set(presencas.map((p) => p.aluno_id)).size}
+                onAtualizar={fetchDados}
+                showError={showError}
+                showSuccess={showSuccess}
+              />
+            )}
           </div>
-
-          {(papel === 'admin' || papel === 'secretaria') && (
-            <SaidaTodosAlunos
-              presentes={new Set(presencas.map((p) => p.aluno_id)).size}
-              onAtualizar={fetchDados}
-              showError={showError}
-              showSuccess={showSuccess}
-            />
-          )}
 
           {modoPresencas === 'lista_dia' ? (
             <ListaDoDiaPresencas

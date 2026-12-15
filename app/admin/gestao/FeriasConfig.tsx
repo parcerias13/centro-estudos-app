@@ -108,58 +108,57 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
   const sobrepostos = periodosSobrepostos(comRascunho);
 
   return (
-    <section data-testid="ferias-config" className="p-6 md:p-8">
+    <section data-testid="ferias-config" className="p-5 md:p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-3 bg-accent-soft rounded-[10px] text-accent"><CalendarDays size={24} /></div>
-        <h3 className="text-primary font-semibold text-base">Férias</h3>
+        <h3 className="font-serif font-semibold text-[18px] text-primary">Férias</h3>
       </div>
 
       <form onSubmit={guardarPrecos} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label htmlFor="ferias-preco-dia" className="text-[13px] font-normal text-muted ml-1">Férias: preço por dia (€)</label>
+            <label htmlFor="ferias-preco-dia" className="block text-sm font-medium text-secondary mb-1.5">Férias: preço por dia (€)</label>
             <input id="ferias-preco-dia" type="number" min={0} max={10000} step="0.01" value={precoDia} onChange={(e) => setPrecoDia(e.target.value)}
-              placeholder="Sem férias cobradas" className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150" />
+              placeholder="Sem férias cobradas" className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150" />
           </div>
           <div className="space-y-1">
-            <label htmlFor="ferias-preco-semana" className="text-[13px] font-normal text-muted ml-1">Férias: máximo por semana (€)</label>
+            <label htmlFor="ferias-preco-semana" className="block text-sm font-medium text-secondary mb-1.5">Férias: máximo por semana (€)</label>
             <input id="ferias-preco-semana" type="number" min={0} max={10000} step="0.01" value={precoSemana} onChange={(e) => setPrecoSemana(e.target.value)}
-              placeholder="Sem máximo" className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150" />
+              placeholder="Sem máximo" className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150" />
           </div>
         </div>
-        <p className="text-xs text-muted">Nas férias, a mensalidade mantém-se e os dias do horário do aluno não custam mais. Cada dia extra, fora do horário, conta o preço por dia, até ao máximo por semana.</p>
+        <p className="text-[13px] text-secondary">Nas férias, a mensalidade mantém-se e os dias do horário do aluno não custam mais. Cada dia extra, fora do horário, conta o preço por dia, até ao máximo por semana.</p>
         <div className="flex items-center gap-3">
           <button type="submit" disabled={salvando} data-testid="ferias-guardar-precos"
-            className="shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 bg-accent text-on-accent">
+            className="shrink-0 min-h-11 px-5 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 bg-accent text-on-accent">
             {salvando ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} Guardar
           </button>
-          {erroPrecos && <p role="alert" data-testid="ferias-erro-precos" className="text-danger text-xs font-semibold">{erroPrecos}</p>}
+          {erroPrecos && <p role="alert" data-testid="ferias-erro-precos" className="text-danger text-[13px]">{erroPrecos}</p>}
         </div>
       </form>
 
       <div className="border-t border-border mt-6 pt-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-normal text-muted">Períodos de férias</p>
+          <p className="text-sm font-medium text-secondary">Períodos de férias</p>
           <button type="button" data-testid="ferias-periodo-novo" onClick={() => { setErroPeriodo(null); setRascunho({ ...VAZIO }); }}
-            className="min-h-11 px-4 rounded-lg border border-field-border text-secondary hover:text-primary font-medium text-xs flex items-center gap-1.5">
+            className="min-h-11 px-4 rounded-lg border border-field-border text-secondary hover:text-primary font-medium text-sm flex items-center gap-1.5">
             <Plus size={12} /> Novo período
           </button>
         </div>
 
-        {periodos.length === 0 && !rascunho && <p className="text-xs text-muted">Sem períodos de férias.</p>}
+        {periodos.length === 0 && !rascunho && <p className="text-[13px] text-secondary">Sem períodos de férias.</p>}
 
         <ul className="space-y-2">
           {periodos.map((p) => (
-            <li key={p.id} data-testid="ferias-periodo" className="bg-page/50 border border-border rounded-[10px] p-3 flex flex-wrap items-center justify-between gap-3">
+            <li key={p.id} data-testid="ferias-periodo" className="border-b border-divider py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-sm text-primary truncate">{p.nome}</p>
-                <p className="text-xs text-muted tabular-nums">{dataPt(p.inicio)} – {dataPt(p.fim)} · {textoDias(diasDoPeriodo(p.inicio, p.fim))}</p>
+                <p className="text-[13px] text-secondary tabular-nums">{dataPt(p.inicio)} – {dataPt(p.fim)} · {textoDias(diasDoPeriodo(p.inicio, p.fim))}</p>
               </div>
               {aApagar === p.id ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-danger">Apagar este período?</span>
-                  <button type="button" data-testid="ferias-periodo-apagar-confirmar" onClick={() => apagar(p.id)} className="min-h-11 px-4 rounded-lg bg-danger text-on-danger font-medium text-xs">Apagar</button>
-                  <button type="button" onClick={() => setAApagar(null)} className="min-h-11 px-4 rounded-lg border border-field-border text-secondary font-medium text-xs">Cancelar</button>
+                  <span className="text-[13px] text-danger">Apagar este período?</span>
+                  <button type="button" data-testid="ferias-periodo-apagar-confirmar" onClick={() => apagar(p.id)} className="min-h-11 px-4 rounded-lg bg-danger text-on-danger font-medium text-sm">Apagar</button>
+                  <button type="button" onClick={() => setAApagar(null)} className="min-h-11 px-4 rounded-lg border border-field-border text-secondary font-medium text-sm">Cancelar</button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
@@ -174,31 +173,31 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
         </ul>
 
         {rascunho && (
-          <div data-testid="ferias-periodo-form" className="bg-page/50 border border-border rounded-[10px] p-4 space-y-3">
+          <div data-testid="ferias-periodo-form" className="border-t border-divider pt-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label htmlFor="ferias-nome" className="text-[13px] font-normal text-muted ml-1">Nome</label>
+                <label htmlFor="ferias-nome" className="block text-sm font-medium text-secondary mb-1.5">Nome</label>
                 <input id="ferias-nome" type="text" maxLength={80} value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} placeholder="ex: Natal"
                   className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
               </div>
               <div className="space-y-1">
-                <label htmlFor="ferias-inicio" className="text-[13px] font-normal text-muted ml-1">Início</label>
+                <label htmlFor="ferias-inicio" className="block text-sm font-medium text-secondary mb-1.5">Início</label>
                 <input id="ferias-inicio" type="date" value={rascunho.inicio} onChange={(e) => setRascunho({ ...rascunho, inicio: e.target.value })}
                   className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
               </div>
               <div className="space-y-1">
-                <label htmlFor="ferias-fim" className="text-[13px] font-normal text-muted ml-1">Fim</label>
+                <label htmlFor="ferias-fim" className="block text-sm font-medium text-secondary mb-1.5">Fim</label>
                 <input id="ferias-fim" type="date" value={rascunho.fim} onChange={(e) => setRascunho({ ...rascunho, fim: e.target.value })}
                   className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
               </div>
             </div>
-            {erroPeriodo && <p role="alert" data-testid="ferias-erro-periodo" className="text-danger text-xs font-semibold">{erroPeriodo}</p>}
+            {erroPeriodo && <p role="alert" data-testid="ferias-erro-periodo" className="text-danger text-[13px]">{erroPeriodo}</p>}
             <div className="flex gap-3">
               <button type="button" data-testid="ferias-periodo-guardar" onClick={guardarPeriodo} disabled={aGuardar}
-                className="min-h-11 px-5 rounded-lg bg-accent text-on-accent font-medium text-xs flex items-center gap-2 disabled:opacity-50">
+                className="min-h-11 px-5 rounded-lg bg-accent text-on-accent font-medium text-sm flex items-center gap-2 disabled:opacity-50">
                 {aGuardar ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} Guardar período
               </button>
-              <button type="button" onClick={() => setRascunho(null)} className="min-h-11 px-5 rounded-lg border border-field-border text-secondary font-medium text-xs">Cancelar</button>
+              <button type="button" onClick={() => setRascunho(null)} className="min-h-11 px-5 rounded-lg border border-field-border text-secondary font-medium text-sm">Cancelar</button>
             </div>
           </div>
         )}

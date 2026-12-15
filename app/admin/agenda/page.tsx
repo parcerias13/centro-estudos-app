@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { CalendarDays, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { contarNotasPendentes } from '@/lib/notas';
 import { subscreverNotasConfirmadas } from '@/lib/eventoNotasAdmin';
@@ -50,7 +50,7 @@ function AgendaENotasConteudo() {
   };
 
   if (!pronto) {
-    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+    return <div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
   const separadores: { id: Separador; nome: string; n: number }[] = [
@@ -60,9 +60,10 @@ function AgendaENotasConteudo() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-primary flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-        <CalendarDays className="text-accent" /> Agenda e notas
-      </h1>
+      <div>
+        <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Agenda e notas</h1>
+        <p className="text-secondary text-sm mt-1.5">{nNotas > 0 ? `${nNotas} ${nNotas === 1 ? 'nota por confirmar' : 'notas por confirmar'}` : 'Testes marcados e notas dos alunos'}</p>
+      </div>
 
       <div role="tablist" aria-label="Agenda e notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
         {separadores.map((s) => (
@@ -88,7 +89,7 @@ function AgendaENotasConteudo() {
 
 export default function AgendaENotasPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>}>
+    <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>}>
       <AgendaENotasConteudo />
     </Suspense>
   );

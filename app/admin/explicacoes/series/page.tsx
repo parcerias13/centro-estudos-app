@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
-  ArrowLeft, ListTree, Plus, Loader2, ShieldAlert, Pause, CalendarX2, Trash2,
+  ArrowLeft, X, Plus, Loader2, ShieldAlert, Pause, CalendarX2, Trash2,
   CheckCheck, XCircle, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import {
@@ -113,90 +113,81 @@ export default function SeriesExplicacoesPage() {
   };
 
   if (loadingPagina) {
-    return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
+    return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
   if (role !== 'admin') {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
-        <ShieldAlert size={64} className="text-danger mb-4" />
         <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso restrito</h1>
-        <p className="text-muted mt-2">Área reservada a administradores.</p>
+        <p className="text-secondary text-sm mt-2">Esta área é só para a direção. <Link href="/admin/explicacoes" className="text-accent font-medium underline underline-offset-2">Voltar às explicações</Link></p>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-5xl mx-auto font-sans">
-      <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/explicacoes" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors">
-          <ArrowLeft size={20} className="text-secondary" />
+    <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-5xl mx-auto font-sans">
+      <header className="mb-8">
+        <Link href="/admin/explicacoes" className="inline-flex items-center gap-1.5 min-h-11 text-sm text-secondary hover:text-primary transition-colors duration-150">
+          <ArrowLeft size={16} aria-hidden="true" /> Explicações
         </Link>
-        <div>
-          <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-            <ListTree className="text-accent" /> Fixas
-          </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Explicações fixas</p>
-        </div>
-      </div>
+        <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Fixas</h1>
+        <p className="text-secondary text-sm mt-1.5">
+          {loadingSeries ? 'A carregar as explicações fixas' : `${validadas.length} ${validadas.length === 1 ? 'ativa' : 'ativas'} · ${porValidar.length} por validar`}
+        </p>
+      </header>
 
       {!loadingSeries && porValidar.length > 0 && (
-        <div className="bg-warning-bg border border-warning/20 rounded-[10px] p-6 md:p-8 mb-8 space-y-4">
-          <h2 className="text-warning font-semibold text-sm flex items-center gap-2">
-            <ShieldAlert size={16} /> Por validar · {porValidar.length}
+        <section className="bg-warning-bg border border-warning/20 rounded-[10px] mb-8">
+          <h2 className="text-warning font-serif font-semibold text-[18px] px-4 md:px-6 pt-4 pb-2 flex items-center gap-2">
+            <ShieldAlert size={18} aria-hidden="true" /> Por validar · {porValidar.length}
           </h2>
-          <div className="space-y-3">
+          <ul className="divide-y divide-warning/15">
             {porValidar.map((serie) => {
               const { nAlunos, nomesAlunos } = nomesEAlunosDaSerie(serie);
               const processando = processandoValidacaoId === serie.id;
               return (
-                <div key={serie.id} data-serie-porvalidar={serie.id} className="bg-surface border border-warning/30 rounded-[10px] p-5 flex flex-wrap items-start justify-between gap-3">
+                <li key={serie.id} data-serie-porvalidar={serie.id} className="px-4 md:px-6 py-4 flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-primary break-words">{nomeProfessor(serie.professor_id)}</p>
-                    <p className="text-xs text-secondary font-semibold mt-0.5 break-words">
-                      {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)}h
-                    </p>
-                    <p className="text-xs text-muted mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
-                    <p className="text-xs text-muted font-semibold mt-1">
-                      {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
-                    </p>
-                    <p className="text-xs text-muted mt-1">Criada {formatarDataHoraCurta(serie.created_at)}</p>
+                    <ResumoSerie serie={serie} nomeProfessor={nomeProfessor(serie.professor_id)} nAlunos={nAlunos} nomesAlunos={nomesAlunos} />
+                    <p className="text-[13px] text-secondary mt-1">Criada {formatarDataHoraCurta(serie.created_at)}</p>
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleValidar(serie.id)}
                       disabled={processando}
-                      className="flex items-center gap-1.5 bg-success-bg text-success border border-success/30 px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 disabled:opacity-50"
+                      className="min-h-11 flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 rounded-lg text-sm font-medium transition-colors duration-150 disabled:opacity-50"
                     >
-                      {processando ? <Loader2 size={12} className="animate-spin" /> : <CheckCheck size={12} />} Validar
+                      {processando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={16} aria-hidden="true" />} Validar
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRecusar(serie.id)}
                       disabled={processando}
-                      className="flex items-center gap-1.5 bg-surface border border-field-border text-danger px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150 disabled:opacity-50"
+                      className="min-h-11 flex items-center gap-2 bg-surface border border-field-border text-danger px-4 rounded-lg text-sm font-medium transition-colors duration-150 disabled:opacity-50"
                     >
-                      {processando ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={12} />} Recusar
+                      {processando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <XCircle size={16} aria-hidden="true" />} Recusar
                     </button>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
-      <div className="bg-surface border border-border/60 rounded-[10px] p-6 md:p-8 mb-8">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-primary font-semibold text-sm">Nova explicação fixa</h2>
+      <section className="bg-surface border border-border rounded-[10px] p-5 md:p-6 mb-8">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <h2 className="font-serif font-semibold text-[18px]">Nova explicação fixa</h2>
           <button
             type="button"
             aria-label="Nova explicação fixa"
+            aria-expanded={mostrarNovaSerie}
             onClick={() => setMostrarNovaSerie((v) => !v)}
-            className={`p-2 rounded-lg border transition-colors duration-150 ${mostrarNovaSerie ? 'bg-border text-primary border-field-border' : 'bg-accent-soft text-accent border-accent/20 hover:bg-accent hover:text-on-accent'}`}
+            className={`min-h-11 min-w-11 px-3 flex items-center justify-center gap-2 rounded-lg border text-sm font-medium transition-colors duration-150 ${mostrarNovaSerie ? 'bg-raised text-primary border-field-border' : 'bg-accent text-on-accent border-accent hover:bg-accent-hover'}`}
           >
-            <Plus size={20} />
+            {mostrarNovaSerie ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
           </button>
         </div>
 
@@ -215,17 +206,18 @@ export default function SeriesExplicacoesPage() {
             onCancel={() => setMostrarNovaSerie(false)}
           />
         )}
-      </div>
+      </section>
 
       {loadingSeries ? (
-        <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" size={28} /></div>
+        <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" size={28} aria-label="A carregar" /></div>
       ) : validadas.length === 0 ? (
-        <div className="text-center py-16 border-2 border-dashed border-border/50 rounded-[10px]">
-          <p className="text-muted font-normal text-[13px]">Sem explicações fixas criadas</p>
+        <div className="text-center py-14 px-6 bg-surface border border-border rounded-[10px]">
+          <p className="text-secondary text-sm">Ainda não há explicações fixas. Cria a primeira em «Nova explicação fixa», acima.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          <p className="text-muted font-normal text-[13px] px-1">Explicações fixas ativas</p>
+        <section>
+          <h2 className="font-serif font-semibold text-[21px] mb-3">Explicações fixas ativas</h2>
+          <ul className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
           {validadas.map((serie) => (
             <CartaoSerie
               key={serie.id}
@@ -236,43 +228,53 @@ export default function SeriesExplicacoesPage() {
               onAtualizado={() => { if (centroId) carregarSeries(centroId); }}
             />
           ))}
-        </div>
+          </ul>
+        </section>
       )}
 
       {!loadingSeries && recusadas.length > 0 && (
-        <div className="mt-8 bg-surface border border-border/60 rounded-[10px] overflow-hidden">
+        <section className="mt-8 bg-surface border border-border rounded-[10px] overflow-hidden">
           <button
             type="button"
+            aria-expanded={recusadasAbertas}
             onClick={() => setRecusadasAbertas((v) => !v)}
-            className="w-full flex items-center justify-between gap-2 p-4 text-muted"
+            className="w-full min-h-11 flex items-center justify-between gap-2 px-4 md:px-6 py-3 text-secondary"
           >
-            <span className="font-semibold text-sm">Recusadas · {recusadas.length}</span>
-            {recusadasAbertas ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+            <span className="font-medium text-sm">Recusadas · {recusadas.length}</span>
+            {recusadasAbertas ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
           </button>
           {recusadasAbertas && (
-            <div className="space-y-3 px-4 pb-4">
+            <ul className="divide-y divide-divider border-t border-divider">
               {recusadas.map((serie) => {
                 const { nAlunos, nomesAlunos } = nomesEAlunosDaSerie(serie);
                 return (
-                  <div key={serie.id} className="bg-page border border-border rounded-[10px] p-4">
-                    <p className="font-semibold text-primary break-words">{nomeProfessor(serie.professor_id)}</p>
-                    <p className="text-xs text-secondary font-semibold mt-0.5 break-words">
-                      {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)}h
-                    </p>
-                    <p className="text-xs text-muted mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
-                    <p className="text-xs text-muted font-semibold mt-1">
-                      {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
-                    </p>
-                  </div>
+                  <li key={serie.id} className="px-4 md:px-6 py-4">
+                    <ResumoSerie serie={serie} nomeProfessor={nomeProfessor(serie.professor_id)} nAlunos={nAlunos} nomesAlunos={nomesAlunos} />
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       )}
 
       <StatusToast toast={toast} />
     </main>
+  );
+}
+
+function ResumoSerie({ serie, nomeProfessor, nAlunos, nomesAlunos }: { serie: any; nomeProfessor: string; nAlunos: number; nomesAlunos: string }) {
+  return (
+    <>
+      <p className="font-semibold text-[15px] text-primary break-words">{nomeProfessor}</p>
+      <p className="text-sm text-secondary mt-0.5 break-words">
+        {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)} h
+      </p>
+      <p className="text-sm text-secondary mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
+      <p className="text-[13px] text-secondary mt-1 tabular-nums">
+        {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
+      </p>
+    </>
   );
 }
 
@@ -354,33 +356,26 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
   };
 
   return (
-    <div data-serie-cartao={serie.id} className="bg-surface border border-border/60 rounded-[10px] p-5 md:p-6 space-y-3">
+    <li data-serie-cartao={serie.id} className="px-4 md:px-6 py-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-primary break-words">{nomeProfessor}</p>
-          <p className="text-xs text-secondary font-semibold mt-0.5 break-words">
-            {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)}h
-          </p>
-          <p className="text-xs text-muted mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
-          <p className="text-xs text-muted font-semibold mt-1">
-            {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
-          </p>
+          <ResumoSerie serie={serie} nomeProfessor={nomeProfessor} nAlunos={nAlunos} nomesAlunos={nomesAlunos} />
         </div>
         {modoAberto === null && (
           <div className="flex gap-2 shrink-0">
             <button
               type="button"
               onClick={() => abrirModo('pausar')}
-              className="flex items-center gap-1.5 bg-surface border border-field-border text-warning px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150"
+              className="min-h-11 flex items-center gap-2 bg-surface border border-field-border text-primary px-4 rounded-lg text-sm font-medium hover:bg-raised transition-colors duration-150"
             >
-              <Pause size={12} /> Pausar…
+              <Pause size={16} aria-hidden="true" /> Pausar…
             </button>
             <button
               type="button"
               onClick={() => abrirModo('terminar')}
-              className="flex items-center gap-1.5 bg-surface border border-field-border text-danger px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150"
+              className="min-h-11 flex items-center gap-2 bg-surface border border-field-border text-danger px-4 rounded-lg text-sm font-medium hover:bg-raised transition-colors duration-150"
             >
-              <CalendarX2 size={12} /> Terminar a partir de…
+              <CalendarX2 size={16} aria-hidden="true" /> Terminar a partir de…
             </button>
           </div>
         )}
@@ -389,7 +384,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
       {serie.series_explicacoes_pausas?.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {serie.series_explicacoes_pausas.map((p: any) => (
-            <span key={p.id} className="text-xs font-medium text-muted bg-page border border-border/60 rounded-full px-2.5 py-1">
+            <span key={p.id} className="text-xs font-medium text-secondary bg-raised rounded-md px-2.5 py-1">
               Pausa: {formatarDataCurta(p.de)} a {formatarDataCurta(p.ate)}
             </span>
           ))}
@@ -397,78 +392,78 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
       )}
 
       {modoAberto === 'pausar' && (
-        <div className="bg-page border border-border rounded-[10px] p-4 space-y-3">
+        <div className="border-t border-divider pt-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">De</label>
+              <label className="block text-sm font-medium text-secondary mb-1.5">De</label>
               <input
                 type="date"
                 aria-label="Pausar de"
                 value={pausarDe}
                 onChange={(e) => setPausarDe(e.target.value)}
-                className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150 mt-1"
+                className="w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] transition-colors duration-150"
               />
             </div>
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Até</label>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Até</label>
               <input
                 type="date"
                 aria-label="Pausar até"
                 value={pausarAte}
                 onChange={(e) => setPausarAte(e.target.value)}
-                className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150 mt-1"
+                className="w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] transition-colors duration-150"
               />
             </div>
           </div>
           {pausarDe && pausarAte && (
-            <p className="text-xs text-warning font-semibold">
+            <p className="text-[13px] text-warning">
               {calculandoContagem ? 'A calcular…' : `Isto vai cancelar ${contagemPausa ?? 0} sessões e avisar ${nAlunos} famílias, com uma só mensagem por aluno.`}
             </p>
           )}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setModoAberto(null)} disabled={processando} className="px-4 py-2.5 bg-surface hover:bg-border rounded-lg font-medium text-xs transition-colors duration-150 disabled:opacity-50">
+            <button type="button" onClick={() => setModoAberto(null)} disabled={processando} className="min-h-11 px-4 bg-surface border border-field-border hover:bg-raised rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-50">
               Cancelar
             </button>
             <button
               type="button"
               onClick={handlePausar}
               disabled={processando || calculandoContagem}
-              className="flex-1 py-2.5 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+              className="flex-1 min-h-11 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
             >
-              {processando ? <Loader2 size={14} className="animate-spin" /> : <Pause size={14} />} Confirmar pausa
+              {processando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />} Confirmar pausa
             </button>
           </div>
         </div>
       )}
 
       {modoAberto === 'terminar' && (
-        <div className="bg-page border border-border rounded-[10px] p-4 space-y-3">
+        <div className="border-t border-divider pt-4 space-y-3">
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Terminar a partir de</label>
+            <label className="block text-sm font-medium text-secondary mb-1.5">Terminar a partir de</label>
             <input
               type="date"
               aria-label="Terminar a partir de"
               value={terminarData}
               onChange={(e) => setTerminarData(e.target.value)}
-              className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg text-sm font-semibold focus:border-danger transition-colors duration-150 mt-1"
+              className="w-full min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] transition-colors duration-150"
             />
           </div>
-          <p className="text-xs text-danger font-semibold">Apaga as sessões futuras ainda não dadas a partir dessa data.</p>
+          <p className="text-[13px] text-danger">Apaga as sessões futuras ainda não dadas a partir dessa data.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setModoAberto(null)} disabled={processando} className="px-4 py-2.5 bg-surface hover:bg-border rounded-lg font-medium text-xs transition-colors duration-150 disabled:opacity-50">
+            <button type="button" onClick={() => setModoAberto(null)} disabled={processando} className="min-h-11 px-4 bg-surface border border-field-border hover:bg-raised rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-50">
               Cancelar
             </button>
             <button
               type="button"
               onClick={handleTerminar}
               disabled={processando}
-              className="flex-1 py-2.5 bg-danger hover:bg-danger-hover text-on-danger rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+              className="flex-1 min-h-11 bg-danger hover:bg-danger-hover text-on-danger rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
             >
-              {processando ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Confirmar
+              {processando ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Trash2 size={16} aria-hidden="true" />} Confirmar
             </button>
           </div>
         </div>
       )}
-    </div>
+    </li>
   );
 }

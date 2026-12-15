@@ -88,19 +88,19 @@ export default function SaidaTodosAlunos({ presentes, onAtualizar, showError, sh
   };
 
   return (
-    <div className="flex flex-col items-end gap-2 px-2">
+    <div className="flex flex-col items-end gap-2">
       {registo ? (
-        <div data-testid="saida-todos-aviso" role="status" className="w-full sm:w-auto flex flex-wrap items-center justify-between gap-3 bg-surface border border-border rounded-[10px] px-4 py-2 text-xs font-semibold text-secondary">
+        <div data-testid="saida-todos-aviso" role="status" className="w-full sm:w-auto flex flex-wrap items-center justify-between gap-3 bg-surface border border-border rounded-[10px] px-4 py-2 text-[13px] text-secondary">
           <span>Saída registada para {registo.alunos} {registo.alunos === 1 ? 'aluno' : 'alunos'}.</span>
           <button type="button" data-testid="saida-todos-desfazer" onClick={desfazer} disabled={aEnviar}
-            className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-secondary hover:text-primary font-medium text-xs disabled:opacity-50">
-            {aEnviar ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />} Desfazer
+            className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-secondary hover:text-primary font-medium text-sm disabled:opacity-50">
+            {aEnviar ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Undo2 size={14} aria-hidden="true" />} Desfazer
           </button>
         </div>
       ) : (
         <button type="button" data-testid="saida-todos-abrir" onClick={() => setAConfirmar(true)}
-          className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-muted hover:text-secondary font-medium text-xs transition-colors">
-          <LogOut size={12} /> Saída de todos os alunos
+          className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-secondary hover:text-primary hover:bg-raised font-medium text-sm transition-colors duration-150">
+          <LogOut size={14} aria-hidden="true" /> Saída de todos os alunos
         </button>
       )}
 
