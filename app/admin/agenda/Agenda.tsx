@@ -177,7 +177,7 @@ export default function AgendaConteudo() {
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
             <select value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
               <option value="">Todos os anos</option>
-              {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º ano</option>)}
+              {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>)}
             </select>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function AgendaConteudo() {
                             ${isPinned ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none group-hover/chip:opacity-100 group-hover/chip:pointer-events-auto'}`}
                         >
                           <p className="font-semibold text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
-                          <p className="text-xs font-semibold text-secondary mt-0.5">{exam.subject_name} · {aluno?.ano_escolar}º ano</p>
+                          <p className="text-xs font-semibold text-secondary mt-0.5">{exam.subject_name} · {aluno?.ano_escolar}.º ano</p>
                           <p className="text-xs text-muted mt-1.5 leading-relaxed">
                             {exam.topics || 'Sem matéria especificada'}
                           </p>

@@ -161,7 +161,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
           <div className="flex items-center gap-1.5"><HelpCircle size={13} /><p className="font-normal text-[13px]">Pedido de explicação</p></div>
           <ChipPedido estado={msg.estado} />
         </div>
-        {p.disciplina && <p className="text-xs">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}º ano` : ''}</p>}
+        {p.disciplina && <p className="text-xs">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
         {p.dias.length > 0 && <p className="text-xs">Dias: {p.dias.map((d) => DIAS_SEMANA_ROTULO[d] ?? d).join(', ')}</p>}
         {p.horario && <p className="text-xs">Horário: {p.horario}</p>}
         {p.nota && <p className="text-xs">"{p.nota}"</p>}
@@ -712,7 +712,7 @@ export default function MensagensAdminPage() {
               <div className="p-4 border-b border-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <button onClick={() => setAlunoSelecionadoId(null)} className="md:hidden text-muted shrink-0"><ArrowLeft size={18} /></button>
-                  <p className="font-semibold text-primary truncate">{resumoAtivo.aluno.nome}{resumoAtivo.aluno.ano_escolar ? ` · ${resumoAtivo.aluno.ano_escolar}º ano` : ''}</p>
+                  <p className="font-semibold text-primary truncate">{resumoAtivo.aluno.nome}{resumoAtivo.aluno.ano_escolar ? ` · ${resumoAtivo.aluno.ano_escolar}.º ano` : ''}</p>
                 </div>
                 <Link href={`/admin/alunos/ficha?id=${resumoAtivo.aluno.id}`} className="text-muted hover:text-accent transition-colors shrink-0" title="Abrir ficha do aluno">
                   <ExternalLink size={16} />

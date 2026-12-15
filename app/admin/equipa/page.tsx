@@ -1034,7 +1034,7 @@ export default function AdminTeam() {
                             <p className="text-xs font-semibold text-primary truncate">
                               {exc.subjects?.name}{' '}
                               <span className="text-muted font-normal">
-                                · {exc.ano_escolar != null ? `${exc.ano_escolar}º ano` : 'Todos os anos'}
+                                · {exc.ano_escolar != null ? `${exc.ano_escolar}.º ano` : 'Todos os anos'}
                               </span>
                             </p>
                             <p className="text-xs text-accent font-semibold">
@@ -1078,7 +1078,7 @@ export default function AdminTeam() {
                       >
                         <option value="">Todos os anos</option>
                         {anosParaDisciplina(excecaoDisciplinaId).map((ano) => (
-                          <option key={ano} value={ano}>{ano}º ano</option>
+                          <option key={ano} value={ano}>{ano}.º ano</option>
                         ))}
                       </select>
 

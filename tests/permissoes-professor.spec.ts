@@ -153,7 +153,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
     await expect(page.getByRole('link', { name: /^ficha de/i }).first()).toBeVisible();
     await page.getByRole('button', { name: /mais ações/i }).first().click();
     await expect(page.getByRole('menuitem', { name: /extrato detalhado por dia/i })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: /editar aluno/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^notas$/i })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: /relatório de performance/i })).toBeVisible();
 
     await context.close();
@@ -218,7 +218,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
     await expect(page.getByRole('link', { name: /nova matrícula/i })).toBeVisible();
     await page.getByRole('button', { name: /mais ações/i }).first().click();
     await expect(page.getByRole('menuitem', { name: /extrato detalhado por dia/i })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: /editar aluno/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^notas$/i })).toBeVisible();
 
     await page.goto(`${BASE_URL}/admin/alunos/editar?id=${alunoId}`, { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(new RegExp(`/admin/alunos/editar\\?id=${alunoId}`));

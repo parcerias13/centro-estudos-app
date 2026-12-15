@@ -152,10 +152,7 @@ function linhaDoAluno(p: Page, nome: string) {
 // rótulos repetem-se entre grupos (Explicações e Total usam "Esperado",
 // "Pago", "Em Falta" sem o prefixo "Total").
 async function lerStatDoGrupo(p: Page, testId: string, rotulo: string): Promise<number> {
-  const grupo = p.locator(`[data-testid="${testId}"]`);
-  const texto = testId === 'resumo-total'
-    ? await p.getByTestId(`resumo-total-${rotulo === 'Em falta' ? 'em-falta' : rotulo === 'Pago' ? 'pago' : 'esperado'}`).innerText()
-    : await grupo.getByText(rotulo, { exact: true }).locator('xpath=following-sibling::p[1]').innerText();
+  const texto = await p.getByTestId(`${testId}-${rotulo === 'Em falta' ? 'em-falta' : rotulo === 'Pago' ? 'pago' : 'esperado'}`).innerText();
   return Number(texto.replace(/[\s\u00A0€%]/g, '').replace('−', '-').replace(',', '.'));
 }
 

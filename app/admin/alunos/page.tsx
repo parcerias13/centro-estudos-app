@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { UserPlus, Search, FileBarChart, Edit, ShieldAlert, Loader2, ChevronDown, MoreHorizontal, FileText, FileSpreadsheet, UploadCloud, Receipt, KeyRound, Link2 } from 'lucide-react';
+import { UserPlus, Search, FileBarChart, ClipboardList, ShieldAlert, Loader2, ChevronDown, MoreHorizontal, FileText, FileSpreadsheet, UploadCloud, Receipt, KeyRound, Link2 } from 'lucide-react';
 import { CABECALHOS, LINHA_EXEMPLO } from './importAlunosConfig';
 import GerarCodigosModal from './GerarCodigosModal';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
@@ -227,7 +227,9 @@ export default function ListaAlunos() {
   ];
 
   const itensDoAluno = (aluno: any): ItemMenu[] => {
-    const itens: ItemMenu[] = [];
+    const itens: ItemMenu[] = [
+      { chave: 'notas', rotulo: 'Notas', icone: <ClipboardList size={16} aria-hidden="true" className="text-muted" />, href: `/admin/alunos/ficha?id=${aluno.id}` },
+    ];
     // Extrato (mensalidade e preços): nunca para o professor.
     if (role !== 'professor') {
       itens.push({ chave: 'extrato', rotulo: 'Extrato detalhado por dia', icone: <FileText size={16} aria-hidden="true" className="text-muted" />, href: `/admin/alunos/extrato?id=${aluno.id}` });
@@ -235,9 +237,6 @@ export default function ListaAlunos() {
     itens.push({ chave: 'relatorio', rotulo: 'Relatório de performance', icone: <FileBarChart size={16} aria-hidden="true" className="text-muted" />, href: `/admin/relatorio?id=${aluno.id}` });
     if ((role === 'admin' || role === 'secretaria') && !aluno.apagado_em) {
       itens.push({ chave: 'pedir-ficha', rotulo: 'Pedir aos pais para completar a ficha', icone: <Link2 size={16} aria-hidden="true" className="text-muted" />, onClick: () => setPedirFicha({ id: aluno.id, nome: aluno.nome }), testId: 'pedir-ficha' });
-    }
-    if (!aluno.apagado_em) {
-      itens.push({ chave: 'editar', rotulo: 'Editar aluno', icone: <Edit size={16} aria-hidden="true" className="text-muted" />, href: `/admin/alunos/editar?id=${aluno.id}` });
     }
     return itens;
   };
@@ -337,7 +336,7 @@ export default function ListaAlunos() {
           <select id="filtro-ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className={`${classeCampo} cursor-pointer`}>
             <option value="">Todos os anos</option>
             {[...Array(12)].map((_, i) => (
-              <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
+              <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>
             ))}
           </select>
         </div>
@@ -388,7 +387,7 @@ export default function ListaAlunos() {
               <li
                 key={aluno.id}
                 data-testid="cartao-aluno"
-                className={`${estadoDoAluno(aluno) === 'ativo' ? '' : 'opacity-75 '}px-4 md:px-6 py-3.5 flex items-center gap-3 md:gap-4`}
+                className={`${estadoDoAluno(aluno) === 'ativo' ? '' : 'opacity-75 '}px-4 md:px-6 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2 md:gap-4`}
               >
                 <div className="w-10 h-10 shrink-0 bg-raised rounded-full flex items-center justify-center text-sm font-semibold text-secondary overflow-hidden">
                   <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
@@ -399,12 +398,16 @@ export default function ListaAlunos() {
                     <h3 className="text-primary font-semibold text-[15px] leading-snug break-words">{aluno.nome}</h3>
                     <div className="mt-0.5"><EtiquetaEstado aluno={aluno} comData /></div>
                   </div>
-                  <div className="min-w-0 mt-0.5 md:mt-0 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <p className="text-sm text-secondary">{aluno.ano_escolar}º ano · {servicos}</p>
+                  <div className="hidden md:flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
+                    {aluno.saida_autorizada === true && (
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>
+                    )}
                     {aluno.saida_autorizada === false && (
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-warning-bg text-warning">
-                        Sai só acompanhado
-                      </span>
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-warning-bg text-warning">Sai só acompanhado</span>
+                    )}
+                    {(aluno.saida_autorizada === null || aluno.saida_autorizada === undefined) && (
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-info-bg text-info">Saída por confirmar</span>
                     )}
                   </div>
                 </div>
@@ -417,7 +420,7 @@ export default function ListaAlunos() {
                     </>
                   )}
                   <Link
-                    href={`/admin/alunos/ficha?id=${aluno.id}`}
+                    href={aluno.apagado_em ? `/admin/alunos/ficha?id=${aluno.id}` : `/admin/alunos/editar?id=${aluno.id}`}
                     className="min-h-11 px-4 rounded-lg border border-field-border bg-surface text-primary text-sm font-medium flex items-center hover:bg-raised transition-colors duration-150"
                     aria-label={`Ficha de ${aluno.nome}`}
                   >
@@ -429,6 +432,18 @@ export default function ListaAlunos() {
                     classeBotao="min-h-11 min-w-11 rounded-lg border border-field-border bg-surface text-secondary flex items-center justify-center hover:bg-raised transition-colors duration-150"
                     itens={itensDoAluno(aluno)}
                   />
+                </div>
+                  <div className="md:hidden basis-full min-w-0 pl-[52px] -mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
+                  {aluno.saida_autorizada === true && (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>
+                  )}
+                  {aluno.saida_autorizada === false && (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-warning-bg text-warning">Sai só acompanhado</span>
+                  )}
+                  {(aluno.saida_autorizada === null || aluno.saida_autorizada === undefined) && (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-info-bg text-info">Saída por confirmar</span>
+                  )}
                 </div>
               </li>
             );

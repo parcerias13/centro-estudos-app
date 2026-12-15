@@ -1863,7 +1863,7 @@ function GestaoTotalPageContent() {
                 >
                   <option value="">Todos os anos</option>
                   {anosParaDisciplina(precoDisciplinaId).map((ano) => (
-                    <option key={ano} value={ano}>{ano}º ano</option>
+                    <option key={ano} value={ano}>{ano}.º ano</option>
                   ))}
                 </select>
               </div>
@@ -1926,7 +1926,7 @@ function GestaoTotalPageContent() {
                 <div className="flex flex-col min-w-0">
                   <span className="font-normal text-[13px] text-secondary tracking-tight truncate">{p.subjects?.name}</span>
                   <span className="text-xs text-muted font-semibold mt-0.5">
-                    {p.ano_escolar != null ? `${p.ano_escolar}º ano` : 'Todos os anos'} · {TIPO_PRECO_LABEL[p.tipo] ?? p.tipo}
+                    {p.ano_escolar != null ? `${p.ano_escolar}.º ano` : 'Todos os anos'} · {TIPO_PRECO_LABEL[p.tipo] ?? p.tipo}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-3">

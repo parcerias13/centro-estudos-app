@@ -207,7 +207,8 @@ test.describe('Avatares de alunos — URL assinado, bucket privado (dois centros
     const preview = page.locator('img');
     await expect(preview).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatares\//, { timeout: 15_000 });
 
-    await page.getByRole('button', { name: 'GRAVAR ALTERAÇÕES' }).click();
+    await page.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
+    await page.getByRole('button', { name: /gravar alterações/i }).click();
     await page.waitForURL('**/admin/alunos', { timeout: 15_000 });
 
     const { data: linha, error } = await supabaseAdmin.from('alunos').select('avatar_url').eq('id', alunoA.id).single();
@@ -375,6 +376,7 @@ test.describe('Avatares de alunos — URL assinado, bucket privado (dois centros
     await page.locator('input[placeholder="Ex: 912345678"]').nth(1).fill('912999010');
     await page.fill('input[placeholder="email@exemplo.com"]', `enc-novo-${SUFIXO}@zzteste.invalid`);
     await page.fill('input[placeholder="0.00"]', '50');
+    await page.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
     await page.getByRole('button', { name: /finalizar matrícula/i }).click();
     await expect(page.getByText(/matrícula criada/i)).toBeVisible({ timeout: 20_000 });
 

@@ -247,7 +247,7 @@ function FichaAlunoContent() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs font-semibold text-secondary">
               <span className="flex items-center gap-1"><School size={12} className="text-muted" /> {aluno.escola || 'Escola não definida'}</span>
               <span className="flex items-center gap-1"><Users2 size={12} className="text-muted" /> {aluno.turma || 'Turma não definida'}</span>
-              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}º ano</span>
+              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}.º ano</span>
             </div>
             {criadoPor && (
               <p className="mt-1 text-xs font-semibold text-muted">Matrícula criada por {criadoPor}</p>

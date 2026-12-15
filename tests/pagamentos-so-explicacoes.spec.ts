@@ -316,8 +316,8 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill(''); // tabela completa, com as linhas sintéticas
 
     const lerTotais = async () => ({
-      esperado: await page.locator('[data-testid="resumo-mensalidades"]').getByText('Esperado', { exact: true }).locator('xpath=following-sibling::p[1]').innerText(),
-      pago: await page.locator('[data-testid="resumo-mensalidades"]').getByText('Pago', { exact: true }).locator('xpath=following-sibling::p[1]').innerText(),
+      esperado: await page.getByTestId('resumo-mensalidades-esperado').innerText(),
+      pago: await page.getByTestId('resumo-mensalidades-pago').innerText(),
     });
     const comSinteticas = await lerTotais();
 

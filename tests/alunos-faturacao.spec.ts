@@ -124,6 +124,7 @@ async function preencherFaturacaoEGravar(p: Page, dados: { nif: string; morada: 
   await p.fill('input[placeholder="Ex: 123456789"]', dados.nif);
   await p.fill('input[placeholder="Rua Exemplo, 123, Porto"]', dados.morada);
   await p.fill('input[placeholder="0.00"]', dados.mensalidade);
+  await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
   await p.getByRole('button', { name: /gravar alterações/i }).click();
   await expect(p).toHaveURL(/\/admin\/alunos$/, { timeout: 20_000 });
 }
@@ -314,6 +315,7 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
       await p.fill('input[placeholder="Ex: 123456789"]', '555666777');
       await p.fill('input[placeholder="Rua Exemplo, 123, Porto"]', 'Avenida Nova, 10, Faro');
       await p.fill('input[placeholder="0.00"]', '99');
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();
       await expect(p.getByText(/matrícula criada/i)).toBeVisible({ timeout: 20_000 });
       await p.getByRole('button', { name: /concluir/i }).click();
@@ -456,6 +458,7 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
     await comSessaoUI(browser, admin, async (p) => {
       await abrirEditar(p, aluno.id);
       await p.fill('input[placeholder="0.00"]', '-10');
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /gravar alterações/i }).click();
       await expect(p.getByText('A mensalidade base não pode ser negativa.')).toBeVisible({ timeout: 10_000 });
       await expect(p).toHaveURL(/\/admin\/alunos\/editar/);

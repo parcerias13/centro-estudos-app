@@ -34,7 +34,7 @@ type Props = {
   handleRejeitarEntrada: (presencaId: string) => Promise<void>;
   valorDiaForaHorario: number; // config_extras_centro() — 0 desliga toda a etiqueta
   papel: string | null; // professor nunca vê o valor, só a etiqueta
-  onTotalEsperados?: (total: number | null) => void; // para o resumo «Na sala agora» do ecrã Hoje
+  onTotalEsperados?: (resumo: { esperadosHoje: number; naSala: number } | null) => void; // para o resumo «Na sala agora» do ecrã Hoje
 };
 
 type DiarioRetro = {
@@ -181,8 +181,8 @@ export default function ListaDoDiaPresencas({
 
   const totalHoje = contagens.esperados + contagens.naSala + contagens.saiu;
   useEffect(() => {
-    onTotalEsperados?.(retro ? null : totalHoje);
-  }, [onTotalEsperados, retro, totalHoje]);
+    onTotalEsperados?.(retro ? null : { esperadosHoje: totalHoje, naSala: contagens.naSala });
+  }, [onTotalEsperados, retro, totalHoje, contagens.naSala]);
 
   const carregarRetro = useCallback(async () => {
     if (dia === hoje) return; // o dia de hoje vem do Dashboard (diarioHoje)
@@ -494,9 +494,11 @@ export default function ListaDoDiaPresencas({
                   </>
                 ) : (
                   <>
-                    <span>{contagens.esperados} esperados</span>
+                    <span>{totalHoje} esperados hoje</span>
                     <span aria-hidden="true"> · </span>
                     <span>{contagens.naSala} na sala</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{contagens.esperados} por chegar</span>
                     <span aria-hidden="true"> · </span>
                     <span>{contagens.saiu} já saíram</span>
                   </>
@@ -709,14 +711,16 @@ export default function ListaDoDiaPresencas({
                           >
                             <MessageCircle size={14} aria-hidden="true" /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Avisar entrada'}
                           </button>
+                          {item.estado === 'saiu' && (
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'saida'); }}
-                            disabled={isSubmitting || item.estado !== 'saiu'}
+                            disabled={isSubmitting}
                             className={`${item.linhaHoje.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} min-h-11 px-3 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50`}
                           >
                             <MessageCircle size={14} aria-hidden="true" /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Avisar saída'}
                           </button>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => handleDesfazer(item, e)}

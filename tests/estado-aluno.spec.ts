@@ -343,14 +343,14 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
       // Apagado não aparece na lista do professor.
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
       await expect(p.getByTestId('cartao-aluno').first()).toBeVisible({ timeout: 15_000 });
-      await p.getByLabel('Estado').selectOption('todos');
+      await p.getByLabel('Estado', { exact: true }).selectOption('todos');
       await expect(p.getByText(porProf.nome)).toHaveCount(0);
     });
     await comSessao(browser, secretaria, async (p) => {
       expect((await estado(p, 'apagar', porSec.id)).res.status()).toBe(200);
       expect((await estado(p, 'recuperar', porSec.id)).res.status()).toBe(403);
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-      await expect(p.getByLabel('Estado').locator('option[value="apagados"]')).toHaveCount(0);
+      await expect(p.getByLabel('Estado', { exact: true }).locator('option[value="apagados"]')).toHaveCount(0);
     });
     const l = await linha(porProf.id);
     expect(l!.apagado_em).not.toBeNull();
@@ -360,9 +360,9 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
 
     await comSessao(browser, admin, async (p) => {
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-      await p.getByLabel('Estado').selectOption('todos');
+      await p.getByLabel('Estado', { exact: true }).selectOption('todos');
       await expect(p.getByText(porProf.nome)).toHaveCount(0);
-      await p.getByLabel('Estado').selectOption('apagados');
+      await p.getByLabel('Estado', { exact: true }).selectOption('apagados');
       await expect(p.getByText(porProf.nome)).toBeVisible();
       await expect(p.getByTestId('etiqueta-apagado').first()).toBeVisible();
       expect((await estado(p, 'recuperar', porProf.id)).res.status()).toBe(200);
@@ -511,11 +511,11 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
       await expect(p.getByText(ativo.nome)).toBeVisible({ timeout: 15_000 });
       await expect(p.getByText(inativo.nome)).toHaveCount(0);
-      await p.getByLabel('Estado').selectOption('inativos');
+      await p.getByLabel('Estado', { exact: true }).selectOption('inativos');
       await expect(p.getByText(inativo.nome)).toBeVisible();
       await expect(p.getByText(ativo.nome)).toHaveCount(0);
       await expect(p.getByText(/Inativo desde \d{2}\/\d{2}\/\d{4}/).first()).toBeVisible();
-      await p.getByLabel('Estado').selectOption('todos');
+      await p.getByLabel('Estado', { exact: true }).selectOption('todos');
       await expect(p.getByText(inativo.nome)).toBeVisible();
       await expect(p.getByText(ativo.nome)).toBeVisible();
     });
@@ -566,6 +566,7 @@ test.describe('Estado do aluno (inativo / apagado) — centros descartáveis ZZT
       await p.goto(`${BASE_URL}/admin/alunos/editar?id=${a.id}`, { waitUntil: 'networkidle' });
       await expect(p.getByText('Editar Ficha do Aluno')).toBeVisible({ timeout: 15_000 });
       await p.locator('input[placeholder="Ex: 912345678"]').first().fill('913000999');
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /gravar alterações/i }).click();
       await expect(p).toHaveURL(/\/admin\/alunos$/, { timeout: 20_000 });
     });

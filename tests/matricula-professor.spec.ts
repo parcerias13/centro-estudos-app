@@ -182,6 +182,7 @@ test.describe('Matrícula pelo professor — centros descartáveis ZZTESTE', () 
       for (const dia of ['Segunda', 'Quarta', 'Sexta']) await p.getByRole('button', { name: dia }).click();
       await expect(calculada).toContainText('115.00');
 
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();
       await expect(p.getByText('Matrícula criada')).toBeVisible({ timeout: 20_000 });
       await expect(p.getByText('Mensalidade Fixada')).toBeVisible();

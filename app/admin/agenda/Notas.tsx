@@ -478,7 +478,7 @@ export default function NotasConteudo() {
             className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
           >
             <option value="">Todos os anos</option>
-            {anosDisponiveis.map((a) => <option key={a} value={a}>{a}º ano</option>)}
+            {anosDisponiveis.map((a) => <option key={a} value={a}>{a}.º ano</option>)}
           </select>
           <select
             value={filtroDisciplina}
@@ -763,7 +763,7 @@ function CartaoMobile(props: PropsLinha) {
             <input type="checkbox" className="accent-accent mt-1 shrink-0 w-5 h-5" checked={selecionado} onChange={toggleSelecionado} />
           )}
           <div className="min-w-0">
-            <p className="font-semibold text-primary truncate">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º ano` : ''}</p>
+            <p className="font-semibold text-primary truncate">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}.º ano` : ''}</p>
             <p className="text-xs text-muted">{l.disciplina} · {l.dataLabel}</p>
           </div>
         </div>

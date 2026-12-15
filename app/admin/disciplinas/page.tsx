@@ -453,7 +453,7 @@ export default function DisciplinasEMateriais() {
                                 <div className="min-w-0">
                                   <p className="font-semibold text-sm text-primary truncate">{res.title}</p>
                                   <p className="text-xs text-muted font-semibold">
-                                    {res.ano_escolar}º ano · {new Date(res.created_at).toLocaleDateString('pt-PT')}
+                                    {res.ano_escolar}.º ano · {new Date(res.created_at).toLocaleDateString('pt-PT')}
                                   </p>
                                 </div>
                               </div>
@@ -525,7 +525,7 @@ export default function DisciplinasEMateriais() {
                                 className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent font-semibold mt-1 text-sm appearance-none"
                               >
                                 {Array.from({ length: 12 }, (_, i) => i + 1).map((ano) => (
-                                  <option key={ano} value={ano}>{ano}º ano</option>
+                                  <option key={ano} value={ano}>{ano}.º ano</option>
                                 ))}
                               </select>
                             </div>

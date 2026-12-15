@@ -135,7 +135,7 @@ async function linhaDoAluno(page: Page, nome: string) {
 
 // Os contadores do cabeçalho são 3 etiquetas separadas (não um único texto
 // "Esperados N · Na sala N · Já saíram N" como antes do redesenho).
-function pillEsperados(page: Page) { return page.getByText(/^\d+ esperados$/i); }
+function pillEsperados(page: Page) { return page.getByText(/^\d+ esperados hoje$/i); }
 function pillNaSala(page: Page) { return page.getByText(/^\d+ na sala$/i); }
 function pillJaSairam(page: Page) { return page.getByText(/^\d+ já saíram$/i); }
 function botaoForaDaLista(page: Page) { return page.getByRole('button', { name: /aluno fora da lista/i }); }
@@ -611,7 +611,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const linha = await linhaDoAluno(page, alunos.tapNovaChegada.nome);
     await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
-    await expect(linha.getByRole('button', { name: /avisar saída/i })).toBeDisabled();
+    await expect(linha.getByRole('button', { name: /avisar saída/i })).toHaveCount(0); // só aparece depois de sair
     await linha.getByRole('button', { name: /avisar entrada/i }).click();
     await expect(linha.getByRole('button', { name: '✓' }).first()).toBeVisible({ timeout: 10_000 });
 

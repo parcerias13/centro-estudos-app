@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import SaidaEscolha from '../SaidaEscolha';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import EstadoAlunoModal from '../EstadoAlunoModal';
 import EtiquetaEstado from '../EtiquetaEstado';
@@ -54,7 +55,8 @@ function EditarAlunoContent() {
   // Modalidade: Sala de Estudo por defeito — traduzida em sala_estudo/
   // faz_explicacoes só no envio (nunca as duas false, a API também valida isto).
   const [modalidade, setModalidade] = useState<'sala_estudo' | 'so_explicacoes' | 'ambos'>('sala_estudo');
-  const [saidaAutorizada, setSaidaAutorizada] = useState(false);
+  const [saidaAutorizada, setSaidaAutorizada] = useState<boolean | null>(null);
+  const [saidaErro, setSaidaErro] = useState(false);
   // Estado (ativo/inativo/apagado): só se muda pela rota /api/admin/estado-aluno.
   const [estadoAluno, setEstadoAluno] = useState<{ ativo: boolean; inativo_desde: string | null; apagado_em: string | null }>({ ativo: true, inativo_desde: null, apagado_em: null });
   const [role, setRole] = useState<string | null>(null);
@@ -147,7 +149,7 @@ function EditarAlunoContent() {
       const salaEstudoCarregada = aluno.sala_estudo ?? true;
       const explicacoesCarregadas = aluno.faz_explicacoes ?? false;
       setModalidade(salaEstudoCarregada && explicacoesCarregadas ? 'ambos' : explicacoesCarregadas ? 'so_explicacoes' : 'sala_estudo');
-      setSaidaAutorizada(aluno.saida_autorizada || false);
+      setSaidaAutorizada(typeof aluno.saida_autorizada === 'boolean' ? aluno.saida_autorizada : null);
       setEstadoAluno({ ativo: aluno.ativo ?? true, inativo_desde: aluno.inativo_desde ?? null, apagado_em: aluno.apagado_em ?? null });
       setConsentimentoIa(aluno.consentimento_ia || false);
       setUsaApp(aluno.usa_app ?? true);
@@ -298,6 +300,11 @@ function EditarAlunoContent() {
   };
 
   const handleUpdate = async () => {
+    if (saidaAutorizada === null) {
+      setSaidaErro(true);
+      showError('Escolhe se o aluno pode sair sozinho ou só acompanhado.');
+      return;
+    }
     setErro('');
     if (!anoEscolar) {
       showError('Escolhe o ano escolar.');
@@ -488,7 +495,7 @@ function EditarAlunoContent() {
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
+                  <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>
                 ))}
               </select>
             </div>
@@ -758,15 +765,7 @@ function EditarAlunoContent() {
               </button>
             </div>
 
-            <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
-              <div>
-                <h4 className="font-semibold text-sm">Saída autorizada</h4>
-                <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
-              </div>
-              <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
-                {saidaAutorizada ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
-              </button>
-            </div>
+            <SaidaEscolha valor={saidaAutorizada} onChange={(v) => { setSaidaAutorizada(v); setSaidaErro(false); }} erro={saidaErro} />
 
             <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-4">

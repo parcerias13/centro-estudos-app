@@ -219,6 +219,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await p.locator('select').selectOption('6');
       await p.getByPlaceholder('Ex: 912345678').nth(1).fill('912345678');
       await p.locator('input[type="email"]').fill(`ui-joia-${SUFIXO}@zzteste.invalid`);
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();
       await expect(p.getByText('Matrícula criada')).toBeVisible({ timeout: 20_000 });
       await expect(p.getByTestId('joia-criada')).toHaveText('Jóia de inscrição: 100.00 €');

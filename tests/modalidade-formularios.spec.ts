@@ -130,6 +130,7 @@ test.describe('Modalidade — formulários e proteção server-side', () => {
     await page.getByRole('button', { name: 'Só Explicações' }).click();
     await page.fill('input[placeholder="0.00"]', '0'); // Mensalidade Base
 
+    await page.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
     await page.getByRole('button', { name: /finalizar matrícula/i }).click();
     await expect(page.getByText(/matrícula criada/i)).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: /concluir/i }).click();
@@ -157,6 +158,7 @@ test.describe('Modalidade — formulários e proteção server-side', () => {
     // Aluno criado sem dias de frequência — seleciona um antes de gravar
     // (handleUpdate grava sempre os dias selecionados a par da modalidade).
     await page.getByRole('button', { name: 'Segunda' }).click();
+    await page.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
     await page.getByRole('button', { name: /gravar alterações/i }).click();
     await expect(page).toHaveURL(/\/admin\/alunos$/, { timeout: 20_000 });
 

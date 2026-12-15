@@ -16,7 +16,7 @@ import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 
 
 export default function DashboardAdmin() {
-  const [totalEsperados, setTotalEsperados] = useState<number | null>(null);
+  const [resumoLista, setResumoLista] = useState<{ esperadosHoje: number; naSala: number } | null>(null);
   const { toast, showError, showSuccess } = useStatusToast();
   const [presencas, setPresencas] = useState<any[]>([]);
   const [proximosTestes, setProximosTestes] = useState<any[]>([]);
@@ -147,7 +147,11 @@ export default function DashboardAdmin() {
       }
 
       setPresencas(presentes || []);
-      setProximosTestes(exames || []);
+      // Só os testes dos próximos 7 dias (hoje incluído), pelo dia de Lisboa.
+      const limite = new Date(`${getHojeLisboa()}T00:00:00Z`);
+      limite.setUTCDate(limite.getUTCDate() + 7);
+      const limiteStr = limite.toISOString().slice(0, 10);
+      setProximosTestes((exames || []).filter((ex: any) => String(ex.date) <= limiteStr));
       setSalas(salasData || []);
       setAlunos(aData || []);
       setSubjects(subData || []);
@@ -553,7 +557,7 @@ export default function DashboardAdmin() {
               handleRejeitarEntrada={handleRejeitarEntrada}
               valorDiaForaHorario={valorDiaForaHorario}
               papel={papel}
-              onTotalEsperados={setTotalEsperados}
+              onTotalEsperados={setResumoLista}
             />
           ) : presencas.length === 0 ? (
             <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
@@ -620,9 +624,9 @@ export default function DashboardAdmin() {
         <aside className="space-y-8" aria-label="Resumo do dia">
           <section>
             <p className="text-sm text-secondary">Na sala agora</p>
-            <p className="font-serif font-semibold text-[56px] leading-none text-accent tabular-nums mt-1" data-testid="na-sala-agora">{presencas.length}</p>
-            {modoPresencas === 'lista_dia' && totalEsperados !== null && (
-              <p className="text-sm text-secondary mt-2">de {totalEsperados} esperados</p>
+            <p className="font-serif font-semibold text-[56px] leading-none text-accent tabular-nums mt-1" data-testid="na-sala-agora">{modoPresencas === 'lista_dia' && resumoLista ? resumoLista.naSala : presencas.length}</p>
+            {modoPresencas === 'lista_dia' && resumoLista && (
+              <p className="text-sm text-secondary mt-2">de {resumoLista.esperadosHoje} esperados</p>
             )}
           </section>
 
@@ -662,7 +666,7 @@ export default function DashboardAdmin() {
             </div>
             {proximosTestes.length === 0 ? (
               <p className="px-5 pb-5 text-sm text-secondary">
-                Ainda não há testes marcados.{' '}
+                Sem testes nos próximos 7 dias.{' '}
                 <button onClick={() => setIsExamModalOpen(true)} className="text-accent font-medium underline underline-offset-2">Marcar teste</button>
               </p>
             ) : (
@@ -741,7 +745,7 @@ export default function DashboardAdmin() {
               <div className="flex items-center gap-2">
                 <select value={examAnoInteiro} onChange={(e) => setExamAnoInteiro(e.target.value)} className="flex-1 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold text-primary">
                   <option value="">Ano escolar...</option>
-                  {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º ano</option>)}
+                  {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>)}
                 </select>
                 <button type="button" onClick={handleAdicionarAnoInteiro} disabled={!examAnoInteiro || examAlunosComConta === null} className="px-4 py-3 bg-warning-bg text-warning font-medium text-xs rounded-lg disabled:opacity-40 whitespace-nowrap">
                   Adicionar ano inteiro

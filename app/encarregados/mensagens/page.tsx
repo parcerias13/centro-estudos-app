@@ -192,7 +192,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
           </div>
           <ChipPedido estado={msg.estado} />
         </div>
-        {p.disciplina && <p className="text-sm">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}º ano` : ''}</p>}
+        {p.disciplina && <p className="text-sm">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
         {p.dias.length > 0 && (
           <p className="text-xs opacity-90">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
         )}

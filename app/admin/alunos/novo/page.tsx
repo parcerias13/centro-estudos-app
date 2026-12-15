@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import SaidaEscolha from '../SaidaEscolha';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { eSoExplicacoes, mensalidadePorDias, type TabelaMensalidadeDias } from '@/lib/mensalidadePorDias';
 import { BUCKET_AVATARES, TIPOS_IMAGEM_PERMITIDOS, ACCEPT_AVATAR, construirCaminhoAvatar } from '@/lib/avataresAlunos';
@@ -29,7 +30,8 @@ export default function NovoAluno() {
   const [telemovelAluno, setTelemovelAluno] = useState('');
   const [dataNascimento, setDataNascimento] = useState('');
   const [anoEscolar, setAnoEscolar] = useState('');
-  const [saidaAutorizada, setSaidaAutorizada] = useState(false);
+  const [saidaAutorizada, setSaidaAutorizada] = useState<boolean | null>(null);
+  const [saidaErro, setSaidaErro] = useState(false);
   const [consentimentoIa, setConsentimentoIa] = useState(false);
   const [usaApp, setUsaApp] = useState(true);
   // Guarda só o CAMINHO no bucket "avatares" — o aluno ainda não existe
@@ -144,6 +146,11 @@ export default function NovoAluno() {
   };
 
   const handleGuardar = async () => {
+    if (saidaAutorizada === null) {
+      setSaidaErro(true);
+      showError('Escolhe se o aluno pode sair sozinho ou só acompanhado.');
+      return;
+    }
     if (!anoEscolar) {
       setErro('Escolhe o ano escolar.');
       return;
@@ -358,7 +365,7 @@ export default function NovoAluno() {
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
-                  <option key={i + 1} value={i + 1}>{i + 1}º ano</option>
+                  <option key={i + 1} value={i + 1}>{i + 1}.º ano</option>
                 ))}
               </select>
             </div>
@@ -514,15 +521,7 @@ export default function NovoAluno() {
               </button>
             </div>
 
-            <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm">Saída autorizada</p>
-                <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
-              </div>
-              <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
-                {saidaAutorizada ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
-              </button>
-            </div>
+            <SaidaEscolha valor={saidaAutorizada} onChange={(v) => { setSaidaAutorizada(v); setSaidaErro(false); }} erro={saidaErro} />
 
             <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-3">

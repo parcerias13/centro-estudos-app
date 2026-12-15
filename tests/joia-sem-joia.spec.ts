@@ -210,6 +210,7 @@ test.describe('Matrícula sem jóia — centros descartáveis ZZTESTE', () => {
       await p.getByPlaceholder('Ex: 912345678').nth(1).fill('912345678');
       await p.locator('input[type="email"]').fill(`ui-sj-${SUFIXO}@zzteste.invalid`);
       for (const dia of ['Segunda', 'Quarta']) await p.getByRole('button', { name: dia }).click();
+      await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();
       await expect(p.getByText('Matrícula criada')).toBeVisible({ timeout: 20_000 });
       await expect(p.getByTestId('joia-criada')).toHaveText('Jóia de inscrição: isenta (já frequentava o centro)');

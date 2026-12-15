@@ -132,6 +132,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   // os dois nunca divergirem).
   const [receitaExplicacoes, setReceitaExplicacoes] = useState<ReceitaExplicacoesDoMes | null>(null);
   const [expandedAlunoIds, setExpandedAlunoIds] = useState<Set<string>>(new Set());
+  // Em ecrãs pequenos cada aluno está fechado: só o resumo e a ação principal; os detalhes abrem aqui.
+  const [detalhesAbertos, setDetalhesAbertos] = useState<Set<string>>(new Set());
 
   // Extras do mês (consumos + dias fora do horário) e configuração do
   // centro (dia limite da mensalidade, valor por dia fora do horário) —
@@ -571,47 +573,24 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
             <div className="h-full bg-accent" style={{ width: `${Math.min(100, Math.max(0, pctCobrancaGeral))}%` }} />
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div>
-              <p className="text-xs text-secondary">Mensalidades</p>
-              <p className="text-sm font-semibold tabular-nums">{formatarMoeda(emFaltaMensalidade)}</p>
-            </div>
-            <div>
-              <p className="text-xs text-secondary">Extras</p>
-              <p className="text-sm font-semibold tabular-nums">{formatarMoeda(emFaltaExtras)}</p>
-            </div>
-            <div>
-              <p className="text-xs text-secondary">Explicações</p>
-              <p className="text-sm font-semibold tabular-nums">{formatarMoeda(emFaltaExplicacoes)}</p>
-            </div>
+            {[
+              { id: 'resumo-mensalidades', titulo: 'Mensalidades', esperado: totalEsperadoMensalidade, pago: totalPagoMensalidade, falta: emFaltaMensalidade },
+              { id: 'resumo-extras', titulo: 'Extras', esperado: totalEsperadoExtras, pago: totalPagoExtras, falta: emFaltaExtras },
+              { id: 'resumo-explicacoes', titulo: 'Explicações', esperado: totalEsperadoExplicacoes, pago: totalPagoExplicacoes, falta: emFaltaExplicacoes },
+            ].map((g) => (
+              <div key={g.id} data-testid={g.id} className="min-w-0">
+                <p className="text-xs text-secondary">{g.titulo}</p>
+                <p data-testid={`${g.id}-em-falta`} className="text-sm font-semibold tabular-nums">{formatarMoeda(g.falta)}</p>
+                <p className="text-xs text-secondary tabular-nums">
+                  pago <span data-testid={`${g.id}-pago`}>{formatarMoeda(g.pago)}</span> de <span data-testid={`${g.id}-esperado`}>{formatarMoeda(g.esperado)}</span>
+                </p>
+              </div>
+            ))}
           </div>
           <p className="text-sm text-secondary tabular-nums">
             Esperado <span data-testid="resumo-total-esperado" className="font-semibold text-primary">{formatarMoeda(totalEsperadoGeral)}</span>
             {' · '}pago <span data-testid="resumo-total-pago" className="font-semibold text-success">{formatarMoeda(totalPagoGeral)}</span>
           </p>
-        </div>
-
-        <div className="border-t border-divider divide-y divide-divider">
-          {[
-            { id: 'resumo-mensalidades', titulo: 'Mensalidades', esperado: totalEsperadoMensalidade, pago: totalPagoMensalidade, falta: emFaltaMensalidade },
-            { id: 'resumo-extras', titulo: 'Extras do mês', esperado: totalEsperadoExtras, pago: totalPagoExtras, falta: emFaltaExtras },
-            { id: 'resumo-explicacoes', titulo: 'Explicações', esperado: totalEsperadoExplicacoes, pago: totalPagoExplicacoes, falta: emFaltaExplicacoes },
-          ].map((g) => (
-            <div key={g.id} data-testid={g.id} className="px-5 md:px-6 py-4 grid grid-cols-3 gap-3 items-end">
-              <h3 className="col-span-3 font-serif font-semibold text-[15px]">{g.titulo}</h3>
-              <div>
-                <p className="text-xs text-secondary">Esperado</p>
-                <p className="text-sm font-semibold tabular-nums">{formatarMoeda(g.esperado)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-secondary">Pago</p>
-                <p className="text-sm font-semibold tabular-nums text-success">{formatarMoeda(g.pago)}</p>
-              </div>
-              <div>
-                <p className="text-xs text-secondary">Em falta</p>
-                <p className={`text-sm font-semibold tabular-nums ${g.falta > 0 ? 'text-danger' : 'text-muted'}`}>{formatarMoeda(g.falta)}</p>
-              </div>
-            </div>
-          ))}
         </div>
 
         {sessoesSemPrecoTotal > 0 && (
@@ -706,6 +685,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                       ? explicacoes!.esperado - explicacoes!.valorPagoRegistrado
                       : null;
                   const expandido = expandedAlunoIds.has(row.aluno_id);
+                  const detalheAberto = detalhesAbertos.has(row.aluno_id);
+                  const classeDetalhe = detalheAberto ? '' : 'hidden lg:block';
 
                   const extra = extrasPorAluno[row.aluno_id];
                   const diasDoAluno = diasForaHorario.filter((d) => d.alunoId === row.aluno_id).sort((a, b) => a.dia.localeCompare(b.dia));
@@ -720,8 +701,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
 
                   return (
                     <Fragment key={row.id ?? `sintetica-${row.aluno_id}`}>
-                      <tr className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 px-4 md:px-6 py-5 hover:bg-page/60 transition-colors">
-                        <td className="col-span-full font-semibold text-[15px] text-primary">
+                      <tr className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4 px-4 md:px-6 py-5 hover:bg-page/60 transition-colors">
+                        <td className="col-span-full order-[-2] font-semibold text-[15px] text-primary break-words">
                           <span className="flex items-center gap-2">
                             {getNome(row)}
                             <EtiquetaEstado aluno={Array.isArray(row.alunos) ? row.alunos[0] : row.alunos} comData />
@@ -732,7 +713,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             )}
                           </span>
                         </td>
-                        <td data-rotulo="Mensalidade" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Mensalidade" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {row.id === null ? (
                             '—'
                           ) : (
@@ -787,7 +768,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             </>
                           )}
                         </td>
-                        <td data-rotulo="Estado da mensalidade" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Estado da mensalidade" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {row.id === null ? (
                             <span className="text-muted tabular-nums">—</span>
                           ) : (
@@ -839,7 +820,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             )
                           )}
                         </td>
-                        <td data-rotulo="Valor pago" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Valor pago" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           <input
                             key={`vp-${row.id}-${row.valor_pago}`}
                             data-testid="mensalidade-valor-pago"
@@ -852,7 +833,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             className="w-24 bg-surface border border-field-border p-2 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                           />
                         </td>
-                        <td data-rotulo="Data de pagamento" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Data de pagamento" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           <input
                             key={`dp-${row.id}-${row.data_pagamento}`}
                             data-testid="mensalidade-data-pagamento"
@@ -860,10 +841,10 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             defaultValue={row.data_pagamento ?? ''}
                             disabled={!row.pago || row.id === null}
                             onChange={(e) => handleUpdateData(row, e.target.value)}
-                            className="bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+                            className="w-full max-w-[11rem] bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                           />
                         </td>
-                        <td data-rotulo="Extras do mês" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Extras do mês" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extra ? (
                             <>
                               <button
@@ -892,7 +873,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             <span className="text-muted font-semibold">—</span>
                           )}
                         </td>
-                        <td data-rotulo="Estado dos extras" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Estado dos extras" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extra && !extrasSemNadaAPagar ? (
                             <>
                               <button
@@ -916,7 +897,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             <span className="text-muted tabular-nums">—</span>
                           )}
                         </td>
-                        <td data-rotulo="Valor pago (extras)" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Valor pago (extras)" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extrasSemNadaAPagar ? (
                             <span className="text-muted tabular-nums">—</span>
                           ) : (
@@ -933,7 +914,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             />
                           )}
                         </td>
-                        <td data-rotulo="Data de pagamento (extras)" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Data de pagamento (extras)" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extrasSemNadaAPagar ? (
                             <span className="text-muted tabular-nums">—</span>
                           ) : (
@@ -944,11 +925,11 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               defaultValue={extra?.dataPagamento ?? ''}
                               disabled={!extra?.pago}
                               onChange={(e) => handleUpdateExtraDataPagamento(row.aluno_id, e.target.value)}
-                              className="bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+                              className="w-full max-w-[11rem] bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                             />
                           )}
                         </td>
-                        <td data-rotulo="Explicações" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Explicações" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {temSessoes ? (
                             <>
                               <button
@@ -969,7 +950,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             <span className="text-muted font-semibold">—</span>
                           )}
                         </td>
-                        <td data-rotulo="Estado das explicações" className="min-w-0 before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1">
+                        <td data-rotulo="Estado das explicações" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {temSessoes ? (
                             <button
                               data-testid="explicacoes-estado"
@@ -991,6 +972,58 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                           ) : (
                             <span className="text-muted text-[13px] font-normal">Sem sessões</span>
                           )}
+                        </td>
+                                              <td className="col-span-full order-[-1] lg:hidden space-y-3">
+                          {(() => {
+                            const emAtrasoLinha = row.id !== null && mensalidadeEmAtraso({
+                              pago: row.pago, valorEsperado: row.valor_esperado, ano, mes, diaLimite: diaLimiteMensalidade, hojeISO: getHojeLisboa(),
+                            });
+                            const mensPagavel = row.id !== null && !(!row.pago && Number(row.valor_esperado) === 0);
+                            const partes: boolean[] = [];
+                            if (mensPagavel) partes.push(!!row.pago);
+                            if (extra && !extrasSemNadaAPagar) partes.push(!!extra.pago && !valorMudouExtras);
+                            if (temSessoes) partes.push(!!explicacoes!.pagoRegistrado && faltamExplicacoes == null);
+                            const totalMes = (row.id === null ? 0 : Number(row.valor_esperado) || 0) + (extra?.total ?? 0) + (temSessoes ? explicacoes!.esperado : 0);
+                            const algumPago = partes.some(Boolean);
+                            const todosPagos = partes.length > 0 && partes.every(Boolean);
+                            const estadoGeral = partes.length === 0 ? 'Sem valores a pagar'
+                              : emAtrasoLinha ? 'Em atraso'
+                              : todosPagos ? 'Pago'
+                              : algumPago ? 'Pago em parte'
+                              : 'Por pagar';
+                            const cor = estadoGeral === 'Em atraso' ? 'text-danger' : estadoGeral === 'Pago' ? 'text-success' : estadoGeral === 'Pago em parte' ? 'text-warning' : 'text-secondary';
+                            const ponto = estadoGeral === 'Em atraso' ? 'bg-danger' : estadoGeral === 'Pago' ? 'bg-success' : estadoGeral === 'Pago em parte' ? 'bg-warning' : 'bg-muted';
+                            return (
+                              <>
+                                <div className="flex items-baseline justify-between gap-3">
+                                  <p data-testid="resumo-aluno-estado" className={`flex items-center gap-1.5 text-[13px] ${cor}`}>
+                                    <span aria-hidden="true" className={`inline-block w-[7px] h-[7px] rounded-full shrink-0 ${ponto}`} />{estadoGeral}
+                                  </p>
+                                  <p data-testid="resumo-aluno-total" className="text-[15px] font-semibold tabular-nums whitespace-nowrap">{formatarMoeda(totalMes)}</p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {mensPagavel && (
+                                    <button
+                                      type="button"
+                                      data-testid="mensalidade-estado-resumo"
+                                      onClick={() => handleTogglePago(row)}
+                                      className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-colors duration-150 ${row.pago ? 'border border-field-border bg-surface text-secondary hover:bg-raised' : 'bg-accent text-on-accent hover:bg-accent-hover'}`}
+                                    >
+                                      {row.pago ? 'Desmarcar' : 'Marcar mensalidade paga'}
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    aria-expanded={detalheAberto}
+                                    onClick={() => setDetalhesAbertos((prev) => { const n = new Set(prev); if (n.has(row.aluno_id)) n.delete(row.aluno_id); else n.add(row.aluno_id); return n; })}
+                                    className="min-h-11 px-3 rounded-lg text-sm font-medium text-secondary hover:text-primary"
+                                  >
+                                    {detalheAberto ? 'Esconder detalhes' : 'Ver detalhes'}
+                                  </button>
+                                </div>
+                              </>
+                            );
+                          })()}
                         </td>
                       </tr>
                       {expandidoExtras && extra && (
@@ -1082,7 +1115,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                   defaultValue={explicacoes!.dataPagamento ?? ''}
                                   disabled={!explicacoes!.pagoRegistrado}
                                   onChange={(e) => handleUpdateDataPagamentoExplicacoes(row.aluno_id, e.target.value)}
-                                  className="bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 block"
+                                  className="w-full max-w-[11rem] bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 block"
                                 />
                               </div>
                             </div>

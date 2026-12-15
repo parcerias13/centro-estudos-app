@@ -108,7 +108,7 @@ export default function StudentProfile() {
             </p>
             <div className="flex gap-2 mt-3">
                <span className="bg-page border border-border text-secondary text-xs px-3 py-1 rounded-md font-medium">
-                 {studentData?.ano_escolar || '?'}º ano
+                 {studentData?.ano_escolar || '?'}.º ano
                </span>
                <span className="bg-accent-soft border border-accent/20 text-accent text-xs px-3 py-1 rounded-md font-medium flex items-center gap-1">
                  <ShieldCheck size={12} /> Aluno ativo
