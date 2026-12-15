@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
+  weight: ["500", "600"],
+  display: "swap",
 });
 
 // METADATA PROFISSIONAL PARA A DEMO
@@ -26,11 +30,9 @@ export default function RootLayout({
   return (
     // 1. O suppressHydrationWarning no html e body impede os falsos positivos das extensões
     // 2. lang="pt" evita que o browser sugira traduções na frente do cliente
-    <html lang="pt" suppressHydrationWarning>
-      <body
-        suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    // 3. As variáveis das letras ficam no <html> para o Tailwind as resolver em todo o documento
+    <html lang="pt" suppressHydrationWarning className={`${inter.variable} ${sourceSerif.variable}`}>
+      <body suppressHydrationWarning className="font-sans antialiased">
         {children}
       </body>
     </html>
