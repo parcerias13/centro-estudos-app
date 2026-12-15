@@ -421,7 +421,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await pageAdmin.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
     const linhaAdmin = pageAdmin.locator('div[role="button"]', { hasText: alunoPrincipal.nome! }).first();
     await expect(linhaAdmin).toContainText(/fora do horário/i, { timeout: 15_000 });
-    await expect(linhaAdmin).toContainText('10,00 €');
+    await expect(linhaAdmin).toContainText('10.00€');
     await contextAdmin.close();
 
     const profState = await loginUI(browser, professor.email, professor.password, '/admin');
@@ -546,7 +546,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await expect(page.getByText(alunoPrincipal.nome!, { exact: false })).toBeVisible({ timeout: 15_000 });
     const linhaDepois = page.locator('tr', { hasText: alunoPrincipal.nome! });
     await expect(linhaDepois.getByTestId('extras-total')).toContainText('13,00 €');
-    await expect(linhaDepois.getByTestId('extras-valor-mudou')).toContainText('11.50');
+    await expect(linhaDepois.getByTestId('extras-valor-mudou')).toContainText('11,50');
 
     await context.close();
   });

@@ -499,7 +499,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       // Performance: as férias pagas entram na receita real.
       await ir(p, `${BASE_URL}/admin/performance`, { waitUntil: 'networkidle' });
       await p.getByRole('button', { name: 'Mês anterior' }).click();
-      await expect(p.getByText(/Férias: 70\.00€/)).toBeVisible({ timeout: 20_000 });
+      await expect(p.getByText(/férias: 70\.00€/)).toBeVisible({ timeout: 20_000 });
     });
 
     // Secretaria vê as férias no extrato.

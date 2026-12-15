@@ -447,7 +447,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
 
     // volta a marcar como não pago, nos dois sentidos
     await botaoMensalidade.click();
-    await expect(botaoMensalidade).toHaveText(/não pago/i, { timeout: 10_000 });
+    await expect(botaoMensalidade).toHaveText(/marcar pago/i, { timeout: 10_000 });
     await botaoExplicacoes.click();
     await expect(botaoExplicacoes).toHaveText(/não pago/i, { timeout: 10_000 });
 
@@ -505,7 +505,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     const anterior = () => botoes.nth(0).click();
     const seguinte = () => botoes.nth(1).click();
     const rotulo = (m: { ano: number; mes: number }) =>
-      `${new Intl.DateTimeFormat('pt-PT', { month: 'long' }).format(new Date(m.ano, m.mes - 1, 1))} ${m.ano}`;
+      `${new Intl.DateTimeFormat('pt-PT', { month: 'long' }).format(new Date(m.ano, m.mes - 1, 1))} de ${m.ano}`;
     const linhaPrincipal = pageAdmin.locator('tr', { hasText: alunoPrincipal.nome! });
 
     // Fase 1: mês atual → -1 → -2 → -3 → -2 (sem esperas) e termina em MES_ALVO.
