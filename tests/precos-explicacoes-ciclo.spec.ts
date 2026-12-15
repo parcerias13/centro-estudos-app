@@ -375,7 +375,7 @@ test.describe('Preços das explicações por ciclo — centro descartável ZZTES
     await linhaCiclo(page, '3_ciclo').getByTestId('individual-3_ciclo').fill('');
     await page.getByTestId('guardar-precos-ciclo').click();
     await expect(page.getByText('Preços guardados.')).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByTestId('avisos-ciclo')).toContainText('3.º Ciclo: sem preço individual');
+    await expect(page.getByTestId('avisos-ciclo')).toContainText('3.º ciclo: sem preço individual');
     linhasDB = await lerPrecosCicloDB();
     expect(linhasDB.find((l) => l.ciclo === '3_ciclo')).toBeUndefined();
   });
@@ -388,7 +388,7 @@ test.describe('Preços das explicações por ciclo — centro descartável ZZTES
     if (error) throw new Error(`criar escalão extra: ${error.message}`);
 
     await abrirGestao(page);
-    await expect(page.getByTestId('aviso-escaloes-extra')).toContainText('3 alunos (1.º Ciclo)');
+    await expect(page.getByTestId('aviso-escaloes-extra')).toContainText('3 alunos (1.º ciclo)');
     // nunca um input próprio para o escalão 3 — só os dois de sempre por ciclo
     await expect(page.locator('[data-testid="individual-1_ciclo"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="grupo-1_ciclo"]')).toHaveCount(1);

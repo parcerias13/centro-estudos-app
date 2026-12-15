@@ -214,7 +214,7 @@ test.describe('Explicações — calendário em lista compacta', () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     await login(page, ADMIN_EMAIL, adminPassword);
-    await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/admin/explicacoes?professor=${professorId}`, { waitUntil: 'networkidle' });
     // O texto de cada linha existe em duplicado no DOM (versão mobile e
     // desktop, uma delas escondida por CSS consoante a largura) — ":visible"
     // isola sempre a cópia realmente mostrada.

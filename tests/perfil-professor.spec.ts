@@ -315,7 +315,7 @@ test.describe('O Meu Perfil (professor) — redesenho, centro descartável ZZTES
 
     for (const caso of casos) {
       await page.goto(`${BASE_URL}/admin/perfil`, { waitUntil: 'networkidle' });
-      await page.getByText(caso.titulo, { exact: true }).click();
+      await page.getByRole('main').getByText(caso.titulo, { exact: true }).click();
       await page.waitForURL(new RegExp(caso.url.replace(/\//g, '\\/')), { timeout: 10_000 });
       expect(page.url()).toContain(caso.url);
     }

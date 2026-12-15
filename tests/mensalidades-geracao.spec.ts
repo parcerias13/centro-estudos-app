@@ -334,13 +334,14 @@ test.describe('Geração de mensalidades — só no mês corrente, nunca inventa
     const totalPagoReal = (todasAsLinhas || []).reduce((acc, l: any) => acc + (l.pago ? Number(l.valor_pago) || 0 : 0), 0);
 
     await irParaMesPagamentos(page, alvo);
-    const textoPagamentos = await page.evaluate(() => document.body.innerText);
-    const totalPagoPagamentos = Number(textoPagamentos.match(/total pago\s*([\d.]+)\s*€/i)?.[1]);
+    const mPago = (await page.getByTestId('resumo-total-pago').innerText()).replace(/[\s\u00a0\u202f]/g, '').match(/(\d+),(\d{2})€/);
+    const totalPagoPagamentos = Number(`${mPago?.[1]}.${mPago?.[2]}`);
     expect(totalPagoPagamentos).toBeCloseTo(totalPagoReal, 2);
 
     await irParaMesPerformance(page, alvo);
     const textoPerformance = await page.evaluate(() => document.body.innerText);
-    const receitaReal = Number(textoPerformance.match(/receita real\s*—\s*([\d.]+)\s*€/i)?.[1]);
+    const mReceita = (await page.getByRole('heading', { name: 'Receita real' }).locator('xpath=following-sibling::p[1]').innerText()).replace(/[\s\u00a0\u202f]/g, '').match(/(\d+),(\d{2})€/);
+    const receitaReal = Number(`${mReceita?.[1]}.${mReceita?.[2]}`);
     // Receita Real = pago de mensalidades + extras (0 neste centro de teste).
     expect(receitaReal).toBeCloseTo(totalPagoReal, 2);
   });

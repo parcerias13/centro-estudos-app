@@ -383,10 +383,10 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     const pagoExplicacoesPagamentos = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Pago');
 
     await abrirPerformance(page);
-    const texto = await page.evaluate(() => document.body.innerText);
-    const match = texto.match(/explicações:\s*([\d.]+)\s*€/i);
+    const texto = (await page.getByTestId('perf-explicacoes').innerText()).replace(/[\s\u00a0\u202f]/g, '');
+    const match = texto.match(/(\d+),(\d{2})€/);
     expect(match).toBeTruthy();
-    const pagoExplicacoesPerformance = Number(match![1]);
+    const pagoExplicacoesPerformance = Number(`${match![1]}.${match![2]}`);
 
     expect(pagoExplicacoesPerformance).toBeCloseTo(pagoExplicacoesPagamentos, 2);
   });

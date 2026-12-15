@@ -224,19 +224,19 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     // 'Cancelada' sozinho (exato, no badge) distingue a linha 'cancelada' da
     // linha 'reativada' — essa também contém o texto "Cancelada" no resumo
     // "Cancelada → Ativa" (antes→depois), por isso hasText simples ambiguaria.
-    const linhaCancelada = page.locator('tr').filter({ has: page.getByText('Cancelada', { exact: true }) }).filter({ hasText: `Disciplina Alt ${SUFIXO}` });
+    const linhaCancelada = page.getByTestId('alteracao-linha').filter({ has: page.getByText('Cancelada', { exact: true }) }).filter({ hasText: `Disciplina Alt ${SUFIXO}` });
     await expect(linhaCancelada).toBeVisible({ timeout: 15_000 });
     await expect(linhaCancelada).toContainText('Aluno Alt ZZTESTE');
     await expect(linhaCancelada).toContainText('aluno doente');
 
-    const linhaReposta = page.locator('tr', { hasText: 'Reposta' }).filter({ hasText: `Disciplina Alt ${SUFIXO}` });
+    const linhaReposta = page.getByTestId('alteracao-linha').filter({ hasText: 'Reposta' }).filter({ hasText: `Disciplina Alt ${SUFIXO}` });
     await expect(linhaReposta).toBeVisible();
 
-    const linhaHorario = page.locator('tr', { hasText: 'Mudou de hora/dia' });
+    const linhaHorario = page.getByTestId('alteracao-linha').filter({ hasText: 'Mudou de hora/dia' });
     await expect(linhaHorario).toBeVisible();
     await expect(linhaHorario).toContainText('sala ocupada');
 
-    const linhaProfessor = page.locator('tr', { hasText: 'Trocou de professor' });
+    const linhaProfessor = page.getByTestId('alteracao-linha').filter({ hasText: 'Trocou de professor' });
     await expect(linhaProfessor).toBeVisible();
     await expect(linhaProfessor).toContainText('Prof Alt Um');
     await expect(linhaProfessor).toContainText('Prof Alt Dois');
@@ -260,7 +260,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await expect(page.getByTestId('contador-explicacoes')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: /^por ver/i })).toBeVisible({ timeout: 15_000 });
 
-    const primeiraLinha = page.locator('tr', { hasText: `Disciplina Alt ${SUFIXO}` }).first();
+    const primeiraLinha = page.getByTestId('alteracao-linha').filter({ hasText: `Disciplina Alt ${SUFIXO}` }).first();
     await expect(primeiraLinha).toBeVisible({ timeout: 15_000 });
     await primeiraLinha.getByRole('button', { name: /marcar vista/i }).click();
 
@@ -282,7 +282,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await expect(linkAlteracoesSecretaria).toBeVisible({ timeout: 15_000 });
     await linkAlteracoesSecretaria.click();
     await page2.getByRole('button', { name: /^todas$/i }).click();
-    await expect(page2.locator('tr', { hasText: `Disciplina Alt ${SUFIXO}` }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page2.getByTestId('alteracao-linha').filter({ hasText: `Disciplina Alt ${SUFIXO}` }).first()).toBeVisible({ timeout: 15_000 });
     await expect(page2.getByRole('button', { name: /reverter/i })).toHaveCount(0);
     await context2.close();
   });
@@ -294,7 +294,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await page.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /^todas$/i }).click();
 
-    const linhaProfessor = page.locator('tr', { hasText: 'Trocou de professor' });
+    const linhaProfessor = page.getByTestId('alteracao-linha').filter({ hasText: 'Trocou de professor' });
     await expect(linhaProfessor).toBeVisible({ timeout: 15_000 });
 
     page.once('dialog', (d) => d.accept());
@@ -340,7 +340,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await expect(page.getByText(/passa a ser dada por Prof Alt Dois\./)).toBeVisible();
     await expect(page.getByText('Pausa nas explicações')).toBeVisible();
     await expect(page.getByText(/ficam canceladas \(3 sessões\)\./)).toBeVisible();
-    await expect(page.getByText('Alteração a uma Explicação')).toBeVisible();
+    await expect(page.getByText('Alteração a uma explicação').first()).toBeVisible();
 
     // As 6 mensagens automáticas (autor 'centro', já lidas_pelo_centro_em)
     // nunca somam ao selo "Mensagens" — esse conta só autor 'familia' por ler.
@@ -365,7 +365,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     await expect(page.getByText('Sessão mudou de dia e hora')).toBeVisible();
     await expect(page.getByText('Mudança de professor').first()).toBeVisible();
     await expect(page.getByText('Pausa nas explicações')).toBeVisible();
-    await expect(page.getByText('Alteração a uma Explicação')).toBeVisible();
+    await expect(page.getByText('Alteração a uma explicação').first()).toBeVisible();
 
     await context.close();
   });

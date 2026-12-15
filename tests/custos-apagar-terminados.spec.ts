@@ -134,18 +134,24 @@ async function irParaMes(page: Page, alvo: string) {
 // Espera o estado de carregamento desaparecer (o total mostra "…" enquanto
 // o pedido do mês selecionado ainda está em curso) antes de ler — nunca um
 // tempo fixo, que não garante que a resposta certa já chegou.
+// «1 222,00 €» -> 1222 (a linha pode trazer o rótulo antes do valor).
+function lerMoeda(texto: string): number {
+  const m = texto.replace(/[\s\u00a0\u202f]/g, '').match(/(\d+),(\d{2})(?=€|$)/);
+  if (!m) throw new Error('Valor em dinheiro não reconhecido: ' + texto);
+  return parseFloat(`${m[1]}.${m[2]}`);
+}
+
 async function lerTotalFixos(page: Page): Promise<number> {
-  const valorEl = page.getByText('Fixos', { exact: true }).locator('xpath=following-sibling::p[1]');
+  const valorEl = page.getByText('Fixos', { exact: true }).locator('xpath=following-sibling::dd[1]');
   await expect(valorEl).not.toHaveText('…', { timeout: 10_000 });
   const valor = await valorEl.textContent();
-  return parseFloat((valor || '0').replace('€', '').trim());
+  return lerMoeda(valor || '0');
 }
 
 async function lerFixasPerformance(page: Page): Promise<number> {
-  const texto = await page.getByText(/Fixas:/).textContent();
-  const m = texto?.match(/Fixas:\s*([\d.]+)€/);
-  if (!m) throw new Error('Não encontrei "Fixas:" na Performance: ' + texto);
-  return parseFloat(m[1]);
+  const texto = await page.getByTestId('perf-fixas').textContent();
+  if (!texto || !/\d/.test(texto)) throw new Error('Não encontrei a linha «Fixas» na Performance: ' + texto);
+  return lerMoeda(texto);
 }
 
 async function criarCustoFixo(nome: string, categoria: string, centro: string, periodos: Periodo[]) {
@@ -223,7 +229,7 @@ test.describe('Gestão > Custos — terminados/futuros numa gaveta à parte (ZZT
     const linha = page.locator('[data-custo-fixo-inativo-linha="1"]', { hasText: NOME_TERMINADO });
     await expect(linha).toBeVisible({ timeout: 10_000 });
     await expect(linha).toContainText(`de ${mesParaLabelCurto(TERMINADO_DE)} a ${mesParaLabelCurto(TERMINADO_ATE)}`);
-    await expect(linha).toContainText(`${VALOR_TERMINADO.toFixed(2)}`);
+    await expect(linha).toContainText(`${VALOR_TERMINADO.toFixed(2).replace('.', ',')}`);
   });
 
   test('apagar um terminado: o aviso mostra o intervalo e o total certos, e os meses antigos deixam de o contar', async ({ page }) => {

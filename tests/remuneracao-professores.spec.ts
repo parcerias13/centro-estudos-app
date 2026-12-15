@@ -141,7 +141,7 @@ async function irParaMes(page: Page, estadoAtual: { ano: number; mes: number }, 
 
 async function abrirAPagar(page: Page) {
   await page.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'A pagar', exact: true }).click();
+  await page.getByRole('tab', { name: 'A pagar', exact: true }).click();
   await page.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -397,7 +397,7 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
     await abrirPerformance(page);
     await irParaMes(page, estado, 2026, 7, { anterior: 'Mês anterior', seguinte: 'Mês seguinte' });
     // 1200 (salário, sem sessões) + (-200) (ajuste do variável, sem sessões/dias esse mês) = 1000
-    await expect(page.getByText('Professores: 1000.00€', { exact: false })).toBeVisible();
+    await expect(page.getByTestId('perf-professores')).toContainText(/1\s000,00/);
     await expect(page.getByText('Soma não bate com o total')).toHaveCount(0);
   });
 
@@ -496,8 +496,8 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
     await page.getByTestId(`membro-${profSalario.id}`).getByRole('button', { name: 'Remuneração' }).click();
     await expect(page.getByText('Remuneração de Prof Salario')).toBeVisible();
     await page.getByRole('button', { name: 'Salário Mensal' }).click();
-    await expect(page.getByText('1000.00€', { exact: false })).toBeVisible();
-    await expect(page.getByText('1200.00€', { exact: false })).toBeVisible();
+    await expect(page.getByText(/1\s000,00/).first()).toBeVisible();
+    await expect(page.getByText(/1\s200,00/).first()).toBeVisible();
   });
 
   test('UI — Horas de Trabalho (admin): abre sem rebentar e mostra o total do mês', async () => {

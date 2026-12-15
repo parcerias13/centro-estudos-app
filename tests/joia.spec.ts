@@ -406,7 +406,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
 
       // Performance: a jóia paga entra na receita real.
       await ir(p, `${BASE_URL}/admin/performance`, { waitUntil: 'networkidle' });
-      await expect(p.getByText(/jóias: 100\.00€/)).toBeVisible({ timeout: 20_000 });
+      await expect(p.getByTestId('perf-joias')).toContainText('100,00', { timeout: 20_000 });
     });
 
     // Área dos Encarregados: jóia e total (115 + 100), nunca o motivo.

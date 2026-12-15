@@ -156,7 +156,7 @@ async function marcarDadoDireto(expId: string, horas: number): Promise<number> {
 
 async function abrirAPagar(p: Page) {
   await p.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await p.getByRole('button', { name: 'A pagar', exact: true }).click();
+  await p.getByRole('tab', { name: 'A pagar', exact: true }).click();
   await p.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -437,10 +437,10 @@ test.describe('Tarifas de professores em staff_remuneracao — centro descartáv
 
     await abrirPerformance(page);
     await irParaMes(page, MES_CALC.ano, MES_CALC.mes);
-    const texto = await page.evaluate(() => document.body.innerText);
-    const match = texto.match(/Professores:\s*([\d.,]+)\s*€/i);
+    const texto = (await page.getByTestId('perf-professores').innerText()).replace(/[\s\u00a0\u202f]/g, '');
+    const match = texto.match(/(\d+),(\d{2})€/);
     expect(match).toBeTruthy();
-    const totalPerformance = Number(match![1].replace(',', '.'));
+    const totalPerformance = Number(`${match![1]}.${match![2]}`);
     expect(totalPerformance).toBeCloseTo(totalEsperado, 2);
 
     await context.close();

@@ -287,7 +287,7 @@ test.describe('Gestão — separadores (Custos / Preços / Regras do centro) —
     await abrirGestao(page, 'regras');
 
     await expect(page.getByRole('heading', { name: 'Dados do centro' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Presenças no Dashboard')).toBeVisible();
+    await expect(page.getByText('Presenças no ecrã Hoje')).toBeVisible();
     await expect(page.getByText('Check-in do aluno')).toBeVisible();
     await expect(page.getByText('Avisar as famílias das alterações às explicações')).toBeVisible();
     await expect(page.getByText('Cancelamento de explicações pelos alunos')).toBeVisible();

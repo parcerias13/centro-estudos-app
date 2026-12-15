@@ -119,7 +119,7 @@ async function limparRegistosDe(professorId: string) {
 
 async function abrirAPagar(p: Page) {
   await p.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await p.getByRole('button', { name: 'A pagar', exact: true }).click();
+  await p.getByRole('tab', { name: 'A pagar', exact: true }).click();
   await p.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -306,7 +306,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     await pageProfVariavel.locator('input[type="time"]').nth(1).fill('10:30');
     await pageProfVariavel.getByRole('button', { name: 'Registar' }).click();
     await expect(pageProfVariavel.getByText('Horas registadas.')).toBeVisible({ timeout: 10_000 });
-    await expect(pageProfVariavel.getByText('manual', { exact: true })).toBeVisible();
+    await expect(pageProfVariavel.getByText('Manual', { exact: true })).toBeVisible();
     await expect(totalCard.getByText('1 h 30 min', { exact: true })).toBeVisible(); // novo total
 
     // registo em aberto (via toque) — aparece assinalado e não soma
@@ -478,7 +478,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     await bloco.locator('input[type="number"]').fill('12');
     await bloco.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Valor atualizado.')).toBeVisible({ timeout: 10_000 });
-    await expect(bloco).toContainText('12.00€/hora');
+    await expect(bloco).toContainText(/12,00\s€\/hora/);
 
     const { data: periodo } = await supabaseAdmin
       .from('periodos_valor_professor')
@@ -545,10 +545,10 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
 
     await page.goto(`${BASE_URL}/admin/performance`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
-    const totalPerformanceTexto = await page.getByText('Professores:', { exact: false }).textContent();
+    const totalPerformanceTexto = await page.getByTestId('perf-professores').textContent();
 
     const numeroAPagar = parseFloat((totalAPagarTexto || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
-    const numeroPerformance = parseFloat((totalPerformanceTexto || '').match(/Professores:\s*([\d.,]+)/)?.[1]?.replace(',', '.') || 'NaN');
+    const numeroPerformance = parseFloat((totalPerformanceTexto || '').replace(/[\s\u00a0\u202f]/g, '').match(/([\d]+,\d{2})/)?.[1]?.replace(',', '.') || 'NaN');
     expect(numeroPerformance).toBeCloseTo(numeroAPagar, 1);
 
     await limparRegistosDe(profVariavel.id);

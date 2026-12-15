@@ -183,7 +183,7 @@ test.describe('Notas por confirmar', () => {
     const badgeAntes = await linkNotas.locator('span').last().textContent().catch(() => null);
 
     const nomeUnica = `Aluno Notas ${SUFIXO}-unica`;
-    const linhaUnica = page.locator('tr', { hasText: nomeUnica });
+    const linhaUnica = page.getByTestId('nota-linha').filter({ hasText: nomeUnica });
     await expect(linhaUnica).toBeVisible({ timeout: 15_000 });
     await expect(linhaUnica).toContainText('75/100');
 
@@ -191,7 +191,7 @@ test.describe('Notas por confirmar', () => {
     await expect(linhaUnica).toHaveCount(0, { timeout: 15_000 });
 
     await page.getByRole('button', { name: /confirmadas/i }).click();
-    const linhaConfirmada = page.locator('tr', { hasText: nomeUnica });
+    const linhaConfirmada = page.getByTestId('nota-linha').filter({ hasText: nomeUnica });
     await expect(linhaConfirmada).toBeVisible({ timeout: 15_000 });
     await expect(linhaConfirmada).toContainText(`Confirmada por Staff admin ${MARCADOR}`);
 
@@ -212,7 +212,7 @@ test.describe('Notas por confirmar', () => {
     await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     for (const sufixo of ['lote1', 'lote2', 'lote3']) {
-      const linha = page.locator('tr', { hasText: `Aluno Notas ${SUFIXO}-${sufixo}` });
+      const linha = page.getByTestId('nota-linha').filter({ hasText: `Aluno Notas ${SUFIXO}-${sufixo}` });
       await expect(linha).toBeVisible({ timeout: 15_000 });
       await linha.locator('input[type="checkbox"]').check();
     }
@@ -231,7 +231,7 @@ test.describe('Notas por confirmar', () => {
 
     await page.getByRole('button', { name: /confirmadas/i }).click();
     for (const sufixo of ['lote1', 'lote2', 'lote3']) {
-      await expect(page.locator('tr', { hasText: `Aluno Notas ${SUFIXO}-${sufixo}` })).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('nota-linha').filter({ hasText: `Aluno Notas ${SUFIXO}-${sufixo}` })).toBeVisible({ timeout: 15_000 });
     }
 
     await context.close();
@@ -244,7 +244,7 @@ test.describe('Notas por confirmar', () => {
     await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     const nome = `Aluno Notas ${SUFIXO}-corrigir`;
-    const linha = page.locator('tr', { hasText: nome });
+    const linha = page.getByTestId('nota-linha').filter({ hasText: nome });
     await expect(linha).toBeVisible({ timeout: 15_000 });
     await linha.getByRole('button', { name: 'Corrigir' }).click();
 
@@ -256,14 +256,14 @@ test.describe('Notas por confirmar', () => {
     await botaoGuardar.click();
     await expect(page.getByText(/escreve um valor entre 0 e 100/i)).toBeVisible({ timeout: 10_000 });
     // Continua por confirmar — a tentativa inválida não gravou nada.
-    await expect(page.locator('tr', { hasText: nome })).toBeVisible();
+    await expect(page.getByTestId('nota-linha').filter({ hasText: nome })).toBeVisible();
 
     await input.fill('88');
     await botaoGuardar.click();
-    await expect(page.locator('tr', { hasText: nome })).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByTestId('nota-linha').filter({ hasText: nome })).toHaveCount(0, { timeout: 15_000 });
 
     await page.getByRole('button', { name: /confirmadas/i }).click();
-    const linhaConfirmada = page.locator('tr', { hasText: nome });
+    const linhaConfirmada = page.getByTestId('nota-linha').filter({ hasText: nome });
     await expect(linhaConfirmada).toBeVisible({ timeout: 15_000 });
     await expect(linhaConfirmada).toContainText('88/100');
 
@@ -278,7 +278,7 @@ test.describe('Notas por confirmar', () => {
 
     await expect(page.getByText(/a secretaria vê a lista, mas não confirma/i)).toBeVisible({ timeout: 15_000 });
     const nome = `Aluno Notas ${SUFIXO}-prof`;
-    await expect(page.locator('tr', { hasText: nome })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('nota-linha').filter({ hasText: nome })).toBeVisible({ timeout: 15_000 });
     // name sem exact:true seria substring — "Por confirmar (N)" (separador)
     // também contém "confirmar" e daria um falso positivo.
     await expect(page.getByRole('button', { name: 'Confirmar', exact: true })).toHaveCount(0);
@@ -297,13 +297,13 @@ test.describe('Notas por confirmar', () => {
     await page.goto(`${BASE_URL}/admin/agenda?separador=notas`, { waitUntil: 'networkidle' });
 
     const nome = `Aluno Notas ${SUFIXO}-prof`;
-    const linha = page.locator('tr', { hasText: nome });
+    const linha = page.getByTestId('nota-linha').filter({ hasText: nome });
     await expect(linha).toBeVisible({ timeout: 15_000 });
     await linha.getByRole('button', { name: 'Confirmar' }).click();
     await expect(linha).toHaveCount(0, { timeout: 15_000 });
 
     await page.getByRole('button', { name: /confirmadas/i }).click();
-    const linhaConfirmada = page.locator('tr', { hasText: nome });
+    const linhaConfirmada = page.getByTestId('nota-linha').filter({ hasText: nome });
     await expect(linhaConfirmada).toBeVisible({ timeout: 15_000 });
     await expect(linhaConfirmada).toContainText(`Confirmada por Staff professor ${MARCADOR}`);
 

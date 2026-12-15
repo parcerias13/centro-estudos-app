@@ -257,7 +257,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     const contextAdmin = await browser.newContext({ storageState: adminState });
     const pageAdmin = await contextAdmin.newPage();
     await pageAdmin.goto(`${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'networkidle' });
-    await expect(pageAdmin.getByRole('heading', { name: /gestão operacional/i })).toBeVisible({ timeout: 15_000 });
+    await expect(pageAdmin.getByRole('heading', { name: 'Gestão', exact: true })).toBeVisible({ timeout: 15_000 });
     await pageAdmin.getByRole('button', { name: /^lista do dia$/i }).click();
     await expect(pageAdmin.getByText(/hoje a mostrar a lista do dia/i)).toBeVisible({ timeout: 10_000 });
     await contextAdmin.close();
@@ -268,7 +268,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     const contextProf = await browser.newContext({ storageState: professorState });
     const pageProf = await contextProf.newPage();
     await pageProf.goto(`${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'networkidle' });
-    await expect(pageProf.getByRole('heading', { name: /gestão operacional/i })).toHaveCount(0);
+    await expect(pageProf.getByRole('heading', { name: 'Gestão', exact: true })).toHaveCount(0);
     await contextProf.close();
   });
 

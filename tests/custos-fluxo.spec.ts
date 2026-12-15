@@ -135,12 +135,12 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
 
     const linha = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
     await expect(linha).toBeVisible({ timeout: 10_000 });
-    await expect(linha).toContainText('500.00');
+    await expect(linha).toContainText('500,00');
 
     // Mês seguinte: sem fazer nada, continua a contar 500.
     await irParaMes(page, mesSeguinte);
     const linhaSeguinte = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
-    await expect(linhaSeguinte).toContainText('500.00');
+    await expect(linhaSeguinte).toContainText('500,00');
     await expect(linhaSeguinte).not.toContainText('Ainda não começou');
     await expect(linhaSeguinte).not.toContainText('Terminou');
   });
@@ -158,12 +158,12 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
     await expect(linha.getByRole('button', { name: 'Guardar' })).toHaveCount(0, { timeout: 10_000 });
 
     // Mês atual mantém o valor antigo.
-    await expect(linha).toContainText('500.00');
+    await expect(linha).toContainText('500,00');
 
     // Mês seguinte já mostra o novo valor.
     await irParaMes(page, mesSeguinte);
     const linhaSeguinte = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
-    await expect(linhaSeguinte).toContainText('650.00');
+    await expect(linhaSeguinte).toContainText('650,00');
   });
 
   test('terminar o custo — deixa de contar a partir do mês escolhido', async ({ page }) => {
@@ -178,7 +178,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
     await expect(linha.getByRole('button', { name: 'Confirmar' })).toHaveCount(0, { timeout: 10_000 });
 
     // Mês seguinte (antes do fim) continua ativo.
-    await expect(linha).toContainText('650.00');
+    await expect(linha).toContainText('650,00');
 
     // Mês do fim em diante: já não conta — sai da lista ativa e passa para a
     // gaveta "Terminados ou futuros" (ver tests/custos-apagar-terminados.spec.ts
@@ -209,25 +209,25 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
 
     // Totais do mês: fixos (500, ainda não alterado neste mês) + variáveis (42.50).
     const totais = page.locator('div').filter({ hasText: 'Total do mês' }).last();
-    await expect(totais).toContainText('542.50');
+    await expect(totais).toContainText('542,50');
 
     page.once('dialog', (d) => d.accept());
     await linhaVar.getByText('Apagar').click();
     await expect(linhaVar).toHaveCount(0, { timeout: 10_000 });
-    await expect(totais).toContainText('500.00');
+    await expect(totais).toContainText('500,00');
   });
 
   test('a Performance mostra os mesmos totais que Gestão', async ({ page }) => {
     await login(page, ADMIN_EMAIL, adminPassword);
     await page.goto(`${BASE_URL}/admin/gestao`, { waitUntil: 'networkidle' });
     await irParaMes(page, mesAtual);
-    await expect(page.locator('div').filter({ hasText: 'Total do mês' }).last()).toContainText('500.00');
+    await expect(page.locator('div').filter({ hasText: 'Total do mês' }).last()).toContainText('500,00');
 
     await page.goto(`${BASE_URL}/admin/performance`, { waitUntil: 'networkidle' });
     await irParaMes(page, mesAtual);
-    // "Fixas: 500.00€ · Variáveis: 0.00€ · Explicações: ..." — mesmo valor fixo que Gestão.
-    await expect(page.getByText(/Fixas:/)).toContainText('500.00');
-    await expect(page.getByText(/Fixas:/)).toContainText('Variáveis: 0.00');
+    // Linhas «Fixas» e «Variáveis» das despesas — mesmo valor fixo que Gestão.
+    await expect(page.getByTestId('perf-fixas')).toContainText('500,00');
+    await expect(page.getByTestId('perf-variaveis')).toContainText('0,00');
   });
 
   for (const largura of [360, 390, 768, 1024, 1280, 1920]) {
