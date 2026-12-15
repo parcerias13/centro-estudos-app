@@ -171,21 +171,21 @@ test.describe('Modalidade — Pagamentos e lista de Alunos', () => {
 
     const selectModalidade = page.locator('select').filter({ has: page.locator('option', { hasText: 'Ambos' }) });
     const opcoes = await selectModalidade.locator('option').allTextContents();
-    expect(opcoes.some((o) => /^Sala de Estudo \(\d+\)$/.test(o.trim()) && o.includes('(1)'))).toBe(true);
-    expect(opcoes.some((o) => /^Só Explicações \(\d+\)$/.test(o.trim()) && o.includes('(1)'))).toBe(true);
+    expect(opcoes.some((o) => /^Sala de estudo \(\d+\)$/.test(o.trim()) && o.includes('(1)'))).toBe(true);
+    expect(opcoes.some((o) => /^Só explicações \(\d+\)$/.test(o.trim()) && o.includes('(1)'))).toBe(true);
     expect(opcoes.some((o) => /^Ambos \(\d+\)$/.test(o.trim()) && o.includes('(1)'))).toBe(true);
 
     // Etiquetas no cartão de cada aluno — verde (Sala de Estudo), roxo
     // (Explicações), as duas juntas para "ambos".
     const containerDoAluno = (nome: string) => page.locator('h3', { hasText: nome }).locator('xpath=..');
 
-    await expect(containerDoAluno(alunoSala.nome).getByText('Sala de Estudo', { exact: true })).toBeVisible();
+    await expect(containerDoAluno(alunoSala.nome).getByText('Sala de estudo', { exact: true })).toBeVisible();
     await expect(containerDoAluno(alunoSala.nome).getByText('Explicações', { exact: true })).toHaveCount(0);
 
     await expect(containerDoAluno(alunoSoExplicacoes.nome).getByText('Explicações', { exact: true })).toBeVisible();
-    await expect(containerDoAluno(alunoSoExplicacoes.nome).getByText('Sala de Estudo', { exact: true })).toHaveCount(0);
+    await expect(containerDoAluno(alunoSoExplicacoes.nome).getByText('Sala de estudo', { exact: true })).toHaveCount(0);
 
-    await expect(containerDoAluno(alunoAmbos.nome).getByText('Sala de Estudo', { exact: true })).toBeVisible();
+    await expect(containerDoAluno(alunoAmbos.nome).getByText('Sala de estudo', { exact: true })).toBeVisible();
     await expect(containerDoAluno(alunoAmbos.nome).getByText('Explicações', { exact: true })).toBeVisible();
 
     // Filtro: "Só Explicações" mostra só o aluno dessa modalidade.

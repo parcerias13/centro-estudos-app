@@ -247,11 +247,11 @@ test.describe('Avatares de alunos — URL assinado, bucket privado (dois centros
     await loginUI(page, professor.email, professor.password);
 
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
-    const cartaoDashboard = page.locator('div.rounded-3xl', { hasText: `Aluno Legado ${MARCADOR}` });
+    const cartaoDashboard = page.locator('div', { hasText: `Aluno Legado ${MARCADOR}` }).filter({ has: page.locator('img') }).last();
     await expect(cartaoDashboard.locator('img')).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatares\//, { timeout: 15_000 });
 
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-    const cartaoLista = page.locator('div.rounded-3xl', { hasText: `Aluno Legado ${MARCADOR}` });
+    const cartaoLista = page.getByTestId('cartao-aluno').filter({ hasText: `Aluno Legado ${MARCADOR}` });
     await expect(cartaoLista.locator('img')).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatares\//, { timeout: 15_000 });
 
     await context.close();

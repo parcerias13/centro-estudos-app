@@ -1,3 +1,4 @@
+import { formatarMoeda } from '../lib/moeda';
 import { test, expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
@@ -121,7 +122,7 @@ function linhaMembro(p: Page, staffId: string) {
 }
 
 function modalTarifa(p: Page) {
-  return p.locator('div.rounded-3xl.shadow-2xl').filter({ has: p.getByRole('heading', { name: /^Remuneração de/ }) });
+  return p.locator('div.fixed.inset-0').filter({ has: p.getByRole('heading', { name: /^Remuneração de/ }) });
 }
 
 async function abrirModalTarifa(p: Page, staffId: string) {
@@ -155,7 +156,7 @@ async function marcarDadoDireto(expId: string, horas: number): Promise<number> {
 
 async function abrirAPagar(p: Page) {
   await p.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await p.getByRole('button', { name: 'A Pagar', exact: true }).click();
+  await p.getByRole('button', { name: 'A pagar', exact: true }).click();
   await p.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -432,7 +433,7 @@ test.describe('Tarifas de professores em staff_remuneracao — centro descartáv
     await irParaMes(page, MES_CALC.ano, MES_CALC.mes);
     await page.waitForTimeout(1000);
     const linhaAPagar = linhaDoProfessor(page, 'Prof Tarifa Calc');
-    await expect(linhaAPagar).toContainText(`${totalEsperado.toFixed(2)}€`);
+    await expect(linhaAPagar).toContainText(formatarMoeda(totalEsperado));
 
     await abrirPerformance(page);
     await irParaMes(page, MES_CALC.ano, MES_CALC.mes);

@@ -216,7 +216,7 @@ test.describe('Presenças retroativas da Lista do Dia — centro descartável ZZ
     await expect(seletor).toHaveAttribute('max', hoje);
     await expect(seletor).toHaveAttribute('min', somarDias(hoje, -7));
     await expect(page.getByTestId('faixa-retro')).toHaveCount(0);
-    await expect(page.getByText(/^esperados \d+$/i)).toBeVisible();
+    await expect(page.getByText(/^\d+ esperados$/i)).toBeVisible();
     await expect(page.getByRole('switch', { name: /abrir o whatsapp ao tocar/i })).toBeVisible();
 
     // Escolher um dia anterior e recarregar: volta a abrir em hoje.

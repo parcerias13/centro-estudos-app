@@ -140,7 +140,7 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
   test('professor: lista de alunos sem ícones nem botões financeiros', async ({ browser }: { browser: Browser }) => {
     const { context, page } = await contextoComo(browser, professor);
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: /gerir alunos/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible({ timeout: 15_000 });
 
     // Botões do cabeçalho escondidos
     for (const nome of [/template/i, /importar excel/i, /exportar faturação/i, /códigos dos encarregados/i]) {
@@ -150,10 +150,11 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
     await expect(page.getByRole('link', { name: /nova matrícula/i })).toBeVisible();
 
     // Ícones por linha: Extrato escondido; Editar, Relatório e Ficha visíveis
-    await expect(page.getByTitle('Extrato Detalhado por Dia')).toHaveCount(0);
-    await expect(page.getByTitle('Editar Aluno').first()).toBeVisible();
-    await expect(page.getByTitle('Ver Relatório de Performance').first()).toBeVisible();
-    await expect(page.getByTitle('Ver Notas').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /^ficha de/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: /mais ações/i }).first().click();
+    await expect(page.getByRole('menuitem', { name: /extrato detalhado por dia/i })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: /editar aluno/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /relatório de performance/i })).toBeVisible();
 
     await context.close();
   });
@@ -206,15 +207,18 @@ test.describe('Permissões do professor — mensalidade, preços e contactos esc
   test('admin: continua a ver tudo (editar, extrato, botões, Cobrado à família)', async ({ browser }: { browser: Browser }) => {
     const { context, page } = await contextoComo(browser, admin);
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { name: /gerir alunos/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible({ timeout: 15_000 });
 
     await expect(page.getByRole('button', { name: /template/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /importar excel/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /exportar faturação/i })).toBeVisible();
+    await page.getByRole('button', { name: /importar e exportar/i }).click();
+    await expect(page.getByRole('menuitem', { name: /importar excel/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /exportar faturação/i })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /códigos dos encarregados/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /nova matrícula/i })).toBeVisible();
-    await expect(page.getByTitle('Extrato Detalhado por Dia').first()).toBeVisible();
-    await expect(page.getByTitle('Editar Aluno').first()).toBeVisible();
+    await page.getByRole('button', { name: /mais ações/i }).first().click();
+    await expect(page.getByRole('menuitem', { name: /extrato detalhado por dia/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /editar aluno/i })).toBeVisible();
 
     await page.goto(`${BASE_URL}/admin/alunos/editar?id=${alunoId}`, { waitUntil: 'networkidle' });
     await expect(page).toHaveURL(new RegExp(`/admin/alunos/editar\\?id=${alunoId}`));

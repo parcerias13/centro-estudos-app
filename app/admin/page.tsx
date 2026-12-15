@@ -16,6 +16,7 @@ import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 
 
 export default function DashboardAdmin() {
+  const [totalEsperados, setTotalEsperados] = useState<number | null>(null);
   const { toast, showError, showSuccess } = useStatusToast();
   const [presencas, setPresencas] = useState<any[]>([]);
   const [proximosTestes, setProximosTestes] = useState<any[]>([]);
@@ -498,7 +499,7 @@ export default function DashboardAdmin() {
 
       <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Dashboard</h1>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Hoje no centro</h1>
         </div>
         
         <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
@@ -552,6 +553,7 @@ export default function DashboardAdmin() {
               handleRejeitarEntrada={handleRejeitarEntrada}
               valorDiaForaHorario={valorDiaForaHorario}
               papel={papel}
+              onTotalEsperados={setTotalEsperados}
             />
           ) : presencas.length === 0 ? (
             <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
@@ -615,49 +617,66 @@ export default function DashboardAdmin() {
           )}
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-accent p-8 rounded-[10px] relative overflow-hidden group">
-            <Users size={80} className="absolute top-0 right-0 p-4 opacity-10" />
-            <p className="text-on-accent font-normal text-[13px] relative z-10">Total no centro</p>
-            <h4 className="text-7xl font-semibold mt-2 relative z-10 text-on-accent">{presencas.length}</h4>
-          </div>
-          
-          <div className="bg-surface border border-border p-8 rounded-[10px]">
-            <h4 className="font-semibold text-sm text-muted mb-6 flex items-center gap-2">
-              <MapPin size={16} className="text-accent" /> Lotação das salas
-            </h4>
-            <div className="space-y-5">
-              {salasStatus.map(sala => (
-                <div key={sala.id} className="space-y-2">
-                  <div className="flex justify-between items-center text-xs font-semibold">
-                    <span className="capitalize">{sala.nome}</span>
-                    <span className="text-secondary">{sala.count} / {sala.capacidade}</span>
-                  </div>
-                  <div className="w-full bg-page rounded-full h-1.5 overflow-hidden">
-                    <div className="h-full bg-accent transition-colors duration-150 duration-150" style={{ width: `${sala.percentage}%` }}></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+        <aside className="space-y-8" aria-label="Resumo do dia">
+          <section>
+            <p className="text-sm text-secondary">Na sala agora</p>
+            <p className="font-serif font-semibold text-[56px] leading-none text-accent tabular-nums mt-1" data-testid="na-sala-agora">{presencas.length}</p>
+            {modoPresencas === 'lista_dia' && totalEsperados !== null && (
+              <p className="text-sm text-secondary mt-2">de {totalEsperados} esperados</p>
+            )}
+          </section>
 
-          <div className="bg-surface border border-border p-8 rounded-[10px]">
-            <h4 className="font-semibold text-sm text-muted mb-6 flex items-center justify-between">
-              <div className="flex items-center gap-2"><AlertTriangle size={16} className="text-warning" /> Próximos testes</div>
-              <button onClick={() => setIsExamModalOpen(true)} className="p-1 bg-surface hover:bg-warning-bg hover:text-warning rounded-md transition-colors duration-150">
-                <Plus size={16} />
-              </button>
-            </h4>
-            <div className="space-y-4">
-              {proximosTestes.map(ex => (
-                <div key={ex.id} className="border-l-2 border-warning/50 pl-4 py-1">
-                  <p className="text-xs font-semibold text-primary">{ex.alunos?.nome}</p>
-                  <p className="text-[13px] text-muted font-normal">Teste de {ex.subject_name} • {new Date(ex.date).toLocaleDateString('pt-PT')}</p>
-                </div>
-              ))}
+          <section className="bg-surface border border-border rounded-[10px]">
+            <h2 className="font-serif font-semibold text-lg px-5 pt-5 pb-3">Lotação das salas</h2>
+            {salasStatus.length === 0 ? (
+              <p className="px-5 pb-5 text-sm text-secondary">
+                Ainda não há salas. Cria-as em{' '}
+                <Link href="/admin/salas" className="text-accent font-medium underline underline-offset-2">Gestão de salas</Link>
+                {' '}para veres a lotação aqui.
+              </p>
+            ) : (
+              <ul className="divide-y divide-divider border-t border-divider">
+                {salasStatus.map(sala => (
+                  <li key={sala.id} className="px-5 py-3.5 space-y-2">
+                    <div className="flex justify-between items-baseline gap-3 text-sm">
+                      <span className="font-medium first-letter:uppercase">{sala.nome}</span>
+                      <span className="text-secondary tabular-nums shrink-0">{sala.count} / {sala.capacidade}</span>
+                    </div>
+                    <div className="w-full bg-raised rounded-full h-1.5 overflow-hidden">
+                      <div className="h-full bg-accent" style={{ width: `${sala.percentage}%` }}></div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="bg-surface border border-border rounded-[10px]">
+            <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+              <h2 className="font-serif font-semibold text-lg">Próximos testes</h2>
+              {proximosTestes.length > 0 && (
+                <button onClick={() => setIsExamModalOpen(true)} aria-label="Marcar teste" className="min-h-11 min-w-11 -my-2 -mr-2 flex items-center justify-center text-secondary hover:text-accent rounded-lg transition-colors duration-150">
+                  <Plus size={18} aria-hidden="true" />
+                </button>
+              )}
             </div>
-          </div>
-        </div>
+            {proximosTestes.length === 0 ? (
+              <p className="px-5 pb-5 text-sm text-secondary">
+                Ainda não há testes marcados.{' '}
+                <button onClick={() => setIsExamModalOpen(true)} className="text-accent font-medium underline underline-offset-2">Marcar teste</button>
+              </p>
+            ) : (
+              <ul className="divide-y divide-divider border-t border-divider">
+                {proximosTestes.map(ex => (
+                  <li key={ex.id} className="px-5 py-3.5">
+                    <p className="text-[15px] font-semibold leading-snug break-words">{ex.alunos?.nome}</p>
+                    <p className="text-[13px] text-secondary mt-0.5">Teste de {ex.subject_name} · {new Date(ex.date).toLocaleDateString('pt-PT')}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </aside>
       </div>
 
       {/* --- MODAIS --- */}

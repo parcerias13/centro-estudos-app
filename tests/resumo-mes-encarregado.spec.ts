@@ -431,7 +431,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     const botaoExplicacoes = linha.getByTestId('explicacoes-estado');
 
     await botaoMensalidade.click(); // -> Pago
-    await expect(botaoMensalidade).toHaveText(/^pago$/i, { timeout: 10_000 });
+    await expect(botaoMensalidade).toHaveText(/^desmarcar$/i, { timeout: 10_000 });
     await botaoExplicacoes.click(); // -> Pago
     await expect(botaoExplicacoes).toHaveText(/^pago$/i, { timeout: 10_000 });
 
@@ -478,8 +478,8 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
       await pageAdmin.waitForTimeout(800); // ver comentário equivalente no teste (c)
     }
     const linha = pageAdmin.locator('tr', { hasText: alunoPrincipal.nome! });
-    await expect(linha).toContainText('55.00€'); // valor esperado da mensalidade — a mesma linha que o cartão mostra
-    await expect(linha).toContainText('52.00€'); // valor esperado das explicações (já visível na célula, sem expandir)
+    await expect(linha).toContainText('55,00 €'); // valor esperado da mensalidade — a mesma linha que o cartão mostra
+    await expect(linha).toContainText('52,00 €'); // valor esperado das explicações (já visível na célula, sem expandir)
     await contextAdmin.close();
   });
 
@@ -514,8 +514,8 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await pageAdmin.waitForTimeout(4000); // deixa chegar todas as respostas atrasadas
     await pageAdmin.waitForLoadState('networkidle');
     await expect(conteudo.getByText(rotulo(MES_ALVO), { exact: true })).toBeVisible();
-    await expect(linhaPrincipal).toContainText('55.00€');
-    await expect(linhaPrincipal).toContainText('52.00€');
+    await expect(linhaPrincipal).toContainText('55,00 €');
+    await expect(linhaPrincipal).toContainText('52,00 €');
 
     // Fase 2: de MES_ALVO → -1 → -2 → -3 (sem esperas). O mês final só tem uma
     // explicação, sem linha de mensalidade: o aluno aparece mas sem os 55,00€
@@ -526,7 +526,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await pageAdmin.waitForLoadState('networkidle');
     await expect(conteudo.getByText(rotulo(MES_SEM_MENSALIDADE), { exact: true })).toBeVisible();
     await expect(linhaPrincipal).toBeVisible();
-    await expect(linhaPrincipal).not.toContainText('55.00€');
+    await expect(linhaPrincipal).not.toContainText('55,00 €');
     await contextAdmin.close();
   });
 

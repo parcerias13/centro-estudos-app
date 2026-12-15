@@ -272,7 +272,8 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
 
       const exportar = async (mes: number): Promise<number> => {
         await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-        await p.getByRole('button', { name: /exportar faturação/i }).click();
+        await p.getByRole('button', { name: /importar e exportar/i }).click();
+        await p.getByRole('menuitem', { name: /exportar faturação/i }).click();
         await p.locator('select', { hasText: 'Janeiro' }).last().selectOption(String(mes));
         await p.getByRole('button', { name: /selecionar alunos/i }).click();
         await p.locator('label', { hasText: principal.nome }).locator('input[type="checkbox"]').check();

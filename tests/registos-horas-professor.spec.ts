@@ -1,3 +1,4 @@
+import { formatarMoeda } from '../lib/moeda';
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
@@ -118,7 +119,7 @@ async function limparRegistosDe(professorId: string) {
 
 async function abrirAPagar(p: Page) {
   await p.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await p.getByRole('button', { name: 'A Pagar', exact: true }).click();
+  await p.getByRole('button', { name: 'A pagar', exact: true }).click();
   await p.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -378,7 +379,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     await expect(pageSecretaria).toHaveURL(`${BASE_URL}/admin`);
 
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('link', { name: 'Horas de Trabalho', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Horas de trabalho', exact: true })).toHaveCount(0);
 
     await pageProfVariavel.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
     await expect(pageProfVariavel.getByRole('link', { name: 'Horas de Trabalho' })).toBeVisible();
@@ -503,8 +504,8 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     await abrirAPagar(page);
     const linha = linhaDoProfessor(page, 'Prof Variavel Horas');
     await linha.locator('button').first().click();
-    await expect(page.getByText(`× 10.00€ / hora`, { exact: false })).toBeVisible();
-    await expect(page.getByText(`${valorEsperado.toFixed(2)}€`, { exact: false }).first()).toBeVisible();
+    await expect(page.getByText(`× 10,00 € / hora`, { exact: false })).toBeVisible();
+    await expect(page.getByText(formatarMoeda(valorEsperado), { exact: false }).first()).toBeVisible();
     await limparRegistosDe(profVariavel.id);
   });
 
@@ -528,7 +529,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
 
     await abrirAPagar(page);
     const linha = linhaDoProfessor(page, 'Prof Salario Horas');
-    await expect(linha).toContainText('1000.00€'); // só o salário
+    await expect(linha).toContainText('1 000,00 €'); // só o salário
     await linha.locator('button').first().click();
     await expect(page.getByText('Registo de presença: 1 h 00 min (não entra no pagamento)')).toBeVisible();
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { getHojeLisboa, diaSemanaLisboa, dataLisboaDe, instanteLisboaParaUTC, janelaLarga } from '@/lib/dataLisboa';
+import { getHojeLisboa, diaSemanaLisboa, dataLisboaDe, horaLisboaDe, instanteLisboaParaUTC, janelaLarga } from '@/lib/dataLisboa';
 import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
 import { DISCIPLINA_ESTUDO_AUTONOMO } from '@/lib/diarioBordo';
 import { alunoForaDoHorarioHoje } from '@/lib/extrasCentro';
@@ -34,6 +34,7 @@ type Props = {
   handleRejeitarEntrada: (presencaId: string) => Promise<void>;
   valorDiaForaHorario: number; // config_extras_centro() — 0 desliga toda a etiqueta
   papel: string | null; // professor nunca vê o valor, só a etiqueta
+  onTotalEsperados?: (total: number | null) => void; // para o resumo «Na sala agora» do ecrã Hoje
 };
 
 type DiarioRetro = {
@@ -66,6 +67,7 @@ export default function ListaDoDiaPresencas({
   handleRejeitarEntrada,
   valorDiaForaHorario,
   papel,
+  onTotalEsperados,
 }: Props) {
   const [whatsappAoTocar, setWhatsappAoTocar] = useState(false);
   const [processando, setProcessando] = useState<Set<string>>(new Set());
@@ -176,6 +178,11 @@ export default function ListaDoDiaPresencas({
     }
     return { esperados, naSala, saiu };
   }, [linhas]);
+
+  const totalHoje = contagens.esperados + contagens.naSala + contagens.saiu;
+  useEffect(() => {
+    onTotalEsperados?.(retro ? null : totalHoje);
+  }, [onTotalEsperados, retro, totalHoje]);
 
   const carregarRetro = useCallback(async () => {
     if (dia === hoje) return; // o dia de hoje vem do Dashboard (diarioHoje)
@@ -451,291 +458,302 @@ export default function ListaDoDiaPresencas({
     }
   };
 
-  const CORES: Record<Estado, { fundo: string; borda: string; texto: string; rotulo: string }> = {
-    esperado: { fundo: 'bg-raised', borda: 'border-border', texto: 'text-muted', rotulo: retro ? 'Faltou' : 'Esperado' },
-    por_validar: { fundo: 'bg-warning-bg', borda: 'border-warning/40', texto: 'text-warning', rotulo: 'Por validar' },
-    chegou: { fundo: 'bg-success-bg', borda: 'border-success/40', texto: 'text-success', rotulo: retro ? 'Veio · sem saída' : 'Chegou' },
-    saiu: { fundo: 'bg-info-bg', borda: 'border-info/30', texto: 'text-info', rotulo: retro ? 'Veio' : 'Saiu' },
+  const PONTO: Record<Estado, { ponto: string; texto: string; avatar: string }> = {
+    esperado: { ponto: 'bg-muted', texto: 'text-secondary', avatar: 'bg-raised text-secondary border border-dashed border-field-border' },
+    por_validar: { ponto: 'bg-warning', texto: 'text-warning', avatar: 'bg-warning-bg text-warning' },
+    chegou: { ponto: 'bg-success', texto: 'text-success', avatar: 'bg-success-bg text-success' },
+    saiu: { ponto: 'bg-info', texto: 'text-info', avatar: 'bg-info-bg text-info' },
+  };
+
+  const textoEstado = (item: Linha): string => {
+    const entrada = item.linhaHoje?.entrada ? horaLisboaDe(item.linhaHoje.entrada) : null;
+    const saida = item.linhaHoje?.saida ? horaLisboaDe(item.linhaHoje.saida) : null;
+    switch (item.estado) {
+      case 'por_validar': return entrada ? `Por validar · entrou às ${entrada}` : 'Por validar';
+      case 'chegou': return retro
+        ? `Veio · sem saída${entrada ? ` · entrou às ${entrada}` : ''}`
+        : `Na sala${entrada ? ` · entrou às ${entrada}` : ''}`;
+      case 'saiu': return `${retro ? 'Veio' : 'Saiu'}${entrada && saida ? ` · ${entrada} – ${saida}` : ''}`;
+      default: return retro ? 'Faltou' : 'Esperado hoje';
+    }
   };
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface border border-border rounded-[10px] p-4 space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-xs font-semibold text-secondary" data-testid="lista-dia-data">{dataExtensa}</p>
-          <label className="flex items-center gap-2 min-h-11 px-3 rounded-md border border-border bg-page text-xs font-medium text-muted">
-            <CalendarDays size={14} />
-            <span>Dia</span>
-            <input
-              type="date"
-              data-testid="lista-dia-seletor"
-              value={dia}
-              min={limites.min}
-              max={limites.max}
-              onChange={(e) => escolherDia(e.target.value)}
-              className="bg-transparent text-primary font-semibold text-sm"
-            />
-          </label>
-          {retro && (
+      <section className="bg-surface border border-border rounded-[10px]" aria-labelledby="lista-dia-titulo">
+        <div className="p-4 md:p-6 space-y-4 border-b border-divider">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 id="lista-dia-titulo" className="font-serif font-semibold text-[21px] leading-tight text-primary">Lista do dia</h2>
+              <p className="text-sm text-secondary tabular-nums" data-testid="lista-dia-resumo">
+                {retro ? (
+                  <>
+                    <span>{contagens.esperados} faltaram</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{contagens.naSala + contagens.saiu} vieram</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{contagens.esperados} esperados</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{contagens.naSala} na sala</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{contagens.saiu} já saíram</span>
+                  </>
+                )}
+              </p>
+            </div>
+            <p className="text-sm text-secondary" data-testid="lista-dia-data">{dataExtensa}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 min-h-11 px-3 rounded-lg border border-field-border bg-surface text-sm text-secondary">
+              <CalendarDays size={16} aria-hidden="true" />
+              <span>Dia</span>
+              <input
+                type="date"
+                data-testid="lista-dia-seletor"
+                value={dia}
+                min={limites.min}
+                max={limites.max}
+                onChange={(e) => escolherDia(e.target.value)}
+                className="bg-transparent text-primary font-medium text-sm"
+              />
+            </label>
+            {retro && (
+              <button
+                type="button"
+                data-testid="lista-dia-voltar-hoje"
+                onClick={() => escolherDia(hoje)}
+                className="min-h-11 px-4 rounded-lg bg-accent text-on-accent text-sm font-medium"
+              >
+                Voltar a hoje
+              </button>
+            )}
             <button
               type="button"
-              data-testid="lista-dia-voltar-hoje"
-              onClick={() => escolherDia(hoje)}
-              className="min-h-11 px-4 rounded-lg bg-accent text-on-accent text-xs font-medium"
+              onClick={() => setMostrarForaLista((v) => !v)}
+              className="min-h-11 flex items-center gap-1.5 px-4 bg-accent-soft text-accent rounded-lg text-sm font-medium shrink-0"
             >
-              Voltar a hoje
+              <Plus size={16} aria-hidden="true" /> Aluno fora da lista
             </button>
-          )}
-        </div>
+          </div>
 
-        {retro && (
-          <div data-testid="faixa-retro" role="status" className="rounded-[10px] border-2 border-warning bg-warning-bg p-4 space-y-3">
-            <div className="flex items-start gap-3">
-              <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-warning">
-                  A marcar presenças de {dataExtensa} — não é hoje
-                </p>
-                <p className="text-xs text-secondary leading-snug mt-1">
-                  Toca em quem veio. Quem fica por marcar conta como falta. A marcação fica registada como feita
-                  depois do dia, com o teu nome e a hora de agora.
+          {retro && (
+            <div data-testid="faixa-retro" role="status" className="rounded-[10px] border border-warning bg-warning-bg p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-warning">
+                    A marcar presenças de {dataExtensa} — não é hoje
+                  </p>
+                  <p className="text-sm text-secondary leading-snug mt-1">
+                    Toca em quem veio. Quem fica por marcar conta como falta. A marcação fica registada como feita
+                    depois do dia, com o teu nome e a hora de agora.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="text-sm text-secondary">
+                  Hora assumida de entrada
+                  <input type="time" data-testid="retro-hora-entrada" value={horaEntrada} onChange={(e) => setHoraEntrada(e.target.value)}
+                    className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-medium text-sm text-primary" />
+                </label>
+                <label className="text-sm text-secondary">
+                  Hora assumida de saída
+                  <input type="time" data-testid="retro-hora-saida" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)}
+                    className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-medium text-sm text-primary" />
+                </label>
+              </div>
+            </div>
+          )}
+
+          {!retro && (
+            <div className="flex items-start gap-3 min-w-0">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={whatsappAoTocar}
+                aria-label="Abrir o WhatsApp ao tocar"
+                onClick={alternarWhatsappAoTocar}
+                className="shrink-0 min-h-11 min-w-11 flex items-center justify-center"
+              >
+                <span className={`relative inline-flex items-center w-11 h-6 rounded-full transition-colors ${whatsappAoTocar ? 'bg-accent' : 'bg-field-border'}`}>
+                  <span className={`inline-block w-5 h-5 bg-surface rounded-full transform transition-transform ${whatsappAoTocar ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                </span>
+              </button>
+              <div className="min-w-0 max-w-md pt-2">
+                <p className="text-sm font-medium text-primary">Abrir o WhatsApp ao tocar</p>
+                <p className="text-sm text-secondary leading-snug mt-0.5">
+                  Ao marcar a chegada ou a saída, abre a mensagem pronta para o encarregado. Tu só carregas em enviar.
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="text-[13px] font-normal text-muted">
-                Hora assumida de entrada
-                <input type="time" data-testid="retro-hora-entrada" value={horaEntrada} onChange={(e) => setHoraEntrada(e.target.value)}
-                  className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-semibold text-sm text-primary" />
-              </label>
-              <label className="text-[13px] font-normal text-muted">
-                Hora assumida de saída
-                <input type="time" data-testid="retro-hora-saida" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)}
-                  className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-semibold text-sm text-primary" />
-              </label>
+          )}
+        </div>
+
+        {mostrarForaLista && (
+          <div className="p-6 space-y-3 border-b border-divider bg-page">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <input
+                autoFocus
+                aria-label="Procurar aluno"
+                placeholder="Procurar aluno..."
+                value={pesquisaForaLista}
+                onChange={(e) => setPesquisaForaLista(e.target.value)}
+                className="w-full bg-surface border border-field-border min-h-11 p-3 pl-11 rounded-lg text-sm"
+              />
             </div>
+            <ul className="max-h-56 overflow-y-auto divide-y divide-divider bg-surface border border-border rounded-[10px]">
+              {alunosForaLista.map((aluno) => (
+                <li key={aluno.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <p className="font-semibold text-[15px] flex-1 min-w-0 break-words">{aluno.nome}</p>
+                  <button
+                    disabled={processando.has(aluno.id)}
+                    onClick={() => handleAdicionarForaLista(aluno)}
+                    className="min-h-11 px-4 rounded-lg bg-accent-soft text-accent text-sm font-medium disabled:opacity-40"
+                  >
+                    {processando.has(aluno.id) ? <Loader2 className="animate-spin" size={14} /> : 'Adicionar'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {pesquisaForaLista.trim() && alunosForaLista.length === 0 && (
+              <p className="text-sm text-secondary px-1">Nenhum aluno encontrado.</p>
+            )}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {retro ? (
-            <>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-raised text-muted shrink-0">
-                Faltaram {contagens.esperados}
-              </span>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-success-bg text-success shrink-0">
-                Vieram {contagens.naSala + contagens.saiu}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-raised text-muted shrink-0">
-                Esperados {contagens.esperados}
-              </span>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-success-bg text-success shrink-0">
-                Na sala {contagens.naSala}
-              </span>
-              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-info-bg text-info shrink-0">
-                Já saíram {contagens.saiu}
-              </span>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setMostrarForaLista((v) => !v)}
-            className="min-h-11 flex items-center gap-1.5 px-4 py-2.5 bg-accent-soft text-accent rounded-lg text-xs font-medium shrink-0"
-          >
-            <Plus size={14} /> Aluno fora da lista
-          </button>
-
-          {!retro && <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={whatsappAoTocar}
-              aria-label="Abrir o WhatsApp ao tocar"
-              onClick={alternarWhatsappAoTocar}
-              className="shrink-0 min-h-11 min-w-11 flex items-center justify-center"
-            >
-              <span className={`relative inline-flex items-center w-11 h-6 rounded-full transition-colors ${whatsappAoTocar ? 'bg-accent' : 'bg-raised'}`}>
-                <span className={`inline-block w-5 h-5 bg-surface rounded-full transform transition-transform ${whatsappAoTocar ? 'translate-x-5' : 'translate-x-0.5'}`} />
-              </span>
-            </button>
-            <div className="min-w-0 max-w-xs">
-              <p className="text-[13px] font-normal text-primary">Abrir o WhatsApp ao tocar</p>
-              <p className="text-xs text-muted leading-snug mt-0.5">
-                Ao marcar a chegada ou a saída, abre a mensagem pronta para o encarregado. Tu só carregas em enviar.
-              </p>
-            </div>
-          </div>}
-        </div>
-      </div>
-
-      {mostrarForaLista && (
-        <div className="bg-surface border border-border rounded-[10px] p-4 space-y-3">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
-            <input
-              autoFocus
-              placeholder="Procurar aluno..."
-              value={pesquisaForaLista}
-              onChange={(e) => setPesquisaForaLista(e.target.value)}
-              className="w-full bg-surface border border-field-border p-3 pl-11 rounded-lg font-semibold text-sm"
-            />
-          </div>
-          <div className="space-y-2 max-h-56 overflow-y-auto">
-            {alunosForaLista.map((aluno) => (
-              <div key={aluno.id} className="flex items-center gap-3 p-2.5 bg-page/50 border border-border rounded-[10px]">
-                <p className="font-semibold text-sm flex-1 truncate">{aluno.nome}</p>
-                <button
-                  disabled={processando.has(aluno.id)}
-                  onClick={() => handleAdicionarForaLista(aluno)}
-                  className="px-3 py-1.5 rounded-md bg-accent-soft text-accent text-xs font-medium disabled:opacity-40"
-                >
-                  {processando.has(aluno.id) ? <Loader2 className="animate-spin" size={14} /> : 'Adicionar'}
-                </button>
-              </div>
-            ))}
-            {pesquisaForaLista.trim() && alunosForaLista.length === 0 && (
-              <p className="text-xs text-muted px-1">Nenhum aluno encontrado.</p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {linhas.length === 0 ? (
-        <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
-          {retro ? 'Sem alunos esperados nesse dia.' : 'Sem alunos esperados hoje.'}
-        </div>
-      ) : (
-        linhas.map((item) => {
-          const cor = CORES[item.estado];
-          const aProcessar = processando.has(item.aluno.id);
-          const temLinhaHoje = !!item.linhaHoje;
-          return (
-            <div key={item.aluno.id} className="space-y-1.5">
-              <div
-                role="button"
-                tabIndex={aProcessar || isSubmitting ? -1 : 0}
-                aria-disabled={aProcessar || isSubmitting}
-                onClick={() => { if (!aProcessar && !isSubmitting) handleTocarLinha(item); }}
-                onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !aProcessar && !isSubmitting) { e.preventDefault(); handleTocarLinha(item); } }}
-                className={`w-full min-h-[54px] bg-surface border ${cor.borda} p-4 rounded-[10px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer ${aProcessar || isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}
-              >
-                <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-                  <div className={`w-11 h-11 shrink-0 rounded-[10px] flex items-center justify-center text-sm font-semibold ${cor.fundo} ${cor.texto}`}>
-                    {aProcessar ? <Loader2 className="animate-spin" size={16} /> : item.aluno.nome.charAt(0)}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-sm truncate">{item.aluno.nome}</p>
-                      {temLinhaHoje && item.foraDoHorario && (
-                        <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium shrink-0">
-                          Fora do horário{papel !== 'professor' ? ` · +${valorDiaForaHorario.toFixed(2)}€` : ''}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[13px] font-normal ${cor.texto}`}>{cor.rotulo}</span>
-                      {temLinhaHoje && item.linhaHoje.retroativa && (
-                        <span className="text-xs font-semibold text-warning" data-testid="marca-retroativa">
-                          Marcada depois do dia
-                          {item.linhaHoje.marcada_por && marcadores[item.linhaHoje.marcada_por] ? ` por ${marcadores[item.linhaHoje.marcada_por]}` : ''}
-                          {item.linhaHoje.marcada_em ? ` · ${new Date(item.linhaHoje.marcada_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
-                        </span>
-                      )}
-                      {temLinhaHoje && item.linhaHoje.entrada && (
-                        <span className="text-xs tabular-nums text-muted">
-                          {new Date(item.linhaHoje.entrada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
-                          {item.estado === 'saiu' && item.linhaHoje.saida && (
-                            <> → {new Date(item.linhaHoje.saida).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</>
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end shrink-0">
-                  {temLinhaHoje && retro && (
-                    <>
-                      {!item.linhaHoje.saida && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setFechandoSessao({ presencaId: item.linhaHoje.id, nome: item.aluno.nome, entrada: item.linhaHoje.entrada });
-                            setHoraFechar('');
-                            setErroFechar(null);
-                          }}
-                          className="px-3 py-1.5 bg-warning text-on-warning rounded-md text-xs font-medium flex items-center gap-1"
-                        >
-                          <Clock size={12} /> Fechar sessão
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={(e) => handleDesfazer(item, e)}
-                        disabled={aProcessar}
-                        className="min-h-11 px-3 rounded-md bg-surface text-secondary text-xs font-medium flex items-center gap-1 disabled:opacity-50"
-                      >
-                        <Undo2 size={12} /> Desfazer
-                      </button>
-                    </>
-                  )}
-                  {temLinhaHoje && !retro && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'entrada'); }}
-                        disabled={isSubmitting}
-                        className={`${item.linhaHoje.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
-                      >
-                        <MessageCircle size={12} /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Avisar entrada'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'saida'); }}
-                        disabled={isSubmitting || item.estado !== 'saiu'}
-                        className={`${item.linhaHoje.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
-                      >
-                        <MessageCircle size={12} /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Avisar saída'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleDesfazer(item, e)}
-                        disabled={aProcessar}
-                        className="p-2 rounded-lg bg-surface text-secondary text-xs font-medium flex items-center gap-1 disabled:opacity-50"
-                      >
-                        <Undo2 size={12} /> Desfazer
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {item.antiga && (
-                <div className="ml-2 flex items-center gap-3 bg-warning-bg border border-warning/30 rounded-[10px] px-4 py-2.5">
-                  <AlertTriangle size={14} className="text-warning shrink-0" />
-                  <p className="text-xs font-semibold text-warning flex-1">
-                    Ficou aberta desde {new Date(item.antiga.entrada).toLocaleDateString('pt-PT')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={(e) => abrirFecharSessao(item, e)}
-                    className="shrink-0 px-3 py-1.5 bg-warning text-on-warning rounded-md text-xs font-medium flex items-center gap-1"
+        {linhas.length === 0 ? (
+          <p className="p-10 text-center text-sm text-secondary">
+            {retro ? 'Sem alunos esperados nesse dia.' : 'Sem alunos esperados hoje.'}
+          </p>
+        ) : (
+          <div className="divide-y divide-divider">
+            {linhas.map((item) => {
+              const cor = PONTO[item.estado];
+              const aProcessar = processando.has(item.aluno.id);
+              const temLinhaHoje = !!item.linhaHoje;
+              return (
+                <div key={item.aluno.id}>
+                  <div
+                    role="button"
+                    tabIndex={aProcessar || isSubmitting ? -1 : 0}
+                    aria-disabled={aProcessar || isSubmitting}
+                    onClick={() => { if (!aProcessar && !isSubmitting) handleTocarLinha(item); }}
+                    onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !aProcessar && !isSubmitting) { e.preventDefault(); handleTocarLinha(item); } }}
+                    className={`min-h-[64px] px-4 md:px-6 py-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-left transition-colors duration-150 hover:bg-page cursor-pointer ${aProcessar || isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}
                   >
-                    <Clock size={12} /> Fechar sessão
-                  </button>
+                    <div className="flex items-center gap-3.5 min-w-0 basis-60 grow">
+                      <div className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold ${cor.avatar}`}>
+                        {aProcessar ? <Loader2 className="animate-spin" size={16} /> : item.aluno.nome.charAt(0)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-[15px] leading-snug break-words">{item.aluno.nome}</p>
+                          {temLinhaHoje && item.foraDoHorario && (
+                            <span className="bg-danger-bg text-danger text-xs px-2 py-0.5 rounded-md font-medium shrink-0">
+                              Fora do horário{papel !== 'professor' ? ` · +${valorDiaForaHorario.toFixed(2)}€` : ''}
+                            </span>
+                          )}
+                        </div>
+                        <p className={`flex items-center gap-2 text-[13px] mt-0.5 ${cor.texto}`}>
+                          <span aria-hidden="true" className={`inline-block w-[7px] h-[7px] rounded-full shrink-0 ${cor.ponto}`} />
+                          <span className="tabular-nums">{textoEstado(item)}</span>
+                        </p>
+                        {temLinhaHoje && item.linhaHoje.retroativa && (
+                          <p className="text-xs font-medium text-warning mt-0.5" data-testid="marca-retroativa">
+                            Marcada depois do dia
+                            {item.linhaHoje.marcada_por && marcadores[item.linhaHoje.marcada_por] ? ` por ${marcadores[item.linhaHoje.marcada_por]}` : ''}
+                            {item.linhaHoje.marcada_em ? ` · ${new Date(item.linhaHoje.marcada_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap max-w-full">
+                      {temLinhaHoje && retro && (
+                        <>
+                          {!item.linhaHoje.saida && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setFechandoSessao({ presencaId: item.linhaHoje.id, nome: item.aluno.nome, entrada: item.linhaHoje.entrada });
+                                setHoraFechar('');
+                                setErroFechar(null);
+                              }}
+                              className="min-h-11 px-3 bg-warning-bg text-warning rounded-lg text-sm font-medium flex items-center gap-1.5"
+                            >
+                              <Clock size={14} aria-hidden="true" /> Fechar sessão
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => handleDesfazer(item, e)}
+                            disabled={aProcessar}
+                            className="min-h-11 px-3 rounded-lg border border-field-border bg-surface text-secondary text-sm font-medium flex items-center gap-1.5 disabled:opacity-50"
+                          >
+                            <Undo2 size={14} aria-hidden="true" /> Desfazer
+                          </button>
+                        </>
+                      )}
+                      {temLinhaHoje && !retro && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'entrada'); }}
+                            disabled={isSubmitting}
+                            className={`${item.linhaHoje.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} min-h-11 px-3 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50`}
+                          >
+                            <MessageCircle size={14} aria-hidden="true" /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Avisar entrada'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'saida'); }}
+                            disabled={isSubmitting || item.estado !== 'saiu'}
+                            className={`${item.linhaHoje.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} min-h-11 px-3 rounded-lg text-sm font-medium flex items-center gap-1.5 disabled:opacity-50`}
+                          >
+                            <MessageCircle size={14} aria-hidden="true" /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Avisar saída'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDesfazer(item, e)}
+                            disabled={aProcessar}
+                            className="min-h-11 px-3 rounded-lg border border-field-border bg-surface text-secondary text-sm font-medium flex items-center gap-1.5 disabled:opacity-50"
+                          >
+                            <Undo2 size={14} aria-hidden="true" /> Desfazer
+                          </button>
+                        </>
+                      )}
+                      {!temLinhaHoje && !retro && (
+                        <span className="min-h-11 px-3 rounded-lg bg-accent text-on-accent text-sm font-medium flex items-center">Marcar chegada</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {item.antiga && (
+                    <div className="mx-6 mb-3 flex items-center gap-3 bg-warning-bg border border-warning/30 rounded-[10px] px-4 py-2.5">
+                      <AlertTriangle size={14} className="text-warning shrink-0" aria-hidden="true" />
+                      <p className="text-sm font-medium text-warning flex-1">
+                        Ficou aberta desde {new Date(item.antiga.entrada).toLocaleDateString('pt-PT')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => abrirFecharSessao(item, e)}
+                        className="shrink-0 min-h-11 px-3 bg-warning text-on-warning rounded-lg text-sm font-medium flex items-center gap-1.5"
+                      >
+                        <Clock size={14} aria-hidden="true" /> Fechar sessão
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })
-      )}
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {fechandoSessao && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">

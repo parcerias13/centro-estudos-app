@@ -455,7 +455,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
 
       // Desmarcar limpa valor e data; marcar de novo grava 70 (máximo semanal).
       await linha.getByTestId('ferias-estado').click();
-      await expect(linha.getByTestId('ferias-estado')).toHaveText('Não Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('ferias-estado')).toHaveText('Não pago', { timeout: 15_000 });
       expect(await pagamentoFerias(u.id, ANO_ANT, MES_ANT)).toMatchObject({ pago: false, valor_pago: null, data_pagamento: null });
       await expect(linha.getByTestId('ferias-valor-mudou')).toHaveCount(0);
       await linha.getByTestId('ferias-estado').click();
@@ -464,9 +464,9 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
 
       // Caixas gerais: esperado = férias 70 + jóia 30; pago = férias 70.
       const geral = p.getByTestId('resumo-total');
-      await expect(geral.getByText('Esperado', { exact: true }).locator('xpath=following-sibling::p')).toHaveText('100.00€', { timeout: 15_000 });
-      await expect(geral.getByText('Pago', { exact: true }).locator('xpath=following-sibling::p')).toHaveText('70.00€');
-      await expect(geral.getByText('Em Falta', { exact: true }).locator('xpath=following-sibling::p')).toHaveText('30.00€');
+      await expect(geral.getByTestId('resumo-total-esperado')).toHaveText('100,00 €', { timeout: 15_000 });
+      await expect(geral.getByTestId('resumo-total-pago')).toHaveText('70,00 €');
+      await expect(geral.getByTestId('resumo-total-em-falta')).toHaveText('30,00 €');
 
       // Extrato: 70 de férias (4 dias × 20 = 80, limitado ao máximo semanal 70).
       await ir(p, `${BASE_URL}/admin/alunos/extrato?id=${u.id}`, { waitUntil: 'networkidle' });
@@ -476,7 +476,8 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
 
       // Excel: coluna Férias antes do Total.
       await ir(p, `${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-      await p.getByRole('button', { name: /exportar faturação/i }).click();
+      await p.getByRole('button', { name: /importar e exportar/i }).click();
+      await p.getByRole('menuitem', { name: /exportar faturação/i }).click();
       await p.locator('select').filter({ hasText: /janeiro/i }).first().selectOption(String(MES_ANT));
       await p.locator('input[type="number"]').last().fill(String(ANO_ANT));
       await p.getByRole('button', { name: /selecionar alunos/i }).click();

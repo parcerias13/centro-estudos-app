@@ -474,7 +474,8 @@ test.describe('Completar ficha por link', () => {
     await sec.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'domcontentloaded' });
     const cartao = sec.getByTestId('cartao-aluno').filter({ hasText: a.nome });
     await expect(cartao).toBeVisible({ timeout: 20_000 });
-    await cartao.getByTestId('pedir-ficha').click();
+    await cartao.getByRole('button', { name: /mais ações/i }).click();
+    await sec.getByTestId('pedir-ficha').click();
     await sec.getByRole('button', { name: 'Gerar link' }).click();
     const campoLink = sec.getByLabel('Link da ficha');
     await expect(campoLink).toBeVisible({ timeout: 15_000 });

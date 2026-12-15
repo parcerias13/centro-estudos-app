@@ -141,7 +141,7 @@ async function irParaMes(page: Page, estadoAtual: { ano: number; mes: number }, 
 
 async function abrirAPagar(page: Page) {
   await page.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'A Pagar', exact: true }).click();
+  await page.getByRole('button', { name: 'A pagar', exact: true }).click();
   await page.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 15_000 }).catch(() => {});
 }
 
@@ -356,12 +356,12 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
     const linhaSalario = linhaDoProfessor(page, 'Prof Salario');
     await expect(linhaSalario).toContainText('Salário');
     await expect(linhaSalario).not.toContainText('Tarifa não definida');
-    await expect(linhaSalario).toContainText('1000.00€'); // só o salário — a sessão sem tarifa não entra
+    await expect(linhaSalario).toContainText('1 000,00 €'); // só o salário — a sessão sem tarifa não entra
 
     const linhaVariavel = linhaDoProfessor(page, 'Prof Variavel');
     await expect(linhaVariavel).toContainText('Variável');
     // 2 sessões x 20€ = 40 + 1h30 x 10€/hora = 15 - ajuste 10 = 45
-    await expect(linhaVariavel).toContainText('45.00€');
+    await expect(linhaVariavel).toContainText('45,00 €');
 
     await linhaVariavel.locator('button').first().click();
     await expect(page.getByText('falta não justificada')).toBeVisible();
@@ -375,10 +375,10 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
 
     const linhaSalario = linhaDoProfessor(page, 'Prof Salario');
     await expect(linhaSalario).toContainText('Salário');
-    await expect(linhaSalario).toContainText('1200.00€');
+    await expect(linhaSalario).toContainText('1 200,00 €');
 
     const linhaVariavel = linhaDoProfessor(page, 'Prof Variavel');
-    await expect(linhaVariavel).toContainText('-200.00€');
+    await expect(linhaVariavel).toContainText('−200,00 €');
     await expect(linhaVariavel).toContainText('Total negativo');
   });
 
@@ -416,7 +416,7 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
     await irParaMes(page, estado, 2026, 3);
     const linha = linhaDoProfessor(page, 'Prof Variavel');
     await expect(linha).toContainText('Variável');
-    await expect(linha).toContainText('45.00€');
+    await expect(linha).toContainText('45,00 €');
   });
 
   test('UI — Set/2026 de Prof Variavel já mostra Salário, 900€', async () => {
@@ -425,7 +425,7 @@ test.describe('Remuneração dos professores — centro descartável ZZTESTE', (
     await irParaMes(page, estado, 2026, 9);
     const linha = linhaDoProfessor(page, 'Prof Variavel');
     await expect(linha).toContainText('Salário');
-    await expect(linha).toContainText('900.00€');
+    await expect(linha).toContainText('900,00 €');
   });
 
   // --- Prof Salario termina o salário em Set/2026 — por Out/2026 (mês real) volta a ser variável ---

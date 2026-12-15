@@ -153,8 +153,10 @@ function linhaDoAluno(p: Page, nome: string) {
 // "Pago", "Em Falta" sem o prefixo "Total").
 async function lerStatDoGrupo(p: Page, testId: string, rotulo: string): Promise<number> {
   const grupo = p.locator(`[data-testid="${testId}"]`);
-  const texto = await grupo.getByText(rotulo, { exact: true }).locator('xpath=following-sibling::p[1]').innerText();
-  return Number(texto.replace('€', '').replace('%', '').replace(',', '.').trim());
+  const texto = testId === 'resumo-total'
+    ? await p.getByTestId(`resumo-total-${rotulo === 'Em falta' ? 'em-falta' : rotulo === 'Pago' ? 'pago' : 'esperado'}`).innerText()
+    : await grupo.getByText(rotulo, { exact: true }).locator('xpath=following-sibling::p[1]').innerText();
+  return Number(texto.replace(/[\s\u00A0€%]/g, '').replace('−', '-').replace(',', '.'));
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -269,7 +271,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     const linha = linhaDoAluno(page, alunoDuasSessoes.nome);
     await expect(linha).toBeVisible();
     const celulas = linha.locator('td');
-    await expect(celulas.nth(9)).toHaveText('30.00€');
+    await expect(celulas.nth(9)).toHaveText('30,00 €');
   });
 
   test('marcar pago grava valor_pago (= esperado); desmarcar limpa-o', async () => {
@@ -306,7 +308,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     await linha.getByRole('button', { name: /não pago/i }).click();
     await expect(page.getByText(/explicações marcadas como pagas/i)).toBeVisible({ timeout: 10_000 });
 
-    const emFaltaAntes = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Em Falta');
+    const emFaltaAntes = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Em falta');
 
     const hoje = new Date();
     await criarExplicacaoDada(`${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-11`, '09:00', alunoFaltam.id);
@@ -314,9 +316,9 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     await abrirPagamentos(page);
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill(alunoFaltam.nome);
     const linhaDepois = linhaDoAluno(page, alunoFaltam.nome);
-    await expect(linhaDepois.getByRole('button', { name: /pago, faltam 15[.,]00€/i })).toBeVisible();
+    await expect(linhaDepois.getByRole('button', { name: /pago, faltam 15,00\s?€/i })).toBeVisible();
 
-    const emFaltaDepois = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Em Falta');
+    const emFaltaDepois = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Em falta');
     expect(emFaltaDepois - emFaltaAntes).toBeCloseTo(15, 2);
   });
 
@@ -326,7 +328,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     const linha = linhaDoAluno(page, alunoLegado.nome);
     await expect(linha.getByRole('button', { name: /^pago$/i })).toBeVisible();
     const celulas = linha.locator('td');
-    await expect(celulas.nth(9)).toHaveText('15.00€');
+    await expect(celulas.nth(9)).toHaveText('15,00 €');
   });
 
   test('aluno "Ambos": mensalidade e explicações entram nos totais certos, sem contar duas vezes', async () => {
@@ -334,7 +336,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill('');
     await page.waitForTimeout(100);
 
-    const esperadoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Total Esperado');
+    const esperadoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Esperado');
     const esperadoExplicacoes = await lerStatDoGrupo(page, 'resumo-explicacoes', 'Esperado');
     const esperadoTotal = await lerStatDoGrupo(page, 'resumo-total', 'Esperado');
     expect(esperadoTotal).toBeCloseTo(esperadoMensalidade + esperadoExplicacoes, 2);
@@ -342,8 +344,8 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill(alunoAmbos.nome);
     const linha = linhaDoAluno(page, alunoAmbos.nome);
     await expect(linha.getByText('Só explicações', { exact: true })).toHaveCount(0);
-    await expect(linha.locator('td').nth(1)).toContainText('50.00€'); // mensalidade (pode também mostrar "Em atraso", não é o que este teste cobre)
-    await expect(linha.locator('td').nth(9)).toHaveText('15.00€'); // explicações
+    await expect(linha.locator('td').nth(1)).toContainText('50,00 €'); // mensalidade (pode também mostrar "Em atraso", não é o que este teste cobre)
+    await expect(linha.locator('td').nth(9)).toHaveText('15,00 €'); // explicações
   });
 
   test('sessão dada sem preço às famílias: aviso no topo e a sessão não entra no esperado', async () => {
@@ -353,7 +355,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
 
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill(alunoSemPreco.nome);
     const linha = linhaDoAluno(page, alunoSemPreco.nome);
-    await expect(linha.locator('td').nth(9)).toContainText('0.00€');
+    await expect(linha.locator('td').nth(9)).toContainText('0,00 €');
     await expect(linha.getByText(/preço não definido/i)).toBeVisible();
   });
 
@@ -361,8 +363,8 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
     await abrirPagamentos(page);
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill('');
 
-    const esperadoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Total Esperado');
-    const pagoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Total Pago');
+    const esperadoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Esperado');
+    const pagoMensalidade = await lerStatDoGrupo(page, 'resumo-mensalidades', 'Pago');
 
     const hoje = new Date();
     const { data: linhasReais } = await supabaseAdmin

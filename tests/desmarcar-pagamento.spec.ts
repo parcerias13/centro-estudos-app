@@ -148,14 +148,14 @@ test.describe('Marcar/desmarcar pago — centro descartável ZZTESTE', () => {
     await comSessao(browser, admin, async (p) => {
       let linha = await abrirPagamentos(p, a.nome);
       await linha.getByTestId('mensalidade-estado').click();
-      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Desmarcar', { timeout: 15_000 });
       let e = await estadoBd();
       expect(e.pago).toBe(true);
       expect(Number(e.valor_pago)).toBe(115);
       expect(e.data_pagamento).toBe(HOJE);
 
       await linha.getByTestId('mensalidade-estado').click();
-      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Não Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Marcar pago', { timeout: 15_000 });
       e = await estadoBd();
       expect(e.pago).toBe(false);
       expect(e.valor_pago).toBeNull();
@@ -169,7 +169,7 @@ test.describe('Marcar/desmarcar pago — centro descartável ZZTESTE', () => {
       expect(errAjuste).toBeNull();
       linha = await abrirPagamentos(p, a.nome);
       await linha.getByTestId('mensalidade-estado').click();
-      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('mensalidade-estado')).toHaveText('Desmarcar', { timeout: 15_000 });
       e = await estadoBd();
       expect(e.pago).toBe(true);
       expect(Number(e.valor_pago)).toBe(80);
@@ -195,7 +195,7 @@ test.describe('Marcar/desmarcar pago — centro descartável ZZTESTE', () => {
       expect(Number(e.valor_pago)).toBe(6);
       expect(e.data_pagamento).toBe(HOJE);
       await linha.getByTestId('extras-estado').click();
-      await expect(linha.getByTestId('extras-estado')).toHaveText('Não Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('extras-estado')).toHaveText('Não pago', { timeout: 15_000 });
       e = await estadoBd();
       expect(e.pago).toBe(false);
       expect(e.valor_pago).toBeNull();
@@ -229,7 +229,7 @@ test.describe('Marcar/desmarcar pago — centro descartável ZZTESTE', () => {
       expect(Number(e.valor_pago)).toBe(30);
       expect(e.data_pagamento).toBe(HOJE);
       await linha.getByTestId('explicacoes-estado').click();
-      await expect(linha.getByTestId('explicacoes-estado')).toHaveText('Não Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('explicacoes-estado')).toHaveText('Não pago', { timeout: 15_000 });
       e = await estadoBd();
       expect(e.pago).toBe(false);
       expect(e.valor_pago).toBeNull();

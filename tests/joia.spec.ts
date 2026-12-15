@@ -290,7 +290,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await expect(linha.getByTestId('joia-ajustar')).toBeDisabled();
       await expect(linha.getByTestId('joia-ajustar-aviso')).toHaveText('Desmarca o pagamento para ajustar');
       await linha.getByTestId('joia-estado').click();
-      await expect(linha.getByTestId('joia-estado')).toHaveText('Não Pago', { timeout: 15_000 });
+      await expect(linha.getByTestId('joia-estado')).toHaveText('Não pago', { timeout: 15_000 });
       j = (await joiasDe(a.id))[0];
       expect(j.pago).toBe(false);
       expect(j.valor_pago).toBeNull();
@@ -386,7 +386,8 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
 
       // Excel: coluna "Jóia de inscrição" e total.
       await ir(p, `${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-      await p.getByRole('button', { name: /exportar faturação/i }).click();
+      await p.getByRole('button', { name: /importar e exportar/i }).click();
+      await p.getByRole('menuitem', { name: /exportar faturação/i }).click();
       await p.getByRole('button', { name: /selecionar alunos/i }).click();
       await p.locator('label', { hasText: a.nome }).locator('input[type="checkbox"]').check();
       const [download] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /gerar excel/i }).click()]);

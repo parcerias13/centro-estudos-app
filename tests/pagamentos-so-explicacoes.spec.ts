@@ -1,3 +1,4 @@
+import { formatarMoeda } from '../lib/moeda';
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
@@ -236,7 +237,7 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     await expect(linha.getByTestId('mensalidade-valor-pago')).toBeDisabled();
     await expect(linha.getByTestId('mensalidade-data-pagamento')).toBeDisabled();
 
-    const valorEsperadoExplicacoes = Number(await celulas.nth(9).innerText().then((t) => t.replace('€', '').replace(',', '.').trim()));
+    const valorEsperadoExplicacoes = Number(await celulas.nth(9).innerText().then((t) => t.replace(/[\s\u00A0€]/g, '').replace(',', '.')));
     const { data: explicacaoRow } = await supabaseAdmin
       .from('explicacoes_alunos')
       .select('valor_cobrado_familia')
@@ -298,7 +299,7 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     const linha = linhaDoAluno(page, alunoAmbos.nome);
     await expect(linha).toBeVisible();
     await expect(linha.getByText('Só explicações', { exact: true })).toHaveCount(0);
-    await expect(linha.locator('td').nth(1)).toContainText('50.00€'); // pode também mostrar "Em atraso", não é o que este teste cobre
+    await expect(linha.locator('td').nth(1)).toContainText('50,00 €'); // pode também mostrar "Em atraso", não é o que este teste cobre
     await expect(linha.getByRole('button', { name: /pago|não pago/i })).toHaveCount(2);
   });
 
@@ -315,8 +316,8 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     await page.locator('input[placeholder="Pesquisar aluno..."]').fill(''); // tabela completa, com as linhas sintéticas
 
     const lerTotais = async () => ({
-      esperado: await page.getByText('Total Esperado').locator('xpath=following-sibling::p').innerText(),
-      pago: await page.getByText('Total Pago').locator('xpath=following-sibling::p').innerText(),
+      esperado: await page.locator('[data-testid="resumo-mensalidades"]').getByText('Esperado', { exact: true }).locator('xpath=following-sibling::p[1]').innerText(),
+      pago: await page.locator('[data-testid="resumo-mensalidades"]').getByText('Pago', { exact: true }).locator('xpath=following-sibling::p[1]').innerText(),
     });
     const comSinteticas = await lerTotais();
 
@@ -330,8 +331,8 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     const totalEsperadoEsperado = (linhasReais || []).reduce((acc, r: any) => acc + (Number(r.valor_esperado) || 0), 0);
     const totalPagoEsperado = (linhasReais || []).reduce((acc, r: any) => acc + (r.pago ? (Number(r.valor_pago) || 0) : 0), 0);
 
-    expect(comSinteticas.esperado).toBe(`${totalEsperadoEsperado.toFixed(2)}€`);
-    expect(comSinteticas.pago).toBe(`${totalPagoEsperado.toFixed(2)}€`);
+    expect(comSinteticas.esperado).toBe(formatarMoeda(totalEsperadoEsperado));
+    expect(comSinteticas.pago).toBe(formatarMoeda(totalPagoEsperado));
   });
 
   test('pesquisa por nome encontra as linhas sintéticas (só explicações)', async () => {

@@ -421,7 +421,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await pageAdmin.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
     const linhaAdmin = pageAdmin.locator('div[role="button"]', { hasText: alunoPrincipal.nome! }).first();
     await expect(linhaAdmin).toContainText(/fora do horário/i, { timeout: 15_000 });
-    await expect(linhaAdmin).toContainText('10.00€');
+    await expect(linhaAdmin).toContainText('10,00 €');
     await contextAdmin.close();
 
     const profState = await loginUI(browser, professor.email, professor.password, '/admin');
@@ -444,7 +444,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
 
     const linha = page.locator('tr', { hasText: alunoSemConsumo.nome! });
     await expect(linha.getByTestId('extras-dias-pendentes')).toContainText('2 dias por decidir');
-    await expect(linha.getByTestId('extras-total')).toContainText('0.00€');
+    await expect(linha.getByTestId('extras-total')).toContainText('0,00 €');
     // Nada a pagar ainda: sem botão de estado nem inputs de valor/data.
     await expect(linha.getByTestId('extras-estado')).toHaveCount(0);
     await expect(linha.getByTestId('extras-valor-pago')).toHaveCount(0);
@@ -454,13 +454,13 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     const linhaTerca = page.locator('div', { hasText: dataPt(dataISO(MES_ALVO.ano, MES_ALVO.mes, DIA_TERCA)) }).last();
     await linhaTerca.getByRole('button', { name: /^aceitar$/i }).click();
 
-    await expect(linha.getByTestId('extras-total')).toContainText('10.00€', { timeout: 10_000 });
+    await expect(linha.getByTestId('extras-total')).toContainText('10,00 €', { timeout: 10_000 });
     await expect(linha.getByTestId('extras-estado')).toBeVisible();
     await expect(linha.getByTestId('extras-estado')).toContainText(/não pago/i);
 
     // Repor: volta a 0,00€ e o estado volta a desaparecer (nada registado).
     await linhaTerca.getByRole('button', { name: /^repor$/i }).click();
-    await expect(linha.getByTestId('extras-total')).toContainText('0.00€', { timeout: 10_000 });
+    await expect(linha.getByTestId('extras-total')).toContainText('0,00 €', { timeout: 10_000 });
     await expect(linha.getByTestId('extras-estado')).toHaveCount(0);
 
     await context.close();
@@ -480,10 +480,10 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
 
     const linha = page.locator('tr', { hasText: alunoPrincipal.nome! });
     await expect(linha.getByTestId('mensalidade-atraso')).toBeVisible({ timeout: 10_000 });
-    await expect(linha.getByTestId('mensalidade-atraso')).toContainText(`Venceu a 5 ${MESES_ABREV[MES_ALVO.mes - 1]}.`);
+    await expect(linha.getByTestId('mensalidade-atraso')).toContainText(`venceu a 5 ${MESES_ABREV[MES_ALVO.mes - 1]}.`);
 
     await expect(linha.getByTestId('extras-dias-pendentes')).toContainText('2 dias por decidir');
-    await expect(linha.getByTestId('extras-total')).toContainText('1.50€'); // só o consumo; nenhum dia aceite ainda
+    await expect(linha.getByTestId('extras-total')).toContainText('1,50 €'); // só o consumo; nenhum dia aceite ainda
 
     await context.close();
   });
@@ -501,22 +501,22 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
 
     const linhaDia1 = page.locator('div', { hasText: dataPt(dataISO(MES_ALVO.ano, MES_ALVO.mes, DIA1)) }).last();
     await linhaDia1.getByRole('button', { name: /^aceitar$/i }).click();
-    await expect(linha.getByTestId('extras-total')).toContainText('11.50€', { timeout: 10_000 }); // 1.50 + 10 (DIA1 aceite)
+    await expect(linha.getByTestId('extras-total')).toContainText('11,50 €', { timeout: 10_000 }); // 1.50 + 10 (DIA1 aceite)
     await expect(linha.getByTestId('extras-dias-pendentes')).toContainText('1 dia por decidir');
 
     // Repor: volta a pendente, o total desce outra vez.
     await linhaDia1.getByRole('button', { name: /^repor$/i }).click();
-    await expect(linha.getByTestId('extras-total')).toContainText('1.50€', { timeout: 10_000 });
+    await expect(linha.getByTestId('extras-total')).toContainText('1,50 €', { timeout: 10_000 });
     await expect(linha.getByTestId('extras-dias-pendentes')).toContainText('2 dias por decidir');
 
     // Aceita DIA1 outra vez (estado final usado pelos testes seguintes).
     await linhaDia1.getByRole('button', { name: /^aceitar$/i }).click();
-    await expect(linha.getByTestId('extras-total')).toContainText('11.50€', { timeout: 10_000 });
+    await expect(linha.getByTestId('extras-total')).toContainText('11,50 €', { timeout: 10_000 });
 
     // DIA2: Dispensar não soma nada ao total.
     const linhaDia2 = page.locator('div', { hasText: dataPt(dataISO(MES_ALVO.ano, MES_ALVO.mes, DIA2)) }).last();
     await linhaDia2.getByRole('button', { name: /^dispensar$/i }).click();
-    await expect(linha.getByTestId('extras-total')).toContainText('11.50€', { timeout: 10_000 });
+    await expect(linha.getByTestId('extras-total')).toContainText('11,50 €', { timeout: 10_000 });
     await expect(linha.getByTestId('extras-dias-pendentes')).toHaveCount(0); // nenhum dia pendente agora
 
     await context.close();
@@ -545,7 +545,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await navegarMesPagamentos(page, 2);
     await expect(page.getByText(alunoPrincipal.nome!, { exact: false })).toBeVisible({ timeout: 15_000 });
     const linhaDepois = page.locator('tr', { hasText: alunoPrincipal.nome! });
-    await expect(linhaDepois.getByTestId('extras-total')).toContainText('13.00€');
+    await expect(linhaDepois.getByTestId('extras-total')).toContainText('13,00 €');
     await expect(linhaDepois.getByTestId('extras-valor-mudou')).toContainText('11.50');
 
     await context.close();

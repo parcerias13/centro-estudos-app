@@ -147,7 +147,7 @@ function labelDiaContendo(dataISO: string, subjectName: string): RegExp {
 // mesmo dia, entre casos de teste), isola o cartão de UM teste específico
 // pela disciplina — para o "Editar"/"Apagar" clicado ser sempre o certo.
 function cartaoDoExameNoSheet(page: Page, subjectName: string) {
-  return page.locator('div.rounded-t-3xl').locator('div.rounded-2xl', { hasText: subjectName });
+  return page.locator('div[class*="rounded-t-[10px]"]').locator('div[class*="rounded-[10px]"]', { hasText: subjectName });
 }
 
 // Navega o calendário (só /agenda, que tem aria-label nos chevrons) a
@@ -332,7 +332,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
       await loginUI(page, aluno1.email, aluno1.password);
       await abrirAgenda(page);
 
-      const cartao = page.locator('div.rounded-2xl', { hasText: 'Teste de hoje (fuso)' });
+      const cartao = page.locator('div[class*="rounded-[10px]"]', { hasText: 'Teste de hoje (fuso)' }).last();
       await expect(cartao).toBeVisible({ timeout: 15_000 });
       await expect(cartao.getByText(/^hoje$/i)).toBeVisible();
 

@@ -389,7 +389,8 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
       await expect(blocoMensalidade).toContainText('45.00€');
 
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
-      await p.getByRole('button', { name: /exportar faturação/i }).click();
+      await p.getByRole('button', { name: /importar e exportar/i }).click();
+      await p.getByRole('menuitem', { name: /exportar faturação/i }).click();
       await p.getByRole('button', { name: /selecionar alunos/i }).click();
       await p.locator('label', { hasText: nome }).locator('input[type="checkbox"]').check();
 

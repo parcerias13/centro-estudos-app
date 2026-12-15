@@ -135,9 +135,9 @@ async function linhaDoAluno(page: Page, nome: string) {
 
 // Os contadores do cabeçalho são 3 etiquetas separadas (não um único texto
 // "Esperados N · Na sala N · Já saíram N" como antes do redesenho).
-function pillEsperados(page: Page) { return page.getByText(/^esperados \d+$/i); }
-function pillNaSala(page: Page) { return page.getByText(/^na sala \d+$/i); }
-function pillJaSairam(page: Page) { return page.getByText(/^já saíram \d+$/i); }
+function pillEsperados(page: Page) { return page.getByText(/^\d+ esperados$/i); }
+function pillNaSala(page: Page) { return page.getByText(/^\d+ na sala$/i); }
+function pillJaSairam(page: Page) { return page.getByText(/^\d+ já saíram$/i); }
 function botaoForaDaLista(page: Page) { return page.getByRole('button', { name: /aluno fora da lista/i }); }
 function interruptorWhatsapp(page: Page) { return page.getByRole('switch', { name: /abrir o whatsapp ao tocar/i }); }
 
@@ -259,7 +259,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await pageAdmin.goto(`${BASE_URL}/admin/gestao?aba=regras`, { waitUntil: 'networkidle' });
     await expect(pageAdmin.getByRole('heading', { name: /gestão operacional/i })).toBeVisible({ timeout: 15_000 });
     await pageAdmin.getByRole('button', { name: /^lista do dia$/i }).click();
-    await expect(pageAdmin.getByText(/dashboard a mostrar a lista do dia/i)).toBeVisible({ timeout: 10_000 });
+    await expect(pageAdmin.getByText(/hoje a mostrar a lista do dia/i)).toBeVisible({ timeout: 10_000 });
     await contextAdmin.close();
 
     const { data: config } = await supabaseAdmin.from('config_centro').select('modo_presencas').eq('id', centroId).single();
@@ -312,7 +312,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const linha = await linhaDoAluno(page, alunos.esperado.nome);
     await linha.click();
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
 
     const linhasDb = await diarioHojeDoAluno(alunos.esperado.id);
     expect(linhasDb).toHaveLength(1);
@@ -342,7 +342,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.tapSaida.nome);
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
     await linha.click();
     await expect(linha).toContainText(/saiu/i, { timeout: 15_000 });
 
@@ -352,7 +352,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     // Terceiro toque (agora em "Saiu") cria uma NOVA linha.
     await linha.click();
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
     const todasHoje = await diarioHojeDoAluno(alunos.tapSaida.id);
     expect(todasHoje.length).toBeGreaterThanOrEqual(2);
     await context.close();
@@ -366,7 +366,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const linhaChegou = await linhaDoAluno(page, alunos.desfazerChegou.nome);
     await linhaChegou.click();
-    await expect(linhaChegou).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaChegou).toContainText(/na sala/i, { timeout: 15_000 });
     await linhaChegou.getByRole('button', { name: /desfazer/i }).click();
     await expect(linhaChegou).toContainText(/esperado/i, { timeout: 15_000 });
     const resto = await diarioHojeDoAluno(alunos.desfazerChegou.id);
@@ -383,7 +383,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     const linhaSaiu = await linhaDoAluno(page, alunos.desfazerSaida.nome);
     await expect(linhaSaiu).toContainText(/saiu/i, { timeout: 15_000 });
     await linhaSaiu.getByRole('button', { name: /desfazer/i }).click();
-    await expect(linhaSaiu).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaSaiu).toContainText(/na sala/i, { timeout: 15_000 });
     const [linhaDb] = await diarioHojeDoAluno(alunos.desfazerSaida.id);
     expect(linhaDb.saida).toBeNull();
 
@@ -410,7 +410,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.desfazerValidado.nome);
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
     await linha.getByRole('button', { name: /desfazer/i }).click();
     await expect(linha).toContainText(/por validar/i, { timeout: 15_000 });
 
@@ -442,7 +442,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linhaRecente = await linhaDoAluno(page, alunos.desfazerChegou.nome);
-    await expect(linhaRecente).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaRecente).toContainText(/na sala/i, { timeout: 15_000 });
     await linhaRecente.getByRole('button', { name: /desfazer/i }).click();
     await expect(linhaRecente).toContainText(/esperado/i, { timeout: 15_000 });
     expect(dialogRecebido).toBeNull(); // nenhum confirm apareceu
@@ -464,7 +464,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     await page.reload({ waitUntil: 'networkidle' });
     const linhaAntiga = await linhaDoAluno(page, alunos.desfazerToqueAntigo.nome);
-    await expect(linhaAntiga).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaAntiga).toContainText(/na sala/i, { timeout: 15_000 });
 
     dialogRecebido = null;
     page.removeAllListeners('dialog');
@@ -473,7 +473,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await page.waitForTimeout(500);
     expect(dialogRecebido).toContain(alunos.desfazerToqueAntigo.nome);
     expect(dialogRecebido).toMatch(/min de estudo/i);
-    await expect(linhaAntiga).toContainText(/chegou/i); // continua lá — cancelou
+    await expect(linhaAntiga).toContainText(/na sala/i); // continua lá — cancelou
     const { data: aindaLa } = await supabaseAdmin.from('diario_bordo').select('id').eq('id', seedAntigo!.id);
     expect(aindaLa ?? []).toHaveLength(1);
 
@@ -510,7 +510,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     expect(antes.status).not.toBe('validado'); // forçado pelo gatilho ('present', nunca o que o aluno pediu)
 
     await linha.click();
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
     const [depois] = await diarioHojeDoAluno(alunos.checkinProprio.id);
     expect(depois.status).toBe('validado');
     expect(depois.verified_by).toBe(admin.id);
@@ -561,7 +561,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     await page.reload({ waitUntil: 'networkidle' });
     const linhaAdicionado = await linhaDoAluno(page, alunos.foraDaLista.nome);
-    await expect(linhaAdicionado).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaAdicionado).toContainText(/na sala/i, { timeout: 15_000 });
 
     const [linhaDb] = await diarioHojeDoAluno(alunos.foraDaLista.id);
     expect(linhaDb.subject_id).toBeNull();
@@ -610,9 +610,9 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.tapNovaChegada.nome);
-    await expect(linha).toContainText(/chegou/i, { timeout: 15_000 });
-    await expect(linha.getByRole('button', { name: /msg out/i })).toBeDisabled();
-    await linha.getByRole('button', { name: /msg in/i }).click();
+    await expect(linha).toContainText(/na sala/i, { timeout: 15_000 });
+    await expect(linha.getByRole('button', { name: /avisar saída/i })).toBeDisabled();
+    await linha.getByRole('button', { name: /avisar entrada/i }).click();
     await expect(linha.getByRole('button', { name: '✓' }).first()).toBeVisible({ timeout: 10_000 });
 
     const chamadas = await chamadasWhatsApp(page);
@@ -634,7 +634,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const linhaComTelefone = await linhaDoAluno(page, alunos.realtime.nome); // já ficou "Esperado" (desfeito no teste anterior)
     await linhaComTelefone.click();
-    await expect(linhaComTelefone).toContainText(/chegou/i, { timeout: 15_000 });
+    await expect(linhaComTelefone).toContainText(/na sala/i, { timeout: 15_000 });
     const chamadasCom = await chamadasWhatsApp(page);
     expect(chamadasCom.length).toBe(1);
     expect(chamadasCom[0].hrefFinal).toContain('wa.me');
@@ -643,7 +643,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     const linhaSemTelefone = await linhaDoAluno(page, alunos.semTelefone.nome);
     await linhaSemTelefone.click();
     await expect(page.getByText(/não tem número de encarregado/i)).toBeVisible({ timeout: 10_000 });
-    await expect(linhaSemTelefone).toContainText(/chegou/i, { timeout: 15_000 }); // a presença fica marcada na mesma
+    await expect(linhaSemTelefone).toContainText(/na sala/i, { timeout: 15_000 }); // a presença fica marcada na mesma
     const chamadasSem = await chamadasWhatsApp(page);
     expect(chamadasSem.length).toBe(1); // nenhuma chamada nova além da anterior
 

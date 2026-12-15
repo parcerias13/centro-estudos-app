@@ -77,7 +77,7 @@ test.describe('Acesso sem sessão', () => {
       await page.goto(`${BASE_URL}${caminho}`, { waitUntil: 'networkidle' });
       expect(page.url(), `${caminho} devia redirecionar para /login`).toContain('/login');
       const texto = await page.evaluate(() => document.body.innerText);
-      expect(texto, `${caminho} não devia mostrar o menu`).not.toMatch(/StudyCloud|CogniLab|Gerir Alunos|Dashboard/);
+      expect(texto, `${caminho} não devia mostrar o menu`).not.toMatch(/CogniLab|matrículas ativas|Hoje no centro/);
     }
     await context.close();
   });
@@ -89,7 +89,7 @@ test.describe('Acesso sem sessão', () => {
 
     await page.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
     expect(page.url()).toContain('/admin/alunos');
-    await expect(page.getByText('Gerir Alunos')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Alunos', exact: true })).toBeVisible({ timeout: 15_000 });
 
     await page.getByRole('button', { name: /terminar sessão/i }).click();
     await page.waitForURL(/\/login/, { timeout: 15_000 });
@@ -104,7 +104,7 @@ test.describe('Acesso sem sessão', () => {
     await page.goBack();
     expect(page.url()).toContain('/login');
     const textoVoltar = await page.evaluate(() => document.body.innerText);
-    expect(textoVoltar).not.toMatch(/Gerir Alunos/);
+    expect(textoVoltar).not.toMatch(/matrículas ativas/);
 
     await context.close();
   });
