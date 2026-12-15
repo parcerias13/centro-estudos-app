@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import {
-  Search, UserPlus, RefreshCw, X, Loader2, CheckCircle2, Clock, Utensils, Apple
+  Search, UserPlus, RefreshCw, X, Loader2, CheckCircle2, Clock, Utensils, Apple, AlertTriangle
 } from 'lucide-react';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 
@@ -33,6 +34,8 @@ export default function RefeitorioPage() {
   const [consumosHoje, setConsumosHoje] = useState<Consumo[]>([]);
   
   const [loading, setLoading] = useState(true);
+  const [erroCarregar, setErroCarregar] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,6 +61,22 @@ export default function RefeitorioPage() {
         supabase.from('consumos_diarios').select('aluno_id, servico_id').eq('data_consumo', hoje)
       ]);
 
+      const { data: { user } } = await supabase.auth.getUser();
+      setIsAdmin(user?.app_metadata?.role?.toLowerCase() === 'admin');
+
+      const falhas: string[] = [];
+      if (servs.error) falhas.push('os extras');
+      if (presencas.error) falhas.push('as presenças');
+      if (todos.error) falhas.push('a lista de alunos');
+      if (consumos.error) falhas.push('os consumos de hoje');
+      if (falhas.length > 0) {
+        const msg = `Não foi possível carregar ${falhas.join(', ')}. Tenta atualizar a página.`;
+        setErroCarregar(msg);
+        showError(msg);
+      } else {
+        setErroCarregar(null);
+      }
+
       setListaServicos(servs.data || []);
       setAlunosPresentes((presencas.data || []).map((p: any) => ({
         aluno_id: p.aluno_id,
@@ -67,7 +86,9 @@ export default function RefeitorioPage() {
       setTodosAlunos(todos.data || []);
       setConsumosHoje(consumos.data || []);
     } catch (err) {
-      console.error("Erro ao carregar dados do refeitório:", err);
+      const msg = 'Não foi possível carregar os extras e as presenças. Verifica a ligação e tenta atualizar.';
+      setErroCarregar(msg);
+      showError(msg);
     } finally {
       setLoading(false);
     }
@@ -150,8 +171,8 @@ export default function RefeitorioPage() {
       
       <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-black italic uppercase tracking-tighter">Refeitório & Serviços</h1>
-          <p className="text-[10px] text-muted font-black uppercase tracking-widest">Gestão Dinâmica de Consumos</p>
+          <h1 className="text-3xl font-black italic uppercase tracking-tighter">Extras do dia</h1>
+          <p className="text-[10px] text-muted font-black uppercase tracking-widest">Marca o que cada aluno consumiu hoje</p>
         </div>
         
         <div className="flex items-center gap-3">
@@ -165,6 +186,25 @@ export default function RefeitorioPage() {
       </header>
 
       <div className="space-y-4 max-w-5xl">
+        {erroCarregar && (
+          <div role="alert" data-testid="extras-erro" className="flex items-start gap-3 p-4 rounded-2xl border border-danger/30 bg-danger-bg text-danger text-sm font-bold">
+            <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+            <span>{erroCarregar}</span>
+          </div>
+        )}
+        {!erroCarregar && listaServicos.length === 0 && (
+          <div role="status" data-testid="extras-vazio" className="flex items-start gap-3 p-4 rounded-2xl border border-warning/30 bg-warning-bg text-warning text-sm font-bold">
+            <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+            <span>
+              Ainda não há extras configurados.{' '}
+              {isAdmin ? (
+                <Link href="/admin/gestao?aba=precos" className="underline underline-offset-2 inline-flex items-center min-h-11">Gestão › Extras</Link>
+              ) : (
+                'Pede à direção para os configurar.'
+              )}
+            </span>
+          </div>
+        )}
         <div className="flex items-center justify-between px-2 mb-2">
           <h2 className="flex items-center gap-2 text-secondary font-black uppercase text-xs tracking-widest">
             <Clock size={14} /> Alunos no Centro

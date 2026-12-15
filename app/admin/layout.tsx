@@ -15,7 +15,7 @@ import { LayoutDashboard, Users, Calendar, Utensils, History, BookOpen, BarChart
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
   professor: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Disciplinas e Materiais', 'Explicações', 'Os Meus Alunos', 'Horas de Trabalho', 'O Meu Perfil'],
-  secretaria: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Refeitório', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
+  secretaria: ['Dashboard', 'Alunos', 'Agenda e Notas', 'Extras do dia', 'Histórico', 'Mensagens', 'Pedidos', 'O Meu Perfil'],
 }
 
 export default function AdminLayout({
@@ -188,7 +188,7 @@ export default function AdminLayout({
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Alunos', href: '/admin/alunos', icon: Users },
     { name: 'Agenda e Notas', href: '/admin/agenda', icon: Calendar },
-    { name: 'Refeitório', href: '/admin/refeitorio', icon: Utensils }, // Novo item
+    { name: 'Extras do dia', href: '/admin/refeitorio', icon: Utensils }, // Novo item
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
     { name: 'Pedidos', href: '/admin/pedidos', icon: Inbox },
