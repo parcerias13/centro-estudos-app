@@ -130,7 +130,7 @@ export default function CheckInBotaoUnico({ showError }: Props) {
 
   if (estado === 'carregando') {
     return (
-      <div className="bg-surface border border-border rounded-3xl p-6 flex items-center justify-center min-h-28">
+      <div className="bg-surface border border-border rounded-[10px] p-6 flex items-center justify-center min-h-28">
         <Loader2 className="animate-spin text-muted" size={24} />
       </div>
     );
@@ -138,13 +138,13 @@ export default function CheckInBotaoUnico({ showError }: Props) {
 
   if (estado === 'fora') {
     return (
-      <div className="bg-surface border border-border rounded-3xl p-6 text-center space-y-4">
-        <p className="text-sm font-bold text-secondary">Ainda não deste entrada hoje.</p>
+      <div className="bg-surface border border-border rounded-[10px] p-6 text-center space-y-4">
+        <p className="text-sm font-semibold text-secondary">Ainda não deste entrada hoje.</p>
         <button
           type="button"
           onClick={darEntrada}
           disabled={gravando}
-          className="w-full min-h-11 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent py-4 rounded-2xl font-black flex items-center justify-center gap-2 transition-all active:scale-95"
+          className="w-full min-h-11 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent py-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150"
         >
           {gravando ? <Loader2 className="animate-spin" size={20} /> : <LogIn size={20} />}
           Dar entrada
@@ -157,31 +157,31 @@ export default function CheckInBotaoUnico({ showError }: Props) {
     const desde = horaLisboaDe(sessaoAberta.entrada);
     const minutosDesde = Math.max(0, Math.round((Date.now() - new Date(sessaoAberta.entrada).getTime()) / 60000));
     return (
-      <div className="bg-surface border border-border rounded-3xl p-6 text-center space-y-4">
+      <div className="bg-surface border border-border rounded-[10px] p-6 text-center space-y-4">
         <div className="bg-success-bg text-success p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto border-4 border-success/20">
           <CheckCircle2 size={28} />
         </div>
         <div>
-          <p className="text-lg font-black text-primary">Estás na sala</p>
+          <p className="text-lg font-semibold text-primary">Estás na sala</p>
           {sessaoAberta.status === 'present' && (
-            <span className="inline-block mt-1 bg-warning-bg text-warning text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full">
+            <span className="inline-block mt-1 bg-warning-bg text-warning text-xs font-medium px-2 py-1 rounded-full">
               Por validar
             </span>
           )}
-          <p className="text-xs text-muted font-bold mt-2 flex items-center justify-center gap-1.5">
+          <p className="text-xs text-muted font-semibold mt-2 flex items-center justify-center gap-1.5">
             <Clock size={12} /> Desde as {desde} · há {formatarDuracao(minutosDesde)}
           </p>
         </div>
 
         {aConfirmarSaida ? (
-          <div className="bg-page border border-border rounded-2xl p-4 space-y-3">
-            <p className="text-sm font-bold text-primary">Dar saída agora, às {horaConfirmacao}?</p>
+          <div className="bg-page border border-border rounded-[10px] p-4 space-y-3">
+            <p className="text-sm font-semibold text-primary">Dar saída agora, às {horaConfirmacao}?</p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setAConfirmarSaida(false)}
                 disabled={gravando}
-                className="flex-1 min-h-11 bg-surface border border-border text-secondary py-3 rounded-xl font-black text-xs uppercase tracking-widest disabled:opacity-50"
+                className="flex-1 min-h-11 bg-surface border border-field-border text-secondary py-3 rounded-lg font-medium text-xs disabled:opacity-50"
               >
                 Voltar
               </button>
@@ -189,7 +189,7 @@ export default function CheckInBotaoUnico({ showError }: Props) {
                 type="button"
                 onClick={confirmarSaida}
                 disabled={gravando}
-                className="flex-1 min-h-11 bg-danger-bg text-danger border border-danger/30 py-3 rounded-xl font-black text-xs uppercase tracking-widest disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 min-h-11 bg-danger-bg text-danger border border-danger/30 py-3 rounded-lg font-medium text-xs disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {gravando ? <Loader2 className="animate-spin" size={16} /> : null}
                 Confirmar saída
@@ -201,7 +201,7 @@ export default function CheckInBotaoUnico({ showError }: Props) {
             type="button"
             onClick={abrirConfirmacaoSaida}
             disabled={gravando}
-            className="w-full min-h-11 bg-surface hover:bg-danger-bg text-secondary hover:text-danger border border-border py-4 rounded-2xl font-black flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            className="w-full min-h-11 bg-surface hover:bg-danger-bg text-secondary hover:text-danger border border-field-border py-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
           >
             <LogOut size={20} /> Dar saída
           </button>
@@ -212,17 +212,17 @@ export default function CheckInBotaoUnico({ showError }: Props) {
 
   // estado === 'feito'
   return (
-    <div className="bg-surface border border-border rounded-3xl p-6 text-center space-y-3">
+    <div className="bg-surface border border-border rounded-[10px] p-6 text-center space-y-3">
       <div className="bg-success-bg text-success p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto border-4 border-success/20">
         <CheckCircle2 size={28} />
       </div>
-      <p className="text-sm font-bold text-primary">Saída registada às {horaLisboaDe(ultimaSessaoFeita.saida)}</p>
-      <p className="text-xs text-muted font-bold">Hoje: {formatarDuracao(totalMinutosHoje)} na sala.</p>
+      <p className="text-sm font-semibold text-primary">Saída registada às {horaLisboaDe(ultimaSessaoFeita.saida)}</p>
+      <p className="text-xs text-muted font-semibold">Hoje: {formatarDuracao(totalMinutosHoje)} na sala.</p>
       <button
         type="button"
         onClick={darEntrada}
         disabled={gravando}
-        className="text-[10px] font-black uppercase tracking-widest text-accent disabled:opacity-50"
+        className="text-sm font-medium text-accent disabled:opacity-50"
       >
         {gravando ? <Loader2 className="inline animate-spin" size={12} /> : null} Voltar a entrar
       </button>

@@ -166,14 +166,14 @@ export default function OsMeusAlunosPage() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-5xl mx-auto font-sans">
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors shrink-0">
+        <Link href="/admin" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors shrink-0">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase flex items-center gap-3 break-words">
+          <h1 className="flex items-center gap-3 break-words font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <Star className="text-accent shrink-0" /> Os Meus Alunos
           </h1>
-          <p className="text-muted text-[10px] font-black uppercase tracking-widest mt-1">Explicações Fixas</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Explicações Fixas</p>
         </div>
       </div>
 
@@ -182,12 +182,12 @@ export default function OsMeusAlunosPage() {
           <Loader2 className="animate-spin text-accent" size={32} />
         </div>
       ) : cartoes.length === 0 ? (
-        <div className="bg-surface/70 border-2 border-dashed border-border p-12 md:p-16 rounded-[3rem] text-center flex flex-col items-center">
+        <div className="bg-surface/70 border-2 border-dashed border-border p-12 md:p-16 rounded-[10px] text-center flex flex-col items-center">
           <Star size={48} className="mb-6 text-muted" />
-          <p className="text-muted font-bold text-lg mb-4">Ainda não tens alunos fixos.</p>
+          <p className="text-muted font-semibold text-lg mb-4">Ainda não tens alunos fixos.</p>
           <Link
             href="/admin/explicacoes/minhas-fixas"
-            className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-2xl font-black text-sm transition-all active:scale-95"
+            className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-semibold text-sm transition-colors duration-150"
           >
             <ListTree size={16} /> Ir para As Minhas Fixas
           </Link>
@@ -213,16 +213,16 @@ function CartaoAluno({ cartao, hoje }: { cartao: Cartao; hoje: string }) {
     <Link
       href={`/admin/os-meus-alunos/${cartao.alunoId}`}
       data-cartao-aluno-fixo={cartao.alunoId}
-      className="block bg-surface border border-border border-l-4 border-l-success rounded-3xl p-5 space-y-3 hover:bg-raised/40 transition-colors min-h-11"
+      className="block bg-surface border border-border border-l-4 border-l-success rounded-[10px] p-5 space-y-3 hover:bg-raised/40 transition-colors min-h-11"
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="font-black text-primary text-base min-w-0 break-words">{cartao.nome}</p>
-        <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-success-bg text-success border border-success/30">
+        <p className="font-semibold text-primary text-base min-w-0 break-words">{cartao.nome}</p>
+        <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success border border-success/30">
           <Star size={10} /> Fixo
         </span>
       </div>
 
-      <p className="text-xs text-secondary font-bold break-words">
+      <p className="text-xs text-secondary font-semibold break-words">
         {cartao.anoEscolar ? `${cartao.anoEscolar}.º ano` : 'Ano não definido'}
         {cartao.disciplinas.length > 0 ? ` · ${cartao.disciplinas.join(', ')}` : ''}
       </p>
@@ -230,28 +230,28 @@ function CartaoAluno({ cartao, hoje }: { cartao: Cartao; hoje: string }) {
       <div className="flex items-start gap-1.5 text-sm">
         <Clock size={14} className="shrink-0 mt-0.5 text-accent" />
         {cartao.proximaSessao ? (
-          <p className="text-primary font-bold break-words min-w-0">
+          <p className="text-primary font-semibold break-words min-w-0">
             Próxima sessão: {formatarProximaSessaoLabel(cartao.proximaSessao.data, cartao.proximaSessao.hora)}
           </p>
         ) : (
-          <p className="text-muted italic">Sem sessão marcada</p>
+          <p className="text-muted">Sem sessão marcada</p>
         )}
       </div>
 
       {cartao.proximoTeste ? (
         <span
-          className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border break-words ${
+          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border break-words ${
             testeAmbar ? 'bg-warning-bg text-warning border-warning/30' : 'bg-page text-secondary border-border'
           }`}
         >
           Teste de {cartao.proximoTeste.subjectName} {rotuloDiasTeste(diasTeste!)}
         </span>
       ) : (
-        <p className="text-[10px] text-muted font-bold uppercase tracking-widest">Sem testes marcados</p>
+        <p className="text-[13px] text-muted font-normal">Sem testes marcados</p>
       )}
 
       <p className="text-xs text-muted line-clamp-2 break-words">
-        <span className="font-bold text-secondary">Última sessão: </span>
+        <span className="font-semibold text-secondary">Última sessão: </span>
         {cartao.ultimaNota ? cartao.ultimaNota.notas : 'ainda sem notas.'}
       </p>
     </Link>

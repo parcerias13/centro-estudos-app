@@ -230,24 +230,24 @@ export default function AsMinhasNotas() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
       <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-bold">Voltar ao Início</span>
+        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
       </Link>
 
       <div>
-        <h1 className="text-2xl font-black flex items-center gap-2">
+        <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
           <ClipboardList className="text-accent" /> As Minhas Notas
         </h1>
-        <p className="text-secondary text-xs font-bold uppercase tracking-widest mt-1">{anoLetivoAtual}</p>
+        <p className="text-secondary text-[13px] font-normal mt-1">{anoLetivoAtual}</p>
       </div>
 
       {/* NOTAS DE TESTES */}
       <section className="space-y-3">
-        <h2 className="text-xs font-black uppercase text-muted tracking-widest flex items-center gap-2">
+        <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
           <BookOpen size={14} /> Notas de Testes
         </h2>
 
         {exams.length === 0 ? (
-          <p className="text-muted text-sm italic">Sem testes registados.</p>
+          <p className="text-muted text-sm">Sem testes registados.</p>
         ) : (
           exams.map((exam) => {
             const estado = estadoCartaoTeste(exam, userId, hoje);
@@ -255,40 +255,40 @@ export default function AsMinhasNotas() {
             const aGuardar = salvandoTeste === exam.id;
 
             return (
-              <div key={exam.id} className="bg-surface border border-border rounded-3xl p-5 shadow-xl space-y-3">
+              <div key={exam.id} className="bg-surface border border-border rounded-[10px] p-5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-black text-primary truncate">{exam.subject_name}</h3>
-                    <p className="text-[11px] text-muted truncate">
+                    <h3 className="font-semibold text-primary truncate">{exam.subject_name}</h3>
+                    <p className="text-xs text-muted truncate">
                       {format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}{exam.topics ? ` · ${exam.topics}` : ''}
                     </p>
                   </div>
                   {estado === 'confirmada' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-success-bg text-success">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
                       <CheckCircle2 size={11} /> Confirmada
                     </span>
                   )}
                   {estado === 'aguarda_staff' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
                       <Clock size={11} /> Aguarda confirmação
                     </span>
                   )}
                   {estado === 'por_confirmar' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning">
+                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
                       <Clock size={11} /> Por confirmar
                     </span>
                   )}
                 </div>
 
                 {estado === 'agendado' && (
-                  <p className="text-xs text-muted italic">Podes registar a nota depois do teste.</p>
+                  <p className="text-xs text-muted">Podes registar a nota depois do teste.</p>
                 )}
 
                 {(estado === 'confirmada' || estado === 'aguarda_staff') && (
                   <div className="flex items-center gap-1.5 text-secondary">
                     <Lock size={14} className="text-muted" />
-                    <span className="font-mono font-bold text-lg">{exam.nota_valor}</span>
-                    <span className="text-xs font-bold text-muted">/{escalaExibida}</span>
+                    <span className="tabular-nums font-semibold text-lg">{exam.nota_valor}</span>
+                    <span className="text-xs font-semibold text-muted">/{escalaExibida}</span>
                   </div>
                 )}
 
@@ -304,14 +304,14 @@ export default function AsMinhasNotas() {
                         onChange={(e) => setValoresTeste((prev) => ({ ...prev, [exam.id]: e.target.value }))}
                         placeholder="—"
                         disabled={aGuardar}
-                        className="w-20 bg-page border border-border py-2 pl-3 pr-1 rounded-lg text-left font-mono font-bold text-primary outline-none focus:border-accent/50 disabled:opacity-50"
+                        className="w-20 bg-surface border border-field-border py-2 pl-3 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
                       />
-                      <span className="text-xs font-bold text-muted">/{escalaExibida}</span>
+                      <span className="text-xs font-semibold text-muted">/{escalaExibida}</span>
                     </div>
                     <button
                       onClick={() => handleGuardarNotaTeste(exam)}
                       disabled={aGuardar}
-                      className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-on-accent text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-lg transition-all disabled:opacity-50"
+                      className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-3 py-2 rounded-md transition-colors duration-150 disabled:opacity-50"
                     >
                       {aGuardar ? <Loader2 size={12} className="animate-spin" /> : null}
                       Guardar
@@ -326,30 +326,30 @@ export default function AsMinhasNotas() {
 
       {/* NOTAS DE PERÍODO */}
       <section className="space-y-3">
-        <h2 className="text-xs font-black uppercase text-muted tracking-widest flex items-center gap-2">
+        <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
           <ClipboardList size={14} /> Notas de Período
         </h2>
 
-        <div className="bg-surface border border-border rounded-3xl p-4 shadow-xl overflow-x-auto">
+        <div className="bg-surface border border-border rounded-[10px] p-4 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-[9px] uppercase tracking-widest text-muted">
-                <th className="p-2 font-black">Disciplina</th>
-                <th className="p-2 font-black text-center">1º</th>
-                <th className="p-2 font-black text-center">2º</th>
-                <th className="p-2 font-black text-center">3º</th>
+              <tr className="border-b border-border text-[13px] text-muted">
+                <th className="p-2 font-semibold">Disciplina</th>
+                <th className="p-2 font-semibold text-center">1º</th>
+                <th className="p-2 font-semibold text-center">2º</th>
+                <th className="p-2 font-semibold text-center">3º</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-divider">
               {disciplinasAplicaveis.length === 0 ? (
-                <tr><td colSpan={4} className="p-6 text-center text-muted italic text-sm">Sem disciplinas aplicáveis a este ano.</td></tr>
+                <tr><td colSpan={4} className="p-6 text-center text-muted text-sm">Sem disciplinas aplicáveis a este ano.</td></tr>
               ) : (
                 disciplinasAplicaveis.map((disciplina: any) => (
                   <tr key={disciplina.id}>
-                    <td className="p-2 font-bold text-primary text-sm whitespace-nowrap">
+                    <td className="p-2 font-semibold text-primary text-sm whitespace-nowrap">
                       {disciplina.name}
                       {foraDoAno(disciplina, aluno?.ano_escolar ?? null) && (
-                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase bg-warning-bg text-warning align-middle" title="Já não se aplica ao teu ano atual — continua visível por teres notas aqui.">
+                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning align-middle" title="Já não se aplica ao teu ano atual — continua visível por teres notas aqui.">
                           <AlertTriangle size={8} /> Fora do ano
                         </span>
                       )}
@@ -366,7 +366,7 @@ export default function AsMinhasNotas() {
                           {estado === 'bloqueado' && (
                             <div className="flex flex-col items-center gap-0.5" title={`Disponível a partir de ${dataAberturaPeriodo(periodo, anoLetivoAtual)}`}>
                               <Lock size={12} className="text-muted" />
-                              <span className="text-[8px] text-muted">{dataAberturaPeriodo(periodo, anoLetivoAtual)}</span>
+                              <span className="text-xs text-muted">{dataAberturaPeriodo(periodo, anoLetivoAtual)}</span>
                             </div>
                           )}
 
@@ -387,16 +387,16 @@ export default function AsMinhasNotas() {
                                   value={valoresPeriodo[key] ?? ''}
                                   onChange={(e) => setValoresPeriodo((prev) => ({ ...prev, [key]: e.target.value }))}
                                   disabled={aGuardar}
-                                  className="w-12 bg-page border border-border py-1 px-1 rounded-lg text-center font-mono font-bold text-primary outline-none focus:border-accent/50 disabled:opacity-50"
+                                  className="w-12 bg-surface border border-field-border py-1 px-1 rounded-lg text-center tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
                                   autoFocus
                                 />
-                                <span className="text-[9px] font-bold text-muted">/{escalaPeriodo.escala}</span>
+                                <span className="text-xs font-semibold text-muted">/{escalaPeriodo.escala}</span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)}
                                   disabled={aGuardar}
-                                  className="bg-accent hover:bg-accent-hover text-on-accent text-[9px] font-black uppercase px-2 py-1 rounded-lg transition-all disabled:opacity-50"
+                                  className="bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-2 py-1 rounded-md transition-colors duration-150 disabled:opacity-50"
                                 >
                                   {aGuardar ? <Loader2 size={10} className="animate-spin" /> : 'Guardar'}
                                 </button>
@@ -414,7 +414,7 @@ export default function AsMinhasNotas() {
                           {(estado === 'confirmada' || estado === 'aguarda_staff') && (
                             <div className="flex flex-col items-center gap-0.5">
                               <span className={estado === 'confirmada' ? 'text-success' : 'text-warning'}>●</span>
-                              <span className="font-mono font-bold text-sm text-primary">{linha.nota}<span className="text-[9px] text-muted">/{linha.nota_escala}</span></span>
+                              <span className="tabular-nums font-semibold text-sm text-primary">{linha.nota}<span className="text-xs text-muted">/{linha.nota_escala}</span></span>
                             </div>
                           )}
 
@@ -430,14 +430,14 @@ export default function AsMinhasNotas() {
                                   value={valoresPeriodo[key] ?? linha.nota.toString()}
                                   onChange={(e) => setValoresPeriodo((prev) => ({ ...prev, [key]: e.target.value }))}
                                   disabled={aGuardar}
-                                  className="w-12 bg-page border border-border py-1 px-1 rounded-lg text-center font-mono font-bold text-primary outline-none focus:border-accent/50 disabled:opacity-50"
+                                  className="w-12 bg-surface border border-field-border py-1 px-1 rounded-lg text-center tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
                                 />
-                                <span className="text-[9px] font-bold text-muted">/{linha.nota_escala}</span>
+                                <span className="text-xs font-semibold text-muted">/{linha.nota_escala}</span>
                               </div>
                               <button
                                 onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)}
                                 disabled={aGuardar}
-                                className="bg-accent hover:bg-accent-hover text-on-accent text-[9px] font-black uppercase px-2 py-1 rounded-lg transition-all disabled:opacity-50"
+                                className="bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-2 py-1 rounded-md transition-colors duration-150 disabled:opacity-50"
                               >
                                 {aGuardar ? <Loader2 size={10} className="animate-spin" /> : 'Guardar'}
                               </button>
@@ -452,7 +452,7 @@ export default function AsMinhasNotas() {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted px-1">● confirmada &nbsp;·&nbsp; ○ por confirmar</p>
+        <p className="text-xs text-muted px-1">● confirmada &nbsp;·&nbsp; ○ por confirmar</p>
       </section>
 
       <StatusToast toast={toast} />

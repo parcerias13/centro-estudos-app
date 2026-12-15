@@ -257,40 +257,40 @@ function HorasTrabalhoContent() {
     <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-4xl mx-auto font-sans">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-6">
         <div className="flex items-center gap-4">
-          <Link href="/admin/equipa" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors">
+          <Link href="/admin/equipa" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors">
             <ArrowLeft size={20} className="text-secondary" />
           </Link>
           <div>
-            <h1 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase flex items-center gap-3">
+            <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
               <Clock className="text-accent" /> Horas de Trabalho
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center bg-surface border border-border rounded-2xl overflow-hidden p-1 shadow-xl">
-          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all">
+        <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1">
+          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
             <ChevronLeft size={20} />
           </button>
           <div className="px-4 py-1 text-center min-w-40">
-            <p className="text-sm font-black text-primary capitalize">
+            <p className="text-sm font-semibold text-primary capitalize">
               {format(currentMonth, 'MMMM yyyy', { locale: pt })}
             </p>
           </div>
-          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all">
+          <button onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
             <ChevronRight size={20} />
           </button>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-3xl p-6 mb-6">
-        <label className="text-[10px] font-black uppercase tracking-widest text-muted mb-2 block">Professor</label>
+      <div className="bg-surface border border-border rounded-[10px] p-6 mb-6">
+        <label className="text-[13px] font-normal text-muted mb-2 block">Professor</label>
         {loadingProfessores ? (
           <Loader2 className="animate-spin text-accent" size={20} />
         ) : (
           <select
             value={selectedProfessorId || ''}
             onChange={(e) => setSelectedProfessorId(e.target.value)}
-            className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent"
+            className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent"
           >
             {professores.length === 0 && <option value="">Sem professores</option>}
             {professores.map((p) => (
@@ -299,19 +299,19 @@ function HorasTrabalhoContent() {
           </select>
         )}
         {tipoNoMesSelecionado === 'salario' && (
-          <p className="text-[10px] font-black uppercase tracking-widest text-indigo-400 mt-3">
+          <p className="text-[13px] font-normal text-info mt-3">
             Registo de presença: não entra no pagamento
           </p>
         )}
       </div>
 
-      <div className="bg-surface border border-border rounded-3xl p-6 mb-6 flex items-center justify-between flex-wrap gap-3">
+      <div className="bg-surface border border-border rounded-[10px] p-6 mb-6 flex items-center justify-between flex-wrap gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-1">Total do Mês</p>
-          <p className="text-2xl font-black text-primary tracking-tighter">{formatarDuracao(totalMinutos)}</p>
+          <p className="text-[13px] font-normal text-muted mb-1">Total do Mês</p>
+          <p className="text-2xl font-semibold text-primary">{formatarDuracao(totalMinutos)}</p>
         </div>
         {mesPago ? (
-          <p className="text-[10px] font-black uppercase tracking-widest text-warning flex items-center gap-1.5">
+          <p className="text-[13px] font-normal text-warning flex items-center gap-1.5">
             <Lock size={12} /> Mês pago — desmarca o pagamento em Pagamentos para corrigir
           </p>
         ) : (
@@ -319,7 +319,7 @@ function HorasTrabalhoContent() {
             <button
               type="button"
               onClick={() => { setFormAbertoNovo(true); setNovoDia(getHojeLisboa()); }}
-              className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95"
+              className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2.5 rounded-lg text-xs font-medium transition-colors duration-150"
             >
               <Plus size={14} /> Adicionar Horas
             </button>
@@ -328,67 +328,67 @@ function HorasTrabalhoContent() {
       </div>
 
       {formAbertoNovo && !mesPago && (
-        <div className="bg-surface border border-border rounded-3xl p-6 mb-6 space-y-3">
-          <h3 className="text-xs font-black uppercase text-muted tracking-widest">Adicionar Horas de {professorSelecionado?.name}</h3>
+        <div className="bg-surface border border-border rounded-[10px] p-6 mb-6 space-y-3">
+          <h3 className="text-[13px] font-normal text-muted">Adicionar Horas de {professorSelecionado?.name}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase ml-1">Dia</label>
-              <input type="date" value={novoDia} onChange={(e) => setNovoDia(e.target.value)} className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1" />
+              <label className="text-[13px] font-normal text-muted ml-1">Dia</label>
+              <input type="date" value={novoDia} onChange={(e) => setNovoDia(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1" />
             </div>
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase ml-1">Entrada</label>
-              <input type="time" value={novoEntrada} onChange={(e) => setNovoEntrada(e.target.value)} className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1" />
+              <label className="text-[13px] font-normal text-muted ml-1">Entrada</label>
+              <input type="time" value={novoEntrada} onChange={(e) => setNovoEntrada(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1" />
             </div>
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase ml-1">Saída</label>
-              <input type="time" value={novoSaida} onChange={(e) => setNovoSaida(e.target.value)} className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1" />
+              <label className="text-[13px] font-normal text-muted ml-1">Saída</label>
+              <input type="time" value={novoSaida} onChange={(e) => setNovoSaida(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1" />
             </div>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={handleAdicionarHoras} disabled={salvando} className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-black py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5">
+            <button type="button" onClick={handleAdicionarHoras} disabled={salvando} className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5">
               {salvando ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Guardar
             </button>
-            <button type="button" onClick={fecharFormNovo} disabled={salvando} className="px-4 text-xs font-black text-muted hover:text-secondary">Cancelar</button>
+            <button type="button" onClick={fecharFormNovo} disabled={salvando} className="px-4 text-xs font-medium text-muted hover:text-secondary">Cancelar</button>
           </div>
         </div>
       )}
 
-      <div className="bg-surface border border-border rounded-4xl overflow-hidden shadow-2xl relative min-h-32">
+      <div className="bg-surface border border-border rounded-[10px] overflow-hidden relative min-h-32">
         {loadingRegistos && (
-          <div className="absolute inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center z-10">
+          <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10">
             <Loader2 className="animate-spin text-accent" size={28} />
           </div>
         )}
         {!loadingRegistos && registos.length === 0 ? (
-          <div className="p-12 text-center text-muted font-medium italic">
+          <div className="p-12 text-center text-muted font-medium">
             <Clock size={40} className="mx-auto mb-3 opacity-20" />
             Sem registos este mês.
           </div>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-divider">
             {registos.map((r) => (
               <div key={r.id} className="p-5">
                 {editandoId === r.id ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="text-[10px] font-bold text-muted uppercase ml-1">Dia</label>
-                        <input type="date" value={editDia} onChange={(e) => setEditDia(e.target.value)} className="w-full bg-page border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent mt-1 text-sm" />
+                        <label className="text-[13px] font-normal text-muted ml-1">Dia</label>
+                        <input type="date" value={editDia} onChange={(e) => setEditDia(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent mt-1 text-sm" />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted uppercase ml-1">Entrada</label>
-                        <input type="time" value={editEntrada} onChange={(e) => setEditEntrada(e.target.value)} className="w-full bg-page border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent mt-1 text-sm" />
+                        <label className="text-[13px] font-normal text-muted ml-1">Entrada</label>
+                        <input type="time" value={editEntrada} onChange={(e) => setEditEntrada(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent mt-1 text-sm" />
                       </div>
                       <div>
-                        <label className="text-[10px] font-bold text-muted uppercase ml-1">Saída</label>
-                        <input type="time" value={editSaida} onChange={(e) => setEditSaida(e.target.value)} className="w-full bg-page border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent mt-1 text-sm" />
+                        <label className="text-[13px] font-normal text-muted ml-1">Saída</label>
+                        <input type="time" value={editSaida} onChange={(e) => setEditSaida(e.target.value)} className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent mt-1 text-sm" />
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <button type="button" onClick={handleCorrigir} disabled={salvando} className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-black py-2 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5">
+                      <button type="button" onClick={handleCorrigir} disabled={salvando} className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5">
                         {salvando ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Guardar
                       </button>
-                      <button type="button" onClick={fecharEdicao} disabled={salvando} className="px-3 text-xs font-black text-muted hover:text-secondary flex items-center gap-1">
+                      <button type="button" onClick={fecharEdicao} disabled={salvando} className="px-3 text-xs font-medium text-muted hover:text-secondary flex items-center gap-1">
                         <X size={14} /> Cancelar
                       </button>
                     </div>
@@ -396,19 +396,19 @@ function HorasTrabalhoContent() {
                 ) : (
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-primary">
+                      <p className="text-sm font-semibold text-primary">
                         {format(new Date(`${dataLisboaDe(r.entrada)}T00:00:00`), "d 'de' MMMM", { locale: pt })}
                       </p>
                       {r.saida ? (
-                        <p className="text-xs text-secondary font-bold mt-0.5">
+                        <p className="text-xs text-secondary font-semibold mt-0.5">
                           {horaLisboaDe(r.entrada)} às {horaLisboaDe(r.saida)} · conta {formatarDuracao(r.minutos ?? 0)}
                         </p>
                       ) : (
-                        <p className="text-xs text-warning font-bold mt-0.5 flex items-center gap-1">
+                        <p className="text-xs text-warning font-semibold mt-0.5 flex items-center gap-1">
                           <AlertTriangle size={11} /> em aberto desde {horaLisboaDe(r.entrada)}
                         </p>
                       )}
-                      <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-border/40 text-muted border border-border rounded-md inline-block mt-1.5">
+                      <span className="text-xs font-medium px-2 py-0.5 bg-border/40 text-muted border border-border rounded-md inline-block mt-1.5">
                         {r.origem === 'toque' ? 'toque' : r.origem === 'manual' ? 'manual' : 'direção'}
                       </span>
                     </div>

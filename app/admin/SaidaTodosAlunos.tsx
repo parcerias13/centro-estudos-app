@@ -90,33 +90,33 @@ export default function SaidaTodosAlunos({ presentes, onAtualizar, showError, sh
   return (
     <div className="flex flex-col items-end gap-2 px-2">
       {registo ? (
-        <div data-testid="saida-todos-aviso" role="status" className="w-full sm:w-auto flex flex-wrap items-center justify-between gap-3 bg-surface border border-border rounded-2xl px-4 py-2 text-xs font-bold text-secondary">
+        <div data-testid="saida-todos-aviso" role="status" className="w-full sm:w-auto flex flex-wrap items-center justify-between gap-3 bg-surface border border-border rounded-[10px] px-4 py-2 text-xs font-semibold text-secondary">
           <span>Saída registada para {registo.alunos} {registo.alunos === 1 ? 'aluno' : 'alunos'}.</span>
           <button type="button" data-testid="saida-todos-desfazer" onClick={desfazer} disabled={aEnviar}
-            className="flex items-center gap-1.5 px-3 min-h-11 rounded-xl border border-border text-secondary hover:text-primary font-black uppercase tracking-widest text-[10px] disabled:opacity-50">
+            className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-secondary hover:text-primary font-medium text-xs disabled:opacity-50">
             {aEnviar ? <Loader2 size={12} className="animate-spin" /> : <Undo2 size={12} />} Desfazer
           </button>
         </div>
       ) : (
         <button type="button" data-testid="saida-todos-abrir" onClick={() => setAConfirmar(true)}
-          className="flex items-center gap-1.5 px-3 min-h-11 rounded-xl border border-border text-muted hover:text-secondary font-black uppercase tracking-widest text-[10px] transition-colors">
+          className="flex items-center gap-1.5 px-3 min-h-11 rounded-lg border border-field-border text-muted hover:text-secondary font-medium text-xs transition-colors">
           <LogOut size={12} /> Saída de todos os alunos
         </button>
       )}
 
       {aConfirmar && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Saída de todos os alunos">
-          <div className="bg-surface border border-border rounded-3xl p-6 w-full max-w-md space-y-5 shadow-2xl">
-            <h2 className="text-lg font-black">Saída de todos os alunos</h2>
+        <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Saída de todos os alunos">
+          <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
+            <h2 className="font-serif font-semibold text-[21px]">Saída de todos os alunos</h2>
             <p data-testid="saida-todos-mensagem" className="text-sm text-secondary">
               {presentes > 0
                 ? `Vais registar a saída de ${presentes} ${presentes === 1 ? 'aluno que está' : 'alunos que estão'} agora no centro.`
                 : 'Não há alunos na sala'}
             </p>
             <div className="flex gap-3 justify-end">
-              <button type="button" onClick={() => setAConfirmar(false)} className="px-5 py-3 min-h-11 rounded-xl border border-border text-secondary font-bold text-sm">Cancelar</button>
+              <button type="button" onClick={() => setAConfirmar(false)} className="px-5 py-3 min-h-11 rounded-lg border border-field-border text-secondary font-medium text-sm">Cancelar</button>
               <button type="button" data-testid="saida-todos-confirmar" onClick={darSaida} disabled={presentes === 0 || aEnviar}
-                className="px-5 py-3 min-h-11 rounded-xl bg-accent text-on-accent font-black text-sm flex items-center gap-2 disabled:opacity-50">
+                className="px-5 py-3 min-h-11 rounded-lg bg-accent text-on-accent font-medium text-sm flex items-center gap-2 disabled:opacity-50">
                 {aEnviar && <Loader2 size={16} className="animate-spin" />}
                 Dar saída a todos
               </button>

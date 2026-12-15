@@ -43,12 +43,12 @@ const ATALHOS_PROFESSOR = [
 
 function CartaoNumero({ label, value, loading }: { label: string; value: string; loading: boolean }) {
   return (
-    <div className="bg-surface border border-border rounded-2xl p-3 text-center shadow-sm min-w-0">
-      <p className="text-[9px] font-black uppercase tracking-widest text-muted mb-1.5 leading-tight">{label}</p>
+    <div className="bg-surface border border-border rounded-[10px] p-3 text-center min-w-0">
+      <p className="text-[13px] font-normal text-muted mb-1.5 leading-tight">{label}</p>
       {loading ? (
         <Loader2 className="animate-spin text-accent mx-auto" size={16} />
       ) : (
-        <p className="font-black text-primary text-sm leading-tight">{value}</p>
+        <p className="font-semibold text-primary text-sm leading-tight">{value}</p>
       )}
     </div>
   );
@@ -236,23 +236,23 @@ export default function PerfilStaffPage() {
     return (
       <main className="min-h-screen bg-page text-primary p-6 max-w-xl mx-auto">
         <div className="flex items-center gap-4 mb-8">
-          <Link href={destinoVoltar} className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border">
+          <Link href={destinoVoltar} className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
             <ArrowLeft size={20} className="text-secondary" />
           </Link>
           <div>
-            <h1 className="text-2xl font-black">O Meu Perfil</h1>
-            <p className="text-muted text-xs font-bold uppercase tracking-widest mt-1">Dados da Conta</p>
+            <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O Meu Perfil</h1>
+            <p className="text-muted text-[13px] font-normal mt-1">Dados da Conta</p>
           </div>
         </div>
 
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm flex items-center gap-4 mb-6">
-          <div className="w-14 h-14 rounded-full bg-accent text-on-accent flex items-center justify-center font-black text-lg shrink-0">
+        <div className="bg-surface border border-border rounded-[10px] p-6 flex items-center gap-4 mb-6">
+          <div className="w-14 h-14 rounded-full bg-accent text-on-accent flex items-center justify-center font-semibold text-lg shrink-0">
             {iniciais(nome)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-black text-xl text-primary truncate">{nome || '—'}</p>
+            <p className="font-semibold text-xl text-primary truncate">{nome || '—'}</p>
             <p className="text-sm text-secondary truncate">{email || '—'}</p>
-            <span className="inline-block mt-1.5 text-[10px] font-black uppercase tracking-widest bg-success-bg text-success border border-success/30 rounded-full px-2.5 py-1">
+            <span className="inline-block mt-1.5 text-xs font-medium bg-success-bg text-success border border-success/30 rounded-full px-2.5 py-1">
               Professor
             </span>
           </div>
@@ -276,7 +276,7 @@ export default function PerfilStaffPage() {
           />
         </div>
 
-        <div className="bg-surface border border-border rounded-2xl divide-y divide-border overflow-hidden mb-6 shadow-sm">
+        <div className="bg-surface border border-border rounded-[10px] divide-y divide-divider overflow-hidden mb-6">
           {ATALHOS_PROFESSOR.map((a) => (
             <Link
               key={a.href}
@@ -284,7 +284,7 @@ export default function PerfilStaffPage() {
               className="flex items-center justify-between gap-3 p-4 min-h-[52px] hover:bg-raised transition-colors"
             >
               <div className="min-w-0">
-                <p className="font-bold text-primary text-sm">{a.titulo}</p>
+                <p className="font-semibold text-primary text-sm">{a.titulo}</p>
                 <p className="text-xs text-secondary mt-0.5">{a.descricao}</p>
               </div>
               <ChevronRight size={18} className="text-muted shrink-0" />
@@ -292,16 +292,16 @@ export default function PerfilStaffPage() {
           ))}
         </div>
 
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
+        <div className="bg-surface border border-border rounded-[10px] p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="font-black text-primary">Segurança</h3>
+              <h3 className="font-semibold text-primary">Segurança</h3>
               <p className="text-sm text-secondary">Palavra-passe da tua conta</p>
             </div>
             <button
               type="button"
               onClick={() => { setMostrarSeguranca((v) => !v); setErro(null); }}
-              className="shrink-0 text-sm font-bold text-accent hover:text-accent-hover px-3 py-2 rounded-xl border border-border hover:bg-raised transition-colors"
+              className="shrink-0 text-sm font-medium text-accent hover:text-accent-hover px-3 py-2 rounded-lg border border-field-border hover:bg-raised transition-colors"
             >
               {mostrarSeguranca ? 'Fechar' : 'Alterar'}
             </button>
@@ -318,7 +318,7 @@ export default function PerfilStaffPage() {
                     onChange={(e) => setAtual(e.target.value)}
                     autoComplete="current-password"
                     placeholder="A tua palavra-passe atual"
-                    className="w-full bg-page border border-border text-primary pl-4 pr-12 py-3 rounded-2xl outline-none focus:border-accent transition-all font-medium placeholder:text-muted"
+                    className="w-full bg-surface border border-field-border text-primary pl-4 pr-12 py-3 rounded-lg focus:border-accent transition-colors duration-150 font-medium placeholder:text-muted"
                   />
                   <button
                     type="button"
@@ -340,7 +340,7 @@ export default function PerfilStaffPage() {
                     onChange={(e) => setNova(e.target.value)}
                     autoComplete="new-password"
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-page border border-border text-primary pl-4 pr-12 py-3 rounded-2xl outline-none focus:border-accent transition-all font-medium placeholder:text-muted"
+                    className="w-full bg-surface border border-field-border text-primary pl-4 pr-12 py-3 rounded-lg focus:border-accent transition-colors duration-150 font-medium placeholder:text-muted"
                   />
                   <button
                     type="button"
@@ -361,16 +361,16 @@ export default function PerfilStaffPage() {
                   onChange={(e) => setRepetirNova(e.target.value)}
                   autoComplete="new-password"
                   placeholder="Repetir a nova palavra-passe"
-                  className="w-full bg-page border border-border text-primary px-4 py-3 rounded-2xl outline-none focus:border-accent transition-all font-medium placeholder:text-muted mt-1"
+                  className="w-full bg-surface border border-field-border text-primary px-4 py-3 rounded-lg focus:border-accent transition-colors duration-150 font-medium placeholder:text-muted mt-1"
                 />
               </div>
 
               {dicaPassword && (
-                <p className="text-xs font-bold text-warning">{dicaPassword}</p>
+                <p className="text-xs font-semibold text-warning">{dicaPassword}</p>
               )}
 
               {erro && (
-                <div className="p-4 rounded-2xl text-sm font-bold text-center border bg-danger-bg text-danger border-danger/20">
+                <div className="p-4 rounded-[10px] text-sm font-semibold text-center border bg-danger-bg text-danger border-danger/20">
                   {erro}
                 </div>
               )}
@@ -378,10 +378,10 @@ export default function PerfilStaffPage() {
               <button
                 type="submit"
                 disabled={!podeGuardarPassword || enviando}
-                className={`w-full py-4 rounded-2xl font-black transition-all flex items-center justify-center gap-2 ${
+                className={`w-full py-4 rounded-lg font-medium transition-colors duration-150 flex items-center justify-center gap-2 ${
                   podeGuardarPassword && !enviando
-                    ? 'bg-accent hover:bg-accent-hover text-on-accent active:scale-95'
-                    : 'bg-page border border-border text-muted cursor-not-allowed'
+                    ? 'bg-accent hover:bg-accent-hover text-on-accent'
+                    : 'bg-surface border border-field-border text-muted cursor-not-allowed'
                 }`}
               >
                 {enviando ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
@@ -399,49 +399,49 @@ export default function PerfilStaffPage() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-xl mx-auto">
       <div className="flex items-center gap-4 mb-8">
-        <Link href={destinoVoltar} className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border">
+        <Link href={destinoVoltar} className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
+          <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <Shield className="text-accent" /> O Meu Perfil
           </h1>
-          <p className="text-muted text-xs font-bold uppercase tracking-widest mt-1">Dados da Conta</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Dados da Conta</p>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-3xl p-8 shadow-xl space-y-6 mb-8">
+      <div className="bg-surface border border-border rounded-[10px] p-8 space-y-6 mb-8">
         <div className="flex items-center gap-3">
-          <div className="bg-accent-soft text-accent p-2.5 rounded-xl"><User size={18} /></div>
+          <div className="bg-accent-soft text-accent p-2.5 rounded-[10px]"><User size={18} /></div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest">Nome</p>
-            <p className="font-bold text-primary">{nome || '—'}</p>
+            <p className="text-[13px] font-normal text-muted">Nome</p>
+            <p className="font-semibold text-primary">{nome || '—'}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-accent-soft text-accent p-2.5 rounded-xl"><Mail size={18} /></div>
+          <div className="bg-accent-soft text-accent p-2.5 rounded-[10px]"><Mail size={18} /></div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest">Email</p>
-            <p className="font-bold text-primary">{email || '—'}</p>
+            <p className="text-[13px] font-normal text-muted">Email</p>
+            <p className="font-semibold text-primary">{email || '—'}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="bg-accent-soft text-accent p-2.5 rounded-xl"><Shield size={18} /></div>
+          <div className="bg-accent-soft text-accent p-2.5 rounded-[10px]"><Shield size={18} /></div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest">Cargo</p>
-            <p className="font-bold text-primary uppercase">{cargo || '—'}</p>
+            <p className="text-[13px] font-normal text-muted">Cargo</p>
+            <p className="font-semibold text-primary">{cargo || '—'}</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-surface border border-border p-8 rounded-[2.5rem] shadow-xl">
-        <h3 className="font-black text-sm uppercase tracking-widest mb-6 flex items-center gap-2 text-secondary">
-          <Lock size={18} className="text-yellow-500" /> Alterar Palavra-Passe
+      <div className="bg-surface border border-border p-8 rounded-[10px]">
+        <h3 className="font-semibold text-sm mb-6 flex items-center gap-2 text-secondary">
+          <Lock size={18} className="text-warning" /> Alterar Palavra-Passe
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Palavra-Passe Atual</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Palavra-Passe Atual</label>
             <div className="relative mt-1">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
               <input
@@ -449,7 +449,7 @@ export default function PerfilStaffPage() {
                 value={atual}
                 onChange={(e) => setAtual(e.target.value)}
                 placeholder="A tua palavra-passe atual"
-                className="w-full bg-page border border-border text-primary pl-12 pr-12 py-4 rounded-2xl outline-none focus:border-yellow-500 transition-all font-medium placeholder:text-muted"
+                className="w-full bg-surface border border-field-border text-primary pl-12 pr-12 py-4 rounded-lg focus:border-warning transition-colors duration-150 font-medium placeholder:text-muted"
               />
               <button
                 type="button"
@@ -462,7 +462,7 @@ export default function PerfilStaffPage() {
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Nova Palavra-Passe</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Nova Palavra-Passe</label>
             <div className="relative mt-1">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
               <input
@@ -470,7 +470,7 @@ export default function PerfilStaffPage() {
                 value={nova}
                 onChange={(e) => setNova(e.target.value)}
                 placeholder="Mínimo 6 caracteres"
-                className="w-full bg-page border border-border text-primary pl-12 pr-12 py-4 rounded-2xl outline-none focus:border-yellow-500 transition-all font-medium placeholder:text-muted"
+                className="w-full bg-surface border border-field-border text-primary pl-12 pr-12 py-4 rounded-lg focus:border-warning transition-colors duration-150 font-medium placeholder:text-muted"
               />
               <button
                 type="button"
@@ -483,7 +483,7 @@ export default function PerfilStaffPage() {
           </div>
 
           <div>
-            <label className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Repetir Nova Palavra-Passe</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Repetir Nova Palavra-Passe</label>
             <div className="relative mt-1">
               <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
               <input
@@ -491,13 +491,13 @@ export default function PerfilStaffPage() {
                 value={repetirNova}
                 onChange={(e) => setRepetirNova(e.target.value)}
                 placeholder="Repetir a nova palavra-passe"
-                className="w-full bg-page border border-border text-primary pl-12 pr-4 py-4 rounded-2xl outline-none focus:border-yellow-500 transition-all font-medium placeholder:text-muted"
+                className="w-full bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-warning transition-colors duration-150 font-medium placeholder:text-muted"
               />
             </div>
           </div>
 
           {erro && (
-            <div className="p-4 rounded-2xl text-xs font-black uppercase tracking-widest text-center border bg-danger-bg text-danger border-danger/20">
+            <div className="p-4 rounded-[10px] text-xs font-semibold text-center border bg-danger-bg text-danger border-danger/20">
               {erro}
             </div>
           )}
@@ -505,7 +505,7 @@ export default function PerfilStaffPage() {
           <button
             type="submit"
             disabled={enviando || !atual || !nova || !repetirNova}
-            className="w-full bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-yellow-950 font-black py-4 rounded-2xl transition-all active:scale-95 shadow-lg shadow-yellow-900/20 flex items-center justify-center gap-2 mt-2"
+            className="w-full bg-warning hover:bg-warning disabled:opacity-50 disabled:cursor-not-allowed text-warning font-medium py-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-2"
           >
             {enviando ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />}
             {enviando ? 'A ATUALIZAR...' : 'GRAVAR NOVA PALAVRA-PASSE'}

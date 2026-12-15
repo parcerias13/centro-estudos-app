@@ -119,25 +119,25 @@ export default function MinhasExplicacoesPage() {
     <main className="min-h-screen bg-page text-primary p-6 pb-20 font-sans">
       <div className="max-w-xl mx-auto space-y-6">
         <header className="flex items-center justify-between">
-          <Link href="/" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors group">
+          <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
             <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
           </Link>
           <div className="text-right">
-            <h1 className="text-2xl font-black italic tracking-tighter text-primary">AS MINHAS EXPLICAÇÕES</h1>
-            <p className="text-[10px] font-black uppercase text-accent tracking-widest">Sessões marcadas</p>
+            <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">AS MINHAS EXPLICAÇÕES</h1>
+            <p className="text-[13px] font-normal text-accent">Sessões marcadas</p>
           </div>
         </header>
 
         {sessoes.length === 0 ? (
-          <div className="text-center py-16 bg-surface/70 rounded-[2.5rem] border border-border border-dashed">
+          <div className="text-center py-16 bg-surface/70 rounded-[10px] border border-border border-dashed">
             <GraduationCap size={48} className="mx-auto mb-4 text-muted" />
-            <p className="text-muted font-bold text-sm">Não tens explicações marcadas.</p>
+            <p className="text-muted font-semibold text-sm">Não tens explicações marcadas.</p>
           </div>
         ) : (
           <div className="space-y-5">
             {dias.map((dia) => (
               <div key={dia} className="space-y-2.5">
-                <h2 className="text-xs font-black uppercase tracking-widest text-muted capitalize break-words px-1">
+                <h2 className="text-[13px] font-normal text-muted capitalize break-words px-1">
                   {dia === hoje ? 'Hoje' : formatarDataCurta(dia)}
                 </h2>
                 <div className="space-y-3">
@@ -186,23 +186,23 @@ function passouLimiteGratis(sessao: Explicacao): boolean {
 
 function SessaoCard({ sessao: s, esbatida, onCancelar }: { sessao: Explicacao; esbatida: boolean; onCancelar: () => void }) {
   return (
-    <div data-sessao-aluno={s.explicacao_id} className={`bg-surface border border-border rounded-3xl p-5 space-y-3 ${esbatida ? 'opacity-50' : ''}`}>
+    <div data-sessao-aluno={s.explicacao_id} className={`bg-surface border border-border rounded-[10px] p-5 space-y-3 ${esbatida ? 'opacity-50' : ''}`}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
-          <p className="font-black text-sm text-accent flex items-center gap-1.5">
+          <p className="font-semibold text-sm text-accent flex items-center gap-1.5">
             <Clock size={13} className="shrink-0" /> {s.hora_inicio.slice(0, 5)}
           </p>
-          <p className="text-sm font-bold text-primary break-words mt-1">{s.disciplina}</p>
+          <p className="text-sm font-semibold text-primary break-words mt-1">{s.disciplina}</p>
           <p className="text-xs text-muted mt-0.5">com {s.professor}</p>
         </div>
         <div className="flex flex-col items-end gap-1.5 shrink-0">
           <EstadoBadge sessao={s} />
           <div className="flex gap-1.5 flex-wrap justify-end">
             {s.fixa && (
-              <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest bg-page text-muted border border-border">Fixa</span>
+              <span className="px-1.5 py-0.5 rounded-md text-xs font-medium bg-page text-muted border border-border">Fixa</span>
             )}
             {s.grupo && (
-              <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest bg-page text-muted border border-border flex items-center gap-1">
+              <span className="px-1.5 py-0.5 rounded-md text-xs font-medium bg-page text-muted border border-border flex items-center gap-1">
                 <Users size={9} /> Grupo
               </span>
             )}
@@ -214,7 +214,7 @@ function SessaoCard({ sessao: s, esbatida, onCancelar }: { sessao: Explicacao; e
         s.cancelamento_ativo ? (
           s.pode_cancelar && (
             <div className="pt-2 border-t border-border space-y-2">
-              <p className="text-[11px] text-muted break-words">
+              <p className="text-xs text-muted break-words">
                 {passouLimiteGratis(s)
                   ? `Faltam menos de ${s.gratis_horas} horas: se cancelares, a sessão será cobrada à família.`
                   : `Cancelamento gratuito até ${formatarLimiteGratis(s.limite_gratis)}.`}
@@ -222,14 +222,14 @@ function SessaoCard({ sessao: s, esbatida, onCancelar }: { sessao: Explicacao; e
               <button
                 type="button"
                 onClick={onCancelar}
-                className="w-full min-h-11 flex items-center justify-center gap-2 bg-page hover:bg-danger-bg border border-border hover:border-danger/40 text-secondary hover:text-danger px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
+                className="w-full min-h-11 flex items-center justify-center gap-2 bg-surface hover:bg-danger-bg border border-field-border hover:border-danger/40 text-secondary hover:text-danger px-4 py-3 rounded-lg font-normal text-[13px] transition-colors duration-150"
               >
                 <CalendarX size={14} /> Cancelar esta sessão
               </button>
             </div>
           )
         ) : (
-          <p className="pt-2 border-t border-border text-[11px] text-muted italic">Para cancelar uma explicação, fala com o centro.</p>
+          <p className="pt-2 border-t border-border text-xs text-muted">Para cancelar uma explicação, fala com o centro.</p>
         )
       )}
     </div>
@@ -238,19 +238,19 @@ function SessaoCard({ sessao: s, esbatida, onCancelar }: { sessao: Explicacao; e
 
 function EstadoBadge({ sessao: s }: { sessao: Explicacao }) {
   if (s.estado === 'dada') {
-    return <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border bg-success-bg text-success border-success/30">Dada</span>;
+    return <span className="px-2.5 py-1 rounded-full text-xs font-medium border bg-success-bg text-success border-success/30">Dada</span>;
   }
   if (s.estado === 'cancelada') {
-    return <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border bg-page text-muted border-border">Cancelada</span>;
+    return <span className="px-2.5 py-1 rounded-full text-xs font-medium border bg-page text-muted border-border">Cancelada</span>;
   }
   if (s.estado === 'cancelada_por_mim') {
     return (
       <div className="flex flex-col items-end gap-1">
-        <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border bg-orange-500/10 text-orange-500 border-orange-500/30 whitespace-nowrap">
+        <span className="px-2.5 py-1 rounded-full text-xs font-medium border bg-warning-bg text-warning border-warning/30 whitespace-nowrap">
           Cancelada por ti
         </span>
         {s.cancelamento_tardio && (
-          <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest bg-danger-bg text-danger">Será cobrada</span>
+          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger">Será cobrada</span>
         )}
       </div>
     );
@@ -269,17 +269,17 @@ function FolhaCancelamento({
   onFechar: () => void;
 }) {
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !enviando) onFechar(); }}>
-      <div className="bg-surface border border-border w-full max-w-md rounded-3xl shadow-2xl p-8 space-y-4">
+    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget && !enviando) onFechar(); }}>
+      <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-black text-primary">Cancelar esta sessão?</h2>
+          <h2 className="text-primary font-serif font-semibold text-[21px]">Cancelar esta sessão?</h2>
           <button onClick={onFechar} disabled={enviando} className="text-muted hover:text-primary transition-colors disabled:opacity-40">
             <X size={20} />
           </button>
         </div>
 
-        <div className="bg-page border border-border rounded-2xl p-4 space-y-1">
-          <p className="font-bold text-sm text-primary break-words">{sessao.disciplina}</p>
+        <div className="bg-page border border-border rounded-[10px] p-4 space-y-1">
+          <p className="font-semibold text-sm text-primary break-words">{sessao.disciplina}</p>
           <p className="text-xs text-secondary">
             {capitalizar(formatarDataCurta(sessao.data))} às {sessao.hora_inicio.slice(0, 5)}
           </p>
@@ -293,16 +293,16 @@ function FolhaCancelamento({
         </p>
 
         <div>
-          <label className="text-xs font-bold text-muted uppercase ml-1">Motivo (opcional)</label>
+          <label className="text-[13px] font-normal text-muted ml-1">Motivo (opcional)</label>
           <textarea
             value={motivo}
             onChange={(e) => onMotivoChange(e.target.value.slice(0, MOTIVO_MAX))}
             rows={3}
             maxLength={MOTIVO_MAX}
             placeholder="Porque vais cancelar..."
-            className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1 resize-none text-sm"
+            className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 resize-none text-sm"
           />
-          <p className="text-[10px] text-muted text-right mt-1">{motivo.length}/{MOTIVO_MAX}</p>
+          <p className="text-xs text-muted text-right mt-1">{motivo.length}/{MOTIVO_MAX}</p>
         </div>
 
         <div className="flex flex-col gap-2 pt-2">
@@ -310,7 +310,7 @@ function FolhaCancelamento({
             type="button"
             onClick={onConfirmar}
             disabled={enviando}
-            className="w-full min-h-11 flex items-center justify-center gap-2 bg-danger hover:bg-danger/90 text-on-danger px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
+            className="w-full min-h-11 flex items-center justify-center gap-2 bg-danger hover:bg-danger/90 text-on-danger px-4 py-3 rounded-lg font-normal text-[13px] transition-colors duration-150 disabled:opacity-50"
           >
             {enviando ? <Loader2 className="animate-spin" size={14} /> : <CalendarX size={14} />} Confirmar cancelamento
           </button>
@@ -318,7 +318,7 @@ function FolhaCancelamento({
             type="button"
             onClick={onFechar}
             disabled={enviando}
-            className="w-full min-h-11 flex items-center justify-center bg-page hover:bg-raised border border-border text-secondary px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
+            className="w-full min-h-11 flex items-center justify-center bg-surface hover:bg-raised border border-field-border text-secondary px-4 py-3 rounded-lg font-normal text-[13px] transition-colors duration-150 disabled:opacity-50"
           >
             Voltar
           </button>

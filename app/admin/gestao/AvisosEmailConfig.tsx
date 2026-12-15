@@ -102,38 +102,38 @@ export default function AvisosEmailConfig({ showError, showSuccess }: Props) {
   return (
     <section className="p-6 md:p-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+        <div className="p-3 bg-accent-soft rounded-[10px] text-accent">
           <Mail size={24} />
         </div>
-        <h3 className="text-primary font-bold text-base">Avisos por email</h3>
+        <h3 className="text-primary font-semibold text-base">Avisos por email</h3>
       </div>
 
       {!carregado ? (
         <Loader2 className="animate-spin text-muted" size={20} />
       ) : (
         <form onSubmit={guardar} className="space-y-5">
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             Os emails vão para o email do encarregado indicado na ficha do aluno. Levam só o primeiro nome do aluno, o mês e um link para a área dos encarregados; nunca valores.
           </p>
 
           <label className="flex items-start gap-3 min-h-11 cursor-pointer">
             <input type="checkbox" checked={resumoMes} onChange={(e) => setResumoMes(e.target.checked)} className="mt-1 h-5 w-5 accent-accent" />
             <span>
-              <span className="block text-sm font-bold text-primary">Resumo do mês</span>
-              <span className="block text-[11px] text-muted">No dia 1, avisa que o resumo do mês anterior já está disponível.</span>
+              <span className="block text-sm font-semibold text-primary">Resumo do mês</span>
+              <span className="block text-xs text-muted">No dia 1, avisa que o resumo do mês anterior já está disponível.</span>
             </span>
           </label>
 
           <label className="flex items-start gap-3 min-h-11 cursor-pointer">
             <input type="checkbox" checked={lembrete} onChange={(e) => setLembrete(e.target.checked)} className="mt-1 h-5 w-5 accent-accent" />
             <span>
-              <span className="block text-sm font-bold text-primary">Lembrete de pagamento</span>
-              <span className="block text-[11px] text-muted">Só é enviado às famílias que ainda têm algo por pagar nesse mês.</span>
+              <span className="block text-sm font-semibold text-primary">Lembrete de pagamento</span>
+              <span className="block text-xs text-muted">Só é enviado às famílias que ainda têm algo por pagar nesse mês.</span>
             </span>
           </label>
 
           <div className="space-y-1 max-w-xs">
-            <label htmlFor="lembrete-dias" className="text-[10px] font-black text-muted uppercase ml-1">Dias antes do dia limite</label>
+            <label htmlFor="lembrete-dias" className="text-[13px] font-normal text-muted ml-1">Dias antes do dia limite</label>
             <input
               id="lembrete-dias"
               type="number"
@@ -141,37 +141,37 @@ export default function AvisosEmailConfig({ showError, showSuccess }: Props) {
               max={15}
               value={diasAntesTexto}
               onChange={(e) => setDiasAntesTexto(e.target.value)}
-              className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+              className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
             />
-            <p className="text-[10px] text-muted">
+            <p className="text-xs text-muted">
               Dia limite atual: {diaLimite}.
               {Number.isFinite(diaEnvio) && diaEnvio >= 1 ? ` O lembrete sai no dia ${diaEnvio} de cada mês.` : ''}
             </p>
             {lembreteSemDia && (
-              <p className="text-warning text-[11px] font-bold">Com estes valores o lembrete cairia antes do dia 1 e não seria enviado. Diminui os dias.</p>
+              <p className="text-warning text-xs font-semibold">Com estes valores o lembrete cairia antes do dia 1 e não seria enviado. Diminui os dias.</p>
             )}
-            {erroCampos.dias && <p className="text-danger text-[11px] font-bold">{erroCampos.dias}</p>}
+            {erroCampos.dias && <p className="text-danger text-xs font-semibold">{erroCampos.dias}</p>}
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="email-resposta" className="text-[10px] font-black text-muted uppercase ml-1">Email de resposta do centro</label>
+            <label htmlFor="email-resposta" className="text-[13px] font-normal text-muted ml-1">Email de resposta do centro</label>
             <input
               id="email-resposta"
               type="email"
               value={emailResposta}
               onChange={(e) => setEmailResposta(e.target.value)}
               placeholder="secretaria@centro.pt"
-              className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+              className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
             />
-            <p className="text-[10px] text-muted">Quando a família responde ao email, a resposta chega aqui. Vazio = sem resposta possível.</p>
-            {erroCampos.email && <p className="text-danger text-[11px] font-bold">{erroCampos.email}</p>}
+            <p className="text-xs text-muted">Quando a família responde ao email, a resposta chega aqui. Vazio = sem resposta possível.</p>
+            {erroCampos.email && <p className="text-danger text-xs font-semibold">{erroCampos.email}</p>}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
               disabled={salvando}
-              className="shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 bg-accent hover:bg-accent-hover text-on-accent disabled:opacity-60"
+              className="shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 bg-accent hover:bg-accent-hover text-on-accent disabled:opacity-60"
             >
               {salvando ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
               Guardar
@@ -180,7 +180,7 @@ export default function AvisosEmailConfig({ showError, showSuccess }: Props) {
               type="button"
               onClick={enviarTeste}
               disabled={enviandoTeste}
-              className="shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 border border-border text-primary hover:bg-page/50 disabled:opacity-60"
+              className="shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 border border-field-border text-primary hover:bg-page/50 disabled:opacity-60"
             >
               {enviandoTeste ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
               Enviar email de teste para mim

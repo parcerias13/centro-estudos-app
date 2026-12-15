@@ -15,7 +15,7 @@ export default function EtiquetaEstado({ aluno, comData = false }: { aluno: Camp
   return (
     <span
       data-testid={`etiqueta-${estado}`}
-      className="inline-flex items-center text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-raised text-muted border border-border whitespace-nowrap"
+      className="inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-md bg-raised text-muted border border-border whitespace-nowrap"
     >
       {texto}
     </span>

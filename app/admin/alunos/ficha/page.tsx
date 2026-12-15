@@ -232,25 +232,25 @@ function FichaAlunoContent() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-5xl mx-auto pb-20">
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/alunos" className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border shrink-0">
+        <Link href="/admin/alunos" className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border shrink-0">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div className="flex items-center gap-4 flex-1 min-w-0">
-          <div className="w-14 h-14 shrink-0 rounded-2xl bg-raised flex items-center justify-center text-xl font-black text-muted overflow-hidden border border-border/50">
+          <div className="w-14 h-14 shrink-0 rounded-[10px] bg-raised flex items-center justify-center text-xl font-semibold text-muted overflow-hidden border border-border/50">
             <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl font-black flex items-center gap-2 truncate">
+            <h1 className="flex items-center gap-2 truncate font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
               <ClipboardList className="text-accent shrink-0" /> {aluno.nome}
               <EtiquetaEstado aluno={aluno} comData />
             </h1>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-[11px] font-bold text-secondary">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs font-semibold text-secondary">
               <span className="flex items-center gap-1"><School size={12} className="text-muted" /> {aluno.escola || 'Escola não definida'}</span>
               <span className="flex items-center gap-1"><Users2 size={12} className="text-muted" /> {aluno.turma || 'Turma não definida'}</span>
               <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}º Ano</span>
             </div>
             {criadoPor && (
-              <p className="mt-1 text-[11px] font-bold text-muted">Matrícula criada por {criadoPor}</p>
+              <p className="mt-1 text-xs font-semibold text-muted">Matrícula criada por {criadoPor}</p>
             )}
           </div>
         </div>
@@ -261,30 +261,30 @@ function FichaAlunoContent() {
       )}
 
       {/* NOTAS DE TESTES */}
-      <section className="bg-surface border border-border rounded-3xl p-6 mb-8 shadow-xl">
-        <h2 className="text-sm font-black uppercase text-accent tracking-widest mb-5 flex items-center gap-2">
+      <section className="bg-surface border border-border rounded-[10px] p-6 mb-8">
+        <h2 className="text-sm font-semibold text-accent mb-5 flex items-center gap-2">
           <BookOpen size={16} /> Notas de Testes
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-widest text-muted">
-                <th className="p-3 font-black">Disciplina</th>
-                <th className="p-3 font-black">Matéria</th>
-                <th className="p-3 font-black">Data</th>
-                <th className="p-3 font-black text-center">Nota</th>
-                <th className="p-3 font-black text-center">Estado</th>
+              <tr className="border-b border-border text-[13px] text-muted">
+                <th className="p-3 font-semibold">Disciplina</th>
+                <th className="p-3 font-semibold">Matéria</th>
+                <th className="p-3 font-semibold">Data</th>
+                <th className="p-3 font-semibold text-center">Nota</th>
+                <th className="p-3 font-semibold text-center">Estado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-divider">
               {exams.length === 0 ? (
-                <tr><td colSpan={5} className="p-8 text-center text-muted italic">Sem testes registados.</td></tr>
+                <tr><td colSpan={5} className="p-8 text-center text-muted">Sem testes registados.</td></tr>
               ) : (
                 exams.map((exam) => {
                   const semNota = exam.nota_valor === null || exam.nota_valor === undefined;
                   return (
                     <tr key={exam.id} className="hover:bg-raised/20 transition-colors">
-                      <td className="p-3 font-bold text-primary whitespace-nowrap">{exam.subject_name}</td>
+                      <td className="p-3 font-semibold text-primary whitespace-nowrap">{exam.subject_name}</td>
                       <td className="p-3 text-secondary text-sm max-w-50 truncate">{exam.topics || '—'}</td>
                       <td className="p-3 text-secondary text-sm whitespace-nowrap">{format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}</td>
                       <td className="p-3 text-center whitespace-nowrap">
@@ -298,27 +298,27 @@ function FichaAlunoContent() {
                             defaultValue={exam.nota_valor ?? ''}
                             placeholder="—"
                             onBlur={(e) => handleSalvarNotaTeste(exam, e.target.value)}
-                            className="w-20 bg-page border border-border py-2 pl-3 pr-1 rounded-lg text-left font-mono font-bold text-primary outline-none focus:border-accent/50"
+                            className="w-20 bg-surface border border-field-border py-2 pl-3 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50"
                           />
-                          <span className="text-xs font-bold text-muted">
+                          <span className="text-xs font-semibold text-muted">
                             /{exam.nota_valor != null ? exam.nota_escala : getEscalaTeste(aluno.ano_escolar).escala}
                           </span>
                         </div>
                       </td>
                       <td className="p-3 text-center whitespace-nowrap">
                         {semNota ? (
-                          <span className="text-[10px] font-black uppercase text-muted">Sem nota</span>
+                          <span className="text-[13px] font-normal text-muted">Sem nota</span>
                         ) : exam.nota_confirmada ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-success-bg text-success">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
                             <CheckCircle2 size={11} /> Confirmada
                           </span>
                         ) : (
                           <div className="flex items-center justify-center gap-2">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
                               <Clock size={11} /> Por confirmar
                             </span>
                             {podeConfirmar && (
-                              <button onClick={() => handleConfirmarNotaTeste(exam)} className="text-[10px] font-black text-accent hover:underline">
+                              <button onClick={() => handleConfirmarNotaTeste(exam)} className="text-xs font-medium text-accent hover:underline">
                                 Confirmar
                               </button>
                             )}
@@ -335,30 +335,30 @@ function FichaAlunoContent() {
       </section>
 
       {/* NOTAS DE PERÍODO */}
-      <section className="bg-surface border border-border rounded-3xl p-6 shadow-xl">
-        <h2 className="text-sm font-black uppercase text-accent tracking-widest mb-5 flex items-center gap-2">
+      <section className="bg-surface border border-border rounded-[10px] p-6">
+        <h2 className="text-sm font-semibold text-accent mb-5 flex items-center gap-2">
           <ClipboardList size={16} /> Notas de Período — {anoLetivoAtual}
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-widest text-muted">
-                <th className="p-3 font-black">Disciplina</th>
-                <th className="p-3 font-black text-center">1º Período</th>
-                <th className="p-3 font-black text-center">2º Período</th>
-                <th className="p-3 font-black text-center">3º Período</th>
+              <tr className="border-b border-border text-[13px] text-muted">
+                <th className="p-3 font-semibold">Disciplina</th>
+                <th className="p-3 font-semibold text-center">1º Período</th>
+                <th className="p-3 font-semibold text-center">2º Período</th>
+                <th className="p-3 font-semibold text-center">3º Período</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-divider">
               {disciplinasAplicaveis.length === 0 ? (
-                <tr><td colSpan={4} className="p-8 text-center text-muted italic">Sem disciplinas aplicáveis a este ano.</td></tr>
+                <tr><td colSpan={4} className="p-8 text-center text-muted">Sem disciplinas aplicáveis a este ano.</td></tr>
               ) : (
                 disciplinasAplicaveis.map((disciplina: any) => (
                   <tr key={disciplina.id} className="hover:bg-raised/20 transition-colors">
-                    <td className="p-3 font-bold text-primary whitespace-nowrap">
+                    <td className="p-3 font-semibold text-primary whitespace-nowrap">
                       {disciplina.name}
                       {foraDoAno(disciplina, aluno.ano_escolar) && (
-                        <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-warning-bg text-warning align-middle" title="Já não se aplica ao ano atual do aluno — continua visível por ter histórico.">
+                        <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning align-middle" title="Já não se aplica ao ano atual do aluno — continua visível por ter histórico.">
                           <AlertTriangle size={9} /> Fora do ano
                         </span>
                       )}
@@ -379,24 +379,24 @@ function FichaAlunoContent() {
                                 defaultValue={linha?.nota ?? ''}
                                 placeholder="—"
                                 onBlur={(e) => handleSalvarNotaPeriodo(disciplina.id, periodo, e.target.value)}
-                                className="w-16 bg-page border border-border py-2 pl-2 pr-1 rounded-lg text-left font-mono font-bold text-primary outline-none focus:border-accent/50"
+                                className="w-16 bg-surface border border-field-border py-2 pl-2 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50"
                               />
-                              <span className="text-[10px] font-bold text-muted">
+                              <span className="text-xs font-semibold text-muted">
                                 /{linha?.nota_escala || escalaPeriodo.escala}
                               </span>
                             </div>
                             {linha && (
                               linha.nota_confirmada ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-success-bg text-success">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success">
                                   <CheckCircle2 size={9} /> Confirmada
                                 </span>
                               ) : (
                                 <div className="flex items-center gap-1.5">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-warning-bg text-warning">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning">
                                     <Clock size={9} /> Por confirmar
                                   </span>
                                   {podeConfirmar && (
-                                    <button onClick={() => handleConfirmarNotaPeriodo(linha)} className="text-[9px] font-black text-accent hover:underline">
+                                    <button onClick={() => handleConfirmarNotaPeriodo(linha)} className="text-xs font-medium text-accent hover:underline">
                                       Confirmar
                                     </button>
                                   )}

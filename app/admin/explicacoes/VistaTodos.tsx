@@ -46,13 +46,13 @@ export function VistaTodos({
   return (
     <div className="space-y-8" data-testid="vista-todos">
       {/* HOJE */}
-      <section data-testid="todos-hoje" className="rounded-3xl border border-border bg-surface">
+      <section data-testid="todos-hoje" className="rounded-[10px] border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-sm font-black text-primary capitalize break-words">{tituloHoje}</h2>
-            <span className="shrink-0 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-accent text-on-accent">hoje</span>
+            <h2 className="text-sm font-semibold text-primary capitalize break-words">{tituloHoje}</h2>
+            <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium bg-accent text-on-accent">hoje</span>
           </div>
-          <span className="text-xs font-bold text-muted whitespace-nowrap">
+          <span className="text-xs font-semibold text-muted whitespace-nowrap">
             {ativasHoje > 0 ? `${ativasHoje} ${ativasHoje === 1 ? 'explicação' : 'explicações'}` : 'livre'}
           </span>
         </div>
@@ -60,7 +60,7 @@ export function VistaTodos({
         {sessoesHoje.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-muted">Sem explicações marcadas para hoje.</p>
         ) : (
-          <div className="divide-y divide-border border-t border-border">
+          <div className="divide-y divide-divider border-t border-border">
             {sessoesHoje.map((sessao) => {
               const estado = estadoDaSessao(sessao);
               const cancelada = sessao.estado === 'cancelada';
@@ -68,7 +68,7 @@ export function VistaTodos({
               const hora = sessao.hora_inicio?.slice(0, 5);
               const disciplina = sessao.subjects?.name || '—';
               const fixa = sessao.serie_id && (
-                <span className="shrink-0 px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest bg-page text-muted border border-border">
+                <span className="shrink-0 px-1.5 py-0.5 rounded-md text-xs font-medium bg-page text-muted border border-border">
                   {estadoPorSerie[sessao.serie_id] === 'por_validar' ? 'Fixa · por validar' : 'Fixa'}
                 </span>
               );
@@ -84,21 +84,21 @@ export function VistaTodos({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p className={`font-black text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-muted line-through' : 'text-accent'}`}>
+                        <p className={`font-semibold text-sm flex items-center gap-1 whitespace-nowrap ${cancelada ? 'text-muted line-through' : 'text-accent'}`}>
                           <Clock size={13} />{hora}
                         </p>
-                        <p data-testid="todos-hoje-professor" className={`text-sm font-bold flex items-center gap-1.5 min-w-0 break-words ${riscar || 'text-primary'}`}>
+                        <p data-testid="todos-hoje-professor" className={`text-sm font-semibold flex items-center gap-1.5 min-w-0 break-words ${riscar || 'text-primary'}`}>
                           <UserCog size={13} className="shrink-0 text-muted" />{nomeProfessor(sessao.professor_id)}
                         </p>
                       </div>
-                      <p className={`min-w-0 break-words text-sm font-bold flex items-center gap-1.5 flex-wrap ${riscar || 'text-primary'}`}>
+                      <p className={`min-w-0 break-words text-sm font-semibold flex items-center gap-1.5 flex-wrap ${riscar || 'text-primary'}`}>
                         {disciplina} {fixa}
                       </p>
                       <p className={`min-w-0 break-words text-sm ${riscar || 'text-secondary'}`}>
                         {nomes || 'Sem alunos'}{anoEscolar && <span className="text-muted"> · {anoEscolar}.º ano</span>}
                       </p>
                     </div>
-                    <span className={`shrink-0 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border whitespace-nowrap ${estado.classes}`}>
+                    <span className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap ${estado.classes}`}>
                       {estado.label}
                     </span>
                   </div>
@@ -113,7 +113,7 @@ export function VistaTodos({
       <section aria-labelledby="todos-professores-titulo" className="space-y-3">
         <div className="flex items-center gap-2 text-muted px-1">
           <CalendarDays size={14} className="shrink-0" />
-          <h2 id="todos-professores-titulo" className="text-[10px] font-black uppercase tracking-widest">
+          <h2 id="todos-professores-titulo" className="text-[13px] font-normal">
             Professores · semana {semanaLabel}
           </h2>
         </div>
@@ -125,10 +125,10 @@ export function VistaTodos({
               data-testid="cartao-professor"
               data-professor-id={c.id}
               onClick={() => onAbrirProfessor(c.id)}
-              className="min-h-11 text-left bg-surface border border-border hover:border-accent/50 rounded-2xl p-4 transition-all active:scale-[0.99] space-y-3"
+              className="min-h-11 text-left bg-surface border border-field-border hover:border-accent/50 rounded-lg p-4 transition-colors duration-150 active:scale-[0.99] space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-black text-primary break-words min-w-0">{c.nome}</h3>
+                <h3 className="font-semibold text-primary break-words min-w-0">{c.nome}</h3>
                 <ChevronRight size={16} className="shrink-0 text-muted" />
               </div>
               <p className="text-sm text-secondary">
@@ -137,7 +137,7 @@ export function VistaTodos({
                 <span data-testid="cartao-horas">{formatarHoras(c.horas)}</span>
               </p>
               {c.fixasPorValidar > 0 && (
-                <p data-testid="cartao-aviso" className="inline-flex items-center gap-1.5 bg-warning-bg text-warning border border-warning/20 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest">
+                <p data-testid="cartao-aviso" className="inline-flex items-center gap-1.5 bg-warning-bg text-warning border border-warning/20 rounded-full px-2.5 py-1 text-xs font-medium">
                   <AlertTriangle size={12} className="shrink-0" />
                   {c.fixasPorValidar} {c.fixasPorValidar === 1 ? 'fixa por validar' : 'fixas por validar'}
                 </p>
@@ -161,16 +161,16 @@ export function EscolherProfessorModal({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div role="dialog" aria-label="Escolher professor" data-testid="escolher-professor" className="bg-surface border border-border rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col">
+      <div role="dialog" aria-label="Escolher professor" data-testid="escolher-professor" className="bg-surface border border-border rounded-[10px] w-full max-w-md max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between gap-3 p-5 border-b border-border">
           <div className="min-w-0">
-            <h2 className="font-black text-primary">Nova Explicação</h2>
+            <h2 className="font-semibold text-primary">Nova Explicação</h2>
             <p className="text-xs text-muted">{aviso || 'Para que professor?'}</p>
           </div>
-          <button type="button" aria-label="Fechar" onClick={onClose} className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-secondary hover:text-primary shrink-0">
+          <button type="button" aria-label="Fechar" onClick={onClose} className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-secondary hover:text-primary shrink-0">
             <X size={18} />
           </button>
         </div>
@@ -181,7 +181,7 @@ export function EscolherProfessorModal({
               type="button"
               data-testid="escolher-professor-opcao"
               onClick={() => onEscolher(p.id)}
-              className="w-full min-h-11 text-left px-4 py-3 rounded-xl border border-border bg-page hover:border-accent/50 font-bold text-sm text-primary transition-all"
+              className="w-full min-h-11 text-left px-4 py-3 rounded-lg border border-field-border bg-surface hover:border-accent/50 font-medium text-sm text-primary transition-colors duration-150"
             >
               {p.name}
             </button>

@@ -60,22 +60,22 @@ function AgendaENotasConteudo() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-black text-primary flex items-center gap-2">
+      <h1 className="text-primary flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
         <CalendarDays className="text-accent" /> Agenda e Notas
       </h1>
 
-      <div role="tablist" aria-label="Agenda e Notas" className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 w-fit">
+      <div role="tablist" aria-label="Agenda e Notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
         {separadores.map((s) => (
           <button
             key={s.id}
             role="tab"
             aria-selected={ativo === s.id}
             onClick={() => escolher(s.id)}
-            className={`min-h-11 px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all flex items-center gap-2 ${ativo === s.id ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+            className={`min-h-11 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 flex items-center gap-2 ${ativo === s.id ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
           >
             {s.nome}
             {s.n > 0 && (
-              <span data-testid={`contador-${s.id}`} className="bg-danger text-on-danger text-[10px] font-black min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{s.n}</span>
+              <span data-testid={`contador-${s.id}`} className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{s.n}</span>
             )}
           </button>
         ))}

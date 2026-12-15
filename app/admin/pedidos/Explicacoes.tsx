@@ -50,8 +50,8 @@ const CLASSES_TIPO: Record<Tipo, string> = {
   cancelada: 'bg-danger-bg text-danger',
   reativada: 'bg-success-bg text-success',
   horario: 'bg-warning-bg text-warning',
-  professor: 'bg-purple-500/10 text-purple-500',
-  cancelada_aluno: 'bg-orange-500/10 text-orange-500',
+  professor: 'bg-info-bg text-info',
+  cancelada_aluno: 'bg-warning-bg text-warning',
 };
 
 const ICONE_TIPO: Record<Tipo, typeof CalendarX> = {
@@ -288,18 +288,18 @@ export default function PedidosExplicacoes() {
     <div className="space-y-6">
       <p className="text-secondary text-sm">Cancelamentos, remarcações e trocas de professor nas explicações.</p>
 
-      <div className="bg-surface border border-border rounded-3xl shadow-xl p-5 space-y-5">
+      <div className="bg-surface border border-border rounded-[10px] p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 w-fit">
+          <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
             <button
               onClick={() => setFiltroVista('por_ver')}
-              className={`px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ${filtroVista === 'por_ver' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${filtroVista === 'por_ver' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
             >
               Por ver {totalPorVer > 0 ? `(${totalPorVer})` : ''}
             </button>
             <button
               onClick={() => setFiltroVista('todas')}
-              className={`px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ${filtroVista === 'todas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${filtroVista === 'todas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
             >
               Todas
             </button>
@@ -309,7 +309,7 @@ export default function PedidosExplicacoes() {
             <select
               value={filtroTipo}
               onChange={(e) => setFiltroTipo(e.target.value as Tipo | '')}
-              className="bg-page border border-border text-primary text-sm px-3 py-2.5 rounded-xl outline-none focus:border-accent transition-all"
+              className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
             >
               <option value="">Todos os tipos</option>
               <option value="cancelada">Cancelada</option>
@@ -322,7 +322,7 @@ export default function PedidosExplicacoes() {
               <button
                 onClick={handleMarcarTodasVistas}
                 disabled={marcandoTodas}
-                className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
+                className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-4 py-2.5 rounded-lg font-medium text-xs transition-colors duration-150"
               >
                 {marcandoTodas ? <Loader2 className="animate-spin" size={14} /> : <CheckCheck size={14} />} Marcar todas como vistas
               </button>
@@ -333,15 +333,15 @@ export default function PedidosExplicacoes() {
         {loadingLista || linhas === null ? (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
         ) : linhasFiltradas.length === 0 ? (
-          <p className="text-muted text-sm text-center italic py-10">
+          <p className="text-muted text-sm text-center py-10">
             {filtroVista === 'por_ver' ? 'Sem alterações por ver.' : 'Sem alterações registadas.'}
           </p>
         ) : (
           <>
             {/* Desktop: tabela */}
-            <div className="hidden md:block overflow-x-auto border border-border rounded-2xl">
+            <div className="hidden md:block overflow-x-auto border border-border rounded-[10px]">
               <table className="w-full text-sm">
-                <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                <thead className="bg-page text-muted text-xs font-semibold">
                   <tr>
                     <th className="p-3 text-left">Tipo</th>
                     <th className="p-3 text-left">Disciplina</th>
@@ -354,7 +354,7 @@ export default function PedidosExplicacoes() {
                     <th className="p-3 text-left w-48"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-divider">
                   {linhasVisiveis.map((l) => (
                     <LinhaDesktop
                       key={l.id}
@@ -397,7 +397,7 @@ export default function PedidosExplicacoes() {
               <div className="flex justify-center pt-2">
                 <button
                   onClick={() => setVisivel((v) => v + PAGINA)}
-                  className="text-[11px] font-black uppercase tracking-widest text-muted hover:text-primary bg-page border border-border px-4 py-2 rounded-full transition-all"
+                  className="text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-4 py-2 rounded-full transition-colors duration-150"
                 >
                   Carregar mais
                 </button>
@@ -415,7 +415,7 @@ export default function PedidosExplicacoes() {
 function BadgeTipo({ tipo }: { tipo: Tipo }) {
   const Icone = ICONE_TIPO[tipo];
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${CLASSES_TIPO[tipo]}`}>
+    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-normal ${CLASSES_TIPO[tipo]}`}>
       <Icone size={11} /> {ROTULO_TIPO[tipo]}
     </span>
   );
@@ -429,9 +429,9 @@ function BadgeTipo({ tipo }: { tipo: Tipo }) {
 function TextoAviso({ aviso, linha }: { aviso: AvisoFamilia | undefined; linha: LinhaAlteracao }) {
   if (!aviso || aviso.total === 0) {
     if (linha.tipo === 'cancelada' && linha.motivo?.startsWith('Pausa de')) {
-      return <span className="text-muted italic">Avisadas em resumo (pausa)</span>;
+      return <span className="text-muted">Avisadas em resumo (pausa)</span>;
     }
-    return <span className="text-muted italic">Sem aviso à família</span>;
+    return <span className="text-muted">Sem aviso à família</span>;
   }
   return <span>{aviso.total} mensagem{aviso.total === 1 ? '' : 'ns'} · {aviso.lidas} lida{aviso.lidas === 1 ? '' : 's'}</span>;
 }
@@ -453,7 +453,7 @@ function Acoes({ linha, podeReverter, marcando, revertendo, repondo, onMarcarVis
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {!linha.vista_em && (
-        <button onClick={onMarcarVista} disabled={marcando} className="text-accent hover:underline text-[11px] font-black uppercase flex items-center gap-1">
+        <button onClick={onMarcarVista} disabled={marcando} className="text-accent hover:underline text-sm font-medium flex items-center gap-1">
           {marcando ? <Loader2 className="animate-spin" size={12} /> : <Eye size={12} />} Marcar vista
         </button>
       )}
@@ -462,7 +462,7 @@ function Acoes({ linha, podeReverter, marcando, revertendo, repondo, onMarcarVis
           onClick={onReverter}
           disabled={revertendo || !!linha.revertida_em}
           title={linha.revertida_em ? 'Já revertida' : undefined}
-          className="text-danger hover:underline text-[11px] font-black uppercase flex items-center gap-1 disabled:opacity-40 disabled:no-underline"
+          className="text-danger hover:underline text-sm font-medium flex items-center gap-1 disabled:opacity-40 disabled:no-underline"
         >
           {revertendo ? <Loader2 className="animate-spin" size={12} /> : <RotateCcw size={12} />} {linha.revertida_em ? 'Revertida' : 'Reverter'}
         </button>
@@ -471,7 +471,7 @@ function Acoes({ linha, podeReverter, marcando, revertendo, repondo, onMarcarVis
         <button
           onClick={onReporAluno}
           disabled={repondo}
-          className="text-accent hover:underline text-[11px] font-black uppercase flex items-center gap-1 disabled:opacity-40 disabled:no-underline"
+          className="text-accent hover:underline text-sm font-medium flex items-center gap-1 disabled:opacity-40 disabled:no-underline"
         >
           {repondo ? <Loader2 className="animate-spin" size={12} /> : <Undo2 size={12} />} Repor aluno
         </button>
@@ -486,12 +486,12 @@ function LinhaDesktop(props: PropsLinha) {
   return (
     <tr className="text-secondary hover:bg-raised/20 transition-colors align-top">
       <td className="p-3"><BadgeTipo tipo={l.tipo} /></td>
-      <td className="p-3 font-bold text-primary whitespace-nowrap">{l.contexto?.disciplina || '—'}</td>
+      <td className="p-3 font-semibold text-primary whitespace-nowrap">{l.contexto?.disciplina || '—'}</td>
       <td className="p-3 whitespace-nowrap">{formatarDataHoraCompacta(l.contexto?.data, l.contexto?.hora_inicio)}</td>
       <td className="p-3">{alunos}</td>
-      <td className="p-3 whitespace-nowrap font-mono text-xs">{resumoAntesDepois(l)}</td>
+      <td className="p-3 whitespace-nowrap tabular-nums text-xs">{resumoAntesDepois(l)}</td>
       <td className="p-3 max-w-[200px]">{l.motivo || <span className="text-muted">—</span>}</td>
-      <td className="p-3 whitespace-nowrap">{nomeAutor}<br /><span className="text-[10px] text-muted">{format(new Date(l.criada_em), 'dd/MM/yyyy HH:mm')}</span></td>
+      <td className="p-3 whitespace-nowrap">{nomeAutor}<br /><span className="text-xs text-muted">{format(new Date(l.criada_em), 'dd/MM/yyyy HH:mm')}</span></td>
       <td className="p-3 whitespace-nowrap"><TextoAviso aviso={aviso} linha={l} /></td>
       <td className="p-3"><Acoes {...props} /></td>
     </tr>
@@ -502,16 +502,16 @@ function CartaoMobile(props: PropsLinha) {
   const { linha: l, nomeAutor, aviso } = props;
   const alunos = nomesAlunosDaLinha(l);
   return (
-    <div className="bg-page border border-border rounded-2xl p-4 space-y-2.5">
+    <div className="bg-page border border-border rounded-[10px] p-4 space-y-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-bold text-primary truncate">{l.contexto?.disciplina || '—'}</p>
+          <p className="font-semibold text-primary truncate">{l.contexto?.disciplina || '—'}</p>
           <p className="text-xs text-muted">{formatarDataHoraCompacta(l.contexto?.data, l.contexto?.hora_inicio)} · {alunos}</p>
         </div>
         <BadgeTipo tipo={l.tipo} />
       </div>
-      <p className="text-xs font-mono text-secondary">{resumoAntesDepois(l)}</p>
-      {l.motivo && <p className="text-xs text-muted italic">"{l.motivo}"</p>}
+      <p className="text-xs tabular-nums text-secondary">{resumoAntesDepois(l)}</p>
+      {l.motivo && <p className="text-xs text-muted">"{l.motivo}"</p>}
       <p className="text-xs text-muted">{nomeAutor} · {format(new Date(l.criada_em), 'dd/MM/yyyy HH:mm')}</p>
       <p className="text-xs"><TextoAviso aviso={aviso} linha={l} /></p>
       <div className="pt-1"><Acoes {...props} /></div>

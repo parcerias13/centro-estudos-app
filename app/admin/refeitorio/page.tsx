@@ -167,19 +167,19 @@ export default function RefeitorioPage() {
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
 
   return (
-    <main className={`min-h-screen bg-page p-4 md:p-8 text-primary transition-all ${isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}>
+    <main className={`min-h-screen bg-page p-4 md:p-8 text-primary transition-colors duration-150 ${isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}>
       
       <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-black italic uppercase tracking-tighter">Extras do dia</h1>
-          <p className="text-[10px] text-muted font-black uppercase tracking-widest">Marca o que cada aluno consumiu hoje</p>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Extras do dia</h1>
+          <p className="text-[13px] text-muted font-normal">Marca o que cada aluno consumiu hoje</p>
         </div>
         
         <div className="flex items-center gap-3">
-          <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-6 py-3 bg-success-bg text-success border border-success/20 rounded-xl hover:bg-success hover:text-on-success transition-all text-[10px] font-black uppercase tracking-widest shadow-lg">
+          <button onClick={() => setIsModalOpen(true)} className="flex items-center gap-2 px-6 py-3 bg-success-bg text-success border border-success/20 rounded-lg hover:bg-success hover:text-on-success transition-colors duration-150 text-xs font-medium">
             <UserPlus size={16} /> Adicionar Aluno
           </button>
-          <button onClick={fetchDados} className="p-3 bg-surface rounded-xl border border-border hover:text-accent">
+          <button onClick={fetchDados} className="p-3 bg-surface rounded-lg border border-field-border hover:text-accent">
             <RefreshCw size={20} />
           </button>
         </div>
@@ -187,13 +187,13 @@ export default function RefeitorioPage() {
 
       <div className="space-y-4 max-w-5xl">
         {erroCarregar && (
-          <div role="alert" data-testid="extras-erro" className="flex items-start gap-3 p-4 rounded-2xl border border-danger/30 bg-danger-bg text-danger text-sm font-bold">
+          <div role="alert" data-testid="extras-erro" className="flex items-start gap-3 p-4 rounded-[10px] border border-danger/30 bg-danger-bg text-danger text-sm font-semibold">
             <AlertTriangle size={18} className="shrink-0 mt-0.5" />
             <span>{erroCarregar}</span>
           </div>
         )}
         {!erroCarregar && listaServicos.length === 0 && (
-          <div role="status" data-testid="extras-vazio" className="flex items-start gap-3 p-4 rounded-2xl border border-warning/30 bg-warning-bg text-warning text-sm font-bold">
+          <div role="status" data-testid="extras-vazio" className="flex items-start gap-3 p-4 rounded-[10px] border border-warning/30 bg-warning-bg text-warning text-sm font-semibold">
             <AlertTriangle size={18} className="shrink-0 mt-0.5" />
             <span>
               Ainda não há extras configurados.{' '}
@@ -206,26 +206,26 @@ export default function RefeitorioPage() {
           </div>
         )}
         <div className="flex items-center justify-between px-2 mb-2">
-          <h2 className="flex items-center gap-2 text-secondary font-black uppercase text-xs tracking-widest">
+          <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px]">
             <Clock size={14} /> Alunos no Centro
           </h2>
         </div>
 
         {alunosPresentes.length === 0 ? (
-          <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-4xl text-center italic opacity-50">
+          <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
             Nenhum aluno com check-in hoje...
           </div>
         ) : (
           alunosPresentes.map((aluno) => {
             return (
-              <div key={aluno.aluno_id} className="bg-surface border border-border p-5 rounded-4xl flex flex-col lg:flex-row items-center justify-between transition-all gap-6 group hover:border-border">
+              <div key={aluno.aluno_id} className="bg-surface border border-border p-5 rounded-[10px] flex flex-col lg:flex-row items-center justify-between transition-colors duration-150 gap-6 group hover:border-border">
                 <div className="flex items-center gap-4 w-full lg:w-1/3">
-                  <div className="w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-xl font-black border border-border/50 bg-raised overflow-hidden">
+                  <div className="w-14 h-14 shrink-0 rounded-[10px] flex items-center justify-center text-xl font-semibold border border-border/50 bg-raised overflow-hidden">
                     <AvatarAluno valor={aluno.avatar_url} nome={aluno.aluno_nome} urls={avatares.urls} className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black group-hover:text-accent transition-colors">{aluno.aluno_nome}</h3>
-                    <p className="text-[10px] text-success font-black uppercase flex items-center gap-1">
+                    <h3 className="group-hover:text-accent transition-colors font-semibold text-[15px]">{aluno.aluno_nome}</h3>
+                    <p className="text-[13px] text-success font-normal flex items-center gap-1">
                       <CheckCircle2 size={10} /> Em Sala
                     </p>
                   </div>
@@ -239,10 +239,10 @@ export default function RefeitorioPage() {
                       <button 
                         key={servico.id}
                         onClick={() => handleConsumo(aluno.aluno_id, servico)}
-                        className={`flex items-center gap-2 px-4 py-3 rounded-xl transition-all border text-[10px] font-black uppercase tracking-tighter ${
+                        className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors duration-150 border text-xs font-medium ${
                           ativo 
-                          ? 'bg-accent border-accent text-on-accent shadow-lg' 
-                          : 'bg-page border-border text-muted hover:border-border'
+                          ? 'bg-accent border-accent text-on-accent' 
+                          : 'bg-surface border-field-border text-muted hover:border-border'
                         }`}
                       >
                         {servico.nome === 'Almoço' ? <Utensils size={14} /> : servico.nome === 'Lanche' ? <Apple size={14} /> : <div className="w-2 h-2 rounded-full bg-current" />}
@@ -259,10 +259,10 @@ export default function RefeitorioPage() {
 
       {/* MODAL DE ADIÇÃO MANUAL - Preservado e Reforçado */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/90 backdrop-blur-md">
-          <div className="bg-surface border border-border w-full max-w-xl rounded-4xl shadow-3xl p-8 animate-in zoom-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/90">
+          <div className="bg-surface border border-border w-full max-w-xl rounded-[10px] shadow-3xl p-8 animate-in zoom-in duration-150">
             <div className="flex justify-between items-center mb-8">
-              <h3 className="text-2xl font-black uppercase italic text-primary tracking-tighter">Registar Serviço Extra</h3>
+              <h3 className="text-primary font-serif font-semibold text-lg">Registar Serviço Extra</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-secondary hover:text-primary transition-colors"><X size={24}/></button>
             </div>
             
@@ -273,18 +273,18 @@ export default function RefeitorioPage() {
                 placeholder="Qual o aluno?" 
                 value={searchQuery} 
                 onChange={(e) => setSearchQuery(e.target.value)} 
-                className="w-full bg-page border border-border p-5 pl-14 rounded-2xl outline-none focus:border-success transition-all font-bold text-primary text-lg" 
+                className="w-full bg-surface border border-field-border p-5 pl-14 rounded-lg focus:border-success transition-colors duration-150 font-semibold text-primary text-lg" 
               />
             </div>
 
             <div className="max-h-80 overflow-y-auto space-y-3 pr-2 custom-scrollbar">
               {alunosFiltrados.map(aluno => (
-                <div key={aluno.id} className="w-full p-4 bg-page border border-border rounded-2xl flex flex-col gap-4">
+                <div key={aluno.id} className="w-full p-4 bg-page border border-border rounded-[10px] flex flex-col gap-4">
                   <div className="flex items-center gap-3 border-b border-border pb-3">
-                    <div className="w-10 h-10 rounded-xl bg-raised flex items-center justify-center font-black text-muted overflow-hidden">
+                    <div className="w-10 h-10 rounded-[10px] bg-raised flex items-center justify-center font-semibold text-muted overflow-hidden">
                       <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
                     </div>
-                    <p className="font-bold text-primary">{aluno.nome}</p>
+                    <p className="font-semibold text-primary">{aluno.nome}</p>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-2">
@@ -292,7 +292,7 @@ export default function RefeitorioPage() {
                       <button 
                         key={s.id}
                         onClick={() => handleConsumo(aluno.id, s)}
-                        className="p-3 bg-surface border border-border rounded-xl text-[9px] font-black uppercase hover:bg-success hover:text-on-success transition-all"
+                        className="p-3 bg-surface border border-field-border rounded-lg text-xs font-medium hover:bg-success hover:text-on-success transition-colors duration-150"
                       >
                         + {s.nome} ({s.preco}€)
                       </button>

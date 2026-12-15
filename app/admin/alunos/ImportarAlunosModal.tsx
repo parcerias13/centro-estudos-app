@@ -248,12 +248,12 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4">
+      <div className="bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <UploadCloud className="text-accent" size={22} />
-            <h2 className="text-lg font-black text-primary uppercase tracking-tight">Importar Alunos</h2>
+            <h2 className="text-primary font-serif font-semibold text-[21px]">Importar Alunos</h2>
           </div>
           {estado !== 'a_importar' && (
             <button onClick={handleFechar} className="text-muted hover:text-primary transition-colors">
@@ -266,20 +266,20 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
           {estado === 'a_ler' && (
             <div className="flex flex-col items-center justify-center gap-4 py-16 text-secondary">
               <Loader2 className="animate-spin text-accent" size={32} />
-              <p className="font-bold text-sm">A ler o ficheiro...</p>
+              <p className="font-semibold text-sm">A ler o ficheiro...</p>
             </div>
           )}
 
           {erroLeitura && (
-            <div className="bg-danger-bg border border-danger/30 p-4 rounded-xl flex items-start gap-3 text-danger">
+            <div className="bg-danger-bg border border-danger/30 p-4 rounded-[10px] flex items-start gap-3 text-danger">
               <AlertTriangle className="shrink-0" size={20} />
-              <p className="text-sm font-bold">{erroLeitura}</p>
+              <p className="text-sm font-semibold">{erroLeitura}</p>
             </div>
           )}
 
           {estado === 'preview' && (
             <>
-              <div className="flex gap-4 mb-4 text-sm font-black">
+              <div className="flex gap-4 mb-4 text-sm font-semibold">
                 <span className="text-success">{linhasValidas.length} válidas</span>
                 <span className="text-danger">{linhasComErro.length} com erro</span>
               </div>
@@ -287,8 +287,8 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                 <label className="flex items-center gap-3 mb-4 min-h-11 text-sm text-secondary cursor-pointer">
                   <input type="checkbox" data-testid="importar-cobrar-joia" checked={cobrarJoiaImportados} onChange={(e) => setCobrarJoiaImportados(e.target.checked)} className="w-5 h-5 accent-[var(--color-accent)]" />
                   <span>
-                    <span className="font-bold text-primary">Cobrar jóia a todos os importados</span>
-                    <span className="block text-[11px] text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${valorJoia.toFixed(2).replace(/\.00$/, '')} €.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
+                    <span className="font-semibold text-primary">Cobrar jóia a todos os importados</span>
+                    <span className="block text-xs text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${valorJoia.toFixed(2).replace(/\.00$/, '')} €.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
                   </span>
                 </label>
               )}
@@ -303,9 +303,9 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                   contagemUtilizadorPrevisto.set(u, (contagemUtilizadorPrevisto.get(u) || 0) + 1);
                 });
                 return (
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                  <thead className="bg-page text-muted text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Linha</th>
                       <th className="p-3 text-left">Nome</th>
@@ -323,10 +323,10 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                         key={l.linhaExcel}
                         className={`border-t border-border ${l.erros.length > 0 ? 'bg-danger-bg text-danger' : 'text-secondary'}`}
                       >
-                        <td className="p-3 font-mono">{l.linhaExcel}</td>
-                        <td className="p-3 font-bold">{l.dados.nome || '—'}</td>
+                        <td className="p-3 tabular-nums">{l.linhaExcel}</td>
+                        <td className="p-3 font-semibold">{l.dados.nome || '—'}</td>
                         <td className="p-3">{l.dados.data_nascimento || ''}</td>
-                        <td className="p-3 font-mono">{l.erros.length === 0 ? nomeUtilizadorDoAluno(l.dados) : '—'}</td>
+                        <td className="p-3 tabular-nums">{l.erros.length === 0 ? nomeUtilizadorDoAluno(l.dados) : '—'}</td>
                         <td className="p-3">{l.dados.email_encarregado || '—'}</td>
                         <td className="p-3">{l.dados.ano_escolar ?? 'null'}</td>
                         <td className="p-3">{l.dados.mensalidade_base ?? 'null'}</td>
@@ -352,33 +352,33 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
           {estado === 'a_importar' && (
             <div className="flex flex-col items-center justify-center gap-4 py-16 text-secondary">
               <Loader2 className="animate-spin text-accent" size={32} />
-              <p className="font-bold text-sm">A importar {progresso} / {linhasValidas.length}...</p>
+              <p className="font-semibold text-sm">A importar {progresso} / {linhasValidas.length}...</p>
             </div>
           )}
 
           {estado === 'relatorio' && (
             <div className="space-y-6">
-              <div className="bg-success-bg border border-success/30 p-4 rounded-xl flex items-center gap-3 text-success">
+              <div className="bg-success-bg border border-success/30 p-4 rounded-[10px] flex items-center gap-3 text-success">
                 <CheckCircle2 size={22} />
-                <p className="font-black">{criados} aluno(s) criado(s) com sucesso.</p>
+                <p className="font-semibold">{criados} aluno(s) criado(s) com sucesso.</p>
               </div>
 
               {acessosGerados.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <p className="text-primary font-black text-sm flex items-center gap-2">
+                    <p className="text-primary font-semibold text-sm flex items-center gap-2">
                       <KeyRound size={16} className="text-accent" /> Acessos gerados — guarda-os agora, só aparecem uma vez
                     </p>
                     <button
                       onClick={handleCopiarTudo}
-                      className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95"
+                      className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-lg font-medium text-xs transition-colors duration-150"
                     >
                       <Copy size={14} /> {copiadoTudo ? 'Copiado!' : 'Copiar tudo'}
                     </button>
                   </div>
-                  <div className="overflow-x-auto rounded-xl border border-border">
+                  <div className="overflow-x-auto rounded-[10px] border border-border">
                     <table className="w-full text-sm">
-                      <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                      <thead className="bg-page text-muted text-xs font-semibold">
                         <tr>
                           <th className="p-3 text-left">Aluno</th>
                           <th className="p-3 text-left">Ano</th>
@@ -391,12 +391,12 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                       <tbody>
                         {acessosGerados.map((a, i) => (
                           <tr key={i} className="border-t border-border text-secondary">
-                            <td className="p-3 font-bold">{a.nome}</td>
+                            <td className="p-3 font-semibold">{a.nome}</td>
                             <td className="p-3">{a.anoEscolar ?? '—'}</td>
                             <td className="p-3">{paraDataPT(a.dataNascimento)}</td>
-                            <td className="p-3 font-mono">{a.nomeUtilizador}</td>
-                            <td className="p-3 font-mono">{a.password}</td>
-                            <td className="p-3 font-mono">
+                            <td className="p-3 tabular-nums">{a.nomeUtilizador}</td>
+                            <td className="p-3 tabular-nums">{a.password}</td>
+                            <td className="p-3 tabular-nums">
                               {a.codigo ?? <span className="text-warning">sem código — gerar na ficha</span>}
                             </td>
                           </tr>
@@ -409,11 +409,11 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
 
               {ignoradas.length > 0 && (
                 <div>
-                  <p className="text-danger font-black text-sm mb-3">{ignoradas.length} linha(s) ignorada(s):</p>
+                  <p className="text-danger font-semibold text-sm mb-3">{ignoradas.length} linha(s) ignorada(s):</p>
                   <div className="space-y-2">
                     {ignoradas.map((r) => (
                       <div key={r.linhaExcel} className="bg-danger-bg border border-danger/20 p-3 rounded-lg text-sm">
-                        <span className="font-bold text-danger">Linha {r.linhaExcel} ({r.nome}):</span>{' '}
+                        <span className="font-semibold text-danger">Linha {r.linhaExcel} ({r.nome}):</span>{' '}
                         <span className="text-secondary">{r.motivo}</span>
                       </div>
                     ))}
@@ -427,13 +427,13 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
         <div className="p-6 border-t border-border flex justify-end gap-3">
           {estado === 'preview' && (
             <>
-              <button onClick={handleFechar} className="px-6 py-3 rounded-xl font-black text-secondary hover:text-primary transition-colors">
+              <button onClick={handleFechar} className="px-6 py-3 rounded-lg font-medium text-secondary hover:text-primary transition-colors">
                 Cancelar
               </button>
               <button
                 onClick={handleConfirmarImportacao}
                 disabled={linhasValidas.length === 0}
-                className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-2xl font-black transition-all active:scale-95"
+                className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150"
               >
                 Confirmar Importação
               </button>
@@ -442,7 +442,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
           {estado === 'relatorio' && (
             <button
               onClick={handleConcluir}
-              className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-2xl font-black transition-all active:scale-95"
+              className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150"
             >
               Concluir
             </button>

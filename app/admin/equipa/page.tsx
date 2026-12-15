@@ -62,22 +62,22 @@ function BlocoPeriodoRemuneracao({
   return (
     <div className="space-y-3">
       {notaBloqueio && (
-        <p className="text-[10px] text-warning font-bold flex items-center gap-1.5 bg-warning/10 border border-warning/20 rounded-lg px-3 py-2">
+        <p className="text-xs text-warning font-medium flex items-center gap-1.5 bg-warning/10 border border-warning/20 rounded-md px-3 py-2">
           <AlertTriangle size={12} className="shrink-0" /> {notaBloqueio}
         </p>
       )}
 
       {estado.estado === 'ativo' ? (
         <>
-          <p className="text-2xl font-black text-primary tracking-tighter">
+          <p className="text-2xl font-semibold text-primary">
             {Number(estado.valor).toFixed(2)}€{sufixo}
           </p>
           {!formAberto && (
             <div className="flex gap-3">
-              <button type="button" onClick={onAbrirValor} className="text-[10px] font-black text-accent hover:text-accent-hover">
+              <button type="button" onClick={onAbrirValor} className="text-xs font-medium text-accent hover:text-accent-hover">
                 Alterar valor a partir de...
               </button>
-              <button type="button" onClick={onAbrirTerminar} className="text-[10px] font-black text-danger hover:text-danger/80">
+              <button type="button" onClick={onAbrirTerminar} className="text-xs font-medium text-danger hover:text-danger/80">
                 Terminar a partir de...
               </button>
             </div>
@@ -85,11 +85,11 @@ function BlocoPeriodoRemuneracao({
         </>
       ) : (
         <>
-          <p className="text-sm text-muted italic">
+          <p className="text-sm text-muted">
             {estado.estado === 'terminado' ? `Terminado em ${formatarMesAno(estado.terminouEm!)}` : 'Ainda sem valor definido.'}
           </p>
           {!formAberto && (
-            <button type="button" onClick={onAbrirValor} className="text-[10px] font-black text-accent hover:text-accent-hover">
+            <button type="button" onClick={onAbrirValor} className="text-xs font-medium text-accent hover:text-accent-hover">
               Definir valor a partir de...
             </button>
           )}
@@ -97,26 +97,26 @@ function BlocoPeriodoRemuneracao({
       )}
 
       {formAberto && (
-        <div className="bg-surface border border-border p-4 rounded-xl space-y-3">
+        <div className="bg-surface border border-border p-4 rounded-[10px] space-y-3">
           <div>
-            <label className="text-[10px] font-bold text-muted uppercase ml-1">Mês</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Mês</label>
             <input
               type="month"
               value={formDe}
               onChange={(e) => setFormDe(e.target.value)}
-              className="w-full bg-page border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm mt-1"
+              className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
             />
           </div>
           {formModo !== 'terminar' && (
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase ml-1">Valor (€){sufixo}</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Valor (€){sufixo}</label>
               <input
                 type="number"
                 step="0.01"
                 value={formValor}
                 onChange={(e) => setFormValor(e.target.value)}
                 placeholder="0.00"
-                className="w-full bg-page border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm mt-1"
+                className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
               />
             </div>
           )}
@@ -125,12 +125,12 @@ function BlocoPeriodoRemuneracao({
               type="button"
               onClick={onConfirmar}
               disabled={salvando}
-              className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-black py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {salvando ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />}
               {formModo === 'terminar' ? 'Terminar' : 'Guardar'}
             </button>
-            <button type="button" onClick={onFechar} disabled={salvando} className="px-4 text-xs font-black text-muted hover:text-secondary">
+            <button type="button" onClick={onFechar} disabled={salvando} className="px-4 text-xs font-medium text-muted hover:text-secondary">
               Cancelar
             </button>
           </div>
@@ -139,15 +139,15 @@ function BlocoPeriodoRemuneracao({
 
       {temHistorico && (
         <div className="space-y-1.5 pt-3 border-t border-border">
-          <p className="text-[9px] font-black uppercase text-muted tracking-widest">Histórico</p>
+          <p className="text-[13px] font-normal text-muted">Histórico</p>
           {[...periodos]
             .sort((a, b) => b.de.localeCompare(a.de))
             .map((p, i) => (
-              <div key={i} className="flex items-center justify-between text-[11px] bg-surface border border-border/60 rounded-lg px-3 py-1.5">
-                <span className="text-secondary font-bold">
+              <div key={i} className="flex items-center justify-between text-xs bg-surface border border-border/60 rounded-md px-3 py-1.5">
+                <span className="text-secondary font-semibold">
                   {formatarMesAno(p.de)} — {p.ate ? formatarMesAno(p.ate) : 'em aberto'}
                 </span>
-                <span className="font-mono font-bold text-primary">{Number(p.valor).toFixed(2)}€</span>
+                <span className="tabular-nums font-semibold text-primary">{Number(p.valor).toFixed(2)}€</span>
               </div>
             ))}
         </div>
@@ -712,12 +712,12 @@ export default function AdminTeam() {
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-4">
-          <Link href="/admin" className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border">
+          <Link href="/admin" className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
             <ArrowLeft size={20} className="text-secondary" />
           </Link>
           <div>
-            <h1 className="text-2xl font-black flex items-center gap-2">
-              <Shield className="text-indigo-500" />
+            <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+              <Shield className="text-info" />
               Gestão de Equipa
             </h1>
             <p className="text-muted text-xs">Quem tem a chave do centro?</p>
@@ -726,13 +726,13 @@ export default function AdminTeam() {
         <div className="flex items-center gap-2 flex-wrap">
           <Link
             href="/admin/perfil"
-            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-secondary hover:text-primary hover:bg-raised transition-colors"
+            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
           >
             <UserCog size={16} /> O Meu Perfil
           </Link>
           <Link
             href="/admin/equipa/horas-trabalho"
-            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-secondary hover:text-primary hover:bg-raised transition-colors"
+            className="flex items-center gap-2 bg-surface border border-border px-4 py-2.5 rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-raised transition-colors"
           >
             <CalendarClock size={16} /> Horas de Trabalho
           </Link>
@@ -741,14 +741,14 @@ export default function AdminTeam() {
 
       <div className="grid md:grid-cols-3 gap-8">
 
-        <div className="md:col-span-1 bg-surface border border-border p-6 rounded-2xl h-fit">
-          <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-primary">
-            <Plus size={20} className="text-green-500" /> Novo Membro
+        <div className="md:col-span-1 bg-surface border border-border p-6 rounded-[10px] h-fit">
+          <h2 className="mb-4 flex items-center gap-2 text-primary font-serif font-semibold text-[21px]">
+            <Plus size={20} className="text-success" /> Novo Membro
           </h2>
 
           <form onSubmit={handleAdd} className="space-y-4">
             <div>
-              <label className="text-xs font-bold text-muted uppercase ml-1">Nome</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Nome</label>
               <div className="relative">
                 <User className="absolute left-3 top-3.5 text-muted" size={16} />
                 <input
@@ -756,14 +756,14 @@ export default function AdminTeam() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Maria Santos"
-                    className="w-full bg-page border border-border text-primary pl-10 pr-3 py-3 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
                     required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-muted uppercase ml-1">Email de Acesso</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Email de Acesso</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3.5 text-muted" size={16} />
                 <input
@@ -771,7 +771,7 @@ export default function AdminTeam() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@gmail.com"
-                    className="w-full bg-page border border-border text-primary pl-10 pr-3 py-3 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
                     required
                 />
               </div>
@@ -779,7 +779,7 @@ export default function AdminTeam() {
 
             {/* CAMPO DA PASSWORD ADICIONADO NO LOCAL CORRETO */}
             <div>
-              <label className="text-xs font-bold text-muted uppercase ml-1">Password Provisória</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Password Provisória</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3.5 text-muted" size={16} />
                 <input
@@ -787,18 +787,18 @@ export default function AdminTeam() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-page border border-border text-primary pl-10 pr-3 py-3 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full bg-surface border border-field-border text-primary pl-10 pr-3 py-3 rounded-lg focus:border-info"
                     required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-muted uppercase ml-1">Cargo</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Cargo</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-indigo-500"
+                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-info"
               >
                 <option value="professor">Professor</option>
                 <option value="Secretaria">Secretaria</option>
@@ -807,12 +807,12 @@ export default function AdminTeam() {
             </div>
 
             {formError && (
-              <p className="text-danger text-[11px] font-bold px-1">{formError}</p>
+              <p className="text-danger text-xs font-semibold px-1">{formError}</p>
             )}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-indigo-600 hover:bg-indigo-500 text-primary font-bold py-3 rounded-xl transition-all active:scale-95 shadow-lg shadow-indigo-900/20 flex items-center justify-center gap-2 mt-4"
+              className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium py-3 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 mt-4"
             >
               {submitting ? <Loader2 className="animate-spin" /> : <><Save size={18} /> Dar Acesso</>}
             </button>
@@ -820,30 +820,30 @@ export default function AdminTeam() {
         </div>
 
         <div className="md:col-span-2 space-y-3">
-          <h3 className="text-muted font-bold uppercase text-xs tracking-wider mb-2">Equipa Ativa ({team.length})</h3>
+          <h3 className="text-muted font-normal text-[13px] mb-2">Equipa Ativa ({team.length})</h3>
 
           {team.map((member) => {
             const isProfessor = member.role?.toLowerCase() === 'professor';
             const isAdminMember = member.role?.toLowerCase() === 'admin';
             const tipoAtual = tipoAtualPorProfessor[member.id];
             return (
-              <div key={member.id} data-testid={`membro-${member.id}`} className="bg-surface border border-border p-4 rounded-xl flex justify-between items-center group hover:border-border transition-all">
+              <div key={member.id} data-testid={`membro-${member.id}`} className="bg-surface border border-border p-4 rounded-[10px] flex justify-between items-center group hover:border-border transition-colors duration-150">
                 <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-primary ${
-                      member.role === 'Admin' || member.role === 'CEO' ? 'bg-indigo-600' : 'bg-border'
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-primary ${
+                      member.role === 'Admin' || member.role === 'CEO' ? 'bg-info' : 'bg-border'
                   }`}>
                     {member.name.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="font-bold text-primary">{member.name}</h4>
+                    <h4 className="font-semibold text-primary">{member.name}</h4>
                     <div className="flex items-center gap-2 text-xs text-secondary">
                         <span>{member.email}</span>
                         <span className="w-1 h-1 rounded-full bg-border"></span>
-                        <span className="text-indigo-400 font-bold uppercase">{member.role}</span>
+                        <span className="text-info font-semibold">{member.role}</span>
                         {isProfessor && tipoAtual && (
-                          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md border ${
+                          <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
                             tipoAtual === 'salario'
-                              ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                              ? 'bg-info-bg text-info border-info/20'
                               : 'bg-border/40 text-muted border-border'
                           }`}>
                             {tipoAtual === 'salario' ? 'Salário' : 'Variável'}
@@ -851,7 +851,7 @@ export default function AdminTeam() {
                         )}
                     </div>
                     {isProfessor && tipoAtual === 'variavel' && member.tarifa_tipo && (
-                      <p className="text-[10px] text-accent font-bold mt-1">
+                      <p className="text-xs text-accent font-semibold mt-1">
                         {member.tarifa_tipo === 'fixo'
                           ? `${Number(member.tarifa_valor).toFixed(2)}€ fixo por sessão`
                           : `${Number(member.tarifa_valor).toFixed(2)}€/hora`}
@@ -859,7 +859,7 @@ export default function AdminTeam() {
                       </p>
                     )}
                     {isProfessor && tipoAtual === 'variavel' && !member.tarifa_tipo && sessoesSemTarifaCount[member.id] > 0 && (
-                      <p className="text-[10px] text-warning font-bold mt-1 flex items-center gap-1">
+                      <p className="text-xs text-warning font-semibold mt-1 flex items-center gap-1">
                         <AlertTriangle size={11} />
                         Tarifa não definida — {sessoesSemTarifaCount[member.id]} {sessoesSemTarifaCount[member.id] === 1 ? 'sessão dada' : 'sessões dadas'} sem valor
                       </p>
@@ -871,7 +871,7 @@ export default function AdminTeam() {
                   {isProfessor && (
                     <button
                       onClick={() => abrirTarifaModal(member)}
-                      className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-accent hover:bg-accent-soft rounded-lg transition-colors"
+                      className="px-3 py-2 text-xs font-medium text-accent hover:bg-accent-soft rounded-md transition-colors"
                     >
                       Remuneração
                     </button>
@@ -881,7 +881,7 @@ export default function AdminTeam() {
                       onClick={() => handleReporPasswordStaff(member)}
                       disabled={resetLoadingId === member.id}
                       title="Repor palavra-passe"
-                      className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-warning hover:bg-warning/10 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                      className="px-3 py-2 text-xs font-medium text-warning hover:bg-warning/10 rounded-md transition-colors disabled:opacity-50 flex items-center gap-1.5"
                     >
                       {resetLoadingId === member.id ? <Loader2 size={13} className="animate-spin" /> : <KeyRound size={13} />}
                       Repor Palavra-Passe
@@ -902,12 +902,12 @@ export default function AdminTeam() {
 
       {tarifaModalMember && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharTarifaModal(); }}
         >
-          <div className="bg-surface border border-border w-full max-w-md rounded-3xl shadow-2xl p-8 max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-black text-primary">Remuneração de {tarifaModalMember.name}</h2>
+              <h2 className="text-primary font-serif font-semibold text-[21px]">Remuneração de {tarifaModalMember.name}</h2>
               <button onClick={fecharTarifaModal} className="text-muted hover:text-primary transition-colors">
                 <X size={20} />
               </button>
@@ -915,11 +915,11 @@ export default function AdminTeam() {
 
             {/* SELETOR DE TIPO — só decide que secção ver; a mudança real só
                 acontece ao definir/terminar um período (ver handleConfirmarPeriodo). */}
-            <div className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 mb-6">
+            <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 mb-6">
               <button
                 type="button"
                 onClick={() => handleEscolherTipoRemuneracao('salario')}
-                className={`flex-1 px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${
+                className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
                   tipoRemuneracaoSelecionado === 'salario' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
                 }`}
               >
@@ -928,7 +928,7 @@ export default function AdminTeam() {
               <button
                 type="button"
                 onClick={() => handleEscolherTipoRemuneracao('variavel')}
-                className={`flex-1 px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${
+                className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
                   tipoRemuneracaoSelecionado === 'variavel' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
                 }`}
               >
@@ -963,11 +963,11 @@ export default function AdminTeam() {
             ) : (
               <div className="space-y-6">
                 <div>
-                  <label className="text-xs font-bold text-muted uppercase ml-1">Tipo de Tarifa</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Tipo de Tarifa</label>
                   <select
                     value={tarifaTipo}
                     onChange={(e) => setTarifaTipo(e.target.value)}
-                    className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1"
+                    className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
                   >
                     <option value="">Selecionar...</option>
                     <option value="fixo">Fixo por sessão</option>
@@ -976,31 +976,31 @@ export default function AdminTeam() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-muted uppercase ml-1">Valor (€)</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Valor (€)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={tarifaValor}
                     onChange={(e) => setTarifaValor(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1"
+                    className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
                   />
                 </div>
 
-                <label className="flex items-center gap-3 bg-page p-4 rounded-xl border border-border cursor-pointer">
+                <label className="flex items-center gap-3 bg-page p-4 rounded-[10px] border border-border cursor-pointer">
                   <input
                     type="checkbox"
                     checked={tarifaEscalaAluno}
                     onChange={(e) => setTarifaEscalaAluno(e.target.checked)}
                     className="w-4 h-4 accent-accent"
                   />
-                  <span className="text-sm font-bold text-primary">Multiplica pelo nº de alunos presentes na sessão</span>
+                  <span className="text-sm font-semibold text-primary">Multiplica pelo nº de alunos presentes na sessão</span>
                 </label>
 
                 <button
                   onClick={handleSaveTarifa}
                   disabled={savingTarifa}
-                  className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-2xl font-black flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {savingTarifa ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                   Guardar Tarifa
@@ -1009,12 +1009,12 @@ export default function AdminTeam() {
                 {/* EXCEÇÕES POR DISCIPLINA/ANO — vencem sobre a tarifa geral acima */}
                 <div className="pt-6 border-t border-border">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-black uppercase text-muted tracking-widest">Exceções por Disciplina</h3>
+                    <h3 className="text-[13px] font-normal text-muted">Exceções por Disciplina</h3>
                     {excecaoEditandoId === null && (
                       <button
                         type="button"
                         onClick={abrirNovaExcecao}
-                        className="text-[10px] font-black text-accent hover:text-accent-hover flex items-center gap-1"
+                        className="text-xs font-medium text-accent hover:text-accent-hover flex items-center gap-1"
                       >
                         <Plus size={12} /> Adicionar exceção
                       </button>
@@ -1026,18 +1026,18 @@ export default function AdminTeam() {
                   ) : (
                     <div className="space-y-2 mb-3">
                       {excecoes.length === 0 && excecaoEditandoId === null && (
-                        <p className="text-[11px] text-muted italic">Sem exceções — usa sempre a tarifa geral acima.</p>
+                        <p className="text-xs text-muted">Sem exceções — usa sempre a tarifa geral acima.</p>
                       )}
                       {excecoes.map((exc) => (
-                        <div key={exc.id} className="bg-page border border-border p-3 rounded-xl flex items-center justify-between gap-2">
+                        <div key={exc.id} className="bg-page border border-border p-3 rounded-[10px] flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-primary truncate">
+                            <p className="text-xs font-semibold text-primary truncate">
                               {exc.subjects?.name}{' '}
                               <span className="text-muted font-normal">
                                 · {exc.ano_escolar != null ? `${exc.ano_escolar}º ano` : 'Todos os anos'}
                               </span>
                             </p>
-                            <p className="text-[10px] text-accent font-bold">
+                            <p className="text-xs text-accent font-semibold">
                               {exc.tarifa_tipo === 'fixo'
                                 ? `${Number(exc.tarifa_valor).toFixed(2)}€ fixo`
                                 : `${Number(exc.tarifa_valor).toFixed(2)}€/hora`}
@@ -1058,11 +1058,11 @@ export default function AdminTeam() {
                   )}
 
                   {excecaoEditandoId !== null && (
-                    <div className="bg-page border border-border p-4 rounded-xl space-y-3">
+                    <div className="bg-page border border-border p-4 rounded-[10px] space-y-3">
                       <select
                         value={excecaoDisciplinaId}
                         onChange={(e) => { setExcecaoDisciplinaId(e.target.value); setExcecaoAno(''); }}
-                        className="w-full bg-surface border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm"
+                        className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
                       >
                         <option value="">Disciplina...</option>
                         {subjects.map((s: any) => (
@@ -1074,7 +1074,7 @@ export default function AdminTeam() {
                         value={excecaoAno}
                         onChange={(e) => setExcecaoAno(e.target.value)}
                         disabled={!excecaoDisciplinaId}
-                        className="w-full bg-surface border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm disabled:opacity-50"
+                        className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm disabled:opacity-50"
                       >
                         <option value="">Todos os anos</option>
                         {anosParaDisciplina(excecaoDisciplinaId).map((ano) => (
@@ -1086,7 +1086,7 @@ export default function AdminTeam() {
                         <select
                           value={excecaoTipo}
                           onChange={(e) => setExcecaoTipo(e.target.value)}
-                          className="w-full bg-surface border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm"
+                          className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
                         >
                           <option value="">Tipo...</option>
                           <option value="fixo">Fixo por sessão</option>
@@ -1098,11 +1098,11 @@ export default function AdminTeam() {
                           value={excecaoValor}
                           onChange={(e) => setExcecaoValor(e.target.value)}
                           placeholder="0.00€"
-                          className="w-full bg-surface border border-border text-primary p-2.5 rounded-lg outline-none focus:border-accent text-sm"
+                          className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm"
                         />
                       </div>
 
-                      <label className="flex items-center gap-2 text-xs font-bold text-primary cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs font-semibold text-primary cursor-pointer">
                         <input
                           type="checkbox"
                           checked={excecaoEscalaAluno}
@@ -1117,7 +1117,7 @@ export default function AdminTeam() {
                           type="button"
                           onClick={handleSalvarExcecao}
                           disabled={savingExcecao}
-                          className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-black py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
+                          className="flex-1 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium py-2.5 rounded-lg disabled:opacity-50 flex items-center justify-center gap-1.5"
                         >
                           {savingExcecao ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Guardar
                         </button>
@@ -1125,7 +1125,7 @@ export default function AdminTeam() {
                           type="button"
                           onClick={fecharFormExcecao}
                           disabled={savingExcecao}
-                          className="px-4 text-xs font-black text-muted hover:text-secondary"
+                          className="px-4 text-xs font-medium text-muted hover:text-secondary"
                         >
                           Cancelar
                         </button>
@@ -1136,7 +1136,7 @@ export default function AdminTeam() {
 
                 {/* VALOR POR HORA DE TRABALHO — mesmo editor de período, tipo valor_hora */}
                 <div className="pt-6 border-t border-border">
-                  <h3 className="text-xs font-black uppercase text-muted tracking-widest mb-3">Valor por Hora de Trabalho</h3>
+                  <h3 className="text-[13px] font-normal text-muted mb-3">Valor por Hora de Trabalho</h3>
                   <BlocoPeriodoRemuneracao
                     periodos={periodosValorHora}
                     mesAtual={mesAtual}
@@ -1167,18 +1167,18 @@ export default function AdminTeam() {
 
       {resetResultado && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharResetResultado(); }}
         >
-          <div className="bg-surface border border-border w-full max-w-md rounded-3xl shadow-2xl p-8">
+          <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-black text-primary">Palavra-Passe de {resetResultado.member.name}</h2>
+              <h2 className="text-primary font-serif font-semibold text-[21px]">Palavra-Passe de {resetResultado.member.name}</h2>
               <button onClick={fecharResetResultado} className="text-muted hover:text-primary transition-colors">
                 <X size={20} />
               </button>
             </div>
 
-            <p className="text-[11px] font-bold text-warning bg-warning/10 border border-warning/20 rounded-xl px-4 py-3 mb-4">
+            <p className="text-xs font-medium text-warning bg-warning/10 border border-warning/20 rounded-md px-4 py-3 mb-4">
               Mostrada uma só vez. Entregue-a pessoalmente.
             </p>
 
@@ -1188,7 +1188,7 @@ export default function AdminTeam() {
                   type={mostrarResetResultado ? 'text' : 'password'}
                   readOnly
                   value={resetResultado.password}
-                  className="w-full bg-page border border-border p-4 pr-12 rounded-xl outline-none font-mono text-sm text-primary"
+                  className="w-full bg-surface border border-field-border p-4 pr-12 rounded-lg tabular-nums text-sm text-primary"
                 />
                 <button
                   type="button"
@@ -1202,7 +1202,7 @@ export default function AdminTeam() {
                 type="button"
                 onClick={copiarPasswordReposta}
                 title="Copiar"
-                className="px-4 bg-raised hover:bg-border border border-border rounded-xl transition-all active:scale-95 text-secondary hover:text-primary shrink-0"
+                className="px-4 bg-surface hover:bg-border border border-field-border rounded-lg transition-colors duration-150 text-secondary hover:text-primary shrink-0"
               >
                 <Copy size={16} />
               </button>
@@ -1211,7 +1211,7 @@ export default function AdminTeam() {
             <button
               type="button"
               onClick={fecharResetResultado}
-              className="w-full mt-6 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-xl font-black text-sm transition-all active:scale-95"
+              className="w-full mt-6 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm transition-colors duration-150"
             >
               Concluído
             </button>

@@ -66,20 +66,20 @@ function ChipPedido({ estado }: { estado: string | null }) {
   const valor = (estado || 'pendente').toLowerCase();
   if (valor === 'marcada') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-success-bg text-success">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
         <CheckCircle2 size={11} /> Marcada
       </span>
     );
   }
   if (valor === 'recusada') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-danger-bg text-danger">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-danger-bg text-danger">
         <XCircle size={11} /> Recusada
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning">
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
       <Clock size={11} /> Pendente
     </span>
   );
@@ -125,7 +125,7 @@ function TagAnexo({ anexo, corTexto, showError }: { anexo: Anexo; corTexto: stri
     <button
       onClick={handleAbrir}
       disabled={abrindo}
-      className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1.5 rounded-full border border-current/20 ${corTexto} bg-black/10 hover:bg-black/20 transition-all disabled:opacity-50`}
+      className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-current/20 ${corTexto} bg-black/10 hover:bg-black/20 transition-colors duration-150 disabled:opacity-50`}
     >
       {abrindo ? <Loader2 className="animate-spin" size={10} /> : <Paperclip size={10} />}
       {anexo.nome_original} · {formatarTamanhoFicheiro(anexo.tamanho)}
@@ -135,7 +135,7 @@ function TagAnexo({ anexo, corTexto, showError }: { anexo: Anexo; corTexto: stri
 
 function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: string) => void }) {
   const minha = msg.autor === 'familia';
-  const base = 'max-w-[85%] rounded-3xl p-4 shadow-xl space-y-2';
+  const base = 'max-w-[85%] rounded-[10px] p-4 space-y-2';
   const estilo = minha
     ? `${base} bg-accent text-on-accent ml-auto`
     : `${base} bg-surface border border-border text-primary`;
@@ -152,7 +152,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <p className="text-sm whitespace-pre-wrap break-words">{msg.texto}</p>
         {anexos}
-        <p className={`text-[9px] font-bold uppercase tracking-widest ${minha ? 'text-on-accent/70' : 'text-muted'}`}>
+        <p className={`text-[13px] font-normal ${minha ? 'text-on-accent/70' : 'text-muted'}`}>
           {horaOuDataMensagem(msg.criada_em)}
         </p>
       </div>
@@ -165,18 +165,18 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <div className="flex items-center gap-2 text-accent">
           <FileText size={16} />
-          <p className="font-black text-xs uppercase tracking-widest">Relatório Mensal</p>
+          <p className="font-normal text-[13px]">Relatório Mensal</p>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
           {p.mes != null && p.ano != null && (
-            <p className="text-muted">Período: <span className="font-bold text-primary">{String(p.mes).padStart(2, '0')}/{p.ano}</span></p>
+            <p className="text-muted">Período: <span className="font-semibold text-primary">{String(p.mes).padStart(2, '0')}/{p.ano}</span></p>
           )}
-          {p.horas != null && <p className="text-muted">Horas: <span className="font-bold text-primary">{p.horas}</span></p>}
-          {p.sessoes != null && <p className="text-muted">Sessões: <span className="font-bold text-primary">{p.sessoes}</span></p>}
-          {p.disciplina_principal && <p className="text-muted col-span-2">Disciplina principal: <span className="font-bold text-primary">{p.disciplina_principal}</span></p>}
+          {p.horas != null && <p className="text-muted">Horas: <span className="font-semibold text-primary">{p.horas}</span></p>}
+          {p.sessoes != null && <p className="text-muted">Sessões: <span className="font-semibold text-primary">{p.sessoes}</span></p>}
+          {p.disciplina_principal && <p className="text-muted col-span-2">Disciplina principal: <span className="font-semibold text-primary">{p.disciplina_principal}</span></p>}
         </div>
         {anexos}
-        <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+        <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
     );
   }
@@ -188,7 +188,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-on-accent">
             <HelpCircle size={16} />
-            <p className="font-black text-xs uppercase tracking-widest">Pedido de Explicação</p>
+            <p className="font-normal text-[13px]">Pedido de Explicação</p>
           </div>
           <ChipPedido estado={msg.estado} />
         </div>
@@ -197,9 +197,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
           <p className="text-xs opacity-90">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
         )}
         {p.horario && <p className="text-xs opacity-90">Horário: {p.horario}</p>}
-        {p.nota && <p className="text-xs opacity-90 italic">"{p.nota}"</p>}
+        {p.nota && <p className="text-xs opacity-90">"{p.nota}"</p>}
         {anexos}
-        <p className="text-[9px] font-bold uppercase tracking-widest text-on-accent/70">{horaOuDataMensagem(msg.criada_em)}</p>
+        <p className="text-[13px] font-normal text-on-accent/70">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
     );
   }
@@ -211,9 +211,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className={estilo}>
           <div className="flex items-center gap-2 text-accent">
             <CalendarDays size={16} />
-            <p className="font-black text-xs uppercase tracking-widest">Alteração a uma Explicação</p>
+            <p className="font-normal text-[13px]">Alteração a uma Explicação</p>
           </div>
-          <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+          <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
         </div>
       );
     }
@@ -222,12 +222,12 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <div className="flex items-center gap-2 text-accent">
           <Icone size={16} />
-          <p className="font-black text-xs uppercase tracking-widest">{tituloAlteracao(a)}</p>
+          <p className="font-normal text-[13px]">{tituloAlteracao(a)}</p>
         </div>
         <div className="text-xs space-y-0.5">
           {linhasAlteracao(a).map((linha, i) => <p key={i} className="text-muted">{linha}</p>)}
         </div>
-        <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+        <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
     );
   }
@@ -238,15 +238,15 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
     <div className={estilo}>
       <div className="flex items-center gap-2 text-accent">
         <CalendarCheck size={16} />
-        <p className="font-black text-xs uppercase tracking-widest">Explicação Confirmada</p>
+        <p className="font-normal text-[13px]">Explicação Confirmada</p>
       </div>
       <div className="text-xs space-y-0.5">
-        {p.data && <p className="text-muted">Data: <span className="font-bold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
-        {p.hora_inicio && <p className="text-muted">Hora: <span className="font-bold text-primary">{p.hora_inicio}</span></p>}
-        {p.professor && <p className="text-muted">Professor: <span className="font-bold text-primary">{p.professor}</span></p>}
+        {p.data && <p className="text-muted">Data: <span className="font-semibold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
+        {p.hora_inicio && <p className="text-muted">Hora: <span className="font-semibold text-primary">{p.hora_inicio}</span></p>}
+        {p.professor && <p className="text-muted">Professor: <span className="font-semibold text-primary">{p.professor}</span></p>}
       </div>
       {anexos}
-      <p className="text-[9px] font-bold uppercase tracking-widest text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+      <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
     </div>
   );
 }
@@ -568,15 +568,15 @@ export default function MensagensEncarregadoPage() {
     <main className="min-h-screen bg-page text-primary flex flex-col max-w-md mx-auto">
       <header className="p-6 pb-4 flex items-center gap-3 border-b border-border">
         <Link href="/encarregados" className="flex items-center gap-2 text-muted hover:text-primary transition-colors shrink-0">
-          <ArrowLeft size={20} /> <span className="font-bold text-sm">Voltar</span>
+          <ArrowLeft size={20} /> <span className="font-semibold text-sm">Voltar</span>
         </Link>
-        <div className="bg-accent-soft text-accent p-2 rounded-xl"><MessageCircle size={18} /></div>
-        <h1 className="text-lg font-black italic flex-1">Mensagens</h1>
+        <div className="bg-accent-soft text-accent p-2 rounded-[10px]"><MessageCircle size={18} /></div>
+        <h1 className="flex-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Mensagens</h1>
         <button
           onClick={() => setModalPedidoAberto(true)}
           disabled={disciplinasDisponiveis.length === 0}
           title={disciplinasDisponiveis.length === 0 ? 'Sem disciplinas disponíveis' : undefined}
-          className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest bg-accent-soft text-accent px-3 py-2 rounded-xl transition-all active:scale-95 disabled:opacity-40 shrink-0"
+          className="flex items-center gap-1.5 text-xs font-medium bg-accent-soft text-accent px-3 py-2 rounded-lg transition-colors duration-150 disabled:opacity-40 shrink-0"
         >
           <HelpCircle size={14} /> Pedir Explicação
         </button>
@@ -586,7 +586,7 @@ export default function MensagensEncarregadoPage() {
         {mensagens === null ? (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
         ) : mensagens.length === 0 ? (
-          <p className="text-muted text-sm text-center italic pt-10">Ainda não há mensagens.</p>
+          <p className="text-muted text-sm text-center pt-10">Ainda não há mensagens.</p>
         ) : (
           <>
             {temAnteriores && (
@@ -594,7 +594,7 @@ export default function MensagensEncarregadoPage() {
                 <button
                   onClick={carregarAnteriores}
                   disabled={carregandoAnteriores}
-                  className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted hover:text-primary bg-surface border border-border px-3 py-1.5 rounded-full transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-3 py-1.5 rounded-full transition-colors duration-150 disabled:opacity-50"
                 >
                   {carregandoAnteriores ? <Loader2 className="animate-spin" size={12} /> : <ChevronUp size={12} />}
                   Carregar anteriores
@@ -604,7 +604,7 @@ export default function MensagensEncarregadoPage() {
             {comSeparadoresDeDia(mensagens).map((it) =>
               it.tipo === 'separador' ? (
                 <div key={it.chave} className="flex justify-center py-1">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-muted bg-surface border border-border px-3 py-1 rounded-full">
+                  <span className="text-xs font-medium text-muted bg-surface border border-border px-3 py-1 rounded-full">
                     {it.rotulo}
                   </span>
                 </div>
@@ -623,7 +623,7 @@ export default function MensagensEncarregadoPage() {
             {anexosEscolhidos.map((a) => (
               <span
                 key={a.id}
-                className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1.5 rounded-full border ${
+                className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border ${
                   a.estado === 'erro' ? 'bg-danger-bg text-danger border-danger/30'
                     : a.estado === 'enviado' ? 'bg-success-bg text-success border-success/30'
                     : 'bg-surface text-muted border-border'
@@ -653,7 +653,7 @@ export default function MensagensEncarregadoPage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={enviando || anexosEscolhidos.length >= MAX_ANEXOS_POR_MENSAGEM}
             title="Anexar ficheiro"
-            className="bg-surface border border-border text-muted hover:text-primary p-3 rounded-2xl shrink-0 flex items-center justify-center transition-all active:scale-95 disabled:opacity-50"
+            className="bg-surface border border-field-border text-muted hover:text-primary p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
           >
             <Paperclip size={18} />
           </button>
@@ -667,13 +667,13 @@ export default function MensagensEncarregadoPage() {
             rows={1}
             placeholder="Escreve uma mensagem..."
             disabled={enviando}
-            className="flex-1 bg-surface border border-border text-primary p-3 rounded-2xl outline-none focus:border-accent transition-all resize-none disabled:opacity-50 text-sm"
+            className="flex-1 bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent transition-colors duration-150 resize-none disabled:opacity-50 text-sm"
           />
           <button
             onClick={handleEnviar}
             disabled={enviando || (!texto.trim() && anexosEscolhidos.length === 0)}
             aria-label="Enviar mensagem"
-            className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-2xl shrink-0 flex items-center justify-center transition-all active:scale-95 disabled:opacity-50"
+            className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
           >
             {enviando ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
           </button>
@@ -779,20 +779,20 @@ function ModalPedirExplicacao({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-surface border border-border w-full max-w-md rounded-3xl shadow-2xl p-6 max-h-[85vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-black text-primary flex items-center gap-2"><HelpCircle className="text-accent" size={20} /> Pedir Explicação</h2>
+          <h2 className="text-primary flex items-center gap-2 font-serif font-semibold text-[21px]"><HelpCircle className="text-accent" size={20} /> Pedir Explicação</h2>
           <button onClick={onClose} className="text-muted hover:text-primary transition-colors"><X size={20} /></button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-bold text-muted uppercase ml-1">Disciplina</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Disciplina</label>
             <select
               value={disciplinaId}
               onChange={(e) => setDisciplinaId(e.target.value)}
-              className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1 appearance-none"
+              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 appearance-none"
             >
               <option value="">Escolhe a disciplina</option>
               {disciplinas.map((d) => (
@@ -802,15 +802,15 @@ function ModalPedirExplicacao({
           </div>
 
           <div>
-            <label className="text-xs font-bold text-muted uppercase ml-1">Dias da semana</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Dias da semana</label>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {DIAS_SEMANA.map((d) => (
                 <button
                   key={d.valor}
                   type="button"
                   onClick={() => toggleDia(d.valor)}
-                  className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
-                    dias.includes(d.valor) ? 'bg-accent text-on-accent border-accent' : 'bg-page text-muted border-border'
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
+                    dias.includes(d.valor) ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-muted border-field-border'
                   }`}
                 >
                   {d.rotulo}
@@ -820,26 +820,26 @@ function ModalPedirExplicacao({
           </div>
 
           <div>
-            <label className="text-xs font-bold text-muted uppercase ml-1">Horário que dá jeito</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Horário que dá jeito</label>
             <input
               type="text"
               value={horario}
               onChange={(e) => setHorario(e.target.value)}
               placeholder="Ex: depois das 18h"
               maxLength={120}
-              className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1 text-sm"
+              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 text-sm"
             />
           </div>
 
           <div>
-            <label className="text-xs font-bold text-muted uppercase ml-1">Nota (opcional)</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Nota (opcional)</label>
             <textarea
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               rows={3}
               maxLength={NOTA_MAX}
               placeholder="Algo que ajude o centro a preparar a sessão..."
-              className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1 resize-none text-sm"
+              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 resize-none text-sm"
             />
           </div>
         </div>
@@ -847,7 +847,7 @@ function ModalPedirExplicacao({
         <button
           onClick={handleCriar}
           disabled={enviando || !disciplinaId || dias.length === 0}
-          className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-2xl font-black flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+          className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <Plus size={18} />}
           Enviar Pedido

@@ -437,25 +437,25 @@ export default function NotasConteudo() {
     <div className="space-y-6">
       <p className="text-secondary text-sm">Testes e notas de período por confirmar.</p>
 
-      <div className="bg-surface border border-border rounded-3xl shadow-xl p-5 space-y-5">
+      <div className="bg-surface border border-border rounded-[10px] p-5 space-y-5">
         {/* Separadores */}
-        <div className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 w-fit">
+        <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
           <button
             onClick={() => setAba('pendentes')}
-            className={`px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ${aba === 'pendentes' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'pendentes' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
           >
             Por confirmar {totalPendentes > 0 ? `(${totalPendentes})` : ''}
           </button>
           <button
             onClick={() => setAba('confirmadas')}
-            className={`px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ${aba === 'confirmadas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${aba === 'confirmadas' ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'}`}
           >
             Confirmadas
           </button>
         </div>
 
         {!podeAgir && (
-          <div className="bg-page border border-border rounded-2xl p-3 flex items-center gap-2 text-xs text-muted font-bold">
+          <div className="bg-page border border-border rounded-[10px] p-3 flex items-center gap-2 text-xs text-muted font-semibold">
             <AlertTriangle size={14} className="shrink-0 text-warning" />
             A secretaria vê a lista, mas não confirma.
           </div>
@@ -469,13 +469,13 @@ export default function NotasConteudo() {
               value={pesquisa}
               onChange={(e) => setPesquisa(e.target.value)}
               placeholder="Pesquisar aluno..."
-              className="w-full bg-page border border-border text-primary text-sm pl-9 pr-3 py-2.5 rounded-xl outline-none focus:border-accent transition-all"
+              className="w-full bg-surface border border-field-border text-primary text-sm pl-9 pr-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
             />
           </div>
           <select
             value={filtroAno}
             onChange={(e) => setFiltroAno(e.target.value)}
-            className="bg-page border border-border text-primary text-sm px-3 py-2.5 rounded-xl outline-none focus:border-accent transition-all"
+            className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
           >
             <option value="">Todos os anos</option>
             {anosDisponiveis.map((a) => <option key={a} value={a}>{a}º ano</option>)}
@@ -483,7 +483,7 @@ export default function NotasConteudo() {
           <select
             value={filtroDisciplina}
             onChange={(e) => setFiltroDisciplina(e.target.value)}
-            className="bg-page border border-border text-primary text-sm px-3 py-2.5 rounded-xl outline-none focus:border-accent transition-all"
+            className="bg-surface border border-field-border text-primary text-sm px-3 py-2.5 rounded-lg focus:border-accent transition-colors duration-150"
           >
             <option value="">Todas as disciplinas</option>
             {disciplinasDisponiveis.map((d) => <option key={d} value={d}>{d}</option>)}
@@ -494,19 +494,19 @@ export default function NotasConteudo() {
         {loadingLista || listaAtiva === null ? (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
         ) : linhasFiltradas.length === 0 ? (
-          <p className="text-muted text-sm text-center italic py-10">
+          <p className="text-muted text-sm text-center py-10">
             {aba === 'pendentes' ? 'Sem notas por confirmar.' : 'Sem notas confirmadas nos últimos 30 dias.'}
           </p>
         ) : (
           <>
             {/* Desktop: tabela */}
-            <div className="hidden md:block overflow-x-auto border border-border rounded-2xl">
+            <div className="hidden md:block overflow-x-auto border border-border rounded-[10px]">
               <table className="w-full text-sm">
-                <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                <thead className="bg-page text-muted text-xs font-semibold">
                   <tr>
                     {aba === 'pendentes' && podeAgir && (
                       <th className="p-3 text-left w-10">
-                        <input type="checkbox" className="accent-blue-600" checked={linhasVisiveis.length > 0 && linhasVisiveis.every((l) => selecionados.has(l.chave))} onChange={toggleSelecionarTodosVisiveis} />
+                        <input type="checkbox" className="accent-accent" checked={linhasVisiveis.length > 0 && linhasVisiveis.every((l) => selecionados.has(l.chave))} onChange={toggleSelecionarTodosVisiveis} />
                       </th>
                     )}
                     <th className="p-3 text-left">Aluno</th>
@@ -518,7 +518,7 @@ export default function NotasConteudo() {
                     {aba === 'pendentes' && podeAgir && <th className="p-3 text-left w-40"></th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-divider">
                   {linhasVisiveis.map((l) => (
                     <LinhaDesktop
                       key={l.chave}
@@ -573,7 +573,7 @@ export default function NotasConteudo() {
               <div className="flex justify-center pt-2">
                 <button
                   onClick={() => setVisivel((v) => v + PAGINA)}
-                  className="text-[11px] font-black uppercase tracking-widest text-muted hover:text-primary bg-page border border-border px-4 py-2 rounded-full transition-all"
+                  className="text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-4 py-2 rounded-full transition-colors duration-150"
                 >
                   Carregar mais
                 </button>
@@ -588,29 +588,29 @@ export default function NotasConteudo() {
             {confirmandoLote && (
               <div className="space-y-2">
                 <div className="h-2 bg-page rounded-full overflow-hidden">
-                  <div className="h-full bg-accent transition-all" style={{ width: `${progressoLote.total > 0 ? (progressoLote.concluidos / progressoLote.total) * 100 : 0}%` }} />
+                  <div className="h-full bg-accent transition-colors duration-150" style={{ width: `${progressoLote.total > 0 ? (progressoLote.concluidos / progressoLote.total) * 100 : 0}%` }} />
                 </div>
-                <p className="text-xs text-muted font-bold">{progressoLote.concluidos} / {progressoLote.total}</p>
+                <p className="text-xs text-muted font-semibold">{progressoLote.concluidos} / {progressoLote.total}</p>
               </div>
             )}
 
             {!aConfirmarLote ? (
               <div className="flex items-center gap-3 flex-wrap">
-                <p className="text-sm font-bold text-primary">{totalSelecionados} selecionada{totalSelecionados === 1 ? '' : 's'}</p>
+                <p className="text-sm font-semibold text-primary">{totalSelecionados} selecionada{totalSelecionados === 1 ? '' : 's'}</p>
                 <button
                   onClick={() => setAConfirmarLote(true)}
                   disabled={confirmandoLote}
-                  className="bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-5 py-2.5 rounded-2xl font-black text-sm flex items-center gap-2 transition-all active:scale-95"
+                  className="bg-accent hover:bg-accent-hover disabled:opacity-40 text-on-accent px-5 py-2.5 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150"
                 >
                   <Check size={16} /> Confirmar selecionadas
                 </button>
               </div>
             ) : (
-              <div className="bg-warning-bg border border-warning/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-bold text-primary">Confirmar {totalSelecionados} nota{totalSelecionados === 1 ? '' : 's'}?</p>
+              <div className="bg-warning-bg border border-warning/30 rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-primary">Confirmar {totalSelecionados} nota{totalSelecionados === 1 ? '' : 's'}?</p>
                 <div className="flex gap-2">
-                  <button onClick={() => setAConfirmarLote(false)} disabled={confirmandoLote} className="px-4 py-2 rounded-xl font-black text-secondary hover:text-primary transition-colors text-sm">Cancelar</button>
-                  <button onClick={handleConfirmarSelecionadas} disabled={confirmandoLote} className="bg-accent hover:bg-accent-hover text-on-accent px-5 py-2 rounded-xl font-black text-sm flex items-center gap-2 transition-all active:scale-95">
+                  <button onClick={() => setAConfirmarLote(false)} disabled={confirmandoLote} className="px-4 py-2 rounded-lg font-medium text-secondary hover:text-primary transition-colors text-sm">Cancelar</button>
+                  <button onClick={handleConfirmarSelecionadas} disabled={confirmandoLote} className="bg-accent hover:bg-accent-hover text-on-accent px-5 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition-colors duration-150">
                     {confirmandoLote ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />} Confirmar
                   </button>
                 </div>
@@ -620,8 +620,8 @@ export default function NotasConteudo() {
         )}
 
         {resumoLoteVisivel && !confirmandoLote && (
-          <div className="bg-page border border-border rounded-2xl p-4 text-sm space-y-1">
-            <p className="font-black text-primary">Resumo da confirmação em lote</p>
+          <div className="bg-page border border-border rounded-[10px] p-4 text-sm space-y-1">
+            <p className="font-semibold text-primary">Resumo da confirmação em lote</p>
             <p className="text-success">{resumoLote.confirmadas} confirmada(s)</p>
             {resumoLote.falhadas.length > 0 && (
               <div className="text-danger space-y-1">
@@ -632,7 +632,7 @@ export default function NotasConteudo() {
                     return <li key={chave}>{linha ? `${linha.alunoNome} · ${linha.disciplina}` : chave}: {r.motivo}</li>;
                   })}
                 </ul>
-                <button onClick={handleRepetirFalhadas} className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-accent hover:underline">
+                <button onClick={handleRepetirFalhadas} className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
                   <RotateCcw size={12} /> Repetir só as falhadas
                 </button>
               </div>
@@ -649,17 +649,17 @@ export default function NotasConteudo() {
 // --- Chip de tipo (Teste / Período) ---
 function ChipTipo({ tipo }: { tipo: Tipo }) {
   return tipo === 'teste' ? (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-accent-soft text-accent">Teste</span>
+    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-accent-soft text-accent">Teste</span>
   ) : (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-purple-500/10 text-purple-500">Período</span>
+    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-info-bg text-info">Período</span>
   );
 }
 
 function ChipEstado({ confirmada }: { confirmada: boolean }) {
   return confirmada ? (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-success-bg text-success"><CheckCircle2 size={11} /> Confirmada</span>
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success"><CheckCircle2 size={11} /> Confirmada</span>
   ) : (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning"><Clock size={11} /> Por confirmar</span>
+    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning"><Clock size={11} /> Por confirmar</span>
   );
 }
 
@@ -685,7 +685,7 @@ type PropsLinha = {
 function FormCorrecao({ linha, valorCorrecao, onMudarValorCorrecao, onGuardarCorrecao, onFecharCorrigir, guardandoCorrecao }: PropsLinha) {
   const escala = linha.tipo === 'teste' ? getEscalaTeste(linha.anoEscolar) : getEscalaPeriodo(linha.anoEscolar);
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-page border border-border rounded-xl p-2.5">
+    <div className="flex flex-wrap items-center gap-2 bg-page border border-border rounded-[10px] p-2.5">
       <input
         type="number"
         step={linha.tipo === 'teste' ? '0.01' : '1'}
@@ -694,13 +694,13 @@ function FormCorrecao({ linha, valorCorrecao, onMudarValorCorrecao, onGuardarCor
         value={valorCorrecao}
         onChange={(e) => onMudarValorCorrecao(e.target.value)}
         placeholder={`${escala.min}-${escala.max}`}
-        className="w-24 bg-surface border border-border text-primary py-2 px-2.5 rounded-lg font-mono font-bold outline-none focus:border-accent/50"
+        className="w-24 bg-surface border border-field-border text-primary py-2 px-2.5 rounded-lg tabular-nums font-semibold focus:border-accent/50"
       />
-      <span className="text-[11px] text-muted font-bold">/{escala.escala}</span>
+      <span className="text-xs text-muted font-semibold">/{escala.escala}</span>
       <button
         onClick={onGuardarCorrecao}
         disabled={guardandoCorrecao}
-        className="bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all active:scale-95"
+        className="bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-2 rounded-md text-xs font-medium flex items-center gap-1.5 transition-colors duration-150"
       >
         {guardandoCorrecao ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />} Guardar e confirmar
       </button>
@@ -717,13 +717,13 @@ function LinhaDesktop(props: PropsLinha) {
     <>
       <tr className="text-secondary hover:bg-raised/20 transition-colors">
         {aba === 'pendentes' && podeAgir && (
-          <td className="p-3"><input type="checkbox" className="accent-blue-600" checked={selecionado} onChange={toggleSelecionado} /></td>
+          <td className="p-3"><input type="checkbox" className="accent-accent" checked={selecionado} onChange={toggleSelecionado} /></td>
         )}
-        <td className="p-3 font-bold text-primary whitespace-nowrap">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º` : ''}</td>
+        <td className="p-3 font-semibold text-primary whitespace-nowrap">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º` : ''}</td>
         <td className="p-3"><ChipTipo tipo={l.tipo} /></td>
         <td className="p-3">{l.disciplina}</td>
         <td className="p-3 whitespace-nowrap">{l.dataLabel}</td>
-        <td className="p-3 font-mono font-bold text-primary whitespace-nowrap">{l.notaValor}/{l.notaEscala}</td>
+        <td className="p-3 tabular-nums font-semibold text-primary whitespace-nowrap">{l.notaValor}/{l.notaEscala}</td>
         <td className="p-3 whitespace-nowrap">
           {aba === 'pendentes' ? nomeRegistadoPor : (
             <span>Confirmada por {nomeConfirmadoPor}{l.notaConfirmadaEm ? `, ${format(new Date(l.notaConfirmadaEm), 'dd/MM/yyyy HH:mm')}` : ''}</span>
@@ -732,10 +732,10 @@ function LinhaDesktop(props: PropsLinha) {
         {aba === 'pendentes' && podeAgir && (
           <td className="p-3">
             <div className="flex items-center gap-2">
-              <button onClick={onConfirmar} disabled={confirmando} className="text-success hover:underline text-[11px] font-black uppercase flex items-center gap-1">
+              <button onClick={onConfirmar} disabled={confirmando} className="text-success hover:underline text-sm font-medium flex items-center gap-1">
                 {confirmando ? <Loader2 className="animate-spin" size={12} /> : <Check size={12} />} Confirmar
               </button>
-              <button onClick={onAbrirCorrigir} className="text-accent hover:underline text-[11px] font-black uppercase flex items-center gap-1">
+              <button onClick={onAbrirCorrigir} className="text-accent hover:underline text-sm font-medium flex items-center gap-1">
                 <Pencil size={12} /> Corrigir
               </button>
             </div>
@@ -756,14 +756,14 @@ function LinhaDesktop(props: PropsLinha) {
 function CartaoMobile(props: PropsLinha) {
   const { linha: l, aba, podeAgir, selecionado, toggleSelecionado, nomeRegistadoPor, nomeConfirmadoPor, confirmando, onConfirmar, aCorrigir, onAbrirCorrigir } = props;
   return (
-    <div className="bg-page border border-border rounded-2xl p-4 space-y-3">
+    <div className="bg-page border border-border rounded-[10px] p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3 min-w-0">
           {aba === 'pendentes' && podeAgir && (
-            <input type="checkbox" className="accent-blue-600 mt-1 shrink-0 w-5 h-5" checked={selecionado} onChange={toggleSelecionado} />
+            <input type="checkbox" className="accent-accent mt-1 shrink-0 w-5 h-5" checked={selecionado} onChange={toggleSelecionado} />
           )}
           <div className="min-w-0">
-            <p className="font-bold text-primary truncate">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º ano` : ''}</p>
+            <p className="font-semibold text-primary truncate">{l.alunoNome}{l.anoEscolar ? ` · ${l.anoEscolar}º ano` : ''}</p>
             <p className="text-xs text-muted">{l.disciplina} · {l.dataLabel}</p>
           </div>
         </div>
@@ -771,7 +771,7 @@ function CartaoMobile(props: PropsLinha) {
       </div>
 
       <div className="flex items-center justify-between">
-        <p className="font-mono font-black text-lg text-primary">{l.notaValor}<span className="text-sm text-muted">/{l.notaEscala}</span></p>
+        <p className="tabular-nums font-semibold text-lg text-primary">{l.notaValor}<span className="text-sm text-muted">/{l.notaEscala}</span></p>
         <ChipEstado confirmada={l.notaConfirmada} />
       </div>
 
@@ -786,13 +786,13 @@ function CartaoMobile(props: PropsLinha) {
           <button
             onClick={onConfirmar}
             disabled={confirmando}
-            className="flex-1 bg-success-bg text-success border border-success/30 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+            className="flex-1 bg-success-bg text-success border border-success/30 px-4 py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
           >
             {confirmando ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />} Confirmar
           </button>
           <button
             onClick={onAbrirCorrigir}
-            className="flex-1 bg-accent-soft text-accent border border-accent/30 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+            className="flex-1 bg-accent-soft text-accent border border-accent/30 px-4 py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-150"
           >
             <Pencil size={14} /> Corrigir
           </button>

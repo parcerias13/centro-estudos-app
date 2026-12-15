@@ -72,22 +72,22 @@ export default function EstadoFicha({ aluno, onErro, onSucesso }: {
   else if (pedido?.estado === 'recusado') estado = `Última ficha recusada (enviada em ${fmt(pedido.submetido_em)}).`;
 
   return (
-    <section data-testid="estado-ficha" className="bg-surface border border-border rounded-3xl p-5 mb-8 shadow-sm">
-      <h2 className="text-sm font-black uppercase text-accent tracking-widest mb-3 flex items-center gap-2"><Link2 size={16} /> Ficha pelos pais</h2>
+    <section data-testid="estado-ficha" className="bg-surface border border-border rounded-[10px] p-5 mb-8">
+      <h2 className="text-sm font-semibold text-accent mb-3 flex items-center gap-2"><Link2 size={16} /> Ficha pelos pais</h2>
       {!carregado ? <Loader2 className="animate-spin text-muted" size={18} /> : (
         <>
           <p className="text-sm text-secondary mb-3">{estado}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setModal(true)} className="min-h-11 px-4 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-black text-xs">
+            <button type="button" onClick={() => setModal(true)} className="min-h-11 px-4 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-medium text-xs">
               Pedir aos pais para completar a ficha
             </button>
             {ativo && (
-              <button type="button" onClick={cancelar} disabled={aCancelar} className="min-h-11 px-4 rounded-xl border border-border bg-raised text-primary font-black text-xs disabled:opacity-60">
+              <button type="button" onClick={cancelar} disabled={aCancelar} className="min-h-11 px-4 rounded-lg border border-field-border bg-surface text-primary font-medium text-xs disabled:opacity-60">
                 {aCancelar ? 'A cancelar…' : 'Cancelar link'}
               </button>
             )}
             {pedido?.estado === 'pendente' && (
-              <Link href="/admin/pedidos?separador=fichas" className="min-h-11 px-4 rounded-xl border border-border bg-raised text-primary font-black text-xs flex items-center">Rever agora</Link>
+              <Link href="/admin/pedidos?separador=fichas" className="min-h-11 px-4 rounded-lg border border-field-border bg-raised text-primary font-medium text-xs flex items-center">Rever agora</Link>
             )}
           </div>
         </>

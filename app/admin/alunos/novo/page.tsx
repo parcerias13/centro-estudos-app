@@ -211,74 +211,74 @@ export default function NovoAluno() {
   if (resultado) {
     return (
       <main className="min-h-screen bg-page text-primary p-6 max-w-2xl mx-auto pb-20">
-        <div className="bg-surface border border-border rounded-3xl p-8 shadow-2xl space-y-6">
+        <div className="bg-surface border border-border rounded-[10px] p-8 space-y-6">
           <div className="flex items-center gap-3 text-success">
             <CheckCircle2 size={28} />
-            <h1 className="text-xl font-black">Matrícula criada</h1>
+            <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Matrícula criada</h1>
           </div>
           <p className="text-sm text-secondary">
             Guarda estes acessos agora — só são mostrados uma vez. Comunica-os ao encarregado.
           </p>
 
-          <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest">Nome de Utilizador</p>
+          <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
+            <p className="text-[13px] font-normal text-muted">Nome de Utilizador</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 font-mono text-lg font-bold text-primary bg-surface border border-border rounded-xl px-4 py-3">{resultado.nomeUtilizador}</code>
-              <button type="button" onClick={() => copiar(resultado.nomeUtilizador, 'Nome de utilizador')} className="p-3 bg-raised hover:bg-border border border-border rounded-xl text-secondary hover:text-primary transition-all active:scale-95">
+              <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.nomeUtilizador}</code>
+              <button type="button" onClick={() => copiar(resultado.nomeUtilizador, 'Nome de utilizador')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
                 <Copy size={18} />
               </button>
             </div>
           </div>
 
-          <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest">Password do Aluno</p>
+          <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
+            <p className="text-[13px] font-normal text-muted">Password do Aluno</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 font-mono text-lg font-bold text-primary bg-surface border border-border rounded-xl px-4 py-3">{resultado.password}</code>
-              <button type="button" onClick={() => copiar(resultado.password, 'Password')} className="p-3 bg-raised hover:bg-border border border-border rounded-xl text-secondary hover:text-primary transition-all active:scale-95">
+              <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.password}</code>
+              <button type="button" onClick={() => copiar(resultado.password, 'Password')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
                 <Copy size={18} />
               </button>
             </div>
           </div>
 
-          <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
-            <p className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-1.5"><KeyRound size={11} /> Código dos Encarregados</p>
+          <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
+            <p className="text-[13px] font-normal text-muted flex items-center gap-1.5"><KeyRound size={11} /> Código dos Encarregados</p>
             {resultado.codigo ? (
               <div className="flex items-center gap-2">
-                <code className="flex-1 font-mono text-lg font-bold text-primary bg-surface border border-border rounded-xl px-4 py-3 tracking-[0.3em]">{resultado.codigo}</code>
-                <button type="button" onClick={() => copiar(resultado.codigo!, 'Código')} className="p-3 bg-raised hover:bg-border border border-border rounded-xl text-secondary hover:text-primary transition-all active:scale-95">
+                <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.codigo}</code>
+                <button type="button" onClick={() => copiar(resultado.codigo!, 'Código')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
                   <Copy size={18} />
                 </button>
               </div>
             ) : (
-              <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">{resultado.avisoCodigo}</p>
+              <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">{resultado.avisoCodigo}</p>
             )}
           </div>
 
           {resultado.joia !== null && (
-            <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
-              <p className="text-[10px] font-black uppercase text-muted tracking-widest">Jóia de inscrição</p>
-              <p data-testid="joia-criada" className="text-lg font-bold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
+            <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
+              <p className="text-[13px] font-normal text-muted">Jóia de inscrição</p>
+              <p data-testid="joia-criada" className="text-lg font-semibold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
             </div>
           )}
 
           {resultado.eProfessor && (
-            <div className="bg-page border border-border rounded-2xl p-5 space-y-2">
-              <p className="text-[10px] font-black uppercase text-muted tracking-widest">Mensalidade Fixada</p>
-              <p className="text-lg font-bold text-primary">{resultado.mensalidadeBase.toFixed(2)} €</p>
+            <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
+              <p className="text-[13px] font-normal text-muted">Mensalidade Fixada</p>
+              <p className="text-lg font-semibold text-primary">{resultado.mensalidadeBase.toFixed(2)} €</p>
               {resultado.avisoSemTabela && (
-                <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
+                <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
               )}
             </div>
           )}
 
           {resultado.avisoHorarios && (
-            <p className="text-warning text-sm font-bold bg-warning-bg border border-warning/20 rounded-xl px-4 py-3">{resultado.avisoHorarios}</p>
+            <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">{resultado.avisoHorarios}</p>
           )}
 
           <button
             type="button"
             onClick={handleConcluir}
-            className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-2xl font-black transition-all active:scale-95"
+            className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium transition-colors duration-150"
           >
             Concluir
           </button>
@@ -289,34 +289,34 @@ export default function NovoAluno() {
   }
 
   return (
-    <main className={`min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20 transition-all ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
+    <main className={`min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20 transition-colors duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/alunos" className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border">
+        <Link href="/admin/alunos" className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
+          <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <UserPlus className="text-accent" /> Nova Matrícula
           </h1>
-          <p className="text-muted text-xs font-bold uppercase tracking-widest mt-1">Contrato de Mensalidade Fixa</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Contrato de Mensalidade Fixa</p>
         </div>
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); safeAction(handleGuardar); }} className="bg-surface border border-border rounded-3xl p-8 shadow-2xl space-y-10">
+      <form onSubmit={(e) => { e.preventDefault(); safeAction(handleGuardar); }} className="bg-surface border border-border rounded-[10px] p-8 space-y-10">
 
         {erro && (
-          <div className="bg-danger-bg border border-danger/30 p-4 rounded-xl flex items-start gap-3 text-danger">
+          <div className="bg-danger-bg border border-danger/30 p-4 rounded-[10px] flex items-start gap-3 text-danger">
             <ShieldAlert className="shrink-0" size={20} />
-            <p className="text-sm font-bold">{erro}</p>
+            <p className="text-sm font-semibold">{erro}</p>
           </div>
         )}
 
         {/* 1. IDENTIFICAÇÃO */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">1. Identificação e Perfil</h2>
+          <h2 className="text-[13px] font-normal text-accent">1. Identificação e Perfil</h2>
           <div className="flex flex-col items-center gap-4 py-4">
             <div className="relative group">
-              <div className={`w-24 h-24 rounded-3xl border border-border overflow-hidden shadow-2xl flex items-center justify-center transition-all ${!avatarPreviewUrl ? 'bg-page' : ''}`}>
+              <div className={`w-24 h-24 rounded-[10px] border border-border overflow-hidden flex items-center justify-center transition-colors duration-150 ${!avatarPreviewUrl ? 'bg-page' : ''}`}>
                 {avatarPreviewUrl && !avatarComErro ? (
                   <img
                     src={avatarPreviewUrl}
@@ -324,13 +324,13 @@ export default function NovoAluno() {
                     onError={() => setAvatarComErro(true)}
                   />
                 ) : avatarComErro ? (
-                  <span className="text-2xl font-black text-muted">{nome?.charAt(0) || <Camera size={30} className="text-slate-800" />}</span>
+                  <span className="text-2xl font-semibold text-muted">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
                 ) : (
-                  <Camera size={30} className="text-slate-800" />
+                  <Camera size={30} className="text-primary" />
                 )}
                 {uploading && <div className="absolute inset-0 bg-page/80 flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>}
               </div>
-              <label className="absolute -bottom-2 -right-2 bg-accent hover:bg-accent-hover text-on-accent p-2.5 rounded-xl cursor-pointer shadow-xl transition-all">
+              <label className="absolute -bottom-2 -right-2 bg-accent hover:bg-accent-hover text-on-accent p-2.5 rounded-[10px] cursor-pointer transition-colors duration-150">
                 <Camera size={16} />
                 <input type="file" accept={ACCEPT_AVATAR} onChange={handleUpload} className="hidden" disabled={uploading} />
               </label>
@@ -339,22 +339,22 @@ export default function NovoAluno() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest">Nome Completo</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" />
-              <p className="text-[10px] text-muted">O nome de utilizador, a password e o código dos encarregados são gerados automaticamente ao finalizar — vais vê-los uma vez só.</p>
+              <label className="text-[13px] font-normal text-muted">Nome Completo</label>
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
+              <p className="text-xs text-muted">O nome de utilizador, a password e o código dos encarregados são gerados automaticamente ao finalizar — vais vê-los uma vez só.</p>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest">Data de Nascimento (opcional)</label>
-              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all text-primary" />
+              <label className="text-[13px] font-normal text-muted">Data de Nascimento (opcional)</label>
+              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <GraduationCap size={12} /> Ano Escolar
               </label>
               <select 
                 value={anoEscolar} 
                 onChange={(e) => setAnoEscolar(e.target.value)} 
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all text-primary appearance-none cursor-pointer"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
@@ -364,17 +364,17 @@ export default function NovoAluno() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
-              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
+              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
             
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
-              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
+              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <Mail size={12}/> Email do Encarregado (Relatórios)
               </label>
               <input 
@@ -382,33 +382,33 @@ export default function NovoAluno() {
                 required 
                 value={emailEncarregado} 
                 onChange={(e) => setEmailEncarregado(e.target.value)} 
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" 
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" 
                 placeholder="email@exemplo.com"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <FileText size={12}/> NIF do Encarregado
               </label>
               <input
                 type="text"
                 value={nifEncarregado}
                 onChange={(e) => setNifEncarregado(e.target.value)}
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
                 placeholder="Ex: 123456789"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <MapPin size={12}/> Morada do Encarregado
               </label>
               <input
                 type="text"
                 value={moradaEncarregado}
                 onChange={(e) => setMoradaEncarregado(e.target.value)}
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
                 placeholder="Rua Exemplo, 123, Porto"
               />
             </div>
@@ -419,10 +419,10 @@ export default function NovoAluno() {
 
         {/* 2. PLANO FINANCEIRO E FREQUÊNCIA */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">2. Plano Financeiro e Frequência</h2>
+          <h2 className="text-[13px] font-normal text-accent">2. Plano Financeiro e Frequência</h2>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-muted uppercase tracking-widest">Modalidade</label>
+            <label className="text-[13px] font-normal text-muted">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
                 { id: 'sala_estudo', label: 'Sala de Estudo' },
@@ -433,7 +433,7 @@ export default function NovoAluno() {
                   key={opcao.id}
                   type="button"
                   onClick={() => setModalidade(opcao.id)}
-                  className={`flex-1 min-w-32 p-3 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${modalidade === opcao.id ? 'bg-accent border-accent shadow-lg shadow-accent/20 text-on-accent' : 'bg-page border-border text-muted'}`}
+                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-muted'}`}
                 >
                   {opcao.label}
                 </button>
@@ -443,13 +443,13 @@ export default function NovoAluno() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-success uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-success flex items-center gap-2">
                 <DollarSign size={12} /> Mensalidade Base (€)
               </label>
               {eProfessor ? (
-                <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-xl text-success font-bold">
+                <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-[10px] text-success font-semibold">
                   {mensalidadeCalculada.toFixed(2)} €
-                  <p className="text-[10px] text-muted font-normal mt-1">
+                  <p className="text-xs text-muted font-normal mt-1">
                     {tabelaDias
                       ? 'Calculada pelo número de dias escolhidos (0 € em Só Explicações). Não pode ser alterada.'
                       : 'Este centro ainda não tem a tabela de mensalidades por dias: fica a 0 € e a direção tem de a definir.'}
@@ -462,17 +462,17 @@ export default function NovoAluno() {
                   value={mensalidadeMostrada}
                   onChange={(e) => { setMensalidadeTocada(true); setMensalidadeBase(e.target.value); }}
                   placeholder="0.00"
-                  className="w-full bg-page border border-success/30 p-4 rounded-xl outline-none focus:border-success transition-all text-success font-bold"
+                  className="w-full bg-surface border border-success/30 p-4 rounded-lg focus:border-success transition-colors duration-150 text-success font-semibold"
                 />
               )}
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="text-[10px] font-black text-muted uppercase tracking-widest flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
+            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
-                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-xl border text-[10px] font-black transition-all ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent shadow-lg shadow-accent/20' : 'bg-page border-border text-muted'}`}>
+                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
                   {d.label}
                 </button>
               ))} 
@@ -484,15 +484,15 @@ export default function NovoAluno() {
 
         {/* 3. PERMISSÕES E COMPLIANCE */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">3. Permissões e Compliance</h2>
+          <h2 className="text-[13px] font-normal text-accent">3. Permissões e Compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {valorJoia !== null && (
-              <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between md:col-span-2">
+              <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between md:col-span-2">
                 <div>
-                  <p className="font-bold text-sm">Cobrar jóia de inscrição ({valorJoia.toFixed(2).replace(/\.00$/, '')} €)</p>
+                  <p className="font-semibold text-sm">Cobrar jóia de inscrição ({valorJoia.toFixed(2).replace(/\.00$/, '')} €)</p>
                   {!cobrarJoia && (
-                    <p data-testid="joia-isento-texto" className="text-[11px] text-muted mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
+                    <p data-testid="joia-isento-texto" className="text-xs text-muted mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
                   )}
                 </div>
                 <button type="button" data-testid="joia-interruptor" role="switch" aria-checked={cobrarJoia} aria-label="Cobrar jóia de inscrição" onClick={() => setCobrarJoia(!cobrarJoia)} className={`min-h-11 min-w-11 flex items-center justify-center transition-colors ${cobrarJoia ? 'text-accent' : 'text-muted'}`}>
@@ -501,12 +501,12 @@ export default function NovoAluno() {
               </div>
             )}
 
-            <div className={`p-5 rounded-2xl border transition-all flex items-center justify-between ${usaApp ? 'bg-page border-accent/30' : 'bg-surface/50 border-border opacity-70'}`}>
+            <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${usaApp ? 'bg-page border-accent/30' : 'bg-surface/50 border-border opacity-70'}`}>
               <div className="flex items-center gap-3">
                 <Smartphone size={20} className={usaApp ? 'text-accent' : 'text-muted'} />
                 <div>
-                  <p className="font-bold text-sm">Usa Telemóvel?</p>
-                  <p className="text-[9px] text-muted uppercase font-black">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo Admin'}</p>
+                  <p className="font-semibold text-sm">Usa Telemóvel?</p>
+                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo Admin'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
@@ -514,26 +514,26 @@ export default function NovoAluno() {
               </button>
             </div>
 
-            <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between">
+            <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
               <div>
-                <p className="font-bold text-sm">Saída Autorizada</p>
-                <p className="text-[9px] text-muted uppercase font-black">Pode sair sem acompanhante</p>
+                <p className="font-semibold text-sm">Saída Autorizada</p>
+                <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
               </div>
               <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
                 {saidaAutorizada ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
               </button>
             </div>
 
-            <div className={`p-5 rounded-2xl border transition-all flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-orange-500/20 shadow-lg shadow-orange-500/5'}`}>
+            <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-3">
-                <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-orange-500'} />
+                <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-warning'} />
                 <div>
-                  <p className="font-bold text-sm">Acesso LabAI</p>
-                  <p className="text-[9px] text-muted uppercase font-black">{eMaiorDe13() ? 'Consentimento Parental' : 'Bloqueado < 13 anos'}</p>
+                  <p className="font-semibold text-sm">Acesso LabAI</p>
+                  <p className="text-[13px] text-muted font-normal">{eMaiorDe13() ? 'Consentimento Parental' : 'Bloqueado < 13 anos'}</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
-                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-orange-500' : 'text-muted'}`}>
+                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-muted'}`}>
                   {consentimentoIa ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
                 </button>
               ) : (
@@ -543,7 +543,7 @@ export default function NovoAluno() {
           </div>
           
           {!eMaiorDe13() && dataNascimento && (
-            <p className="text-[10px] text-danger font-bold bg-danger-bg p-3 rounded-lg flex items-center gap-2">
+            <p className="text-xs text-danger font-semibold bg-danger-bg p-3 rounded-lg flex items-center gap-2">
               <Baby size={14} /> Nota: Menores de 13 anos não podem aceder a ferramentas de IA.
             </p>
           )}
@@ -552,7 +552,7 @@ export default function NovoAluno() {
         <button 
           type="submit"
           disabled={isSubmitting || uploading || !anoEscolar}
-          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-2xl font-black flex items-center justify-center gap-3 transition-all active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-accent/20"
+          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium flex items-center justify-center gap-3 transition-colors duration-150 active:scale-[0.98] disabled:opacity-50"
         >
           {isSubmitting ? <Loader2 className="animate-spin" /> : <Save size={20} />}
           {isSubmitting ? 'A CRIAR ACESSOS...' : 'FINALIZAR MATRÍCULA'}

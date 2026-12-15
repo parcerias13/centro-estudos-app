@@ -1018,7 +1018,7 @@ function GestaoTotalPageContent() {
   if (isAdmin === false) return (
     <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
       <ShieldAlert size={64} className="text-danger mb-4" />
-      <h1 className="text-2xl font-black uppercase italic">Acesso Restrito</h1>
+      <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso Restrito</h1>
       <p className="text-muted mt-2">Área reservada a administradores.</p>
     </div>
   );
@@ -1068,12 +1068,12 @@ function GestaoTotalPageContent() {
     <main className="min-h-screen min-w-0 bg-page p-4 md:p-12 text-primary font-sans">
       <header className="mb-8 flex justify-between items-end max-w-6xl mx-auto">
         <div>
-          <p className="text-accent font-black uppercase text-[10px] tracking-[0.3em] mb-2">Painel de Controlo</p>
-          <h1 className="text-4xl font-black italic uppercase tracking-tighter">Gestão Operacional</h1>
+          <p className="text-accent font-normal text-[13px] mb-2">Painel de Controlo</p>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Gestão Operacional</h1>
         </div>
         <button
           onClick={loadTudo}
-          className="p-4 bg-surface/50 rounded-2xl border border-border hover:text-accent transition-all hover:bg-raised"
+          className="p-4 bg-surface/50 rounded-lg border border-field-border hover:text-accent transition-colors duration-150 hover:bg-raised"
         >
           <RefreshCw size={20} />
         </button>
@@ -1093,8 +1093,8 @@ function GestaoTotalPageContent() {
               tabIndex={abaAtiva === t.id ? 0 : -1}
               onClick={() => mudarAba(t.id)}
               onKeyDown={(e) => handleTabKeyDown(e, i)}
-              className={`shrink-0 min-h-11 px-5 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap transition-all ${
-                abaAtiva === t.id ? 'bg-accent text-on-accent' : 'bg-surface text-secondary border border-border hover:text-primary'
+              className={`shrink-0 min-h-11 px-5 py-2.5 rounded-lg font-medium text-sm whitespace-nowrap transition-colors duration-150 ${
+                abaAtiva === t.id ? 'bg-accent text-on-accent' : 'bg-surface text-secondary border border-field-border hover:text-primary'
               }`}
             >
               {t.label}
@@ -1106,33 +1106,33 @@ function GestaoTotalPageContent() {
       {abaAtiva === 'custos' && (
       <div role="tabpanel" id="painel-custos" aria-labelledby="tab-custos" className="grid grid-cols-1 max-w-6xl mx-auto">
         {/* CUSTOS DO CENTRO (fixos + variáveis) */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-[10px]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-3 bg-warning-bg rounded-2xl text-warning shrink-0">
+              <div className="p-3 bg-warning-bg rounded-[10px] text-warning shrink-0">
                 <Receipt size={24} />
               </div>
-              <h3 className="text-primary font-bold text-base">Custos do Centro</h3>
+              <h3 className="text-primary font-semibold text-base">Custos do Centro</h3>
             </div>
-            <div className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 shadow-xl shrink-0 self-start sm:self-auto">
+            <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 shrink-0 self-start sm:self-auto">
               <button
                 type="button"
                 onClick={handleMesAnterior}
                 disabled={!podeRecuarMes}
                 aria-label="Mês anterior"
-                className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
               >
                 <ChevronLeft size={18} />
               </button>
               <div className="px-3 py-1 text-center min-w-32" data-mes-selecionado={mesSelecionado}>
-                <p className="text-sm font-black text-primary capitalize">{mesParaLabel(mesSelecionado)}</p>
+                <p className="text-sm font-semibold text-primary capitalize">{mesParaLabel(mesSelecionado)}</p>
               </div>
               <button
                 type="button"
                 onClick={handleMesSeguinte}
                 disabled={!podeAvancarMes}
                 aria-label="Mês seguinte"
-                className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
               >
                 <ChevronRight size={18} />
               </button>
@@ -1141,17 +1141,17 @@ function GestaoTotalPageContent() {
 
           {/* Totais do mês */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
-            <div className="bg-page/50 border border-border rounded-2xl p-4">
-              <p className="text-[9px] font-black uppercase text-muted tracking-widest">Fixos</p>
-              <p className="font-mono font-black text-lg text-warning mt-1">{loadingCustos ? '…' : `${custosMes.totalFixos.toFixed(2)} €`}</p>
+            <div className="bg-page/50 border border-border rounded-[10px] p-4">
+              <p className="text-[13px] font-normal text-muted">Fixos</p>
+              <p className="tabular-nums font-semibold text-lg text-warning mt-1">{loadingCustos ? '…' : `${custosMes.totalFixos.toFixed(2)} €`}</p>
             </div>
-            <div className="bg-page/50 border border-border rounded-2xl p-4">
-              <p className="text-[9px] font-black uppercase text-muted tracking-widest">Variáveis</p>
-              <p className="font-mono font-black text-lg text-warning mt-1">{loadingCustos ? '…' : `${custosMes.totalVariaveis.toFixed(2)} €`}</p>
+            <div className="bg-page/50 border border-border rounded-[10px] p-4">
+              <p className="text-[13px] font-normal text-muted">Variáveis</p>
+              <p className="tabular-nums font-semibold text-lg text-warning mt-1">{loadingCustos ? '…' : `${custosMes.totalVariaveis.toFixed(2)} €`}</p>
             </div>
-            <div className="bg-page/50 border border-border rounded-2xl p-4">
-              <p className="text-[9px] font-black uppercase text-muted tracking-widest">Total do mês</p>
-              <p className="font-mono font-black text-lg text-primary mt-1">{loadingCustos ? '…' : `${custosMes.totalGeral.toFixed(2)} €`}</p>
+            <div className="bg-page/50 border border-border rounded-[10px] p-4">
+              <p className="text-[13px] font-normal text-muted">Total do mês</p>
+              <p className="tabular-nums font-semibold text-lg text-primary mt-1">{loadingCustos ? '…' : `${custosMes.totalGeral.toFixed(2)} €`}</p>
             </div>
           </div>
 
@@ -1164,42 +1164,42 @@ function GestaoTotalPageContent() {
               {/* CUSTOS FIXOS */}
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="font-black uppercase text-xs tracking-widest text-secondary">Custos Fixos</h4>
+                  <h4 className="font-normal text-[13px] text-secondary">Custos Fixos</h4>
                   <button
                     type="button"
                     onClick={() => { setShowNovoFixo(v => !v); setCriarFixoError(null); }}
-                    className={`p-2 rounded-xl border transition-all active:scale-90 ${showNovoFixo ? 'bg-border text-primary border-border' : 'bg-warning-bg text-warning border-warning/20 hover:bg-warning hover:text-on-warning'}`}
+                    className={`p-2 rounded-lg border transition-colors duration-150 ${showNovoFixo ? 'bg-border text-primary border-field-border' : 'bg-warning-bg text-warning border-warning/20 hover:bg-warning hover:text-on-warning'}`}
                   >
                     <Plus size={18} />
                   </button>
                 </div>
 
                 {showNovoFixo && (
-                  <form onSubmit={handleCriarFixo} className="mb-5 bg-page/50 border border-border rounded-3xl p-5 space-y-4">
+                  <form onSubmit={handleCriarFixo} className="mb-5 bg-page/50 border border-border rounded-[10px] p-5 space-y-4">
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black text-muted uppercase ml-1">Descrição</label>
+                      <label className="text-[13px] font-normal text-muted ml-1">Descrição</label>
                       <input
                         type="text"
                         value={novoFixoDescricao}
                         onChange={e => setNovoFixoDescricao(e.target.value)}
                         placeholder="ex: Renda, Salário Professores"
-                        className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all"
+                        className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150"
                         autoFocus
                       />
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Categoria</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Categoria</label>
                         <select
                           value={novoFixoCategoria}
                           onChange={e => setNovoFixoCategoria(e.target.value)}
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all appearance-none"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150 appearance-none"
                         >
                           {CATEGORIAS_DESPESA.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
                       <div className="w-full sm:w-32 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Valor mensal (€)</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Valor mensal (€)</label>
                         <input
                           type="number"
                           value={novoFixoValor}
@@ -1207,25 +1207,25 @@ function GestaoTotalPageContent() {
                           placeholder="0.00"
                           min="0"
                           step="0.01"
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-mono font-black text-warning focus:border-warning outline-none transition-all"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm tabular-nums font-semibold text-warning focus:border-warning transition-colors duration-150"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black text-muted uppercase ml-1">A partir de</label>
+                      <label className="text-[13px] font-normal text-muted ml-1">A partir de</label>
                       <input
                         type="month"
                         value={novoFixoDesde}
                         onChange={e => setNovoFixoDesde(e.target.value)}
-                        className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all"
+                        className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150"
                       />
                     </div>
-                    {criarFixoError && <p className="text-danger text-[11px] font-bold px-1">{criarFixoError}</p>}
+                    {criarFixoError && <p className="text-danger text-xs font-semibold px-1">{criarFixoError}</p>}
                     <div className="flex gap-3">
                       <button
                         type="submit"
                         disabled={criandoFixo}
-                        className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                        className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                       >
                         {criandoFixo ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                         Criar Custo Fixo
@@ -1233,7 +1233,7 @@ function GestaoTotalPageContent() {
                       <button
                         type="button"
                         onClick={() => { setShowNovoFixo(false); setCriarFixoError(null); }}
-                        className="px-5 py-3 bg-raised hover:bg-border rounded-2xl font-black text-sm transition-all active:scale-95"
+                        className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                       >
                         Cancelar
                       </button>
@@ -1245,28 +1245,28 @@ function GestaoTotalPageContent() {
                   {fixosAtivos.length > 0 ? fixosAtivos.map(f => {
                     const podeApagar = f.periodos.length === 1 && f.periodos[0].de.slice(0, 7) === mesSelecionado;
                     return (
-                      <div key={f.id} data-custo-fixo-linha="1" className="border p-5 rounded-3xl transition-all bg-page/40 border-border/50 hover:border-border">
+                      <div key={f.id} data-custo-fixo-linha="1" className="border p-5 rounded-[10px] transition-colors duration-150 bg-page/40 border-border/50 hover:border-border">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <span className="text-[9px] font-black uppercase text-warning bg-warning-bg border border-warning/20 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{f.categoria}</span>
-                            <span className="font-bold text-sm text-secondary block mt-1 break-words">{f.nome}</span>
+                            <span className="text-xs font-medium text-warning bg-warning-bg border border-warning/20 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{f.categoria}</span>
+                            <span className="font-semibold text-sm text-secondary block mt-1 break-words">{f.nome}</span>
                           </div>
-                          <span className="font-mono font-black text-lg shrink-0 text-warning">
+                          <span className="tabular-nums font-semibold text-lg shrink-0 text-warning">
                             {f.valor != null ? `${f.valor.toFixed(2)} €` : '—'}
                           </span>
                         </div>
 
                         {alterandoId !== f.id && terminandoId !== f.id && (
                           <div className="flex flex-wrap gap-4 mt-3">
-                            <button type="button" onClick={() => abrirAlterarValor(f)} className="text-[10px] text-accent font-bold uppercase hover:underline">
+                            <button type="button" onClick={() => abrirAlterarValor(f)} className="text-[13px] text-accent font-normal hover:underline">
                               Alterar valor
                             </button>
                             {podeApagar ? (
-                              <button type="button" onClick={() => handleApagarFixo(f.id, f.nome)} className="text-[10px] text-danger/70 font-bold uppercase hover:text-danger hover:underline">
+                              <button type="button" onClick={() => handleApagarFixo(f.id, f.nome)} className="text-[13px] text-danger/70 font-normal hover:text-danger hover:underline">
                                 Apagar
                               </button>
                             ) : (
-                              <button type="button" onClick={() => abrirTerminar(f)} className="text-[10px] text-danger/70 font-bold uppercase hover:text-danger hover:underline">
+                              <button type="button" onClick={() => abrirTerminar(f)} className="text-[13px] text-danger/70 font-normal hover:text-danger hover:underline">
                                 Terminar
                               </button>
                             )}
@@ -1274,36 +1274,36 @@ function GestaoTotalPageContent() {
                         )}
 
                         {alterandoId === f.id && (
-                          <form onSubmit={handleConfirmarAlterarValor} className="mt-4 bg-surface border border-border rounded-2xl p-4 space-y-3">
+                          <form onSubmit={handleConfirmarAlterarValor} className="mt-4 bg-surface border border-border rounded-[10px] p-4 space-y-3">
                             <div className="flex flex-col sm:flex-row gap-3">
                               <div className="flex-1 space-y-1">
-                                <label className="text-[9px] font-black text-muted uppercase ml-1">Novo valor (€)</label>
+                                <label className="text-[13px] font-normal text-muted ml-1">Novo valor (€)</label>
                                 <input
                                   type="number"
                                   value={alterarValor}
                                   onChange={e => setAlterarValor(e.target.value)}
                                   min="0"
                                   step="0.01"
-                                  className="w-full bg-page border border-border p-2.5 rounded-xl text-sm font-mono font-black text-accent focus:border-accent outline-none transition-all"
+                                  className="w-full bg-surface border border-field-border p-2.5 rounded-lg text-sm tabular-nums font-semibold text-accent focus:border-accent transition-colors duration-150"
                                   autoFocus
                                 />
                               </div>
                               <div className="flex-1 space-y-1">
-                                <label className="text-[9px] font-black text-muted uppercase ml-1">A partir de</label>
+                                <label className="text-[13px] font-normal text-muted ml-1">A partir de</label>
                                 <input
                                   type="month"
                                   value={alterarDesde}
                                   onChange={e => setAlterarDesde(e.target.value)}
-                                  className="w-full bg-page border border-border p-2.5 rounded-xl text-sm font-bold focus:border-accent outline-none transition-all"
+                                  className="w-full bg-surface border border-field-border p-2.5 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
                                 />
                               </div>
                             </div>
-                            {alterarError && <p className="text-danger text-[11px] font-bold px-1">{alterarError}</p>}
+                            {alterarError && <p className="text-danger text-xs font-semibold px-1">{alterarError}</p>}
                             <div className="flex gap-2">
-                              <button type="submit" disabled={alterando} className="flex-1 py-2.5 bg-accent hover:bg-accent-hover text-on-accent rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50">
+                              <button type="submit" disabled={alterando} className="flex-1 py-2.5 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50">
                                 {alterando ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Guardar
                               </button>
-                              <button type="button" onClick={fecharAlterarValor} className="px-4 py-2.5 bg-raised hover:bg-border rounded-xl font-black text-xs transition-all active:scale-95">
+                              <button type="button" onClick={fecharAlterarValor} className="px-4 py-2.5 bg-surface hover:bg-border rounded-lg font-medium text-xs transition-colors duration-150">
                                 Cancelar
                               </button>
                             </div>
@@ -1311,23 +1311,23 @@ function GestaoTotalPageContent() {
                         )}
 
                         {terminandoId === f.id && (
-                          <form onSubmit={handleConfirmarTerminar} className="mt-4 bg-surface border border-border rounded-2xl p-4 space-y-3">
+                          <form onSubmit={handleConfirmarTerminar} className="mt-4 bg-surface border border-border rounded-[10px] p-4 space-y-3">
                             <div className="space-y-1">
-                              <label className="text-[9px] font-black text-muted uppercase ml-1">Terminar a partir de</label>
+                              <label className="text-[13px] font-normal text-muted ml-1">Terminar a partir de</label>
                               <input
                                 type="month"
                                 value={terminarAPartir}
                                 onChange={e => setTerminarAPartir(e.target.value)}
-                                className="w-full bg-page border border-border p-2.5 rounded-xl text-sm font-bold focus:border-danger outline-none transition-all"
+                                className="w-full bg-surface border border-field-border p-2.5 rounded-lg text-sm font-semibold focus:border-danger transition-colors duration-150"
                                 autoFocus
                               />
                             </div>
-                            {terminarError && <p className="text-danger text-[11px] font-bold px-1">{terminarError}</p>}
+                            {terminarError && <p className="text-danger text-xs font-semibold px-1">{terminarError}</p>}
                             <div className="flex gap-2">
-                              <button type="submit" disabled={terminando} className="flex-1 py-2.5 bg-danger hover:bg-danger-hover text-on-danger rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50">
+                              <button type="submit" disabled={terminando} className="flex-1 py-2.5 bg-danger hover:bg-danger-hover text-on-danger rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50">
                                 {terminando ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />} Confirmar
                               </button>
-                              <button type="button" onClick={fecharTerminar} className="px-4 py-2.5 bg-raised hover:bg-border rounded-xl font-black text-xs transition-all active:scale-95">
+                              <button type="button" onClick={fecharTerminar} className="px-4 py-2.5 bg-surface hover:bg-border rounded-lg font-medium text-xs transition-colors duration-150">
                                 Cancelar
                               </button>
                             </div>
@@ -1336,7 +1336,7 @@ function GestaoTotalPageContent() {
                       </div>
                     );
                   }) : (
-                    <p className="text-muted font-bold text-xs text-center py-3">Sem custos fixos.</p>
+                    <p className="text-muted font-semibold text-xs text-center py-3">Sem custos fixos.</p>
                   )}
                 </div>
 
@@ -1345,7 +1345,7 @@ function GestaoTotalPageContent() {
                     <button
                       type="button"
                       onClick={() => setMostrarInativos(v => !v)}
-                      className="w-full flex items-center justify-between gap-2 py-2 px-1 text-[10px] font-black uppercase text-muted tracking-widest hover:text-secondary transition-all"
+                      className="w-full flex items-center justify-between gap-2 py-2 px-1 text-sm font-medium text-muted hover:text-secondary transition-colors duration-150"
                     >
                       <span>Terminados ou futuros ({fixosInativos.length})</span>
                       {mostrarInativos ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -1361,19 +1361,19 @@ function GestaoTotalPageContent() {
                             ? `a partir de ${inicioDe ? mesParaLabelCurto(inicioDe) : '—'}`
                             : `de ${inicioDe ? mesParaLabelCurto(inicioDe) : '—'} a ${f.terminouEm ? mesParaLabelCurto(f.terminouEm) : '—'}`;
                           return (
-                            <div key={f.id} data-custo-fixo-inativo-linha="1" className="border p-5 rounded-3xl bg-page/20 border-border/30">
+                            <div key={f.id} data-custo-fixo-inativo-linha="1" className="border p-5 rounded-[10px] bg-page/20 border-border/30">
                               <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0 flex-1">
-                                  <span className="text-[9px] font-black uppercase text-muted bg-page border border-border/40 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{f.categoria}</span>
-                                  <span className="font-bold text-sm text-secondary block mt-1 break-words">{f.nome}</span>
-                                  <span className="text-[10px] text-muted font-bold mt-0.5 block break-words">{periodoExtenso}</span>
+                                  <span className="text-xs font-medium text-muted bg-page border border-border/40 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{f.categoria}</span>
+                                  <span className="font-semibold text-sm text-secondary block mt-1 break-words">{f.nome}</span>
+                                  <span className="text-xs text-muted font-semibold mt-0.5 block break-words">{periodoExtenso}</span>
                                 </div>
-                                <span className="font-mono font-black text-lg shrink-0 text-muted">
+                                <span className="tabular-nums font-semibold text-lg shrink-0 text-muted">
                                   {ultimoValor != null ? `${Number(ultimoValor).toFixed(2)} €` : '—'}
                                 </span>
                               </div>
                               <div className="flex flex-wrap gap-4 mt-3">
-                                <button type="button" onClick={() => handleApagarFixoInativo(f)} className="text-[10px] text-danger/70 font-bold uppercase hover:text-danger hover:underline">
+                                <button type="button" onClick={() => handleApagarFixoInativo(f)} className="text-[13px] text-danger/70 font-normal hover:text-danger hover:underline">
                                   Apagar
                                 </button>
                               </div>
@@ -1389,31 +1389,31 @@ function GestaoTotalPageContent() {
               {/* CUSTOS VARIÁVEIS */}
               <div>
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="font-black uppercase text-xs tracking-widest text-secondary">Custos Variáveis</h4>
+                  <h4 className="font-normal text-[13px] text-secondary">Custos Variáveis</h4>
                   <button
                     type="button"
                     onClick={() => (showNovoVariavel ? setShowNovoVariavel(false) : abrirNovoVariavel())}
-                    className={`p-2 rounded-xl border transition-all active:scale-90 ${showNovoVariavel ? 'bg-border text-primary border-border' : 'bg-warning-bg text-warning border-warning/20 hover:bg-warning hover:text-on-warning'}`}
+                    className={`p-2 rounded-lg border transition-colors duration-150 ${showNovoVariavel ? 'bg-border text-primary border-field-border' : 'bg-warning-bg text-warning border-warning/20 hover:bg-warning hover:text-on-warning'}`}
                   >
                     <Plus size={18} />
                   </button>
                 </div>
 
                 {showNovoVariavel && (
-                  <form onSubmit={handleCriarVariavel} className="mb-5 bg-page/50 border border-border rounded-3xl p-5 space-y-4">
+                  <form onSubmit={handleCriarVariavel} className="mb-5 bg-page/50 border border-border rounded-[10px] p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Categoria</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Categoria</label>
                         <select
                           value={varCategoria}
                           onChange={e => setVarCategoria(e.target.value)}
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all appearance-none"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150 appearance-none"
                         >
                           {CATEGORIAS_DESPESA.map(c => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
                       <div className="w-full sm:w-32 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Valor (€)</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Valor (€)</label>
                         <input
                           type="number"
                           value={varValor}
@@ -1421,37 +1421,37 @@ function GestaoTotalPageContent() {
                           placeholder="0.00"
                           min="0"
                           step="0.01"
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-mono font-black text-warning focus:border-warning outline-none transition-all"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm tabular-nums font-semibold text-warning focus:border-warning transition-colors duration-150"
                         />
                       </div>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Descrição (opcional)</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Descrição (opcional)</label>
                         <input
                           type="text"
                           value={varDescricao}
                           onChange={e => setVarDescricao(e.target.value)}
                           placeholder="ex: resma de papel"
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150"
                         />
                       </div>
                       <div className="w-full sm:w-40 space-y-1">
-                        <label className="text-[9px] font-black text-muted uppercase ml-1">Data</label>
+                        <label className="text-[13px] font-normal text-muted ml-1">Data</label>
                         <input
                           type="date"
                           value={varData}
                           onChange={e => setVarData(e.target.value)}
-                          className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-warning outline-none transition-all"
+                          className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-warning transition-colors duration-150"
                         />
                       </div>
                     </div>
-                    {criarVariavelError && <p className="text-danger text-[11px] font-bold px-1">{criarVariavelError}</p>}
+                    {criarVariavelError && <p className="text-danger text-xs font-semibold px-1">{criarVariavelError}</p>}
                     <div className="flex gap-3">
                       <button
                         type="submit"
                         disabled={criandoVariavel}
-                        className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                        className="flex-1 py-3 bg-warning hover:bg-warning-hover text-on-warning rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                       >
                         {criandoVariavel ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                         Registar Custo Variável
@@ -1459,7 +1459,7 @@ function GestaoTotalPageContent() {
                       <button
                         type="button"
                         onClick={() => { setShowNovoVariavel(false); setCriarVariavelError(null); }}
-                        className="px-5 py-3 bg-raised hover:bg-border rounded-2xl font-black text-sm transition-all active:scale-95"
+                        className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                       >
                         Cancelar
                       </button>
@@ -1472,23 +1472,23 @@ function GestaoTotalPageContent() {
                     <div
                       key={d.id}
                       data-custo-variavel-linha="1"
-                      className="bg-page/40 border border-border/50 p-5 rounded-3xl flex items-start justify-between gap-3 group hover:border-border transition-all"
+                      className="bg-page/40 border border-border/50 p-5 rounded-[10px] flex items-start justify-between gap-3 group hover:border-border transition-colors duration-150"
                     >
                       <div className="min-w-0 flex-1">
-                        <span className="text-[9px] font-black uppercase text-warning bg-warning-bg border border-warning/20 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{d.categoria}</span>
-                        <span className="font-bold text-sm text-secondary block mt-1 break-words">{d.descricao || '—'}</span>
-                        <span className="text-[10px] text-muted font-bold mt-0.5 block">{new Date(d.data + 'T00:00:00').toLocaleDateString('pt-PT')}</span>
+                        <span className="text-xs font-medium text-warning bg-warning-bg border border-warning/20 px-2 py-0.5 rounded-md tracking-tight inline-block break-words">{d.categoria}</span>
+                        <span className="font-semibold text-sm text-secondary block mt-1 break-words">{d.descricao || '—'}</span>
+                        <span className="text-xs text-muted font-semibold mt-0.5 block">{new Date(d.data + 'T00:00:00').toLocaleDateString('pt-PT')}</span>
                         <button
                           onClick={() => handleApagarVariavel(d.id, d.categoria, d.valor)}
-                          className="text-[9px] text-danger/40 font-bold uppercase mt-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all hover:text-danger text-left"
+                          className="text-[13px] text-danger/40 font-normal mt-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-colors duration-150 hover:text-danger text-left"
                         >
                           Apagar
                         </button>
                       </div>
-                      <span className="font-mono font-black text-warning text-lg shrink-0">{Number(d.valor).toFixed(2)} €</span>
+                      <span className="tabular-nums font-semibold text-warning text-lg shrink-0">{Number(d.valor).toFixed(2)} €</span>
                     </div>
                   )) : (
-                    <p className="text-muted font-bold text-xs text-center py-3">Sem custos variáveis este mês.</p>
+                    <p className="text-muted font-semibold text-xs text-center py-3">Sem custos variáveis este mês.</p>
                   )}
                 </div>
               </div>
@@ -1502,19 +1502,19 @@ function GestaoTotalPageContent() {
       <div role="tabpanel" id="painel-precos" aria-labelledby="tab-precos" className="grid grid-cols-1 max-w-3xl mx-auto gap-8">
 
         {/* EXPLICAÇÕES (preços por ciclo) — vem primeiro: é o preço que a maior parte dos alunos usa */}
-        <section data-testid="precos-ciclo-secao" className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+        <section data-testid="precos-ciclo-secao" className="bg-surface border border-border/60 p-6 md:p-8 rounded-[10px]">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-3 bg-accent-soft rounded-2xl text-accent shrink-0">
+              <div className="p-3 bg-accent-soft rounded-[10px] text-accent shrink-0">
                 <Layers size={24} />
               </div>
-              <h3 className="text-primary font-bold text-base">Explicações</h3>
+              <h3 className="text-primary font-semibold text-base">Explicações</h3>
             </div>
-            <div className="flex items-center bg-page border border-border rounded-2xl overflow-hidden p-1 shadow-xl shrink-0 self-start sm:self-auto">
+            <div className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 shrink-0 self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => handleTrocarTipoCiclo('por_hora')}
-                className={`min-h-11 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
                   tipoCiclo === 'por_hora' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -1523,7 +1523,7 @@ function GestaoTotalPageContent() {
               <button
                 type="button"
                 onClick={() => handleTrocarTipoCiclo('fixo')}
-                className={`min-h-11 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`min-h-11 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
                   tipoCiclo === 'fixo' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -1532,15 +1532,15 @@ function GestaoTotalPageContent() {
             </div>
           </div>
 
-          <p className="text-xs text-muted font-bold mb-6 max-w-xl">
+          <p className="text-xs text-muted font-semibold mb-6 max-w-xl">
             Preço que cada aluno paga. O de grupo aplica-se quando a sessão tem 2 ou mais alunos.
           </p>
 
           <div className="space-y-3 mb-2">
             <div className="hidden sm:grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 px-1">
               <span />
-              <span className="text-[9px] font-black uppercase text-muted tracking-widest text-center">Individual (€ / {unidadeCiclo})</span>
-              <span className="text-[9px] font-black uppercase text-muted tracking-widest text-center">Grupo, 2 ou + (€ / {unidadeCiclo})</span>
+              <span className="text-[13px] font-normal text-muted text-center">Individual (€ / {unidadeCiclo})</span>
+              <span className="text-[13px] font-normal text-muted text-center">Grupo, 2 ou + (€ / {unidadeCiclo})</span>
             </div>
 
             {CICLOS_INFO.map((info) => {
@@ -1550,14 +1550,14 @@ function GestaoTotalPageContent() {
                 <div
                   key={info.ciclo}
                   data-testid={`linha-ciclo-${info.ciclo}`}
-                  className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 sm:gap-4 items-start sm:items-center p-4 bg-page/40 border border-border/50 rounded-3xl"
+                  className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 sm:gap-4 items-start sm:items-center p-4 bg-page/40 border border-border/50 rounded-[10px]"
                 >
                   <div>
-                    <p className="font-black text-sm text-primary">{info.label}</p>
-                    <p className="text-[10px] text-muted font-bold">{info.anos}</p>
+                    <p className="font-semibold text-sm text-primary">{info.label}</p>
+                    <p className="text-xs text-muted font-semibold">{info.anos}</p>
                   </div>
                   <div>
-                    <label className="text-[9px] font-black text-muted uppercase ml-1 sm:hidden">Individual (€ / {unidadeCiclo})</label>
+                    <label className="text-[13px] font-normal text-muted ml-1 sm:hidden">Individual (€ / {unidadeCiclo})</label>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -1565,14 +1565,14 @@ function GestaoTotalPageContent() {
                       value={linha.individual}
                       onChange={(e) => atualizarLinhaCiclo(info.ciclo, 'individual', e.target.value)}
                       placeholder="0,00"
-                      className={`w-full min-h-11 bg-surface border p-3 rounded-2xl text-sm font-mono font-black text-accent focus:border-accent outline-none transition-all text-right ${
-                        erro?.individual ? 'border-danger' : 'border-border'
+                      className={`w-full min-h-11 bg-surface border p-3 rounded-lg text-sm tabular-nums font-semibold text-accent focus:border-accent transition-colors duration-150 text-right ${
+                        erro?.individual ? 'border-danger' : 'border-field-border'
                       }`}
                     />
-                    {erro?.individual && <p className="text-danger text-[10px] font-bold mt-1">{erro.individual}</p>}
+                    {erro?.individual && <p className="text-danger text-xs font-semibold mt-1">{erro.individual}</p>}
                   </div>
                   <div>
-                    <label className="text-[9px] font-black text-muted uppercase ml-1 sm:hidden">Grupo, 2 ou + (€ / {unidadeCiclo})</label>
+                    <label className="text-[13px] font-normal text-muted ml-1 sm:hidden">Grupo, 2 ou + (€ / {unidadeCiclo})</label>
                     <input
                       type="text"
                       inputMode="decimal"
@@ -1580,11 +1580,11 @@ function GestaoTotalPageContent() {
                       value={linha.grupo}
                       onChange={(e) => atualizarLinhaCiclo(info.ciclo, 'grupo', e.target.value)}
                       placeholder="igual"
-                      className={`w-full min-h-11 bg-surface border p-3 rounded-2xl text-sm font-mono font-black text-accent focus:border-accent outline-none transition-all text-right placeholder:text-muted/50 placeholder:font-bold placeholder:italic placeholder:text-xs ${
-                        erro?.grupo ? 'border-danger' : 'border-border'
+                      className={`w-full min-h-11 bg-surface border p-3 rounded-lg text-sm tabular-nums font-semibold text-accent focus:border-accent transition-colors duration-150 text-right placeholder:text-muted/50 placeholder:font-semibold placeholder:text-xs ${
+                        erro?.grupo ? 'border-danger' : 'border-field-border'
                       }`}
                     />
-                    {erro?.grupo && <p className="text-danger text-[10px] font-bold mt-1">{erro.grupo}</p>}
+                    {erro?.grupo && <p className="text-danger text-xs font-semibold mt-1">{erro.grupo}</p>}
                   </div>
                 </div>
               );
@@ -1592,7 +1592,7 @@ function GestaoTotalPageContent() {
           </div>
 
           {escaloesExtraCiclo.length > 0 && (
-            <p data-testid="aviso-escaloes-extra" className="text-[11px] text-muted italic mt-2 px-1">
+            <p data-testid="aviso-escaloes-extra" className="text-xs text-muted mt-2 px-1">
               Este centro tem escalões adicionais (a partir de{' '}
               {escaloesExtraCiclo.map((e) => `${e.alunosAPartirDe} alunos (${LABEL_CICLO[e.ciclo]})`).join(', ')}) que aqui não se editam.
             </p>
@@ -1601,7 +1601,7 @@ function GestaoTotalPageContent() {
           {avisosCiclo.length > 0 && (
             <div className="mt-4 space-y-2" data-testid="avisos-ciclo">
               {avisosCiclo.map((a) => (
-                <p key={a.ciclo} className="text-[11px] text-warning font-bold flex items-start gap-1.5">
+                <p key={a.ciclo} className="text-xs text-warning font-semibold flex items-start gap-1.5">
                   <AlertTriangle size={12} className="shrink-0 mt-0.5" /> {a.texto}
                 </p>
               ))}
@@ -1613,32 +1613,32 @@ function GestaoTotalPageContent() {
             onClick={handleGuardarPrecosCiclo}
             disabled={!dirtyCiclo || salvandoCiclo}
             data-testid="guardar-precos-ciclo"
-            className="mt-6 w-full sm:w-auto min-h-11 px-8 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+            className="mt-6 w-full sm:w-auto min-h-11 px-8 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
           >
             {salvandoCiclo ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             Guardar Preços
           </button>
 
-          <p className="text-[10px] text-muted italic mt-4 pt-4 border-t border-border">
+          <p className="text-xs text-muted mt-4 pt-4 border-t border-border">
             As sessões já dadas mantêm o preço que tinham. Os novos preços valem para as sessões que forem dadas a partir de agora. Uma disciplina com preço próprio passa à frente do preço do ciclo.
           </p>
 
           {/* SIMULADOR */}
           <div className="mt-8 pt-8 border-t border-border">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+              <div className="p-2.5 bg-page/50 rounded-[10px] text-muted shrink-0">
                 <Calculator size={18} />
               </div>
-              <h4 className="font-black uppercase text-xs tracking-widest text-secondary">Simulador: quanto paga cada aluno?</h4>
+              <h4 className="font-normal text-[13px] text-secondary">Simulador: quanto paga cada aluno?</h4>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
               <div>
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Ano do aluno</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Ano do aluno</label>
                 <select
                   value={simAno}
                   onChange={(e) => setSimAno(e.target.value)}
                   data-testid="sim-ano"
-                  className="w-full min-h-11 bg-page border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all appearance-none"
+                  className="w-full min-h-11 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none"
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((a) => (
                     <option key={a} value={a}>{a}.º ano</option>
@@ -1646,12 +1646,12 @@ function GestaoTotalPageContent() {
                 </select>
               </div>
               <div>
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Alunos na sessão</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Alunos na sessão</label>
                 <select
                   value={simAlunos}
                   onChange={(e) => setSimAlunos(e.target.value)}
                   data-testid="sim-alunos"
-                  className="w-full min-h-11 bg-page border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all appearance-none"
+                  className="w-full min-h-11 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none"
                 >
                   {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -1659,7 +1659,7 @@ function GestaoTotalPageContent() {
                 </select>
               </div>
               <div>
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Horas</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Horas</label>
                 <input
                   type="number"
                   step="0.5"
@@ -1667,47 +1667,47 @@ function GestaoTotalPageContent() {
                   value={simHoras}
                   onChange={(e) => setSimHoras(e.target.value)}
                   data-testid="sim-horas"
-                  className="w-full min-h-11 bg-page border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all"
+                  className="w-full min-h-11 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150"
                 />
               </div>
             </div>
-            <p className="text-sm font-bold text-primary" data-testid="resultado-simulador-ciclo">{textoSimulador}</p>
+            <p className="text-sm font-semibold text-primary" data-testid="resultado-simulador-ciclo">{textoSimulador}</p>
           </div>
         </section>
 
         {/* EXTRAS */}
-        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-2xl shadow-sm backdrop-blur-sm">
+        <section className="bg-surface border border-border/60 p-6 md:p-8 rounded-[10px]">
           <div className="flex justify-between items-center mb-6">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-3 bg-success-bg rounded-2xl text-success">
+              <div className="p-3 bg-success-bg rounded-[10px] text-success">
                 <DollarSign size={24} />
               </div>
-              <h3 className="text-primary font-bold text-base">Extras</h3>
+              <h3 className="text-primary font-semibold text-base">Extras</h3>
             </div>
             <button
               onClick={() => { setShowNovoServico(v => !v); setCriarError(null); }}
-              className={`p-2 rounded-xl border transition-all active:scale-90 ${showNovoServico ? 'bg-border text-primary border-border' : 'bg-success-bg text-success border-success/20 hover:bg-success hover:text-on-success'}`}
+              className={`p-2 rounded-lg border transition-colors duration-150 ${showNovoServico ? 'bg-border text-primary border-field-border' : 'bg-success-bg text-success border-success/20 hover:bg-success hover:text-on-success'}`}
             >
               <Plus size={20} />
             </button>
           </div>
 
           {showNovoServico && (
-            <form onSubmit={handleCreateService} className="mb-6 bg-page/50 border border-border rounded-3xl p-5 space-y-4">
+            <form onSubmit={handleCreateService} className="mb-6 bg-page/50 border border-border rounded-[10px] p-5 space-y-4">
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Nome</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Nome</label>
                 <input
                   type="text"
                   value={novoNome}
                   onChange={e => setNovoNome(e.target.value)}
                   placeholder="ex: Almoço, Transporte"
-                  className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-success outline-none transition-all"
+                  className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-success transition-colors duration-150"
                   autoFocus
                 />
               </div>
               <div className="flex gap-3">
                 <div className="flex-1 space-y-1">
-                  <label className="text-[9px] font-black text-muted uppercase ml-1">Preço (€)</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Preço (€)</label>
                   <input
                     type="number"
                     value={novoPreco}
@@ -1715,11 +1715,11 @@ function GestaoTotalPageContent() {
                     placeholder="0.00"
                     min="0"
                     step="0.01"
-                    className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-mono font-black text-success focus:border-success outline-none transition-all"
+                    className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm tabular-nums font-semibold text-success focus:border-success transition-colors duration-150"
                   />
                 </div>
                 <div className="flex-1 space-y-1">
-                  <label className="text-[9px] font-black text-muted uppercase ml-1">Custo (€)</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Custo (€)</label>
                   <input
                     type="number"
                     value={novoCusto}
@@ -1727,18 +1727,18 @@ function GestaoTotalPageContent() {
                     placeholder="opcional"
                     min="0"
                     step="0.01"
-                    className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-mono font-black text-muted focus:border-accent outline-none transition-all"
+                    className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm tabular-nums font-semibold text-muted focus:border-accent transition-colors duration-150"
                   />
                 </div>
               </div>
               {criarError && (
-                <p className="text-danger text-[11px] font-bold px-1">{criarError}</p>
+                <p className="text-danger text-xs font-semibold px-1">{criarError}</p>
               )}
               <div className="flex gap-3">
                 <button
                   type="submit"
                   disabled={criando}
-                  className="flex-1 py-3 bg-success hover:bg-success-hover text-on-success rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-3 bg-success hover:bg-success-hover text-on-success rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {criando ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                   Criar Serviço
@@ -1746,7 +1746,7 @@ function GestaoTotalPageContent() {
                 <button
                   type="button"
                   onClick={() => { setShowNovoServico(false); setCriarError(null); setNovoNome(''); setNovoPreco(''); setNovoCusto(''); }}
-                  className="px-5 py-3 bg-raised hover:bg-border rounded-2xl font-black text-sm transition-all active:scale-95"
+                  className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                 >
                   Cancelar
                 </button>
@@ -1758,44 +1758,44 @@ function GestaoTotalPageContent() {
             {servicos.length > 0 ? servicos.map(s => (
               <div 
                 key={s.id} 
-                className="bg-page/40 border border-border/50 p-5 rounded-3xl flex items-center justify-between group hover:border-border transition-all"
+                className="bg-page/40 border border-border/50 p-5 rounded-[10px] flex items-center justify-between group hover:border-border transition-colors duration-150"
               >
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black uppercase text-[11px] text-secondary tracking-tight">{s.nome}</span>
+                  <span className="font-normal text-[13px] text-secondary tracking-tight">{s.nome}</span>
                   <button
                     onClick={() => handleDeleteService(s.id, s.nome)}
-                    className="text-[9px] text-danger/40 font-bold uppercase mt-1 opacity-0 group-hover:opacity-100 transition-all hover:text-danger text-left"
+                    className="text-[13px] text-danger/40 font-normal mt-1 opacity-0 group-hover:opacity-100 transition-colors duration-150 hover:text-danger text-left"
                   >
                     Remover Serviço
                   </button>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex items-center gap-2 bg-surface py-1.5 px-3 rounded-xl border border-border">
-                    <span className="text-[8px] font-black uppercase text-muted tracking-widest w-9">Preço</span>
+                  <div className="flex items-center gap-2 bg-surface py-1.5 px-3 rounded-[10px] border border-border">
+                    <span className="text-[13px] font-normal text-muted w-9">Preço</span>
                     <input
                       type="number"
                       defaultValue={s.preco}
                       onBlur={(e) => updatePrecoServico(s.id, e.target.value)}
-                      className="w-14 bg-transparent text-right font-mono text-success font-black text-base outline-none"
+                      className="w-14 bg-transparent text-right tabular-nums text-success font-semibold text-base"
                     />
-                    <span className="text-muted font-black text-xs">€</span>
+                    <span className="text-muted font-semibold text-xs">€</span>
                   </div>
-                  <div className="flex items-center gap-2 bg-surface py-1.5 px-3 rounded-xl border border-border">
-                    <span className="text-[8px] font-black uppercase text-muted tracking-widest w-9">Custo</span>
+                  <div className="flex items-center gap-2 bg-surface py-1.5 px-3 rounded-[10px] border border-border">
+                    <span className="text-[13px] font-normal text-muted w-9">Custo</span>
                     <input
                       type="number"
                       defaultValue={s.custo ?? ''}
                       placeholder="—"
                       onBlur={(e) => updateCustoServico(s.id, e.target.value)}
-                      className="w-14 bg-transparent text-right font-mono text-muted font-black text-base outline-none placeholder:text-muted/40"
+                      className="w-14 bg-transparent text-right tabular-nums text-muted font-semibold text-base placeholder:text-muted/40"
                     />
-                    <span className="text-muted font-black text-xs">€</span>
+                    <span className="text-muted font-semibold text-xs">€</span>
                   </div>
                 </div>
               </div>
             )) : (
-              <div className="text-center py-12 border-2 border-dashed border-border/50 rounded-[2rem]">
-                <p className="text-muted font-bold uppercase text-[10px] tracking-widest">Sem serviços extra definidos</p>
+              <div className="text-center py-12 border-2 border-dashed border-border/50 rounded-[10px]">
+                <p className="text-muted font-normal text-[13px]">Sem serviços extra definidos</p>
               </div>
             )}
           </div>
@@ -1804,7 +1804,7 @@ function GestaoTotalPageContent() {
         {/* EXCEÇÕES POR DISCIPLINA (AVANÇADO) — recolhido por defeito; começa
             aberto só se o centro já tiver pelo menos uma exceção quando os
             dados chegam, para nenhum preço ficar escondido sem o admin saber. */}
-        <section className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm overflow-hidden">
+        <section className="bg-surface border border-border/60 rounded-[10px] overflow-hidden">
           <button
             type="button"
             data-testid="precos-disciplina-secao"
@@ -1814,37 +1814,37 @@ function GestaoTotalPageContent() {
             className="w-full flex items-center justify-between gap-3 p-6 md:p-8 text-left min-h-11"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-3 bg-accent-soft rounded-2xl text-accent shrink-0">
+              <div className="p-3 bg-accent-soft rounded-[10px] text-accent shrink-0">
                 <GraduationCap size={24} />
               </div>
-              <h3 className="text-primary font-bold text-base">Exceções por disciplina (avançado)</h3>
+              <h3 className="text-primary font-semibold text-base">Exceções por disciplina (avançado)</h3>
             </div>
             {excecoesPrecoAbertas ? <ChevronUp size={20} className="shrink-0 text-muted" /> : <ChevronDown size={20} className="shrink-0 text-muted" />}
           </button>
 
           {excecoesPrecoAbertas && (
           <div id="precos-disciplina-conteudo" className="px-6 md:px-8 pb-6 md:pb-8">
-          <p className="text-xs text-muted font-bold mb-6 max-w-xl">
+          <p className="text-xs text-muted font-semibold mb-6 max-w-xl">
             Só se uma disciplina tiver um preço diferente do do ciclo (por exemplo, preparação para exames). Uma disciplina com preço próprio passa à frente do preço do ciclo.
           </p>
 
           <div className="flex justify-end mb-4">
             <button
               onClick={() => (precoEditandoId === null ? abrirNovoPreco() : fecharFormPreco())}
-              className={`p-2 rounded-xl border transition-all active:scale-90 ${precoEditandoId !== null ? 'bg-border text-primary border-border' : 'bg-accent-soft text-accent border-accent/20 hover:bg-accent hover:text-on-accent'}`}
+              className={`p-2 rounded-lg border transition-colors duration-150 ${precoEditandoId !== null ? 'bg-border text-primary border-field-border' : 'bg-accent-soft text-accent border-accent/20 hover:bg-accent hover:text-on-accent'}`}
             >
               <Plus size={20} />
             </button>
           </div>
 
           {precoEditandoId !== null && (
-            <div className="mb-6 bg-page/50 border border-border rounded-3xl p-5 space-y-4">
+            <div className="mb-6 bg-page/50 border border-border rounded-[10px] p-5 space-y-4">
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Disciplina</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Disciplina</label>
                 <select
                   value={precoDisciplinaId}
                   onChange={(e) => { setPrecoDisciplinaId(e.target.value); setPrecoAno(''); }}
-                  className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all appearance-none"
+                  className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none"
                 >
                   <option value="">Disciplina...</option>
                   {subjects.map((s: any) => (
@@ -1854,12 +1854,12 @@ function GestaoTotalPageContent() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-muted uppercase ml-1">Ano</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Ano</label>
                 <select
                   value={precoAno}
                   onChange={(e) => setPrecoAno(e.target.value)}
                   disabled={!precoDisciplinaId}
-                  className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all appearance-none disabled:opacity-50"
+                  className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none disabled:opacity-50"
                 >
                   <option value="">Todos os anos</option>
                   {anosParaDisciplina(precoDisciplinaId).map((ano) => (
@@ -1870,11 +1870,11 @@ function GestaoTotalPageContent() {
 
               <div className="flex gap-3">
                 <div className="flex-1 space-y-1">
-                  <label className="text-[9px] font-black text-muted uppercase ml-1">Tipo</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Tipo</label>
                   <select
                     value={precoTipo}
                     onChange={(e) => setPrecoTipo(e.target.value)}
-                    className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-bold focus:border-accent outline-none transition-all appearance-none"
+                    className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold focus:border-accent transition-colors duration-150 appearance-none"
                   >
                     <option value="">Tipo...</option>
                     {TIPOS_PRECO_FAMILIA.map((t) => (
@@ -1883,14 +1883,14 @@ function GestaoTotalPageContent() {
                   </select>
                 </div>
                 <div className="flex-1 space-y-1">
-                  <label className="text-[9px] font-black text-muted uppercase ml-1">Valor (€)</label>
+                  <label className="text-[13px] font-normal text-muted ml-1">Valor (€)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={precoValor}
                     onChange={(e) => setPrecoValor(e.target.value)}
                     placeholder="0.00"
-                    className="w-full bg-surface border border-border p-3 rounded-2xl text-sm font-mono font-black text-accent focus:border-accent outline-none transition-all"
+                    className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm tabular-nums font-semibold text-accent focus:border-accent transition-colors duration-150"
                   />
                 </div>
               </div>
@@ -1900,7 +1900,7 @@ function GestaoTotalPageContent() {
                   type="button"
                   onClick={handleSalvarPreco}
                   disabled={savingPreco}
-                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {savingPreco ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                   Guardar Preço
@@ -1909,7 +1909,7 @@ function GestaoTotalPageContent() {
                   type="button"
                   onClick={fecharFormPreco}
                   disabled={savingPreco}
-                  className="px-5 py-3 bg-raised hover:bg-border rounded-2xl font-black text-sm transition-all active:scale-95"
+                  className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                 >
                   Cancelar
                 </button>
@@ -1921,16 +1921,16 @@ function GestaoTotalPageContent() {
             {precosFamilia.length > 0 ? precosFamilia.map((p: any) => (
               <div
                 key={p.id}
-                className="bg-page/40 border border-border/50 p-5 rounded-3xl flex items-center justify-between group hover:border-border transition-all"
+                className="bg-page/40 border border-border/50 p-5 rounded-[10px] flex items-center justify-between group hover:border-border transition-colors duration-150"
               >
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black uppercase text-[11px] text-secondary tracking-tight truncate">{p.subjects?.name}</span>
-                  <span className="text-[10px] text-muted font-bold mt-0.5">
+                  <span className="font-normal text-[13px] text-secondary tracking-tight truncate">{p.subjects?.name}</span>
+                  <span className="text-xs text-muted font-semibold mt-0.5">
                     {p.ano_escolar != null ? `${p.ano_escolar}º ano` : 'Todos os anos'} · {TIPO_PRECO_LABEL[p.tipo] ?? p.tipo}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <span className="font-mono font-black text-accent text-lg">{Number(p.valor).toFixed(2)} €</span>
+                  <span className="tabular-nums font-semibold text-accent text-lg">{Number(p.valor).toFixed(2)} €</span>
                   <button type="button" onClick={() => editarPreco(p)} className="p-1.5 text-muted hover:text-accent transition-colors">
                     <Pencil size={14} />
                   </button>
@@ -1940,8 +1940,8 @@ function GestaoTotalPageContent() {
                 </div>
               </div>
             )) : (
-              <div className="text-center py-12 border-2 border-dashed border-border/50 rounded-[2rem]">
-                <p className="text-muted font-bold uppercase text-[10px] tracking-widest">Sem preços definidos</p>
+              <div className="text-center py-12 border-2 border-dashed border-border/50 rounded-[10px]">
+                <p className="text-muted font-normal text-[13px]">Sem preços definidos</p>
               </div>
             )}
           </div>
@@ -1955,37 +1955,37 @@ function GestaoTotalPageContent() {
       {abaAtiva === 'regras' && (
       <div role="tabpanel" id="painel-regras" aria-labelledby="tab-regras" className="grid grid-cols-1 max-w-3xl mx-auto gap-8">
         <div role="group" aria-labelledby="grupo-centro" data-testid="grupo-centro" className="space-y-3">
-          <h2 id="grupo-centro" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">O centro</h2>
-          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+          <h2 id="grupo-centro" className="text-[13px] font-normal text-muted ml-1">O centro</h2>
+          <div className="bg-surface border border-border/60 rounded-[10px] divide-y divide-border/60">
             {/* DADOS DO CENTRO */}
         <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+            <div className="p-3 bg-accent-soft rounded-[10px] text-accent">
               <Building2 size={24} />
             </div>
-            <h3 className="text-primary font-bold text-base">Dados do centro</h3>
+            <h3 className="text-primary font-semibold text-base">Dados do centro</h3>
           </div>
 
           <form onSubmit={handleSaveCentro} className="space-y-2">
-            <label className="text-[10px] font-black text-muted uppercase ml-1">Nome da Instituição</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Nome da Instituição</label>
             <div className="flex gap-3">
               <input
                 type="text"
                 value={nomeCentro}
                 onChange={e => setNomeCentro(e.target.value)}
-                className="flex-1 min-w-0 bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+                className="flex-1 min-w-0 bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${success ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
+                className={`shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 ${success ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
               >
                 {submitting ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 {success ? 'Guardado' : 'Guardar'}
               </button>
             </div>
             {saveError && (
-              <p className="text-danger text-[11px] font-bold px-1 pt-2">{saveError}</p>
+              <p className="text-danger text-xs font-semibold px-1 pt-2">{saveError}</p>
             )}
           </form>
         </section>
@@ -1993,42 +1993,42 @@ function GestaoTotalPageContent() {
             {/* DADOS BANCÁRIOS */}
         <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+            <div className="p-3 bg-accent-soft rounded-[10px] text-accent">
               <Landmark size={24} />
             </div>
-            <h3 className="text-primary font-bold text-base">Dados bancários</h3>
+            <h3 className="text-primary font-semibold text-base">Dados bancários</h3>
           </div>
 
           <form onSubmit={handleGuardarDadosBancarios} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-black text-muted uppercase ml-1">IBAN do centro</label>
+              <label className="text-[13px] font-normal text-muted ml-1">IBAN do centro</label>
               <input
                 type="text"
                 value={ibanTexto}
                 onChange={(e) => setIbanTexto(e.target.value)}
                 placeholder="PT50000000000000000000000"
-                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-mono font-bold text-sm focus:border-accent outline-none transition-all"
+                className="w-full bg-page/50 border border-field-border p-3 rounded-lg tabular-nums font-semibold text-sm focus:border-accent transition-colors duration-150"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-black text-muted uppercase ml-1">Nome do beneficiário</label>
+              <label className="text-[13px] font-normal text-muted ml-1">Nome do beneficiário</label>
               <input
                 type="text"
                 value={beneficiarioTexto}
                 onChange={(e) => setBeneficiarioTexto(e.target.value)}
-                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+                className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
               />
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={salvandoDadosBancarios}
-                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoDadosBancarios ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
+                className={`shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 ${sucessoDadosBancarios ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
               >
                 {salvandoDadosBancarios ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 {sucessoDadosBancarios ? 'Guardado' : 'Guardar'}
               </button>
-              {erroDadosBancarios && <p className="text-danger text-[11px] font-bold">{erroDadosBancarios}</p>}
+              {erroDadosBancarios && <p className="text-danger text-xs font-semibold">{erroDadosBancarios}</p>}
             </div>
           </form>
         </section>
@@ -2037,12 +2037,12 @@ function GestaoTotalPageContent() {
         <section className="p-6 md:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+              <div className="p-2.5 bg-page/50 rounded-[10px] text-muted shrink-0">
                 <Users size={18} />
               </div>
               <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Presenças no Dashboard</p>
-                <p className="text-[10px] text-muted mt-0.5">Como admin/professor/secretaria marcam presenças.</p>
+                <p className="font-semibold text-sm text-primary">Presenças no Dashboard</p>
+                <p className="text-xs text-muted mt-0.5">Como admin/professor/secretaria marcam presenças.</p>
               </div>
             </div>
             <div className="w-full sm:w-auto shrink-0 flex items-center bg-page border border-border rounded-full overflow-hidden p-1">
@@ -2050,7 +2050,7 @@ function GestaoTotalPageContent() {
                 type="button"
                 onClick={() => handleAlterarModoPresencas('individual')}
                 disabled={salvandoModoPresencas}
-                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
                   modoPresencas === 'individual' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -2060,7 +2060,7 @@ function GestaoTotalPageContent() {
                 type="button"
                 onClick={() => handleAlterarModoPresencas('lista_dia')}
                 disabled={salvandoModoPresencas}
-                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                className={`flex-1 sm:flex-none min-h-11 px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
                   modoPresencas === 'lista_dia' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -2074,20 +2074,20 @@ function GestaoTotalPageContent() {
         <section className="p-6 md:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+              <div className="p-2.5 bg-page/50 rounded-[10px] text-muted shrink-0">
                 <LogIn size={18} />
               </div>
               <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Check-in do aluno</p>
-                <p className="text-[10px] text-muted mt-0.5">Como o aluno dá entrada e saída no seu ecrã inicial.</p>
+                <p className="font-semibold text-sm text-primary">Check-in do aluno</p>
+                <p className="text-xs text-muted mt-0.5">Como o aluno dá entrada e saída no seu ecrã inicial.</p>
               </div>
             </div>
-            <div className="w-full sm:w-auto shrink-0 flex flex-col sm:flex-row items-stretch gap-1 sm:gap-0 bg-page border border-border rounded-2xl sm:rounded-full overflow-hidden p-1">
+            <div className="w-full sm:w-auto shrink-0 flex flex-col sm:flex-row items-stretch gap-1 sm:gap-0 bg-page border border-border rounded-[10px] sm:rounded-full overflow-hidden p-1">
               <button
                 type="button"
                 onClick={() => handleAlterarCheckinAluno('botao_unico')}
                 disabled={salvandoCheckinAluno}
-                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                className={`min-h-11 px-3 py-1.5 rounded-lg sm:rounded-full text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
                   checkinAluno === 'botao_unico' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -2097,7 +2097,7 @@ function GestaoTotalPageContent() {
                 type="button"
                 onClick={() => handleAlterarCheckinAluno('disciplina')}
                 disabled={salvandoCheckinAluno}
-                className={`min-h-11 px-3 py-1.5 rounded-xl sm:rounded-full text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50 ${
+                className={`min-h-11 px-3 py-1.5 rounded-lg sm:rounded-full text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
                   checkinAluno === 'disciplina' ? 'bg-accent text-on-accent' : 'text-muted hover:text-secondary'
                 }`}
               >
@@ -2105,7 +2105,7 @@ function GestaoTotalPageContent() {
               </button>
             </div>
           </div>
-          <p className="text-[10px] text-muted mt-3">
+          <p className="text-xs text-muted mt-3">
             Botão único: o aluno só dá entrada e saída, sem escolher disciplina nem sala. Com escolha de disciplina: como até agora.
           </p>
         </section>
@@ -2113,54 +2113,54 @@ function GestaoTotalPageContent() {
         </div>
 
         <div role="group" aria-labelledby="grupo-precos" data-testid="grupo-precos" className="space-y-3">
-          <h2 id="grupo-precos" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Preços e cobranças</h2>
-          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+          <h2 id="grupo-precos" className="text-[13px] font-normal text-muted ml-1">Preços e cobranças</h2>
+          <div className="bg-surface border border-border/60 rounded-[10px] divide-y divide-border/60">
             {/* MENSALIDADE E DIA FORA DO HORÁRIO */}
         <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+            <div className="p-3 bg-accent-soft rounded-[10px] text-accent">
               <CalendarClock size={24} />
             </div>
-            <h3 className="text-primary font-bold text-base">Mensalidade e dia fora do horário</h3>
+            <h3 className="text-primary font-semibold text-base">Mensalidade e dia fora do horário</h3>
           </div>
 
           <form onSubmit={handleGuardarRegrasExtras} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-black text-muted uppercase ml-1">Dia limite da mensalidade</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Dia limite da mensalidade</label>
                 <input
                   type="number"
                   min={1}
                   max={28}
                   value={diaLimiteTexto}
                   onChange={(e) => setDiaLimiteTexto(e.target.value)}
-                  className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+                  className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
                 />
-                <p className="text-[10px] text-muted">Depois deste dia fica em atraso</p>
+                <p className="text-xs text-muted">Depois deste dia fica em atraso</p>
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-black text-muted uppercase ml-1">Valor por dia fora do horário (€)</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Valor por dia fora do horário (€)</label>
                 <input
                   type="number"
                   min={0}
                   step="0.01"
                   value={valorDiaForaTexto}
                   onChange={(e) => setValorDiaForaTexto(e.target.value)}
-                  className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+                  className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
                 />
-                <p className="text-[10px] text-muted">Deixa a 0 para desligar</p>
+                <p className="text-xs text-muted">Deixa a 0 para desligar</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={salvandoRegrasExtras}
-                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoRegrasExtras ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
+                className={`shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 ${sucessoRegrasExtras ? 'bg-success text-on-success' : 'bg-accent hover:bg-accent-hover text-on-accent'}`}
               >
                 {salvandoRegrasExtras ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 {sucessoRegrasExtras ? 'Guardado' : 'Guardar'}
               </button>
-              {erroRegrasExtras && <p className="text-danger text-[11px] font-bold">{erroRegrasExtras}</p>}
+              {erroRegrasExtras && <p className="text-danger text-xs font-semibold">{erroRegrasExtras}</p>}
             </div>
           </form>
         </section>
@@ -2168,15 +2168,15 @@ function GestaoTotalPageContent() {
             {/* JÓIA DE INSCRIÇÃO */}
         <section className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-soft rounded-2xl text-accent">
+            <div className="p-3 bg-accent-soft rounded-[10px] text-accent">
               <DollarSign size={24} />
             </div>
-            <h3 className="text-primary font-bold text-base">Jóia de inscrição</h3>
+            <h3 className="text-primary font-semibold text-base">Jóia de inscrição</h3>
           </div>
 
           <form onSubmit={handleGuardarJoia} className="space-y-4">
             <div className="space-y-1 max-w-xs">
-              <label htmlFor="valor-joia" className="text-[10px] font-black text-muted uppercase ml-1">Jóia de inscrição (€)</label>
+              <label htmlFor="valor-joia" className="text-[13px] font-normal text-muted ml-1">Jóia de inscrição (€)</label>
               <input
                 id="valor-joia"
                 type="number"
@@ -2186,20 +2186,20 @@ function GestaoTotalPageContent() {
                 value={valorJoiaTexto}
                 onChange={(e) => setValorJoiaTexto(e.target.value)}
                 placeholder="Sem jóia"
-                className="w-full bg-page/50 border border-border p-3 rounded-2xl font-bold text-sm focus:border-accent outline-none transition-all"
+                className="w-full bg-page/50 border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent transition-colors duration-150"
               />
-              <p className="text-[10px] text-muted">Valor cobrado uma vez a cada aluno novo, no mês da matrícula. Mudar este valor não altera jóias já criadas.</p>
+              <p className="text-xs text-muted">Valor cobrado uma vez a cada aluno novo, no mês da matrícula. Mudar este valor não altera jóias já criadas.</p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={salvandoJoia}
-                className={`shrink-0 min-h-11 px-5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${sucessoJoia ? 'bg-success text-on-success' : 'bg-accent text-on-accent'}`}
+                className={`shrink-0 min-h-11 px-5 rounded-lg font-medium text-xs flex items-center justify-center gap-2 transition-colors duration-150 ${sucessoJoia ? 'bg-success text-on-success' : 'bg-accent text-on-accent'}`}
               >
                 {salvandoJoia ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 {sucessoJoia ? 'Guardado' : 'Guardar'}
               </button>
-              {erroJoia && <p className="text-danger text-[11px] font-bold">{erroJoia}</p>}
+              {erroJoia && <p className="text-danger text-xs font-semibold">{erroJoia}</p>}
             </div>
           </form>
         </section>
@@ -2210,23 +2210,23 @@ function GestaoTotalPageContent() {
             {/* CANCELAMENTO DE EXPLICAÇÕES PELOS ALUNOS */}
         <section className="p-6 md:p-8 space-y-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+            <div className="p-2.5 bg-page/50 rounded-[10px] text-muted shrink-0">
               <Ban size={18} />
             </div>
             <div className="min-w-0">
-              <p className="font-bold text-sm text-primary">Cancelamento de explicações pelos alunos</p>
-              <p className="text-[10px] text-muted mt-0.5">Permite ao aluno cancelar as suas próprias sessões antes de começarem.</p>
+              <p className="font-semibold text-sm text-primary">Cancelamento de explicações pelos alunos</p>
+              <p className="text-xs text-muted mt-0.5">Permite ao aluno cancelar as suas próprias sessões antes de começarem.</p>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <p className="text-xs font-bold text-secondary">Os alunos podem cancelar explicações</p>
+            <p className="text-xs font-semibold text-secondary">Os alunos podem cancelar explicações</p>
             <button
               type="button"
               onClick={handleToggleAlunoCancela}
               disabled={salvandoAlunoCancela}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all disabled:opacity-50 ${
-                alunoCancelaAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-raised text-muted border-border'
+              className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 disabled:opacity-50 ${
+                alunoCancelaAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-muted border-field-border'
               }`}
             >
               {salvandoAlunoCancela ? <Loader2 size={12} className="animate-spin" /> : alunoCancelaAtivo ? 'Ativo' : 'Inativo'}
@@ -2239,7 +2239,7 @@ function GestaoTotalPageContent() {
           {alunoCancelaAtivo && (
             <div>
               <div className="flex items-center justify-between gap-4">
-                <label className="text-xs font-bold text-secondary">Cancelamento gratuito até (horas antes)</label>
+                <label className="text-xs font-semibold text-secondary">Cancelamento gratuito até (horas antes)</label>
                 <div className="flex items-center gap-2 shrink-0">
                   <input
                     type="number"
@@ -2247,20 +2247,20 @@ function GestaoTotalPageContent() {
                     max={720}
                     value={horasGratisTexto}
                     onChange={(e) => setHorasGratisTexto(e.target.value)}
-                    className="w-20 bg-page border border-border text-primary text-sm p-2 rounded-xl outline-none focus:border-accent transition-all text-center"
+                    className="w-20 bg-surface border border-field-border text-primary text-sm p-2 rounded-lg focus:border-accent transition-colors duration-150 text-center"
                   />
                   <button
                     type="button"
                     onClick={handleGuardarHorasGratis}
                     disabled={salvandoHorasGratis}
-                    className="flex items-center gap-1 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95"
+                    className="flex items-center gap-1 bg-accent hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-150"
                   >
                     {salvandoHorasGratis ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />} Guardar
                   </button>
                 </div>
               </div>
-              <p className="text-[10px] text-muted mt-1.5">Depois disto, o cancelamento é permitido mas a sessão é cobrada à família.</p>
-              {erroHorasGratis && <p className="text-[10px] text-danger font-bold mt-1">{erroHorasGratis}</p>}
+              <p className="text-xs text-muted mt-1.5">Depois disto, o cancelamento é permitido mas a sessão é cobrada à família.</p>
+              {erroHorasGratis && <p className="text-xs text-danger font-semibold mt-1">{erroHorasGratis}</p>}
             </div>
           )}
         </section>
@@ -2268,8 +2268,8 @@ function GestaoTotalPageContent() {
         </div>
 
         <div role="group" aria-labelledby="grupo-comunicacao" data-testid="grupo-comunicacao" className="space-y-3">
-          <h2 id="grupo-comunicacao" className="text-[10px] font-black text-muted uppercase tracking-widest ml-1">Comunicação com os pais</h2>
-          <div className="bg-surface border border-border/60 rounded-2xl shadow-sm backdrop-blur-sm divide-y divide-border/60">
+          <h2 id="grupo-comunicacao" className="text-[13px] font-normal text-muted ml-1">Comunicação com os pais</h2>
+          <div className="bg-surface border border-border/60 rounded-[10px] divide-y divide-border/60">
             {/* AVISOS POR EMAIL */}
         <AvisosEmailConfig showError={showError} showSuccess={showSuccess} />
 
@@ -2277,20 +2277,20 @@ function GestaoTotalPageContent() {
         <section className="p-6 md:p-8">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-page/50 rounded-xl text-muted shrink-0">
+              <div className="p-2.5 bg-page/50 rounded-[10px] text-muted shrink-0">
                 <Bell size={18} />
               </div>
               <div className="min-w-0">
-                <p className="font-bold text-sm text-primary">Avisar as famílias das alterações às explicações</p>
-                <p className="text-[10px] text-muted mt-0.5">Cancelamentos, remarcações e trocas de professor.</p>
+                <p className="font-semibold text-sm text-primary">Avisar as famílias das alterações às explicações</p>
+                <p className="text-xs text-muted mt-0.5">Cancelamentos, remarcações e trocas de professor.</p>
               </div>
             </div>
             <button
               type="button"
               onClick={handleToggleAvisoAlteracoes}
               disabled={salvandoAviso}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all disabled:opacity-50 ${
-                avisoAlteracoesAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-raised text-muted border-border'
+              className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 disabled:opacity-50 ${
+                avisoAlteracoesAtivo ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-muted border-field-border'
               }`}
             >
               {salvandoAviso ? <Loader2 size={12} className="animate-spin" /> : avisoAlteracoesAtivo ? 'Ativo' : 'Inativo'}

@@ -261,32 +261,32 @@ export default function StudentAgenda() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
       <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-bold">Voltar ao Início</span>
+        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao Início</span>
       </Link>
 
-      <h1 className="text-xl font-black flex items-center gap-2">
-        <Calendar className="text-agenda-accent" /> A Minha Agenda
+      <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+        <Calendar className="text-accent" /> A Minha Agenda
       </h1>
 
       {/* CALENDÁRIO DO MÊS */}
-      <section className="bg-surface border border-border rounded-3xl p-4 shadow-xl space-y-3 overflow-hidden">
+      <section className="bg-surface border border-border rounded-[10px] p-4 space-y-3 overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))}
             aria-label="Mês anterior"
-            className="min-h-11 min-w-11 flex items-center justify-center rounded-xl hover:bg-raised text-secondary hover:text-primary transition-colors"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-raised text-secondary hover:text-primary transition-colors"
           >
             <ChevronLeft size={20} />
           </button>
-          <p className="text-sm font-black text-primary capitalize text-center flex-1 truncate">
+          <p className="text-sm font-semibold text-primary capitalize text-center flex-1 truncate">
             {format(currentMonth, 'MMMM yyyy', { locale: pt })}
           </p>
           <button
             type="button"
             onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))}
             aria-label="Mês seguinte"
-            className="min-h-11 min-w-11 flex items-center justify-center rounded-xl hover:bg-raised text-secondary hover:text-primary transition-colors"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-raised text-secondary hover:text-primary transition-colors"
           >
             <ChevronRight size={20} />
           </button>
@@ -294,14 +294,14 @@ export default function StudentAgenda() {
         <button
           type="button"
           onClick={irParaHoje}
-          className="w-full text-center text-[10px] font-black uppercase tracking-widest text-agenda-accent py-1 rounded-lg hover:bg-raised transition-colors"
+          className="w-full text-center text-sm font-medium text-accent py-1 rounded-lg hover:bg-raised transition-colors"
         >
           Hoje
         </button>
 
         <div className="grid grid-cols-7">
           {DIAS_SEMANA.map((dia) => (
-            <div key={dia} className="text-center py-1 text-[9px] font-black uppercase tracking-widest text-muted">
+            <div key={dia} className="text-center py-1 text-[13px] font-normal text-muted">
               {dia}
             </div>
           ))}
@@ -329,21 +329,21 @@ export default function StudentAgenda() {
                 type="button"
                 aria-label={ariaLabel}
                 onClick={() => setSelectedDayKey(dayKey)}
-                className={`min-h-16 min-w-11 rounded-xl p-1 flex flex-col items-center gap-1 transition-colors
-                  ${selecionado ? 'bg-agenda-accent' : eHoje ? 'ring-2 ring-inset ring-agenda-accent' : ''}
+                className={`min-h-16 min-w-11 rounded-lg p-1 flex flex-col items-center gap-1 transition-colors
+                  ${selecionado ? 'bg-accent' : eHoje ? 'ring-inset ring-accent' : ''}
                   ${foraDoMes ? 'opacity-40' : ''}
                   ${jaPassou && !selecionado ? 'opacity-50' : ''}
                   ${!selecionado ? 'hover:bg-raised' : ''}
                 `}
               >
-                <span className={`text-xs font-bold ${selecionado ? 'text-on-agenda-accent' : eHoje ? 'text-agenda-accent' : 'text-secondary'}`}>
+                <span className={`text-xs font-semibold ${selecionado ? 'text-on-accent' : eHoje ? 'text-accent' : 'text-secondary'}`}>
                   {format(day, 'd')}
                 </span>
                 <div className="flex gap-0.5 flex-wrap justify-center min-h-1.5">
                   {visiveis.map((nome) => (
                     <span
                       key={nome}
-                      className={`w-1.5 h-1.5 rounded-full ${selecionado ? 'bg-on-agenda-accent' : corDisciplina(nome)}`}
+                      className={`w-1.5 h-1.5 rounded-full ${selecionado ? 'bg-on-accent' : corDisciplina(nome)}`}
                     />
                   ))}
                 </div>
@@ -356,33 +356,33 @@ export default function StudentAgenda() {
       {/* PRÓXIMOS TESTES */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-black uppercase text-muted tracking-widest">Próximos Testes</h2>
+          <h2 className="text-[13px] font-normal text-muted">Próximos Testes</h2>
           <button
             type="button"
             onClick={() => abrirNovoTeste()}
-            className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-on-agenda-accent bg-agenda-accent px-3 py-2 rounded-xl min-h-11 hover:brightness-110 transition-all active:scale-95"
+            className="flex items-center gap-1 text-xs font-medium text-on-accent bg-accent px-3 py-2 rounded-lg min-h-11 hover:brightness-110 transition-colors duration-150"
           >
             <Plus size={14} /> Novo Teste
           </button>
         </div>
 
         {proximosTestes.length === 0 ? (
-          <div className="bg-surface border border-border rounded-3xl p-6 text-center space-y-2">
+          <div className="bg-surface border border-border rounded-[10px] p-6 text-center space-y-2">
             <Calendar className="mx-auto text-muted" size={28} />
-            <p className="text-muted text-sm italic">Ainda não marcaste nenhum teste.</p>
+            <p className="text-muted text-sm">Ainda não marcaste nenhum teste.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {proximosTestes.map((exam) => (
-              <div key={exam.id} className="bg-surface border border-border p-4 rounded-2xl flex items-center gap-4 shadow-md">
+              <div key={exam.id} className="bg-surface border border-border p-4 rounded-[10px] flex items-center gap-4">
                 <span className={`w-2 h-10 rounded-full shrink-0 ${corDisciplina(exam.subject_name)}`} />
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-bold text-primary truncate">{exam.subject_name}</h4>
-                  <p className="text-[10px] text-muted truncate italic">{exam.topics || 'Ver matéria no caderno'}</p>
+                  <h4 className="font-semibold text-primary truncate">{exam.subject_name}</h4>
+                  <p className="text-xs text-muted truncate">{exam.topics || 'Ver matéria no caderno'}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-[10px] font-black text-agenda-accent uppercase">{rotuloRelativo(exam.date, hoje)}</p>
-                  <p className="text-[10px] text-muted">{format(parseISO(exam.date), "d 'de' MMM", { locale: pt })}</p>
+                  <p className="text-[13px] font-normal text-accent">{rotuloRelativo(exam.date, hoje)}</p>
+                  <p className="text-xs text-muted">{format(parseISO(exam.date), "d 'de' MMM", { locale: pt })}</p>
                 </div>
               </div>
             ))}
@@ -395,21 +395,21 @@ export default function StudentAgenda() {
       {/* BOTTOM SHEET: testes do dia */}
       {selectedDayKey && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end justify-center"
+          className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
           onClick={(e) => { if (e.target === e.currentTarget) setSelectedDayKey(null); }}
         >
           <div
-            className="bg-surface border-t border-border rounded-t-3xl w-full max-w-md max-h-[75vh] overflow-y-auto shadow-2xl"
+            className="bg-surface border-t border-border rounded-t-[10px] w-full max-w-md max-h-[75vh] overflow-y-auto shadow-[0_8px_24px_rgba(36,31,24,0.12)]"
             style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
-              <h3 className="font-black text-lg text-primary capitalize">
+              <h3 className="text-primary capitalize font-serif font-semibold text-lg">
                 {format(parseISO(selectedDayKey), "d 'de' MMMM", { locale: pt })}
               </h3>
               <button
                 onClick={() => setSelectedDayKey(null)}
                 aria-label="Fechar"
-                className="min-h-11 min-w-11 flex items-center justify-center bg-page border border-border rounded-xl hover:bg-raised transition-colors text-secondary"
+                className="min-h-11 min-w-11 flex items-center justify-center bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary"
               >
                 <X size={16} />
               </button>
@@ -418,11 +418,11 @@ export default function StudentAgenda() {
             <div className="p-4 space-y-3">
               {examsDoDiaSelecionado.length === 0 ? (
                 <div className="text-center space-y-3 py-4">
-                  <p className="text-muted text-sm italic">Sem testes neste dia.</p>
+                  <p className="text-muted text-sm">Sem testes neste dia.</p>
                   <button
                     type="button"
                     onClick={() => { setSelectedDayKey(null); abrirNovoTeste(selectedDayKey); }}
-                    className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-on-agenda-accent bg-agenda-accent px-4 py-3 rounded-xl min-h-11 hover:brightness-110 transition-all active:scale-95"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-on-accent bg-accent px-4 py-3 rounded-lg min-h-11 hover:brightness-110 transition-colors duration-150"
                   >
                     <Plus size={14} /> Marcar teste neste dia
                   </button>
@@ -432,19 +432,19 @@ export default function StudentAgenda() {
                   const editavel = podeAlterar(exam, hoje);
                   const temNota = exam.nota_valor !== null && exam.nota_valor !== undefined;
                   return (
-                    <div key={exam.id} className="bg-page border border-border rounded-2xl p-4 space-y-3">
+                    <div key={exam.id} className="bg-page border border-border rounded-[10px] p-4 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                          <span className={`inline-block text-[10px] font-black uppercase px-2 py-1 rounded-lg text-on-agenda-accent ${corDisciplina(exam.subject_name)}`}>
+                          <span className={`inline-block text-[13px] font-normal px-2 py-1 rounded-lg text-on-accent ${corDisciplina(exam.subject_name)}`}>
                             {exam.subject_name}
                           </span>
                           <p className="text-sm text-secondary mt-2">{exam.topics || 'Sem matéria especificada'}</p>
-                          <p className="text-[10px] text-muted mt-1 capitalize">
+                          <p className="text-xs text-muted mt-1 capitalize">
                             {format(parseISO(exam.date), "d 'de' MMMM", { locale: pt })} · {rotuloRelativo(exam.date, hoje)}
                           </p>
                         </div>
                         {!editavel && (
-                          <span className="flex items-center gap-1 text-[10px] font-black uppercase text-muted shrink-0">
+                          <span className="flex items-center gap-1 text-[13px] font-normal text-muted shrink-0">
                             <Lock size={12} /> {temNota ? 'Nota registada' : 'Fechado'}
                           </span>
                         )}
@@ -455,14 +455,14 @@ export default function StudentAgenda() {
                           <button
                             type="button"
                             onClick={() => { setSelectedDayKey(null); abrirEditarTeste(exam); }}
-                            className="flex-1 flex items-center justify-center gap-1 text-[11px] font-black uppercase text-primary bg-surface border border-border px-3 py-3 rounded-xl min-h-11 hover:bg-raised transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1 text-xs font-medium text-primary bg-surface border border-field-border px-3 py-3 rounded-lg min-h-11 hover:bg-raised transition-colors"
                           >
                             <Pencil size={13} /> Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApagar(exam)}
-                            className="flex-1 flex items-center justify-center gap-1 text-[11px] font-black uppercase text-danger bg-danger-bg border border-danger/20 px-3 py-3 rounded-xl min-h-11 hover:brightness-95 transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1 text-xs font-medium text-danger bg-danger-bg border border-danger/20 px-3 py-3 rounded-lg min-h-11 hover:brightness-95 transition-colors"
                           >
                             <Trash2 size={13} /> Apagar
                           </button>
@@ -480,21 +480,21 @@ export default function StudentAgenda() {
       {/* BOTTOM SHEET: novo / editar teste */}
       {showForm && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-end justify-center"
+          className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
           onClick={(e) => { if (e.target === e.currentTarget) fecharForm(); }}
         >
           <div
-            className="bg-surface border-t border-border rounded-t-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl box-border"
+            className="bg-surface border-t border-border rounded-t-[10px] w-full max-w-md max-h-[90vh] overflow-y-auto shadow-[0_8px_24px_rgba(36,31,24,0.12)] box-border"
             style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
-              <h3 className="font-black text-lg text-primary flex items-center gap-2">
-                <Plus className="text-agenda-accent" size={18} /> {editingId ? 'Editar Teste' : 'Marcar Novo Teste'}
+              <h3 className="text-primary flex items-center gap-2 font-serif font-semibold text-lg">
+                <Plus className="text-accent" size={18} /> {editingId ? 'Editar Teste' : 'Marcar Novo Teste'}
               </h3>
               <button
                 onClick={fecharForm}
                 aria-label="Fechar"
-                className="min-h-11 min-w-11 flex items-center justify-center bg-page border border-border rounded-xl hover:bg-raised transition-colors text-secondary"
+                className="min-h-11 min-w-11 flex items-center justify-center bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary"
               >
                 <X size={16} />
               </button>
@@ -502,12 +502,12 @@ export default function StudentAgenda() {
 
             <form onSubmit={handleGuardar} className="p-5 space-y-4 box-border w-full min-w-0">
               <div className="space-y-1 min-w-0">
-                <label className="text-[10px] font-black uppercase text-muted ml-1">Disciplina</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Disciplina</label>
                 <select
                   required
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                  className="w-full box-border bg-page border border-border p-4 rounded-xl outline-none focus:border-agenda-accent text-primary cursor-pointer"
+                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary cursor-pointer"
                 >
                   <option value="">Selecionar Disciplina...</option>
                   {subjects.length > 0 ? (
@@ -519,31 +519,31 @@ export default function StudentAgenda() {
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[10px] font-black uppercase text-muted ml-1">Data do Teste</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Data do Teste</label>
                 <input
                   type="date"
                   required
                   min={editingId ? undefined : hoje}
                   value={form.date}
                   onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                  className="w-full box-border bg-page border border-border p-4 rounded-xl outline-none focus:border-agenda-accent text-primary block min-w-0"
+                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary block min-w-0"
                 />
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[10px] font-black uppercase text-muted ml-1">Matéria / Tópicos</label>
+                <label className="text-[13px] font-normal text-muted ml-1">Matéria / Tópicos</label>
                 <textarea
                   placeholder="Ex: Capítulos 1 a 3"
                   value={form.topics}
                   onChange={(e) => setForm((f) => ({ ...f, topics: e.target.value }))}
-                  className="w-full box-border bg-page border border-border p-4 rounded-xl h-24 resize-none outline-none focus:border-agenda-accent"
+                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg h-24 resize-none focus:border-accent"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full bg-agenda-accent hover:brightness-110 text-on-agenda-accent font-black py-4 rounded-2xl transition-all shadow-lg active:scale-95 disabled:opacity-50 min-h-11"
+                className="w-full bg-accent hover:brightness-110 text-on-accent font-medium py-4 rounded-lg transition-colors duration-150 disabled:opacity-50 min-h-11"
               >
                 {sending ? 'A GUARDAR...' : 'GUARDAR'}
               </button>

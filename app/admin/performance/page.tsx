@@ -183,24 +183,24 @@ export default function AdminStats() {
     <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-7xl mx-auto font-sans">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
         <div className="flex items-center gap-5">
-          <Link href="/admin" className="p-4 bg-surface border border-border rounded-2xl hover:bg-raised transition-all">
+          <Link href="/admin" className="p-4 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors duration-150">
             <ArrowLeft size={20} className="text-secondary" />
           </Link>
           <div>
-            <h1 className="text-4xl font-black italic uppercase tracking-tighter flex items-center gap-3">
+            <h1 className="flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
                <Activity size={32} className="text-accent" /> Performance BI
             </h1>
-            <p className="text-muted text-[10px] font-black uppercase tracking-widest mt-1">Analytics: Financeiro do Mês</p>
+            <p className="text-muted text-[13px] font-normal mt-1">Analytics: Financeiro do Mês</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
           {/* SELETOR DE MÊS */}
-          <div className="flex items-center bg-surface border border-border rounded-2xl overflow-hidden p-1 shadow-xl">
-            <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} aria-label="Mês anterior" className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all">
+          <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1">
+            <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} aria-label="Mês anterior" className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
               <ChevronLeft size={20} />
             </button>
             <div className="px-4 py-1 text-center min-w-40" data-mes-selecionado={mesStr}>
-              <p className="text-sm font-black text-primary capitalize">
+              <p className="text-sm font-semibold text-primary capitalize">
                 {format(currentMonth, 'MMMM yyyy', { locale: pt })}
               </p>
             </div>
@@ -208,44 +208,44 @@ export default function AdminStats() {
               onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))}
               disabled={isMesAtual}
               aria-label="Mês seguinte"
-              className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+              className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
             >
               <ChevronRight size={20} />
             </button>
           </div>
-          <button onClick={processStats} className="p-4 bg-surface rounded-2xl border border-border text-accent hover:scale-105 transition-all">
+          <button onClick={processStats} className="p-4 bg-surface rounded-lg border border-field-border text-accent transition-colors duration-150">
               <RefreshCw size={20} />
           </button>
         </div>
       </header>
 
       {/* PAINEL FINANCEIRO DO MÊS */}
-      <div className={`bg-surface border border-border rounded-3xl border-l-[3px] p-12 ${lucroPositivo ? 'border-l-success' : 'border-l-danger'}`}>
+      <div className={`bg-surface border border-border rounded-[10px] border-l-[3px] p-12 ${lucroPositivo ? 'border-l-success' : 'border-l-danger'}`}>
 
         {/* 1. FILA DO TOPO */}
         <div className="flex justify-between items-start gap-8">
           <div>
-            <p className="text-sm font-black uppercase tracking-widest text-secondary">Lucro Líquido do Mês</p>
-            <p className={`text-5xl font-black tabular-nums tracking-tighter mt-2 ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.lucroLiquido.toFixed(2)}€</p>
+            <p className="text-sm font-semibold text-secondary">Lucro Líquido do Mês</p>
+            <p className={`text-5xl font-semibold tabular-nums mt-2 ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.lucroLiquido.toFixed(2)}€</p>
             <p className="text-secondary mt-2">
-              Margem de <span className={`font-bold ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.margemPct.toFixed(1)}%</span>
+              Margem de <span className={`font-semibold ${lucroPositivo ? 'text-success' : 'text-danger'}`}>{stats.margemPct.toFixed(1)}%</span>
             </p>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted">
+            <p className="text-[13px] font-normal text-muted">
               {isMesAtual ? 'Projeção (Forecast)' : 'Total do Mês'}
             </p>
-            <p className="text-xl font-black text-primary mt-1">{stats.projectedRevenue.toFixed(0)}€</p>
+            <p className="text-xl font-semibold text-primary mt-1">{stats.projectedRevenue.toFixed(0)}€</p>
             {semDadosMensalidades && (
-              <p className="text-[9px] text-warning font-bold uppercase mt-1">Sem mensalidades registadas</p>
+              <p className="text-[13px] text-warning font-normal mt-1">Sem mensalidades registadas</p>
             )}
           </div>
         </div>
 
         {/* 2. FILA FINA SOBRE A BARRA */}
         <div className="flex justify-between text-sm text-secondary mt-10">
-          <span>Despesas <span className="font-bold">{stats.totalDespesasMes.toFixed(2)}€</span></span>
-          <span>Lucro <span className="font-bold">{stats.lucroLiquido.toFixed(2)}€</span></span>
+          <span>Despesas <span className="font-semibold">{stats.totalDespesasMes.toFixed(2)}€</span></span>
+          <span>Lucro <span className="font-semibold">{stats.lucroLiquido.toFixed(2)}€</span></span>
         </div>
 
         {/* 3. BARRA FINA */}
@@ -255,24 +255,24 @@ export default function AdminStats() {
         </div>
 
         {/* 4. LEGENDA SOB A BARRA */}
-        <p className="text-[11px] text-muted uppercase mt-2">Receita Real — {stats.accumulatedRevenue.toFixed(2)}€</p>
+        <p className="text-[13px] text-muted mt-2">Receita Real — {stats.accumulatedRevenue.toFixed(2)}€</p>
 
         {/* 5. DIVISÓRIA + 2 BLOCOS */}
         <div className="border-t border-border mt-10 pt-7 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Receita Real</p>
-            <p className="text-2xl font-black text-primary tracking-tighter">{stats.accumulatedRevenue.toFixed(2)}€</p>
-            <p className="text-sm font-bold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€ · Férias: {stats.totalPagoFerias.toFixed(2)}€</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Receita Real</p>
+            <p className="text-2xl font-semibold text-primary">{stats.accumulatedRevenue.toFixed(2)}€</p>
+            <p className="text-sm font-semibold text-muted mt-2">Mensalidades: {stats.totalPagoMensalidades.toFixed(2)}€ · Extras: {stats.totalExtrasMes.toFixed(2)}€ · Explicações: {stats.receitaExplicacoesPago.toFixed(2)}€ · Jóias: {stats.totalPagoJoias.toFixed(2)}€ · Férias: {stats.totalPagoFerias.toFixed(2)}€</p>
             {semDadosMensalidades && (
-              <p className="text-xs text-warning font-bold uppercase mt-1">Sem mensalidades registadas para este mês</p>
+              <p className="text-[13px] text-warning font-normal mt-1">Sem mensalidades registadas para este mês</p>
             )}
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Despesas Totais</p>
-            <p className="text-2xl font-black text-primary tracking-tighter">{stats.totalDespesasMes.toFixed(2)}€</p>
-            <p className="text-sm font-bold text-muted mt-2">Fixas: {stats.despesasFixas.toFixed(2)}€ · Variáveis: {stats.despesasVariaveis.toFixed(2)}€ · Professores: {stats.totalExplicacoesMes.toFixed(2)}€</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Despesas Totais</p>
+            <p className="text-2xl font-semibold text-primary">{stats.totalDespesasMes.toFixed(2)}€</p>
+            <p className="text-sm font-semibold text-muted mt-2">Fixas: {stats.despesasFixas.toFixed(2)}€ · Variáveis: {stats.despesasVariaveis.toFixed(2)}€ · Professores: {stats.totalExplicacoesMes.toFixed(2)}€</p>
             {!integridadeOk && (
-              <p className="text-xs text-danger font-bold uppercase mt-1">Soma não bate com o total</p>
+              <p className="text-[13px] text-danger font-normal mt-1">Soma não bate com o total</p>
             )}
           </div>
         </div>

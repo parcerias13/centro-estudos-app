@@ -81,13 +81,13 @@ function CartaoPedido({ pedido, onFeito, showError, showSuccess }: {
   };
 
   return (
-    <article data-testid="pedido-ficha" className="bg-surface border border-border rounded-3xl p-5 shadow-sm">
+    <article data-testid="pedido-ficha" className="bg-surface border border-border rounded-[10px] p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-        <h2 className="font-black text-primary uppercase italic">{pedido.aluno_nome}</h2>
-        <span className="text-[11px] font-bold text-muted">Enviado em {dataLisboaDe(pedido.submetido_em).split('-').reverse().join('/')} às {horaLisboaDe(pedido.submetido_em)}</span>
+        <h2 className="font-semibold text-primary">{pedido.aluno_nome}</h2>
+        <span className="text-xs font-semibold text-muted">Enviado em {dataLisboaDe(pedido.submetido_em).split('-').reverse().join('/')} às {horaLisboaDe(pedido.submetido_em)}</span>
       </header>
 
-      <div className="hidden sm:grid grid-cols-[10rem_1fr_1fr] gap-x-4 text-[10px] font-black uppercase text-muted mb-1">
+      <div className="hidden sm:grid grid-cols-[10rem_1fr_1fr] gap-x-4 text-[13px] font-normal text-muted mb-1">
         <span />
         <span>Atual na ficha</span>
         <span>Enviado pelos pais</span>
@@ -102,44 +102,44 @@ function CartaoPedido({ pedido, onFeito, showError, showSuccess }: {
           const diferente = preenchido && enviadoTxt !== atualTxt;
           return (
             <div key={c.k} data-campo={c.k} data-diferente={diferente ? 'sim' : 'nao'} className="grid grid-cols-1 sm:grid-cols-[10rem_1fr_1fr] gap-x-4 gap-y-1 items-center">
-              <span className="text-xs font-bold text-secondary">{c.rotulo}</span>
+              <span className="text-xs font-semibold text-secondary">{c.rotulo}</span>
               <span className="text-sm text-secondary break-words">{atualTxt}</span>
-              <div className={`rounded-xl ${diferente ? 'bg-warning-bg ring-1 ring-warning/40' : ''}`}>
+              <div className={`rounded-[10px] ${diferente ? 'bg-warning-bg ring-warning/40' : ''}`}>
                 {c.tipo === 'bool' ? (
-                  <span className="text-sm font-bold text-primary px-2 py-1 block">{enviadoTxt}</span>
+                  <span className="text-sm font-semibold text-primary px-2 py-1 block">{enviadoTxt}</span>
                 ) : (
                   <input
                     aria-label={`${c.rotulo} (enviado pelos pais)`}
                     type={c.tipo === 'date' ? 'date' : 'text'}
                     value={enviado}
                     onChange={(e) => setEdit((x) => ({ ...x, [c.k]: e.target.value }))}
-                    className="w-full min-h-11 bg-transparent border border-border p-2 rounded-xl text-sm font-bold focus:border-accent outline-none"
+                    className="w-full min-h-11 bg-transparent border border-field-border p-2 rounded-lg text-sm font-semibold focus:border-accent"
                   />
                 )}
-                {erros[c.k] && <p className="text-danger text-[11px] font-bold px-2 pb-1">{erros[c.k]}</p>}
+                {erros[c.k] && <p className="text-danger text-xs font-semibold px-2 pb-1">{erros[c.k]}</p>}
               </div>
             </div>
           );
         })}
       </div>
-      <p className="text-[11px] text-muted mt-3">Só os campos preenchidos passam para a ficha. Podes corrigir um campo antes de aprovar.</p>
+      <p className="text-xs text-muted mt-3">Só os campos preenchidos passam para a ficha. Podes corrigir um campo antes de aprovar.</p>
 
       {aRecusar ? (
         <div className="mt-4 space-y-2">
-          <label htmlFor={`motivo-${pedido.id}`} className="text-[10px] font-black uppercase text-muted">Motivo da recusa (obrigatório)</label>
-          <textarea id={`motivo-${pedido.id}`} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} rows={2} className="w-full bg-page border border-border p-3 rounded-xl text-sm focus:border-accent outline-none" />
-          {erros.motivo && <p className="text-danger text-[11px] font-bold">{erros.motivo}</p>}
+          <label htmlFor={`motivo-${pedido.id}`} className="text-[13px] font-normal text-muted">Motivo da recusa (obrigatório)</label>
+          <textarea id={`motivo-${pedido.id}`} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} rows={2} className="w-full bg-surface border border-field-border p-3 rounded-lg text-sm focus:border-accent" />
+          {erros.motivo && <p className="text-danger text-xs font-semibold">{erros.motivo}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={recusar} disabled={aTrabalhar} className="min-h-11 px-4 rounded-xl bg-danger text-on-danger font-black text-xs disabled:opacity-60">Confirmar recusa</button>
-            <button type="button" onClick={() => { setARecusar(false); setErros({}); }} className="min-h-11 px-4 rounded-xl border border-border text-primary font-black text-xs">Voltar</button>
+            <button type="button" onClick={recusar} disabled={aTrabalhar} className="min-h-11 px-4 rounded-lg bg-danger text-on-danger font-medium text-xs disabled:opacity-60">Confirmar recusa</button>
+            <button type="button" onClick={() => { setARecusar(false); setErros({}); }} className="min-h-11 px-4 rounded-lg border border-field-border text-primary font-medium text-xs">Voltar</button>
           </div>
         </div>
       ) : (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={aprovar} disabled={aTrabalhar} className="min-h-11 px-5 rounded-xl bg-accent hover:bg-accent-hover text-on-accent font-black text-xs flex items-center gap-2 disabled:opacity-60">
+          <button type="button" onClick={aprovar} disabled={aTrabalhar} className="min-h-11 px-5 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-medium text-xs flex items-center gap-2 disabled:opacity-60">
             {aTrabalhar ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />} Aprovar
           </button>
-          <button type="button" onClick={() => setARecusar(true)} disabled={aTrabalhar} className="min-h-11 px-5 rounded-xl border border-border bg-raised text-primary font-black text-xs flex items-center gap-2 disabled:opacity-60">
+          <button type="button" onClick={() => setARecusar(true)} disabled={aTrabalhar} className="min-h-11 px-5 rounded-lg border border-field-border bg-surface text-primary font-medium text-xs flex items-center gap-2 disabled:opacity-60">
             <X size={16} /> Recusar
           </button>
         </div>
@@ -184,8 +184,8 @@ export default function PedidosFichas() {
       {pedidos === null ? (
         <Loader2 className="animate-spin text-muted" size={24} />
       ) : pedidos.length === 0 ? (
-        <div className="text-center py-20 bg-surface/70 border-2 border-dashed border-border rounded-3xl">
-          <p className="text-muted font-medium italic">Não há fichas por rever.</p>
+        <div className="text-center py-20 bg-surface/70 border-2 border-dashed border-border rounded-[10px]">
+          <p className="text-muted font-medium">Não há fichas por rever.</p>
         </div>
       ) : (
         <div className="space-y-6">

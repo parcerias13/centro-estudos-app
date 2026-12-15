@@ -89,36 +89,36 @@ export default function MaterialAlunoPage() {
     <main className="min-h-screen bg-page text-primary p-6 pb-20 font-sans">
       <div className="max-w-xl mx-auto space-y-6">
         <header className="flex items-center justify-between">
-          <Link href="/" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors group">
+          <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
             <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
           </Link>
           <div className="text-right">
-            <h1 className="text-2xl font-black italic tracking-tighter text-primary">O MEU MATERIAL</h1>
-            <p className="text-[10px] font-black uppercase text-accent tracking-widest">Fichas, resumos e apontamentos</p>
+            <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">O MEU MATERIAL</h1>
+            <p className="text-[13px] font-normal text-accent">Fichas, resumos e apontamentos</p>
           </div>
         </header>
 
         {materiais.length === 0 ? (
-          <div className="text-center py-16 bg-surface/70 rounded-[2.5rem] border border-border border-dashed">
+          <div className="text-center py-16 bg-surface/70 rounded-[10px] border border-border border-dashed">
             <FolderOpen size={48} className="mx-auto mb-4 text-muted" />
-            <p className="text-muted font-bold text-sm">Ainda não tens material.</p>
+            <p className="text-muted font-semibold text-sm">Ainda não tens material.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {materiais.map((m) => (
-              <div key={m.id} data-material-aluno={m.id} className="bg-surface border border-border rounded-3xl p-5 space-y-2">
+              <div key={m.id} data-material-aluno={m.id} className="bg-surface border border-border rounded-[10px] p-5 space-y-2">
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="bg-accent-soft text-accent p-2.5 rounded-xl shrink-0"><FileText size={18} /></div>
+                    <div className="bg-accent-soft text-accent p-2.5 rounded-[10px] shrink-0"><FileText size={18} /></div>
                     <div className="min-w-0">
-                      <p className="text-sm font-black text-primary break-words">{m.titulo}</p>
-                      <p className="text-[10px] text-muted font-black uppercase tracking-widest mt-0.5">
+                      <p className="text-sm font-semibold text-primary break-words">{m.titulo}</p>
+                      <p className="text-[13px] text-muted font-normal mt-0.5">
                         {rotuloCategoriaMaterial(m.categoria)} · {formatarDataCurta(dataLisboaDe(m.criado_em))} · {formatarTamanhoFicheiro(m.tamanho)}
                       </p>
                     </div>
                   </div>
                   {!m.visto_em && (
-                    <span className="shrink-0 bg-accent text-on-accent text-[8px] font-black px-2 py-1 rounded-full uppercase tracking-widest">Novo</span>
+                    <span className="shrink-0 bg-accent text-on-accent text-xs font-medium px-2 py-1 rounded-full">Novo</span>
                   )}
                 </div>
 
@@ -127,7 +127,7 @@ export default function MaterialAlunoPage() {
                 <button
                   onClick={() => handleAbrir(m)}
                   disabled={abrindoId === m.id}
-                  className="w-full min-h-11 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50"
+                  className="w-full min-h-11 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-3 rounded-lg font-normal text-[13px] transition-colors duration-150 disabled:opacity-50"
                 >
                   {abrindoId === m.id ? <Loader2 className="animate-spin" size={14} /> : <ExternalLink size={14} />} Abrir
                 </button>

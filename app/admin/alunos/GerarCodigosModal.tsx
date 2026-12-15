@@ -91,18 +91,18 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
   };
 
   const badgeEstado = (item: EstadoCodigo) => {
-    if (!item.tem_codigo) return <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-danger-bg text-danger rounded-md">Sem código</span>;
-    if (item.definido_por === 'familia') return <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-success-bg text-success rounded-md">Alterado pela família</span>;
-    return <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-warning-bg text-warning rounded-md">Código inicial</span>;
+    if (!item.tem_codigo) return <span className="text-xs font-medium px-2 py-0.5 bg-danger-bg text-danger rounded-md">Sem código</span>;
+    if (item.definido_por === 'familia') return <span className="text-xs font-medium px-2 py-0.5 bg-success-bg text-success rounded-md">Alterado pela família</span>;
+    return <span className="text-xs font-medium px-2 py-0.5 bg-warning-bg text-warning rounded-md">Código inicial</span>;
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="bg-surface border border-border rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4">
+      <div className="bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <KeyRound className="text-accent" size={22} />
-            <h2 className="text-lg font-black text-primary uppercase tracking-tight">Códigos dos Encarregados</h2>
+            <h2 className="text-primary font-serif font-semibold text-[21px]">Códigos dos Encarregados</h2>
           </div>
           {!gerando && (
             <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
@@ -118,21 +118,21 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
             </div>
           ) : acessosGerados.length > 0 ? (
             <div className="space-y-6">
-              <div className="bg-success-bg border border-success/30 p-4 rounded-xl flex items-center gap-3 text-success">
+              <div className="bg-success-bg border border-success/30 p-4 rounded-[10px] flex items-center gap-3 text-success">
                 <CheckCircle2 size={22} />
-                <p className="font-black">{acessosGerados.length} código(s) gerado(s) — guarda-os agora, só aparecem uma vez.</p>
+                <p className="font-semibold">{acessosGerados.length} código(s) gerado(s) — guarda-os agora, só aparecem uma vez.</p>
               </div>
               <div className="flex justify-end">
                 <button
                   onClick={handleCopiarTudo}
-                  className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-xl font-black text-xs transition-all active:scale-95"
+                  className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-lg font-medium text-xs transition-colors duration-150"
                 >
                   <Copy size={14} /> {copiadoTudo ? 'Copiado!' : 'Copiar tudo'}
                 </button>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                  <thead className="bg-page text-muted text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Nome</th>
                       <th className="p-3 text-left">Código</th>
@@ -141,8 +141,8 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
                   <tbody>
                     {acessosGerados.map((a, i) => (
                       <tr key={i} className="border-t border-border text-secondary">
-                        <td className="p-3 font-bold">{a.nome}</td>
-                        <td className="p-3 font-mono tracking-[0.2em]">{a.codigo}</td>
+                        <td className="p-3 font-semibold">{a.nome}</td>
+                        <td className="p-3 tabular-nums">{a.codigo}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -151,16 +151,16 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-3 bg-page border border-border rounded-xl p-4">
+              <div className="flex items-center gap-3 bg-page border border-border rounded-[10px] p-4">
                 <AlertTriangle size={20} className={semCodigo.length > 0 ? 'text-warning' : 'text-success'} />
-                <p className="font-bold text-sm">
+                <p className="font-semibold text-sm">
                   {semCodigo.length} de {estadoCodigos.length} aluno(s) sem código dos encarregados.
                 </p>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-border">
+              <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted uppercase text-[10px] font-black tracking-widest">
+                  <thead className="bg-page text-muted text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Aluno</th>
                       <th className="p-3 text-left">Estado</th>
@@ -169,7 +169,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
                   <tbody>
                     {estadoCodigos.map((item) => (
                       <tr key={item.aluno_id} className="border-t border-border text-secondary">
-                        <td className="p-3 font-bold">{nomePorAluno(item.aluno_id)}</td>
+                        <td className="p-3 font-semibold">{nomePorAluno(item.aluno_id)}</td>
                         <td className="p-3">{badgeEstado(item)}</td>
                       </tr>
                     ))}
@@ -180,7 +180,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
               {gerando && (
                 <div className="flex items-center justify-center gap-3 text-secondary py-4">
                   <Loader2 className="animate-spin text-accent" size={20} />
-                  <p className="font-bold text-sm">A gerar {progresso} / {semCodigo.length}...</p>
+                  <p className="font-semibold text-sm">A gerar {progresso} / {semCodigo.length}...</p>
                 </div>
               )}
             </>
@@ -189,13 +189,13 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
 
         {acessosGerados.length === 0 && (
           <div className="p-6 border-t border-border flex justify-end gap-3">
-            <button onClick={onClose} disabled={gerando} className="px-6 py-3 rounded-xl font-black text-secondary hover:text-primary transition-colors disabled:opacity-50">
+            <button onClick={onClose} disabled={gerando} className="px-6 py-3 rounded-lg font-medium text-secondary hover:text-primary transition-colors disabled:opacity-50">
               Fechar
             </button>
             <button
               onClick={handleGerarParaTodos}
               disabled={gerando || loading || semCodigo.length === 0}
-              className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-2xl font-black transition-all active:scale-95"
+              className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150"
             >
               Gerar para Todos ({semCodigo.length})
             </button>
@@ -203,7 +203,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
         )}
         {acessosGerados.length > 0 && (
           <div className="p-6 border-t border-border flex justify-end">
-            <button onClick={onClose} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-2xl font-black transition-all active:scale-95">
+            <button onClick={onClose} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium transition-colors duration-150">
               Concluir
             </button>
           </div>

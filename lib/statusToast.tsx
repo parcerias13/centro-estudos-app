@@ -31,7 +31,7 @@ export function StatusToast({ toast, offset = false }: { toast: StatusToastState
   const isError = toast.tipo === 'error';
   return (
     <div
-      className={`fixed ${offset ? 'bottom-24' : 'bottom-6'} left-1/2 -translate-x-1/2 z-[60] bg-surface border rounded-2xl shadow-2xl px-5 py-4 flex items-center gap-2.5 animate-in slide-in-from-bottom duration-200 ${
+      className={`fixed ${offset ? 'bottom-24' : 'bottom-6'} left-1/2 -translate-x-1/2 z-[60] bg-surface border rounded-[10px] px-5 py-4 flex items-center gap-2.5 animate-in slide-in-from-bottom duration-150 ${
         isError ? 'border-danger/40' : 'border-success/40'
       }`}
     >
@@ -40,7 +40,7 @@ export function StatusToast({ toast, offset = false }: { toast: StatusToastState
       ) : (
         <CheckCircle2 size={16} className="shrink-0 text-success" />
       )}
-      <p className={`text-sm font-bold ${isError ? 'text-danger' : 'text-success'}`}>{toast.mensagem}</p>
+      <p className={`text-sm font-semibold ${isError ? 'text-danger' : 'text-success'}`}>{toast.mensagem}</p>
     </div>
   );
 }

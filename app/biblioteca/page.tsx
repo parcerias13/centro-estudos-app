@@ -86,7 +86,7 @@ export default function StudentLibrary() {
     return matchesSearch && matchesSubject;
   });
 
-  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-orange-500" size={32} /></div>;
+  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-warning" size={32} /></div>;
 
   return (
     <main className="min-h-screen bg-page text-primary p-6 pb-20 font-sans">
@@ -94,24 +94,24 @@ export default function StudentLibrary() {
         
         {/* CABEÇALHO */}
         <header className="flex items-center justify-between">
-            <Link href="/" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors group">
+            <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
               <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
             </Link>
             <div className="text-right">
-                <h1 className="text-2xl font-black italic tracking-tighter text-primary">BIBLIOTECA</h1>
-                <p className="text-[10px] font-black uppercase text-orange-500 tracking-widest">Fichas e Resumos</p>
+                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">BIBLIOTECA</h1>
+                <p className="text-[13px] font-normal text-warning">Fichas e Resumos</p>
             </div>
         </header>
 
         {/* MÓDULO DE PESQUISA E FILTROS */}
-        <section className="bg-surface border border-border rounded-[2.5rem] p-6 shadow-2xl">
+        <section className="bg-surface border border-border rounded-[10px] p-6">
             <div className="flex items-center gap-3 mb-6">
-                <div className="bg-orange-500/10 text-orange-500 p-3 rounded-xl">
+                <div className="bg-warning-bg text-warning p-3 rounded-[10px]">
                     <Library size={24} />
                 </div>
                 <div>
-                    <h2 className="text-lg font-black text-primary">Acervo de Estudo</h2>
-                    <p className="text-[10px] text-muted uppercase font-bold tracking-widest">Encontra o teu material</p>
+                    <h2 className="text-primary font-serif font-semibold text-[21px]">Acervo de Estudo</h2>
+                    <p className="text-[13px] text-muted font-normal">Encontra o teu material</p>
                 </div>
             </div>
 
@@ -122,7 +122,7 @@ export default function StudentLibrary() {
                     placeholder="Pesquisar por tema, capítulo, vídeo..." 
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-page border border-border text-primary pl-12 pr-4 py-4 rounded-2xl outline-none focus:border-orange-500 transition-all shadow-lg placeholder:text-muted font-medium"
+                    className="w-full bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-warning transition-colors duration-150 placeholder:text-muted font-medium"
                 />
             </div>
 
@@ -131,10 +131,10 @@ export default function StudentLibrary() {
                     <button
                         key={subject}
                         onClick={() => setSelectedSubject(subject)}
-                        className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border ${
+                        className={`px-5 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 border ${
                             selectedSubject === subject 
-                            ? 'bg-orange-500 text-slate-950 border-orange-500 shadow-lg shadow-orange-500/20' 
-                            : 'bg-page text-secondary border-border hover:border-border'
+                            ? 'bg-warning text-primary border-warning' 
+                            : 'bg-surface text-secondary border-field-border hover:border-border'
                         }`}
                     >
                         {subject}
@@ -146,17 +146,17 @@ export default function StudentLibrary() {
         {/* GRID DE RECURSOS */}
         <section className="space-y-4 pt-2">
             <div className="flex items-center justify-between mb-4">
-               <h2 className="text-xs font-black uppercase text-muted tracking-widest">Documentos & Links</h2>
-               <span className="text-[10px] bg-surface border border-border px-3 py-1 rounded-full font-bold text-secondary">
+               <h2 className="text-[13px] font-normal text-muted">Documentos & Links</h2>
+               <span className="text-xs bg-surface border border-border px-3 py-1 rounded-full font-medium text-secondary">
                  {filteredResources.length} resultados para o teu ano
                </span>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
                 {filteredResources.length === 0 ? (
-                    <div className="col-span-full text-center py-16 bg-surface/70 rounded-[2.5rem] border border-border border-dashed">
+                    <div className="col-span-full text-center py-16 bg-surface/70 rounded-[10px] border border-border border-dashed">
                         <BookOpen size={48} className="mx-auto mb-4 text-muted" />
-                        <p className="text-muted font-bold text-sm">Nenhum material encontrado.</p>
+                        <p className="text-muted font-semibold text-sm">Nenhum material encontrado.</p>
                         <p className="text-muted text-xs mt-1">O teu professor ainda não publicou recursos para o teu ano.</p>
                     </div>
                 ) : (
@@ -166,32 +166,31 @@ export default function StudentLibrary() {
                             href={res.url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="bg-surface border border-border p-6 rounded-4xl flex flex-col gap-4 hover:border-orange-500/50 hover:bg-raised/80 transition-all group relative overflow-hidden shadow-xl"
+                            className="bg-surface border border-border p-6 rounded-[10px] flex flex-col gap-4 hover:border-warning/50 hover:bg-raised/80 transition-colors duration-150 group relative overflow-hidden"
                         >
-                            <div className="absolute inset-0 bg-linear-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             
                             <div className="flex items-start justify-between relative z-10">
-                                <div className="bg-page p-4 rounded-2xl border border-border group-hover:border-orange-500/30 transition-colors shadow-inner">
+                                <div className="bg-page p-4 rounded-[10px] border border-border group-hover:border-warning/30 transition-colors">
                                     {getIcon(res.type)}
                                 </div>
-                                <span className={`border px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${getBadgeColor(res.type)}`}>
+                                <span className={`border px-2 py-1 rounded-md text-xs font-medium ${getBadgeColor(res.type)}`}>
                                     {res.type}
                                 </span>
                             </div>
                             
                             <div className="relative z-10 mt-2">
-                                <p className="text-[10px] text-orange-500 font-black mb-1 uppercase tracking-widest">
+                                <p className="text-[13px] text-warning font-normal mb-1">
                                     {res.subjects?.name || 'Geral'}
                                 </p>
-                                <h3 className="font-black text-lg text-primary group-hover:text-orange-300 transition-colors line-clamp-2 leading-tight">
+                                <h3 className="text-primary group-hover:text-warning transition-colors line-clamp-2 font-semibold text-[15px]">
                                     {res.title}
                                 </h3>
                                 
                                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-border/50">
-                                    <p className="text-[10px] text-muted font-bold uppercase tracking-widest">
+                                    <p className="text-[13px] text-muted font-normal">
                                         Publicado a {new Date(res.created_at).toLocaleDateString('pt-PT')}
                                     </p>
-                                    <div className="bg-orange-500/10 text-orange-500 p-2 rounded-lg group-hover:bg-orange-500 group-hover:text-primary transition-colors">
+                                    <div className="bg-warning-bg text-warning p-2 rounded-lg group-hover:bg-warning group-hover:text-primary transition-colors">
                                         <ExternalLink size={14} />
                                     </div>
                                 </div>

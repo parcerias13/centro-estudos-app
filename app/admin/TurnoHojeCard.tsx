@@ -129,19 +129,19 @@ export default function TurnoHojeCard({
     : 0;
 
   return (
-    <div className="bg-surface border border-border rounded-3xl p-5 md:p-6 mb-6">
-      <h2 className="flex items-center gap-2 text-secondary font-black uppercase text-xs tracking-widest mb-4">
+    <div className="bg-surface border border-border rounded-[10px] p-5 md:p-6 mb-6">
+      <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px] mb-4">
         <Clock size={14} /> Turno de Hoje
       </h2>
 
       {!turno && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-sm text-muted font-bold">Ainda sem entrada registada</p>
+          <p className="text-sm text-muted font-semibold">Ainda sem entrada registada</p>
           <button
             type="button"
             onClick={handleRegistarEntrada}
             disabled={registrando}
-            className="min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+            className="min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
           >
             {registrando ? <Loader2 className="animate-spin" size={16} /> : <LogIn size={16} />} Registar entrada
           </button>
@@ -150,13 +150,13 @@ export default function TurnoHojeCard({
 
       {turno && ehDeHoje && (
         <div className="space-y-3">
-          <p className="text-sm text-primary font-bold">Turno em curso desde {horaLisboaDe(turno.entrada)}</p>
-          <p className="text-xs text-muted font-bold">{formatarDuracao(tempoDecorridoMin)} até agora</p>
+          <p className="text-sm text-primary font-semibold">Turno em curso desde {horaLisboaDe(turno.entrada)}</p>
+          <p className="text-xs text-muted font-semibold">{formatarDuracao(tempoDecorridoMin)} até agora</p>
           <button
             type="button"
             onClick={handleRegistarSaidaHoje}
             disabled={registrando}
-            className="w-full min-h-11 bg-danger-bg hover:bg-danger text-danger hover:text-on-danger px-5 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 border border-danger/30 transition-all active:scale-95 disabled:opacity-50"
+            className="w-full min-h-11 bg-danger-bg hover:bg-danger text-danger hover:text-on-danger px-5 py-3 rounded-lg font-medium text-sm flex items-center justify-center gap-2 border border-danger/30 transition-colors duration-150 disabled:opacity-50"
           >
             {registrando ? <Loader2 className="animate-spin" size={16} /> : <LogOut size={16} />} Registar saída
           </button>
@@ -165,25 +165,25 @@ export default function TurnoHojeCard({
 
       {turno && !ehDeHoje && diaEntradaLisboa && (
         <div className="space-y-3">
-          <p className="text-xs text-warning font-bold flex items-center gap-1.5">
+          <p className="text-xs text-warning font-semibold flex items-center gap-1.5">
             <AlertTriangle size={14} className="shrink-0" />
             O turno de {format(new Date(`${diaEntradaLisboa}T00:00:00`), 'dd/MM', { locale: pt })} ficou aberto desde {horaLisboaDe(turno.entrada)}
           </p>
           <div>
-            <label className="text-[10px] font-bold text-muted uppercase ml-1">Hora de saída</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Hora de saída</label>
             <input
               type="time"
               value={saidaAntigaInput}
               onChange={(e) => setSaidaAntigaInput(e.target.value)}
               required
-              className="w-full bg-page border border-border text-primary p-3 rounded-xl outline-none focus:border-accent mt-1 min-h-11"
+              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 min-h-11"
             />
           </div>
           <button
             type="button"
             onClick={handleRegistarSaidaAntiga}
             disabled={registrando || !saidaAntigaInput}
-            className="w-full min-h-11 bg-danger-bg hover:bg-danger text-danger hover:text-on-danger px-5 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 border border-danger/30 transition-all active:scale-95 disabled:opacity-50"
+            className="w-full min-h-11 bg-danger-bg hover:bg-danger text-danger hover:text-on-danger px-5 py-3 rounded-lg font-medium text-sm flex items-center justify-center gap-2 border border-danger/30 transition-colors duration-150 disabled:opacity-50"
           >
             {registrando ? <Loader2 className="animate-spin" size={16} /> : <LogOut size={16} />} Registar saída
           </button>

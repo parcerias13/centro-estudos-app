@@ -87,13 +87,13 @@ export default function PedirFichaModal({ aluno, onClose, onConcluido, onErro, o
     }
   };
 
-  const BTN = 'min-h-11 px-4 rounded-xl font-black text-xs flex items-center justify-center gap-2 border border-border bg-raised text-primary hover:border-accent disabled:opacity-60';
+  const BTN = 'min-h-11 px-4 rounded-md font-medium text-xs flex items-center justify-center gap-2 border border-border bg-raised text-primary hover:border-accent disabled:opacity-60';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" role="dialog" aria-modal="true" aria-labelledby="pedir-ficha-titulo">
-      <div className="bg-surface border border-border rounded-3xl p-6 w-full max-w-md shadow-2xl">
+      <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
         <div className="flex items-start justify-between gap-3 mb-4">
-          <h2 id="pedir-ficha-titulo" className="text-base font-black text-primary">Pedir aos pais para completar a ficha</h2>
+          <h2 id="pedir-ficha-titulo" className="text-base font-semibold text-primary">Pedir aos pais para completar a ficha</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted"><X size={20} /></button>
         </div>
         <p className="text-sm text-secondary mb-4">Aluno: <strong>{aluno.nome}</strong></p>
@@ -104,9 +104,9 @@ export default function PedirFichaModal({ aluno, onClose, onConcluido, onErro, o
               Cria um link pessoal que expira em 30 dias. Os pais preenchem os dados e tu revês antes de passarem para a ficha.
             </p>
             {temAtivo && (
-              <p className="text-xs font-bold text-warning mb-4">Já existe um link ativo para este aluno. Ao gerar um novo, o anterior deixa de funcionar.</p>
+              <p className="text-xs font-semibold text-warning mb-4">Já existe um link ativo para este aluno. Ao gerar um novo, o anterior deixa de funcionar.</p>
             )}
-            <button type="button" onClick={gerar} disabled={aGerar || temAtivo === null} className="w-full min-h-11 bg-accent hover:bg-accent-hover text-on-accent rounded-xl font-black text-xs flex items-center justify-center gap-2 disabled:opacity-60">
+            <button type="button" onClick={gerar} disabled={aGerar || temAtivo === null} className="w-full min-h-11 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-xs flex items-center justify-center gap-2 disabled:opacity-60">
               {aGerar ? <Loader2 className="animate-spin" size={16} /> : <Link2 size={16} />}
               Gerar link
             </button>
@@ -114,22 +114,22 @@ export default function PedirFichaModal({ aluno, onClose, onConcluido, onErro, o
         ) : (
           <div className="space-y-4">
             {gerado.substituiu_anterior && (
-              <p className="text-xs font-bold text-warning">O link anterior foi cancelado e substituído por este.</p>
+              <p className="text-xs font-semibold text-warning">O link anterior foi cancelado e substituído por este.</p>
             )}
             <p className="text-xs text-muted">Expira em {fmt(gerado.expira_em)}. Este link só aparece agora: envia-o ou copia-o antes de fechar.</p>
-            <input readOnly value={gerado.link} onFocus={(e) => e.currentTarget.select()} aria-label="Link da ficha" className="w-full bg-page border border-border p-3 rounded-xl text-xs font-mono" />
+            <input readOnly value={gerado.link} onFocus={(e) => e.currentTarget.select()} aria-label="Link da ficha" className="w-full bg-surface border border-field-border p-3 rounded-lg text-xs tabular-nums" />
             <div className="grid grid-cols-1 gap-2">
               {gerado.whatsapp_url ? (
                 <a href={gerado.whatsapp_url} target="_blank" rel="noopener noreferrer" className={BTN}><MessageCircle size={16} /> Enviar por WhatsApp</a>
               ) : (
-                <p className="text-[11px] text-muted">Sem telefone do encarregado na ficha: o WhatsApp não está disponível.</p>
+                <p className="text-xs text-muted">Sem telefone do encarregado na ficha: o WhatsApp não está disponível.</p>
               )}
               {gerado.tem_email ? (
                 <button type="button" onClick={enviarEmail} disabled={aEnviarEmail} className={BTN}>
                   {aEnviarEmail ? <Loader2 className="animate-spin" size={16} /> : <Mail size={16} />} Enviar por email
                 </button>
               ) : (
-                <p className="text-[11px] text-muted">Sem email do encarregado na ficha: o envio por email não está disponível.</p>
+                <p className="text-xs text-muted">Sem email do encarregado na ficha: o envio por email não está disponível.</p>
               )}
               <button type="button" onClick={copiar} className={BTN}><Copy size={16} /> Copiar link</button>
             </div>

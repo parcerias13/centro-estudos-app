@@ -447,10 +447,10 @@ export default function DetalheAlunoFixoPage() {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center gap-4">
         <ShieldAlert size={48} className="text-muted" />
-        <p className="text-muted font-bold">Este aluno não está nas tuas explicações fixas.</p>
+        <p className="text-muted font-semibold">Este aluno não está nas tuas explicações fixas.</p>
         <Link
           href="/admin/os-meus-alunos"
-          className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-2xl font-black text-sm transition-all active:scale-95"
+          className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-semibold text-sm transition-colors duration-150"
         >
           <ArrowLeft size={16} /> Voltar à lista
         </Link>
@@ -461,24 +461,24 @@ export default function DetalheAlunoFixoPage() {
   return (
     <main className="min-h-screen bg-page text-primary p-6 md:p-8 max-w-4xl mx-auto font-sans">
       <div className="flex items-center gap-4 mb-6">
-        <Link href="/admin/os-meus-alunos" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors shrink-0">
+        <Link href="/admin/os-meus-alunos" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors shrink-0">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-2xl md:text-3xl font-black italic tracking-tighter uppercase flex items-center gap-2 flex-wrap break-words">
+          <h1 className="flex items-center gap-2 flex-wrap break-words font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             {fixo.nome}
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-success-bg text-success border border-success/30 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success border border-success/30 shrink-0">
               <Star size={10} /> Fixo
             </span>
           </h1>
-          <p className="text-muted text-[10px] font-black uppercase tracking-widest mt-1 break-words">
+          <p className="text-muted text-[13px] font-normal mt-1 break-words">
             {fixo.anoEscolar ? `${fixo.anoEscolar}.º ano` : 'Ano não definido'}
             {fixo.disciplinas.length > 0 ? ` · ${fixo.disciplinas.join(', ')}` : ''}
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 bg-page border border-border rounded-2xl p-1.5 mb-6">
+      <div className="flex flex-wrap gap-2 bg-page border border-border rounded-[10px] p-1.5 mb-6">
         {[
           { id: 'resumo' as const, label: 'Resumo', icon: ClipboardCheck },
           { id: 'sessoes' as const, label: 'Sessões', icon: CalendarClock },
@@ -489,7 +489,7 @@ export default function DetalheAlunoFixoPage() {
           <button
             key={t.id}
             onClick={() => setAba(t.id)}
-            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all whitespace-nowrap ${
+            className={`min-h-11 flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap ${
               aba === t.id ? 'bg-accent text-on-accent' : 'text-secondary hover:text-primary'
             }`}
           >
@@ -503,40 +503,40 @@ export default function DetalheAlunoFixoPage() {
           <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" size={28} /></div>
         ) : (
           <div className="space-y-4">
-            <div className="bg-surface border border-border rounded-3xl p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Próxima sessão</p>
+            <div className="bg-surface border border-border rounded-[10px] p-5">
+              <p className="text-[13px] font-normal text-muted mb-2">Próxima sessão</p>
               {resumo.proximasSessoes.length > 0 ? (
-                <p className="text-primary font-bold flex items-center gap-1.5">
+                <p className="text-primary font-semibold flex items-center gap-1.5">
                   <Clock size={14} className="text-accent shrink-0" />
                   {formatarDataCurta(resumo.proximasSessoes[0].data)} · {resumo.proximasSessoes[0].hora_inicio.slice(0, 5)}
                 </p>
               ) : (
-                <p className="text-muted italic">Sem sessão marcada</p>
+                <p className="text-muted">Sem sessão marcada</p>
               )}
             </div>
 
-            <div className="bg-surface border border-border rounded-3xl p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Este mês</p>
-              <p className="text-primary font-bold">
+            <div className="bg-surface border border-border rounded-[10px] p-5">
+              <p className="text-[13px] font-normal text-muted mb-2">Este mês</p>
+              <p className="text-primary font-semibold">
                 {resumo.esteMesSessoes} {resumo.esteMesSessoes === 1 ? 'sessão dada' : 'sessões dadas'}, {formatarHoras(resumo.esteMesHoras)}
               </p>
             </div>
 
-            <div className="bg-surface border border-border rounded-3xl p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Próximo teste</p>
+            <div className="bg-surface border border-border rounded-[10px] p-5">
+              <p className="text-[13px] font-normal text-muted mb-2">Próximo teste</p>
               {resumo.proximoTeste ? (
-                <p className="text-primary font-bold">{resumo.proximoTeste.subject_name} · {formatarDataCurta(resumo.proximoTeste.date)}</p>
+                <p className="text-primary font-semibold">{resumo.proximoTeste.subject_name} · {formatarDataCurta(resumo.proximoTeste.date)}</p>
               ) : (
-                <p className="text-muted italic">Sem testes marcados</p>
+                <p className="text-muted">Sem testes marcados</p>
               )}
             </div>
 
-            <div className="bg-surface border border-border rounded-3xl p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Última nota de sessão</p>
+            <div className="bg-surface border border-border rounded-[10px] p-5">
+              <p className="text-[13px] font-normal text-muted mb-2">Última nota de sessão</p>
               {resumo.ultimaNota ? (
                 <p className="text-primary break-words">{resumo.ultimaNota.notas}</p>
               ) : (
-                <p className="text-muted italic">Ainda sem notas de sessão.</p>
+                <p className="text-muted">Ainda sem notas de sessão.</p>
               )}
             </div>
           </div>
@@ -546,17 +546,17 @@ export default function DetalheAlunoFixoPage() {
       {aba === 'sessoes' && (
         <div className="space-y-6">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Próximas</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Próximas</p>
             {!resumo ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : resumo.proximasSessoes.length === 0 ? (
-              <p className="text-muted italic text-sm">Sem sessões futuras marcadas.</p>
+              <p className="text-muted text-sm">Sem sessões futuras marcadas.</p>
             ) : (
               <div className="space-y-2">
                 {resumo.proximasSessoes.map((s) => (
-                  <div key={s.id} className="bg-surface border border-border rounded-2xl p-4 flex items-center gap-2">
+                  <div key={s.id} className="bg-surface border border-border rounded-[10px] p-4 flex items-center gap-2">
                     <Clock size={14} className="text-accent shrink-0" />
-                    <p className="text-sm font-bold text-primary">{formatarDataCurta(s.data)} · {s.hora_inicio.slice(0, 5)}</p>
+                    <p className="text-sm font-semibold text-primary">{formatarDataCurta(s.data)} · {s.hora_inicio.slice(0, 5)}</p>
                   </div>
                 ))}
               </div>
@@ -564,18 +564,18 @@ export default function DetalheAlunoFixoPage() {
           </div>
 
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Histórico</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Histórico</p>
             {!historicoCarregado ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : historico.length === 0 ? (
-              <p className="text-muted italic text-sm">Sem sessões dadas ainda.</p>
+              <p className="text-muted text-sm">Sem sessões dadas ainda.</p>
             ) : (
               <div className="space-y-2">
                 {historico.map((s) => (
-                  <div key={s.id} data-sessao-historico={s.id} className="bg-surface border border-border rounded-2xl p-4 space-y-1">
+                  <div key={s.id} data-sessao-historico={s.id} className="bg-surface border border-border rounded-[10px] p-4 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-bold text-primary">{formatarDataCurta(s.data)}</p>
-                      <p className="text-xs text-muted font-bold">{s.horas_dadas != null ? formatarHoras(Number(s.horas_dadas)) : '—'}</p>
+                      <p className="text-sm font-semibold text-primary">{formatarDataCurta(s.data)}</p>
+                      <p className="text-xs text-muted font-semibold">{s.horas_dadas != null ? formatarHoras(Number(s.horas_dadas)) : '—'}</p>
                     </div>
                     {s.notas && <p className="text-xs text-secondary break-words">{s.notas}</p>}
                   </div>
@@ -584,7 +584,7 @@ export default function DetalheAlunoFixoPage() {
                   <button
                     onClick={() => carregarHistorico(historico.length)}
                     disabled={carregandoHistorico}
-                    className="w-full min-h-11 flex items-center justify-center gap-2 bg-surface border border-border hover:bg-raised text-secondary px-4 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all disabled:opacity-50"
+                    className="w-full min-h-11 flex items-center justify-center gap-2 bg-surface border border-field-border hover:bg-raised text-secondary px-4 py-3 rounded-lg font-normal text-[13px] transition-colors duration-150 disabled:opacity-50"
                   >
                     {carregandoHistorico ? <Loader2 className="animate-spin" size={14} /> : null} Ver mais
                   </button>
@@ -610,18 +610,18 @@ export default function DetalheAlunoFixoPage() {
         carregandoCaderno && !cadernoCarregado ? (
           <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" size={28} /></div>
         ) : (
-          <div className="bg-surface border border-border rounded-3xl p-5 space-y-3">
-            <p className="text-xs text-muted italic">Só tu vês isto. Fica guardado para as próximas sessões.</p>
+          <div className="bg-surface border border-border rounded-[10px] p-5 space-y-3">
+            <p className="text-xs text-muted">Só tu vês isto. Fica guardado para as próximas sessões.</p>
             <textarea
               value={cadernoTexto}
               onChange={(e) => setCadernoTexto(e.target.value.slice(0, TEXTO_MAX_CADERNO))}
               maxLength={TEXTO_MAX_CADERNO}
               rows={10}
               placeholder="As tuas notas sobre este aluno..."
-              className="w-full bg-page border border-border text-primary p-4 rounded-2xl outline-none focus:border-accent text-sm resize-y min-h-40"
+              className="w-full bg-surface border border-field-border text-primary p-4 rounded-lg focus:border-accent text-sm resize-y min-h-40"
             />
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-[10px] text-muted font-bold">
+              <p className="text-xs text-muted font-semibold">
                 {cadernoAtualizadoEm
                   ? `Guardado em ${formatarDataCurta(dataLisboaDe(cadernoAtualizadoEm))} às ${horaLisboaDe(cadernoAtualizadoEm)}`
                   : 'Ainda não guardaste nada.'}
@@ -629,7 +629,7 @@ export default function DetalheAlunoFixoPage() {
               <button
                 onClick={handleGuardarCaderno}
                 disabled={guardandoCaderno}
-                className="min-h-11 flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-2xl font-black text-sm transition-all active:scale-95 disabled:opacity-50"
+                className="min-h-11 flex items-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-50"
               >
                 {guardandoCaderno ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} Guardar
               </button>
@@ -640,15 +640,15 @@ export default function DetalheAlunoFixoPage() {
 
       {aba === 'material' && (
         <div className="space-y-6">
-          <div className="bg-surface border border-border rounded-3xl p-5 space-y-4">
-            <p className="text-sm font-black text-primary flex items-center gap-2"><Upload size={16} className="text-accent" /> Novo material</p>
+          <div className="bg-surface border border-border rounded-[10px] p-5 space-y-4">
+            <p className="text-sm font-semibold text-primary flex items-center gap-2"><Upload size={16} className="text-accent" /> Novo material</p>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted mb-1.5 block">Categoria</label>
+              <label className="text-[13px] font-normal text-muted mb-1.5 block">Categoria</label>
               <select
                 value={formCategoria}
                 onChange={(e) => setFormCategoria(e.target.value as CategoriaMaterial)}
-                className="w-full bg-page border border-border text-primary p-3 rounded-2xl outline-none focus:border-accent text-sm"
+                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent text-sm"
               >
                 {CATEGORIAS_MATERIAL.map((c) => (
                   <option key={c.id} value={c.id}>{c.rotulo}</option>
@@ -657,73 +657,73 @@ export default function DetalheAlunoFixoPage() {
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted mb-1.5 block">Título</label>
+              <label className="text-[13px] font-normal text-muted mb-1.5 block">Título</label>
               <input
                 type="text"
                 value={formTitulo}
                 onChange={(e) => setFormTitulo(e.target.value.slice(0, 120))}
                 maxLength={120}
                 placeholder="Ex.: Ficha de revisão — Capítulo 3"
-                className="w-full bg-page border border-border text-primary p-3 rounded-2xl outline-none focus:border-accent text-sm"
+                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent text-sm"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted mb-1.5 block">Nota (opcional)</label>
+              <label className="text-[13px] font-normal text-muted mb-1.5 block">Nota (opcional)</label>
               <textarea
                 value={formNota}
                 onChange={(e) => setFormNota(e.target.value.slice(0, 500))}
                 maxLength={500}
                 rows={3}
                 placeholder="Observações para o aluno..."
-                className="w-full bg-page border border-border text-primary p-3 rounded-2xl outline-none focus:border-accent text-sm resize-y"
+                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent text-sm resize-y"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted mb-1.5 block">Ficheiro</label>
+              <label className="text-[13px] font-normal text-muted mb-1.5 block">Ficheiro</label>
               <input
                 ref={fileInputMaterialRef}
                 type="file"
                 accept={ACCEPT_MATERIAL}
                 onChange={(e) => handleEscolherFicheiroMaterial(e.target.files?.[0] ?? null)}
-                className="w-full text-sm text-secondary file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:bg-accent file:text-on-accent file:font-black file:text-xs file:uppercase file:tracking-widest"
+                className="w-full text-sm text-secondary file:mr-3 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:bg-accent file:text-on-accent file:font-normal file:text-[13px]"
               />
-              <p className="text-[10px] text-muted mt-1.5">PDF, JPEG, PNG, DOC ou DOCX · máx. {formatarTamanhoFicheiro(TAMANHO_MAXIMO_BYTES)}</p>
-              {validandoFicheiro && <p className="text-[10px] text-muted mt-1.5 flex items-center gap-1"><Loader2 className="animate-spin" size={10} /> A validar ficheiro...</p>}
-              {erroFicheiro && <p className="text-xs text-danger font-bold mt-1.5">{erroFicheiro}</p>}
+              <p className="text-xs text-muted mt-1.5">PDF, JPEG, PNG, DOC ou DOCX · máx. {formatarTamanhoFicheiro(TAMANHO_MAXIMO_BYTES)}</p>
+              {validandoFicheiro && <p className="text-xs text-muted mt-1.5 flex items-center gap-1"><Loader2 className="animate-spin" size={10} /> A validar ficheiro...</p>}
+              {erroFicheiro && <p className="text-xs text-danger font-semibold mt-1.5">{erroFicheiro}</p>}
               {ficheiroEscolhido && !erroFicheiro && (
-                <p className="text-xs text-success font-bold mt-1.5">{ficheiroEscolhido.name} · {formatarTamanhoFicheiro(ficheiroEscolhido.size)}</p>
+                <p className="text-xs text-success font-semibold mt-1.5">{ficheiroEscolhido.name} · {formatarTamanhoFicheiro(ficheiroEscolhido.size)}</p>
               )}
             </div>
 
             <button
               onClick={handleCarregarMaterial}
               disabled={carregandoUpload || validandoFicheiro || !ficheiroEscolhido}
-              className="w-full min-h-11 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-2xl font-black text-sm transition-all active:scale-95 disabled:opacity-50"
+              className="w-full min-h-11 flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-on-accent px-5 py-3 rounded-lg font-medium text-sm transition-colors duration-150 disabled:opacity-50"
             >
               {carregandoUpload ? <Loader2 className="animate-spin" size={16} /> : <Upload size={16} />} Carregar
             </button>
           </div>
 
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Material carregado</p>
+            <p className="text-[13px] font-normal text-muted mb-2">Material carregado</p>
             {carregandoMaterial && !materialCarregado ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : materialLista.length === 0 ? (
-              <p className="text-muted italic text-sm">Ainda não carregaste material para este aluno.</p>
+              <p className="text-muted text-sm">Ainda não carregaste material para este aluno.</p>
             ) : (
               <div className="space-y-2">
                 {materialLista.map((m) => (
-                  <div key={m.id} data-material-item={m.id} className="bg-surface border border-border rounded-2xl p-4 space-y-2">
+                  <div key={m.id} data-material-item={m.id} className="bg-surface border border-border rounded-[10px] p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-primary break-words">{m.titulo}</p>
-                        <p className="text-[10px] text-muted font-black uppercase tracking-widest mt-0.5">
+                        <p className="text-sm font-semibold text-primary break-words">{m.titulo}</p>
+                        <p className="text-[13px] text-muted font-normal mt-0.5">
                           {rotuloCategoriaMaterial(m.categoria)} · {formatarDataCurta(dataLisboaDe(m.criado_em))} · {formatarTamanhoFicheiro(m.tamanho)}
                         </p>
                       </div>
-                      <span className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${
+                      <span className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[13px] font-normal ${
                         m.visto_em ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning'
                       }`}>
                         {m.visto_em ? <><Eye size={10} /> Visto pelo aluno</> : <><EyeOff size={10} /> Ainda não visto</>}
@@ -734,14 +734,14 @@ export default function DetalheAlunoFixoPage() {
                       <button
                         onClick={() => handleAbrirMaterial(m)}
                         disabled={abrindoMaterialId === m.id}
-                        className="min-h-9 flex items-center gap-1.5 bg-page border border-border hover:border-accent text-secondary px-3 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all disabled:opacity-50"
+                        className="min-h-9 flex items-center gap-1.5 bg-surface border border-field-border hover:border-accent text-secondary px-3 py-2 rounded-lg font-medium text-xs transition-colors duration-150 disabled:opacity-50"
                       >
                         {abrindoMaterialId === m.id ? <Loader2 className="animate-spin" size={11} /> : <ExternalLink size={11} />} Abrir
                       </button>
                       <button
                         onClick={() => handleApagarMaterial(m)}
                         disabled={apagandoMaterialId === m.id}
-                        className="min-h-9 flex items-center gap-1.5 bg-danger-bg border border-danger/30 hover:bg-danger/10 text-danger px-3 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all disabled:opacity-50"
+                        className="min-h-9 flex items-center gap-1.5 bg-danger-bg border border-danger/30 hover:bg-danger/10 text-danger px-3 py-2 rounded-lg font-medium text-xs transition-colors duration-150 disabled:opacity-50"
                       >
                         {apagandoMaterialId === m.id ? <Loader2 className="animate-spin" size={11} /> : <Trash2 size={11} />} Apagar
                       </button>
@@ -762,15 +762,15 @@ export default function DetalheAlunoFixoPage() {
 function ListaTestes({ titulo, testes, vazio }: { titulo: string; testes: Exam[]; vazio: string }) {
   return (
     <div>
-      <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">{titulo}</p>
+      <p className="text-[13px] font-normal text-muted mb-2">{titulo}</p>
       {testes.length === 0 ? (
-        <p className="text-muted italic text-sm">{vazio}</p>
+        <p className="text-muted text-sm">{vazio}</p>
       ) : (
         <div className="space-y-2">
           {testes.map((exam) => (
-            <div key={exam.id} data-teste-exam={exam.id} className="bg-surface border border-border rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+            <div key={exam.id} data-teste-exam={exam.id} className="bg-surface border border-border rounded-[10px] p-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
-                <p className="text-sm font-bold text-primary break-words">{exam.subject_name} · {formatarDataCurta(exam.date)}</p>
+                <p className="text-sm font-semibold text-primary break-words">{exam.subject_name} · {formatarDataCurta(exam.date)}</p>
                 {exam.topics && <p className="text-xs text-muted break-words">{exam.topics}</p>}
               </div>
               <NotaTesteEtiqueta exam={exam} />
@@ -784,17 +784,17 @@ function ListaTestes({ titulo, testes, vazio }: { titulo: string; testes: Exam[]
 
 function NotaTesteEtiqueta({ exam }: { exam: Exam }) {
   if (exam.nota_valor == null) {
-    return <span className="shrink-0 text-xs text-muted font-bold">—</span>;
+    return <span className="shrink-0 text-xs text-muted font-semibold">—</span>;
   }
   if (!exam.nota_confirmada) {
     return (
-      <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-warning-bg text-warning">
+      <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
         Por confirmar
       </span>
     );
   }
   return (
-    <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-success-bg text-success">
+    <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
       {exam.nota_valor}/{exam.nota_escala}
     </span>
   );

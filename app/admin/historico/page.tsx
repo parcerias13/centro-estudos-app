@@ -89,15 +89,15 @@ export default function HistoryPage() {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-10 gap-6">
         <div>
           <div className="flex items-center gap-4 mb-4">
-            <Link href="/admin" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors group">
+            <Link href="/admin" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
               <ArrowLeft size={20} className="text-secondary group-hover:text-primary" />
             </Link>
-            <div className="bg-accent-soft text-accent p-3 rounded-2xl border border-accent/20">
+            <div className="bg-accent-soft text-accent p-3 rounded-[10px] border border-accent/20">
               <FileText size={24} />
             </div>
           </div>
-          <h1 className="text-4xl font-black italic tracking-tighter uppercase">Arquivo Diário</h1>
-          <p className="text-muted text-xs font-bold uppercase tracking-widest mt-2">
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Arquivo Diário</h1>
+          <p className="text-muted text-[13px] font-normal mt-2">
             Registo de Assiduidade
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function HistoryPage() {
               value={date}
               onChange={(e) => setDate(e.target.value)}
               disabled={search.trim().length > 0} // Desativa se estiver em modo auditoria
-              className={`bg-surface border border-border text-primary p-4 rounded-2xl outline-none focus:border-accent w-full cursor-pointer font-bold transition-all shadow-lg ${search.trim().length > 0 ? 'opacity-30' : ''}`}
+              className={`bg-surface border border-field-border text-primary p-4 rounded-lg focus:border-accent w-full cursor-pointer font-semibold transition-colors duration-150 ${search.trim().length > 0 ? 'opacity-30' : ''}`}
             />
           </div>
 
@@ -122,16 +122,16 @@ export default function HistoryPage() {
               placeholder="Pesquisar aluno (Modo Auditoria)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-surface border border-border text-primary pl-12 pr-4 py-4 rounded-2xl outline-none focus:border-accent w-full transition-all shadow-lg placeholder:text-muted"
+              className="bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-accent w-full transition-colors duration-150 placeholder:text-muted"
             />
           </div>
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-4xl overflow-hidden shadow-2xl relative min-h-100">
+      <div className="bg-surface border border-border rounded-[10px] overflow-hidden relative min-h-100">
         
         {loading && (
-           <div className="absolute inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center z-10">
+           <div className="absolute inset-0 bg-surface/80 flex items-center justify-center z-10">
                <Loader2 className="animate-spin text-accent" size={32} />
            </div>
         )}
@@ -139,19 +139,19 @@ export default function HistoryPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-page/50 border-b border-border text-[10px] uppercase tracking-widest text-muted">
-                <th className="p-6 font-black">Aluno</th>
-                <th className="p-6 font-black">Disciplina</th>
-                <th className="p-6 font-black text-center">Entrada</th>
-                <th className="p-6 font-black text-center">Saída</th>
-                <th className="p-6 font-black text-center">Duração</th>
-                <th className="p-6 font-black text-right">Status Operacional</th>
+              <tr className="bg-page/50 border-b border-border text-xs text-muted">
+                <th className="p-6 font-semibold">Aluno</th>
+                <th className="p-6 font-semibold">Disciplina</th>
+                <th className="p-6 font-semibold text-center">Entrada</th>
+                <th className="p-6 font-semibold text-center">Saída</th>
+                <th className="p-6 font-semibold text-center">Duração</th>
+                <th className="p-6 font-semibold text-right">Status Operacional</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-divider">
               {!loading && entries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-16 text-center text-muted font-medium italic">
+                  <td colSpan={6} className="p-16 text-center text-muted font-medium">
                     <FileText size={48} className="mx-auto mb-4 opacity-20" />
                     Nenhum registo encontrado para os filtros selecionados.
                   </td>
@@ -163,7 +163,7 @@ export default function HistoryPage() {
 
                   return (
                     <tr key={entry.id} className="hover:bg-raised/20 transition-colors group">
-                      <td className="p-6 font-black text-primary whitespace-nowrap">
+                      <td className="p-6 font-semibold text-primary whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           <div className={`p-2 rounded-lg ${isAtivo ? 'bg-warning-bg text-warning' : 'bg-accent-soft text-accent'}`}>
                             <User size={16} />
@@ -171,7 +171,7 @@ export default function HistoryPage() {
                           <div>
                             <p>{alunoNome || 'Desconhecido'}</p>
                             {search.trim().length > 0 && (
-                              <p className="text-[9px] text-muted font-bold uppercase">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</p>
+                              <p className="text-[13px] text-muted font-normal">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</p>
                             )}
                           </div>
                         </div>
@@ -184,25 +184,25 @@ export default function HistoryPage() {
                         </div>
                       </td>
 
-                      <td className="p-6 text-center text-accent font-mono font-bold whitespace-nowrap">
+                      <td className="p-6 text-center text-accent tabular-nums font-semibold whitespace-nowrap">
                         {formatTime(entry.entrada)}
                       </td>
 
-                      <td className="p-6 text-center font-mono font-bold text-secondary whitespace-nowrap">
+                      <td className="p-6 text-center tabular-nums font-semibold text-secondary whitespace-nowrap">
                         {isAtivo ? '---' : formatTime(entry.saida)}
                       </td>
 
-                      <td className="p-6 text-center font-mono font-black text-success whitespace-nowrap">
+                      <td className="p-6 text-center tabular-nums font-semibold text-success whitespace-nowrap">
                         {calculateDuration(entry.entrada, entry.saida)}
                       </td>
 
                       <td className="p-6 text-right whitespace-nowrap">
                         {isAtivo ? (
-                          <span className="bg-warning-bg text-warning border border-warning/20 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1 animate-pulse">
+                          <span className="bg-warning-bg text-warning border border-warning/20 px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
                             <Clock size={10} /> Em Estudo
                           </span>
                         ) : (
-                          <span className="bg-raised text-secondary border border-border px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1">
+                          <span className="bg-raised text-secondary border border-border px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
                             <CheckCircle2 size={10} /> Concluída
                           </span>
                         )}
@@ -215,9 +215,9 @@ export default function HistoryPage() {
           </table>
         </div>
         
-        <div className="bg-page/80 p-5 text-[10px] uppercase font-black tracking-widest text-muted flex justify-between items-center border-t border-border">
+        <div className="bg-page/80 p-5 text-xs font-semibold text-muted flex justify-between items-center border-t border-border">
           <span>Total: {entries.length} {entries.length === 1 ? 'Sessão' : 'Sessões'}</span>
-          <span className={search.trim().length > 0 ? 'text-warning animate-pulse' : ''}>
+          <span className={search.trim().length > 0 ? 'text-warning' : ''}>
             {search.trim().length > 0 ? 'Visualização de Auditoria (60 dias)' : 'Visualização Diária'}
           </span>
         </div>

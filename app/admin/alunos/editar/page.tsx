@@ -383,35 +383,35 @@ function EditarAlunoContent() {
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
 
   return (
-    <main className={`min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20 transition-all ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
+    <main className={`min-h-screen bg-page text-primary p-6 max-w-4xl mx-auto pb-20 transition-colors duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
       <div className="flex items-center gap-4 mb-8">
-        <Link href="/admin/alunos" className="bg-surface p-3 rounded-xl hover:bg-raised transition-colors border border-border">
+        <Link href="/admin/alunos" className="bg-surface p-3 rounded-[10px] hover:bg-raised transition-colors border border-border">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black flex items-center gap-2">
+          <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <UserCheck className="text-accent" /> Editar Ficha do Aluno <EtiquetaEstado aluno={estadoAluno} comData />
           </h1>
-          <p className="text-muted text-xs font-bold uppercase tracking-widest mt-1">Atualização de Perfil e Conformidade</p>
+          <p className="text-muted text-[13px] font-normal mt-1">Atualização de Perfil e Conformidade</p>
         </div>
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); safeAction(handleUpdate); }} className="bg-surface border border-border rounded-3xl p-8 shadow-xl space-y-10">
+      <form onSubmit={(e) => { e.preventDefault(); safeAction(handleUpdate); }} className="bg-surface border border-border rounded-[10px] p-8 space-y-10">
         
         {erro && (
-          <div className="bg-danger-bg border border-danger/30 p-4 rounded-xl flex items-start gap-3 text-danger">
+          <div className="bg-danger-bg border border-danger/30 p-4 rounded-[10px] flex items-start gap-3 text-danger">
             <ShieldAlert size={20} />
-            <p className="text-sm font-bold">{erro}</p>
+            <p className="text-sm font-semibold">{erro}</p>
           </div>
         )}
 
         {/* 1. IDENTIFICAÇÃO E PERFIL */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">1. Identificação e Perfil</h2>
+          <h2 className="text-[13px] font-normal text-accent">1. Identificação e Perfil</h2>
           
           <section className="flex flex-col items-center gap-4 py-4">
             <div className="relative">
-              <div className="w-24 h-24 rounded-3xl border border-border overflow-hidden bg-page flex items-center justify-center">
+              <div className="w-24 h-24 rounded-[10px] border border-border overflow-hidden bg-page flex items-center justify-center">
                 {avatarPreviewUrl && !avatarComErro ? (
                   <img
                     src={avatarPreviewUrl}
@@ -419,13 +419,13 @@ function EditarAlunoContent() {
                     onError={() => setAvatarComErro(true)}
                   />
                 ) : avatarComErro ? (
-                  <span className="text-2xl font-black text-muted">{nome?.charAt(0) || <Camera size={30} className="text-slate-800" />}</span>
+                  <span className="text-2xl font-semibold text-muted">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
                 ) : (
-                  <Camera size={30} className="text-slate-800" />
+                  <Camera size={30} className="text-primary" />
                 )}
                 {uploading && <div className="absolute inset-0 bg-page/80 flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>}
               </div>
-              <label className="absolute -bottom-2 -right-2 bg-accent hover:bg-accent-hover text-on-accent p-2.5 rounded-xl cursor-pointer shadow-xl transition-all">
+              <label className="absolute -bottom-2 -right-2 bg-accent hover:bg-accent-hover text-on-accent p-2.5 rounded-[10px] cursor-pointer transition-colors duration-150">
                 <Camera size={16} />
                 <input type="file" accept={ACCEPT_AVATAR} onChange={handleUpload} className="hidden" disabled={uploading} />
               </label>
@@ -434,57 +434,57 @@ function EditarAlunoContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest">Nome Completo</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" />
+              <label className="text-[13px] font-normal text-muted">Nome Completo</label>
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest">Data de Nascimento (opcional)</label>
-              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all text-primary" />
+              <label className="text-[13px] font-normal text-muted">Data de Nascimento (opcional)</label>
+              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
 
             {ehEmailFachada(email) ? (
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase text-muted tracking-widest">Nome de Utilizador</label>
-                <p className="w-full bg-page border border-border p-4 rounded-xl text-secondary font-mono">{usernameSemSufixo(email)}</p>
+                <label className="text-[13px] font-normal text-muted">Nome de Utilizador</label>
+                <p className="w-full bg-page border border-border p-4 rounded-[10px] text-secondary tabular-nums">{usernameSemSufixo(email)}</p>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase text-muted tracking-widest">Email de Acesso (Aluno)</label>
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" />
+                <label className="text-[13px] font-normal text-muted">Email de Acesso (Aluno)</label>
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest">Password</label>
+              <label className="text-[13px] font-normal text-muted">Password</label>
               <button
                 type="button"
                 onClick={() => { setShowResetPassword(v => !v); setResetError(null); setResetSuccess(false); }}
-                className="w-full flex items-center justify-center gap-2 bg-surface border border-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
+                className="w-full flex items-center justify-center gap-2 bg-surface border border-field-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-lg font-normal text-[13px] transition-colors duration-150"
               >
                 <KeyRound size={16} /> Redefinir Password
               </button>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest">Código dos Encarregados</label>
+              <label className="text-[13px] font-normal text-muted">Código dos Encarregados</label>
               <button
                 type="button"
                 onClick={() => { setShowGerarCodigo(v => !v); setCodigoError(null); setCodigoGerado(null); }}
-                className="w-full flex items-center justify-center gap-2 bg-surface border border-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
+                className="w-full flex items-center justify-center gap-2 bg-surface border border-field-border hover:border-warning/50 hover:text-warning text-secondary p-4 rounded-lg font-normal text-[13px] transition-colors duration-150"
               >
                 <KeyRound size={16} /> Gerar Código
               </button>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <GraduationCap size={12} /> Ano Escolar
               </label>
               <select 
                 value={anoEscolar} 
                 onChange={(e) => setAnoEscolar(e.target.value)} 
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all text-primary appearance-none cursor-pointer"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
@@ -494,31 +494,31 @@ function EditarAlunoContent() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <School size={12} /> Escola
               </label>
-              <input type="text" value={escola} onChange={(e) => setEscola(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: Escola Secundária de..." />
+              <input type="text" value={escola} onChange={(e) => setEscola(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: Escola Secundária de..." />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <Users2 size={12} /> Turma
               </label>
-              <input type="text" value={turma} onChange={(e) => setTurma(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: 9ºB" />
+              <input type="text" value={turma} onChange={(e) => setTurma(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 9ºB" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
-              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do Aluno</label>
+              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
-              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel Encarregado (WhatsApp)</label>
+              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <Mail size={12}/> Email do Encarregado (Relatórios)
               </label>
               <input 
@@ -526,7 +526,7 @@ function EditarAlunoContent() {
                 required 
                 value={emailEncarregado} 
                 onChange={(e) => setEmailEncarregado(e.target.value)} 
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all" 
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" 
                 placeholder="email@exemplo.com"
               />
             </div>
@@ -534,27 +534,27 @@ function EditarAlunoContent() {
             {!eProfessor && (
             <>
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <FileText size={12}/> NIF do Encarregado
               </label>
               <input
                 type="text"
                 value={nifEncarregado}
                 onChange={(e) => setNifEncarregado(e.target.value)}
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
                 placeholder="Ex: 123456789"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
                 <MapPin size={12}/> Morada do Encarregado
               </label>
               <input
                 type="text"
                 value={moradaEncarregado}
                 onChange={(e) => setMoradaEncarregado(e.target.value)}
-                className="w-full bg-page border border-border p-4 rounded-xl outline-none focus:border-accent transition-all"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
                 placeholder="Rua Exemplo, 123, Porto"
               />
             </div>
@@ -563,8 +563,8 @@ function EditarAlunoContent() {
           </div>
 
           {showResetPassword && (
-            <div className="bg-page border border-warning/20 rounded-2xl p-5 space-y-4 mt-2">
-              <p className="text-[10px] font-black uppercase text-warning tracking-widest">Nova Password</p>
+            <div className="bg-page border border-warning/20 rounded-[10px] p-5 space-y-4 mt-2">
+              <p className="text-[13px] font-normal text-warning">Nova Password</p>
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <input
@@ -572,7 +572,7 @@ function EditarAlunoContent() {
                     value={novaPassword}
                     onChange={e => setNovaPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-surface border border-border p-4 pr-12 rounded-xl outline-none focus:border-warning transition-all font-mono text-sm"
+                    className="w-full bg-surface border border-field-border p-4 pr-12 rounded-lg focus:border-warning transition-colors duration-150 tabular-nums text-sm"
                   />
                   <button
                     type="button"
@@ -587,7 +587,7 @@ function EditarAlunoContent() {
                   onClick={() => copiar(novaPassword)}
                   disabled={!novaPassword}
                   title="Copiar"
-                  className="px-4 bg-raised hover:bg-border border border-border rounded-xl transition-all active:scale-95 text-secondary hover:text-primary shrink-0 disabled:opacity-40"
+                  className="px-4 bg-surface hover:bg-border border border-field-border rounded-lg transition-colors duration-150 text-secondary hover:text-primary shrink-0 disabled:opacity-40"
                 >
                   <Copy size={16} />
                 </button>
@@ -596,19 +596,19 @@ function EditarAlunoContent() {
                   onClick={handleGerarPassword}
                   disabled={resetLoading}
                   title="Gerar password segura no servidor"
-                  className="px-4 bg-raised hover:bg-border border border-border rounded-xl transition-all active:scale-95 text-secondary hover:text-primary shrink-0 disabled:opacity-50"
+                  className="px-4 bg-surface hover:bg-border border border-field-border rounded-lg transition-colors duration-150 text-secondary hover:text-primary shrink-0 disabled:opacity-50"
                 >
                   {resetLoading ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
                 </button>
               </div>
-              {resetError && <p className="text-danger text-[11px] font-bold">{resetError}</p>}
-              {resetSuccess && <p className="text-success text-[11px] font-bold">Password atualizada com sucesso — guarda-a agora, só é mostrada uma vez.</p>}
+              {resetError && <p className="text-danger text-xs font-semibold">{resetError}</p>}
+              {resetSuccess && <p className="text-success text-xs font-semibold">Password atualizada com sucesso — guarda-a agora, só é mostrada uma vez.</p>}
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={handleResetPassword}
                   disabled={resetLoading}
-                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {resetLoading ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
                   Guardar Nova Password
@@ -616,7 +616,7 @@ function EditarAlunoContent() {
                 <button
                   type="button"
                   onClick={() => { setShowResetPassword(false); setNovaPassword(''); setShowNovaPassword(false); setResetError(null); }}
-                  className="px-5 py-3 bg-raised hover:bg-border rounded-xl font-black text-sm transition-all active:scale-95"
+                  className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                 >
                   Cancelar
                 </button>
@@ -625,31 +625,31 @@ function EditarAlunoContent() {
           )}
 
           {showGerarCodigo && (
-            <div className="bg-page border border-warning/20 rounded-2xl p-5 space-y-4 mt-2">
-              <p className="text-[10px] font-black uppercase text-warning tracking-widest">Código dos Encarregados</p>
-              <p className="text-[11px] text-muted">
+            <div className="bg-page border border-warning/20 rounded-[10px] p-5 space-y-4 mt-2">
+              <p className="text-[13px] font-normal text-warning">Código dos Encarregados</p>
+              <p className="text-xs text-muted">
                 Gera um novo código de 4 dígitos. É mostrado uma única vez — comunica-o logo ao encarregado.
               </p>
               {codigoGerado && (
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 font-mono text-lg font-bold text-primary bg-surface border border-border rounded-xl px-4 py-3 tracking-[0.3em] text-center">{codigoGerado}</code>
+                  <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3 text-center">{codigoGerado}</code>
                   <button
                     type="button"
                     onClick={() => copiar(codigoGerado)}
                     title="Copiar"
-                    className="px-4 py-3 bg-raised hover:bg-border border border-border rounded-xl transition-all active:scale-95 text-secondary hover:text-primary shrink-0"
+                    className="px-4 py-3 bg-surface hover:bg-border border border-field-border rounded-lg transition-colors duration-150 text-secondary hover:text-primary shrink-0"
                   >
                     <Copy size={16} />
                   </button>
                 </div>
               )}
-              {codigoError && <p className="text-danger text-[11px] font-bold">{codigoError}</p>}
+              {codigoError && <p className="text-danger text-xs font-semibold">{codigoError}</p>}
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => handleGerarCodigo()}
                   disabled={gerandoCodigo}
-                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-xl font-black text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
                 >
                   {gerandoCodigo ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
                   {codigoGerado ? 'Gerar Outro Código' : 'Gerar Código'}
@@ -657,7 +657,7 @@ function EditarAlunoContent() {
                 <button
                   type="button"
                   onClick={() => { setShowGerarCodigo(false); setCodigoGerado(null); setCodigoError(null); }}
-                  className="px-5 py-3 bg-raised hover:bg-border rounded-xl font-black text-sm transition-all active:scale-95"
+                  className="px-5 py-3 bg-surface hover:bg-border rounded-lg font-medium text-sm transition-colors duration-150"
                 >
                   Fechar
                 </button>
@@ -670,10 +670,10 @@ function EditarAlunoContent() {
 
         {/* 2. PLANO FINANCEIRO E FREQUÊNCIA */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">2. Plano Financeiro e Frequência</h2>
+          <h2 className="text-[13px] font-normal text-accent">2. Plano Financeiro e Frequência</h2>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black uppercase text-muted tracking-widest">Modalidade</label>
+            <label className="text-[13px] font-normal text-muted">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
                 { id: 'sala_estudo', label: 'Sala de Estudo' },
@@ -684,7 +684,7 @@ function EditarAlunoContent() {
                   key={opcao.id}
                   type="button"
                   onClick={() => setModalidade(opcao.id)}
-                  className={`flex-1 min-w-32 p-3 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${modalidade === opcao.id ? 'bg-accent border-accent shadow-lg shadow-accent/20 text-on-accent' : 'bg-page border-border text-muted'}`}
+                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-muted'}`}
                 >
                   {opcao.label}
                 </button>
@@ -695,7 +695,7 @@ function EditarAlunoContent() {
           {!eProfessor && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-success uppercase tracking-widest flex items-center gap-2">
+              <label className="text-[13px] font-normal text-success flex items-center gap-2">
                 <DollarSign size={12} /> Mensalidade Base (€)
               </label>
               <input 
@@ -704,17 +704,17 @@ function EditarAlunoContent() {
                 value={mensalidadeBase} 
                 onChange={(e) => setMensalidadeBase(e.target.value)} 
                 placeholder="0.00"
-                className="w-full bg-page border border-success/30 p-4 rounded-xl outline-none focus:border-success transition-all text-success font-bold" 
+                className="w-full bg-surface border border-success/30 p-4 rounded-lg focus:border-success transition-colors duration-150 text-success font-semibold" 
               />
             </div>
           </div>
           )}
 
           <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase text-muted tracking-widest flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
+            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias Previstos de Frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
-                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-xl border text-[10px] font-black transition-all ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent shadow-lg shadow-accent/20' : 'bg-page border-border text-muted'}`}>
+                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
                   {d.label}
                 </button>
               ))}
@@ -726,31 +726,31 @@ function EditarAlunoContent() {
 
         {/* 3. PERMISSÕES E COMPLIANCE */}
         <div className="space-y-6">
-          <h2 className="text-[10px] font-black uppercase text-accent tracking-[0.2em]">3. Permissões e Compliance</h2>
+          <h2 className="text-[13px] font-normal text-accent">3. Permissões e Compliance</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between gap-3 flex-wrap">
+            <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h4 className="font-bold text-sm flex items-center gap-2">Estado do Aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
-                <p className="text-[10px] text-muted uppercase font-black">
+                <h4 className="font-semibold text-sm flex items-center gap-2">Estado do Aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
+                <p className="text-[13px] text-muted font-normal">
                   {estadoDoAluno(estadoAluno) === 'ativo' ? 'A frequentar o centro' : 'Fora da app e das novas mensalidades'}
                 </p>
               </div>
               {estadoDoAluno(estadoAluno) === 'ativo' ? (
-                <button type="button" onClick={() => setAcaoEstado('desativar')} className="px-4 py-3 min-h-11 rounded-xl border border-border text-secondary font-black text-xs uppercase tracking-widest">Desativar</button>
+                <button type="button" onClick={() => setAcaoEstado('desativar')} className="px-4 py-3 min-h-11 rounded-lg border border-field-border text-secondary font-medium text-xs">Desativar</button>
               ) : (
-                <button type="button" onClick={() => setAcaoEstado('reativar')} className="px-4 py-3 min-h-11 rounded-xl bg-accent text-on-accent font-black text-xs uppercase tracking-widest">Reativar</button>
+                <button type="button" onClick={() => setAcaoEstado('reativar')} className="px-4 py-3 min-h-11 rounded-lg bg-accent text-on-accent font-medium text-xs">Reativar</button>
               )}
             </div>
 
-            <div className={`bg-page p-5 rounded-2xl border flex items-center justify-between transition-all ${usaApp ? 'border-accent/30 shadow-lg shadow-accent/5' : 'border-border opacity-70'}`}>
+            <div className={`bg-page p-5 rounded-[10px] border flex items-center justify-between transition-colors duration-150 ${usaApp ? 'border-accent/30' : 'border-border opacity-70'}`}>
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-xl ${usaApp ? 'bg-accent-soft text-accent' : 'bg-raised text-muted'}`}>
+                <div className={`p-3 rounded-[10px] ${usaApp ? 'bg-accent-soft text-accent' : 'bg-raised text-muted'}`}>
                   <Smartphone size={20} className={usaApp ? '' : 'opacity-40'} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Autonomia Digital</h4>
-                  <p className="text-[10px] text-muted uppercase font-black">{usaApp ? 'Check-in via App' : 'Check-in via Admin'}</p>
+                  <h4 className="font-semibold text-sm">Autonomia Digital</h4>
+                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Check-in via App' : 'Check-in via Admin'}</p>
                 </div>
               </div>
               <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
@@ -758,28 +758,28 @@ function EditarAlunoContent() {
               </button>
             </div>
 
-            <div className="bg-page p-5 rounded-2xl border border-border flex items-center justify-between">
+            <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between">
               <div>
-                <h4 className="font-bold text-sm">Saída Autorizada</h4>
-                <p className="text-[10px] text-muted uppercase font-black">Pode sair sem acompanhante</p>
+                <h4 className="font-semibold text-sm">Saída Autorizada</h4>
+                <p className="text-[13px] text-muted font-normal">Pode sair sem acompanhante</p>
               </div>
               <button type="button" onClick={() => setSaidaAutorizada(!saidaAutorizada)} className={`transition-colors ${saidaAutorizada ? 'text-success' : 'text-muted'}`}>
                 {saidaAutorizada ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
               </button>
             </div>
 
-            <div className={`p-5 rounded-2xl border transition-all flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-orange-500/20 shadow-lg shadow-orange-500/5'}`}>
+            <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-xl ${!eMaiorDe13() ? 'bg-raised' : 'bg-orange-500/10'}`}>
-                  <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-orange-500'} />
+                <div className={`p-3 rounded-[10px] ${!eMaiorDe13() ? 'bg-raised' : 'bg-warning-bg'}`}>
+                  <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-warning'} />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm flex items-center gap-2">LabAI { !eMaiorDe13() && <span className="bg-danger-bg text-danger text-[8px] px-2 py-0.5 rounded-md">Bloqueado</span> }</h4>
-                  <p className="text-[10px] text-muted uppercase font-black">Consentimento Parental</p>
+                  <h4 className="font-semibold text-sm flex items-center gap-2">LabAI { !eMaiorDe13() && <span className="bg-danger-bg text-danger text-xs px-2 py-0.5 rounded-md">Bloqueado</span> }</h4>
+                  <p className="text-[13px] text-muted font-normal">Consentimento Parental</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
-                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-orange-500' : 'text-muted'}`}>
+                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-muted'}`}>
                   {consentimentoIa ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
                 </button>
               ) : ( <div className="text-muted"><ShieldAlert size={32} /></div> )}
@@ -787,7 +787,7 @@ function EditarAlunoContent() {
           </div>
           
           {!eMaiorDe13() && dataNascimento && (
-            <p className="text-[10px] text-danger font-bold bg-danger-bg p-3 rounded-lg flex items-center gap-2">
+            <p className="text-xs text-danger font-semibold bg-danger-bg p-3 rounded-lg flex items-center gap-2">
               <Baby size={14} /> Nota: Menores de 13 anos não podem aceder a ferramentas de IA por norma legal.
             </p>
           )}
@@ -796,7 +796,7 @@ function EditarAlunoContent() {
         <button
           type="submit"
           disabled={isSubmitting || uploading || !anoEscolar}
-          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-2xl font-black flex items-center justify-center gap-3 transition-all active:scale-[0.98] disabled:opacity-50 shadow-xl shadow-accent/10"
+          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium flex items-center justify-center gap-3 transition-colors duration-150 active:scale-[0.98] disabled:opacity-50"
         >
           {isSubmitting ? <Loader2 className="animate-spin" /> : <Save size={20} />}
           {isSubmitting ? 'A ATUALIZAR...' : 'GRAVAR ALTERAÇÕES'}
@@ -805,15 +805,15 @@ function EditarAlunoContent() {
 
       {/* ZONA DE PERIGO — "apagar" esconde o aluno (recuperável pela direção);
           o apagar de vez só existe na lista de Apagados, para a direção. */}
-      <div className="mt-8 bg-danger-bg/40 border border-danger/20 rounded-3xl p-6 flex items-center justify-between gap-4">
+      <div className="mt-8 bg-danger-bg/40 border border-danger/20 rounded-[10px] p-6 flex items-center justify-between gap-4">
         <div>
-          <h3 className="font-black text-sm text-danger">Zona de Perigo</h3>
-          <p className="text-[11px] text-muted mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
+          <h3 className="font-semibold text-sm text-danger">Zona de Perigo</h3>
+          <p className="text-xs text-muted mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
         </div>
         <button
           type="button"
           onClick={() => setAcaoEstado('apagar')}
-          className="shrink-0 flex items-center gap-2 bg-page border border-danger/30 text-danger hover:bg-danger hover:text-on-danger px-5 py-3 min-h-11 rounded-xl font-black text-xs uppercase tracking-widest transition-all active:scale-95"
+          className="shrink-0 flex items-center gap-2 bg-surface border border-danger/30 text-danger hover:bg-danger hover:text-on-danger px-5 py-3 min-h-11 rounded-lg font-medium text-xs transition-colors duration-150"
         >
           <Trash2 size={16} />
           Apagar Aluno

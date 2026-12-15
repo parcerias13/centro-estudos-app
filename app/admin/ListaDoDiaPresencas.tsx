@@ -455,15 +455,15 @@ export default function ListaDoDiaPresencas({
     esperado: { fundo: 'bg-raised', borda: 'border-border', texto: 'text-muted', rotulo: retro ? 'Faltou' : 'Esperado' },
     por_validar: { fundo: 'bg-warning-bg', borda: 'border-warning/40', texto: 'text-warning', rotulo: 'Por validar' },
     chegou: { fundo: 'bg-success-bg', borda: 'border-success/40', texto: 'text-success', rotulo: retro ? 'Veio · sem saída' : 'Chegou' },
-    saiu: { fundo: 'bg-blue-500/10', borda: 'border-blue-500/30', texto: 'text-blue-500', rotulo: retro ? 'Veio' : 'Saiu' },
+    saiu: { fundo: 'bg-info-bg', borda: 'border-info/30', texto: 'text-info', rotulo: retro ? 'Veio' : 'Saiu' },
   };
 
   return (
     <div className="space-y-4">
-      <div className="bg-surface border border-border rounded-3xl p-4 space-y-4">
+      <div className="bg-surface border border-border rounded-[10px] p-4 space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-xs font-bold text-secondary" data-testid="lista-dia-data">{dataExtensa}</p>
-          <label className="flex items-center gap-2 min-h-11 px-3 rounded-xl border border-border bg-page text-[10px] font-black uppercase tracking-widest text-muted">
+          <p className="text-xs font-semibold text-secondary" data-testid="lista-dia-data">{dataExtensa}</p>
+          <label className="flex items-center gap-2 min-h-11 px-3 rounded-md border border-border bg-page text-xs font-medium text-muted">
             <CalendarDays size={14} />
             <span>Dia</span>
             <input
@@ -473,7 +473,7 @@ export default function ListaDoDiaPresencas({
               min={limites.min}
               max={limites.max}
               onChange={(e) => escolherDia(e.target.value)}
-              className="bg-transparent text-primary font-bold text-sm outline-none"
+              className="bg-transparent text-primary font-semibold text-sm"
             />
           </label>
           {retro && (
@@ -481,7 +481,7 @@ export default function ListaDoDiaPresencas({
               type="button"
               data-testid="lista-dia-voltar-hoje"
               onClick={() => escolherDia(hoje)}
-              className="min-h-11 px-4 rounded-xl bg-accent text-on-accent text-[10px] font-black uppercase tracking-widest"
+              className="min-h-11 px-4 rounded-lg bg-accent text-on-accent text-xs font-medium"
             >
               Voltar a hoje
             </button>
@@ -489,29 +489,29 @@ export default function ListaDoDiaPresencas({
         </div>
 
         {retro && (
-          <div data-testid="faixa-retro" role="status" className="rounded-2xl border-2 border-warning bg-warning-bg p-4 space-y-3">
+          <div data-testid="faixa-retro" role="status" className="rounded-[10px] border-2 border-warning bg-warning-bg p-4 space-y-3">
             <div className="flex items-start gap-3">
               <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <p className="text-sm font-black text-warning">
+                <p className="text-sm font-semibold text-warning">
                   A marcar presenças de {dataExtensa} — não é hoje
                 </p>
-                <p className="text-[11px] text-secondary leading-snug mt-1">
+                <p className="text-xs text-secondary leading-snug mt-1">
                   Toca em quem veio. Quem fica por marcar conta como falta. A marcação fica registada como feita
                   depois do dia, com o teu nome e a hora de agora.
                 </p>
               </div>
             </div>
             <div className="flex flex-wrap items-end gap-3">
-              <label className="text-[10px] font-black text-muted uppercase">
+              <label className="text-[13px] font-normal text-muted">
                 Hora assumida de entrada
                 <input type="time" data-testid="retro-hora-entrada" value={horaEntrada} onChange={(e) => setHoraEntrada(e.target.value)}
-                  className="block mt-1 min-h-11 bg-page border border-border px-3 rounded-xl font-bold text-sm text-primary" />
+                  className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-semibold text-sm text-primary" />
               </label>
-              <label className="text-[10px] font-black text-muted uppercase">
+              <label className="text-[13px] font-normal text-muted">
                 Hora assumida de saída
                 <input type="time" data-testid="retro-hora-saida" value={horaSaida} onChange={(e) => setHoraSaida(e.target.value)}
-                  className="block mt-1 min-h-11 bg-page border border-border px-3 rounded-xl font-bold text-sm text-primary" />
+                  className="block mt-1 min-h-11 bg-surface border border-field-border px-3 rounded-lg font-semibold text-sm text-primary" />
               </label>
             </div>
           </div>
@@ -520,22 +520,22 @@ export default function ListaDoDiaPresencas({
         <div className="flex flex-wrap items-center gap-2">
           {retro ? (
             <>
-              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-raised text-muted shrink-0">
+              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-raised text-muted shrink-0">
                 Faltaram {contagens.esperados}
               </span>
-              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-bg text-success shrink-0">
+              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-success-bg text-success shrink-0">
                 Vieram {contagens.naSala + contagens.saiu}
               </span>
             </>
           ) : (
             <>
-              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-raised text-muted shrink-0">
+              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-raised text-muted shrink-0">
                 Esperados {contagens.esperados}
               </span>
-              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-bg text-success shrink-0">
+              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-success-bg text-success shrink-0">
                 Na sala {contagens.naSala}
               </span>
-              <span className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-500 shrink-0">
+              <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-info-bg text-info shrink-0">
                 Já saíram {contagens.saiu}
               </span>
             </>
@@ -546,7 +546,7 @@ export default function ListaDoDiaPresencas({
           <button
             type="button"
             onClick={() => setMostrarForaLista((v) => !v)}
-            className="min-h-11 flex items-center gap-1.5 px-4 py-2.5 bg-accent-soft text-accent rounded-xl text-[10px] font-black uppercase tracking-widest shrink-0"
+            className="min-h-11 flex items-center gap-1.5 px-4 py-2.5 bg-accent-soft text-accent rounded-lg text-xs font-medium shrink-0"
           >
             <Plus size={14} /> Aluno fora da lista
           </button>
@@ -561,12 +561,12 @@ export default function ListaDoDiaPresencas({
               className="shrink-0 min-h-11 min-w-11 flex items-center justify-center"
             >
               <span className={`relative inline-flex items-center w-11 h-6 rounded-full transition-colors ${whatsappAoTocar ? 'bg-accent' : 'bg-raised'}`}>
-                <span className={`inline-block w-5 h-5 bg-white rounded-full shadow transform transition-transform ${whatsappAoTocar ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                <span className={`inline-block w-5 h-5 bg-surface rounded-full transform transition-transform ${whatsappAoTocar ? 'translate-x-5' : 'translate-x-0.5'}`} />
               </span>
             </button>
             <div className="min-w-0 max-w-xs">
-              <p className="text-[10px] font-black uppercase text-primary tracking-widest">Abrir o WhatsApp ao tocar</p>
-              <p className="text-[10px] text-muted leading-snug mt-0.5">
+              <p className="text-[13px] font-normal text-primary">Abrir o WhatsApp ao tocar</p>
+              <p className="text-xs text-muted leading-snug mt-0.5">
                 Ao marcar a chegada ou a saída, abre a mensagem pronta para o encarregado. Tu só carregas em enviar.
               </p>
             </div>
@@ -575,7 +575,7 @@ export default function ListaDoDiaPresencas({
       </div>
 
       {mostrarForaLista && (
-        <div className="bg-surface border border-border rounded-3xl p-4 space-y-3">
+        <div className="bg-surface border border-border rounded-[10px] p-4 space-y-3">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
             <input
@@ -583,31 +583,31 @@ export default function ListaDoDiaPresencas({
               placeholder="Procurar aluno..."
               value={pesquisaForaLista}
               onChange={(e) => setPesquisaForaLista(e.target.value)}
-              className="w-full bg-page border border-border p-3 pl-11 rounded-2xl outline-none font-bold text-sm"
+              className="w-full bg-surface border border-field-border p-3 pl-11 rounded-lg font-semibold text-sm"
             />
           </div>
           <div className="space-y-2 max-h-56 overflow-y-auto">
             {alunosForaLista.map((aluno) => (
-              <div key={aluno.id} className="flex items-center gap-3 p-2.5 bg-page/50 border border-border rounded-xl">
-                <p className="font-bold text-sm flex-1 truncate">{aluno.nome}</p>
+              <div key={aluno.id} className="flex items-center gap-3 p-2.5 bg-page/50 border border-border rounded-[10px]">
+                <p className="font-semibold text-sm flex-1 truncate">{aluno.nome}</p>
                 <button
                   disabled={processando.has(aluno.id)}
                   onClick={() => handleAdicionarForaLista(aluno)}
-                  className="px-3 py-1.5 rounded-lg bg-accent-soft text-accent text-[10px] font-black uppercase tracking-widest disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-md bg-accent-soft text-accent text-xs font-medium disabled:opacity-40"
                 >
                   {processando.has(aluno.id) ? <Loader2 className="animate-spin" size={14} /> : 'Adicionar'}
                 </button>
               </div>
             ))}
             {pesquisaForaLista.trim() && alunosForaLista.length === 0 && (
-              <p className="text-xs text-muted italic px-1">Nenhum aluno encontrado.</p>
+              <p className="text-xs text-muted px-1">Nenhum aluno encontrado.</p>
             )}
           </div>
         </div>
       )}
 
       {linhas.length === 0 ? (
-        <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[2.5rem] text-center italic opacity-50">
+        <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
           {retro ? 'Sem alunos esperados nesse dia.' : 'Sem alunos esperados hoje.'}
         </div>
       ) : (
@@ -623,32 +623,32 @@ export default function ListaDoDiaPresencas({
                 aria-disabled={aProcessar || isSubmitting}
                 onClick={() => { if (!aProcessar && !isSubmitting) handleTocarLinha(item); }}
                 onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !aProcessar && !isSubmitting) { e.preventDefault(); handleTocarLinha(item); } }}
-                className={`w-full min-h-[54px] bg-surface border ${cor.borda} p-4 rounded-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left transition-all active:scale-[0.99] cursor-pointer ${aProcessar || isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}
+                className={`w-full min-h-[54px] bg-surface border ${cor.borda} p-4 rounded-[10px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left transition-colors duration-150 active:scale-[0.99] cursor-pointer ${aProcessar || isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}
               >
                 <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
-                  <div className={`w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-sm font-black ${cor.fundo} ${cor.texto}`}>
+                  <div className={`w-11 h-11 shrink-0 rounded-[10px] flex items-center justify-center text-sm font-semibold ${cor.fundo} ${cor.texto}`}>
                     {aProcessar ? <Loader2 className="animate-spin" size={16} /> : item.aluno.nome.charAt(0)}
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-black text-sm truncate">{item.aluno.nome}</p>
+                      <p className="font-semibold text-sm truncate">{item.aluno.nome}</p>
                       {temLinhaHoje && item.foraDoHorario && (
-                        <span className="bg-danger text-on-danger text-[8px] px-2 py-0.5 rounded-full font-black uppercase shrink-0">
+                        <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium shrink-0">
                           Fora do horário{papel !== 'professor' ? ` · +${valorDiaForaHorario.toFixed(2)}€` : ''}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[9px] font-black uppercase tracking-widest ${cor.texto}`}>{cor.rotulo}</span>
+                      <span className={`text-[13px] font-normal ${cor.texto}`}>{cor.rotulo}</span>
                       {temLinhaHoje && item.linhaHoje.retroativa && (
-                        <span className="text-[9px] font-bold text-warning" data-testid="marca-retroativa">
+                        <span className="text-xs font-semibold text-warning" data-testid="marca-retroativa">
                           Marcada depois do dia
                           {item.linhaHoje.marcada_por && marcadores[item.linhaHoje.marcada_por] ? ` por ${marcadores[item.linhaHoje.marcada_por]}` : ''}
                           {item.linhaHoje.marcada_em ? ` · ${new Date(item.linhaHoje.marcada_em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
                         </span>
                       )}
                       {temLinhaHoje && item.linhaHoje.entrada && (
-                        <span className="text-[10px] font-mono text-muted">
+                        <span className="text-xs tabular-nums text-muted">
                           {new Date(item.linhaHoje.entrada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
                           {item.estado === 'saiu' && item.linhaHoje.saida && (
                             <> → {new Date(item.linhaHoje.saida).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}</>
@@ -671,7 +671,7 @@ export default function ListaDoDiaPresencas({
                             setHoraFechar('');
                             setErroFechar(null);
                           }}
-                          className="px-3 py-1.5 bg-warning text-on-warning rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1"
+                          className="px-3 py-1.5 bg-warning text-on-warning rounded-md text-xs font-medium flex items-center gap-1"
                         >
                           <Clock size={12} /> Fechar sessão
                         </button>
@@ -680,7 +680,7 @@ export default function ListaDoDiaPresencas({
                         type="button"
                         onClick={(e) => handleDesfazer(item, e)}
                         disabled={aProcessar}
-                        className="min-h-11 px-3 rounded-lg bg-raised text-secondary text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                        className="min-h-11 px-3 rounded-md bg-surface text-secondary text-xs font-medium flex items-center gap-1 disabled:opacity-50"
                       >
                         <Undo2 size={12} /> Desfazer
                       </button>
@@ -692,7 +692,7 @@ export default function ListaDoDiaPresencas({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'entrada'); }}
                         disabled={isSubmitting}
-                        className={`${item.linhaHoje.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2 rounded-lg text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50`}
+                        className={`${item.linhaHoje.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
                       >
                         <MessageCircle size={12} /> {item.linhaHoje.msg_in_enviada ? '✓' : 'Msg In'}
                       </button>
@@ -700,7 +700,7 @@ export default function ListaDoDiaPresencas({
                         type="button"
                         onClick={(e) => { e.stopPropagation(); handleWhatsApp(item.linhaHoje.id, item.aluno.telefone_encarregado, item.aluno.nome, 'saida'); }}
                         disabled={isSubmitting || item.estado !== 'saiu'}
-                        className={`${item.linhaHoje.msg_out_enviada ? 'bg-purple-600 text-on-accent' : 'bg-purple-500/10 text-purple-500'} p-2 rounded-lg text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50`}
+                        className={`${item.linhaHoje.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} p-2 rounded-lg text-sm font-medium flex items-center gap-1 disabled:opacity-50`}
                       >
                         <MessageCircle size={12} /> {item.linhaHoje.msg_out_enviada ? '✓' : 'Msg Out'}
                       </button>
@@ -708,7 +708,7 @@ export default function ListaDoDiaPresencas({
                         type="button"
                         onClick={(e) => handleDesfazer(item, e)}
                         disabled={aProcessar}
-                        className="p-2 rounded-lg bg-raised text-secondary text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                        className="p-2 rounded-lg bg-surface text-secondary text-xs font-medium flex items-center gap-1 disabled:opacity-50"
                       >
                         <Undo2 size={12} /> Desfazer
                       </button>
@@ -718,15 +718,15 @@ export default function ListaDoDiaPresencas({
               </div>
 
               {item.antiga && (
-                <div className="ml-2 flex items-center gap-3 bg-warning-bg border border-warning/30 rounded-2xl px-4 py-2.5">
+                <div className="ml-2 flex items-center gap-3 bg-warning-bg border border-warning/30 rounded-[10px] px-4 py-2.5">
                   <AlertTriangle size={14} className="text-warning shrink-0" />
-                  <p className="text-[11px] font-bold text-warning flex-1">
+                  <p className="text-xs font-semibold text-warning flex-1">
                     Ficou aberta desde {new Date(item.antiga.entrada).toLocaleDateString('pt-PT')}
                   </p>
                   <button
                     type="button"
                     onClick={(e) => abrirFecharSessao(item, e)}
-                    className="shrink-0 px-3 py-1.5 bg-warning text-on-warning rounded-lg text-[9px] font-black uppercase tracking-widest flex items-center gap-1"
+                    className="shrink-0 px-3 py-1.5 bg-warning text-on-warning rounded-md text-xs font-medium flex items-center gap-1"
                   >
                     <Clock size={12} /> Fechar sessão
                   </button>
@@ -738,28 +738,28 @@ export default function ListaDoDiaPresencas({
       )}
 
       {fechandoSessao && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm">
-          <div className="bg-surface border border-border w-full max-w-sm rounded-[2rem] shadow-3xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
+          <div className="bg-surface border border-border w-full max-w-sm rounded-[10px] shadow-3xl p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-black uppercase italic">Fechar sessão</h3>
+              <h3 className="font-semibold text-[15px]">Fechar sessão</h3>
               <button onClick={() => setFechandoSessao(null)}><X size={20} /></button>
             </div>
             <p className="text-sm text-secondary mb-1">{fechandoSessao.nome}</p>
-            <p className="text-[10px] text-muted font-bold uppercase mb-4">
+            <p className="text-[13px] text-muted font-normal mb-4">
               Entrada: {new Date(fechandoSessao.entrada).toLocaleString('pt-PT')}
             </p>
-            <label className="text-[10px] font-black text-muted uppercase ml-1">Hora de saída</label>
+            <label className="text-[13px] font-normal text-muted ml-1">Hora de saída</label>
             <input
               type="time"
               value={horaFechar}
               onChange={(e) => setHoraFechar(e.target.value)}
-              className="w-full bg-page border border-border p-3 rounded-2xl outline-none font-bold text-primary mt-1 mb-3"
+              className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-primary mt-1 mb-3"
             />
-            {erroFechar && <p className="text-danger text-[11px] font-bold mb-3">{erroFechar}</p>}
+            {erroFechar && <p className="text-danger text-xs font-semibold mb-3">{erroFechar}</p>}
             <button
               onClick={confirmarFecharSessao}
               disabled={aFecharSessao}
-              className="w-full bg-warning hover:bg-warning-hover text-on-warning p-4 rounded-2xl font-black flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bg-warning hover:bg-warning-hover text-on-warning p-4 rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {aFecharSessao ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />}
               Confirmar

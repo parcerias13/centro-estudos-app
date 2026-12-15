@@ -163,98 +163,98 @@ function ExtratoDetalhadoContent() {
       <div className="max-w-4xl mx-auto">
         <header className="mb-8 flex justify-between items-center no-print">
           <Link href="/admin/alunos" className="flex items-center gap-2 text-secondary hover:text-primary transition-colors">
-            <ArrowLeft size={20} /> <span className="font-bold uppercase text-xs tracking-widest">Voltar</span>
+            <ArrowLeft size={20} /> <span className="font-normal text-[13px]">Voltar</span>
           </Link>
           <div className="flex gap-4">
-            <select value={mes} onChange={e => setMes(Number(e.target.value))} className="bg-surface border border-border p-2 rounded-xl text-xs font-bold outline-none focus:border-accent">
+            <select value={mes} onChange={e => setMes(Number(e.target.value))} className="bg-surface border border-field-border p-2 rounded-lg text-xs font-semibold focus:border-accent">
               {Array.from({length: 12}, (_, i) => <option key={i+1} value={i+1}>{new Date(0, i).toLocaleString('pt-PT', {month: 'long'})}</option>)}
             </select>
-            <button onClick={() => window.print()} className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-xl transition-all active:scale-95"><Printer size={20} /></button>
+            <button onClick={() => window.print()} className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-lg transition-colors duration-150"><Printer size={20} /></button>
           </div>
         </header>
 
         {/* CARTÃO DE RESUMO FINANCEIRO - MODELO FIXO */}
-        <section className="bg-surface border border-border rounded-[2.5rem] p-8 mb-8 shadow-2xl relative overflow-hidden">
+        <section className="bg-surface border border-border rounded-[10px] p-8 mb-8 relative overflow-hidden">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
             <div>
-              <p className="text-accent font-black uppercase text-[10px] tracking-[0.3em] mb-1">Dossier de Faturação</p>
-              <h1 className="text-3xl font-black italic tracking-tighter">{student?.nome}</h1>
-              <p className="text-[10px] text-muted font-bold uppercase mt-1">Regime de Mensalidade Acordada</p>
+              <p className="text-accent font-normal text-[13px] mb-1">Dossier de Faturação</p>
+              <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">{student?.nome}</h1>
+              <p className="text-[13px] text-muted font-normal mt-1">Regime de Mensalidade Acordada</p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] text-muted font-black uppercase mb-1">Total do Mês</p>
-              <p className="text-5xl font-black text-primary italic tracking-tighter">{resumo.totalGeral.toFixed(2)}€</p>
+              <p className="text-[13px] text-muted font-normal mb-1">Total do Mês</p>
+              <p className="text-5xl font-semibold text-primary">{resumo.totalGeral.toFixed(2)}€</p>
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-border/50">
             <div>
-              <p className="text-[9px] text-muted font-black uppercase mb-1">Mensalidade Base</p>
-              <p className="font-mono font-bold text-lg text-primary">{resumo.mensalidadeFixa.toFixed(2)}€</p>
+              <p className="text-[13px] text-muted font-normal mb-1">Mensalidade Base</p>
+              <p className="tabular-nums font-semibold text-lg text-primary">{resumo.mensalidadeFixa.toFixed(2)}€</p>
             </div>
             {resumo.temJoia && (
               <div>
-                <p className="text-[9px] text-muted font-black uppercase mb-1">Jóia de inscrição</p>
-                <p data-testid="extrato-joia" className="font-mono font-bold text-lg text-primary">+{resumo.totalJoia.toFixed(2)}€</p>
+                <p className="text-[13px] text-muted font-normal mb-1">Jóia de inscrição</p>
+                <p data-testid="extrato-joia" className="tabular-nums font-semibold text-lg text-primary">+{resumo.totalJoia.toFixed(2)}€</p>
               </div>
             )}
             {resumo.diasFerias > 0 && (
               <div>
-                <p className="text-[9px] text-muted font-black uppercase mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
-                <p data-testid="extrato-ferias" className="font-mono font-bold text-lg text-primary">+{resumo.totalFerias.toFixed(2)}€</p>
+                <p className="text-[13px] text-muted font-normal mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
+                <p data-testid="extrato-ferias" className="tabular-nums font-semibold text-lg text-primary">+{resumo.totalFerias.toFixed(2)}€</p>
               </div>
             )}
             {resumo.feriasErro && (
-              <p role="alert" className="col-span-full text-[10px] text-warning font-bold flex items-center gap-1">
+              <p role="alert" className="col-span-full text-xs text-warning font-semibold flex items-center gap-1">
                 <AlertTriangle size={11} /> Não foi possível carregar as férias deste mês; o total pode estar incompleto.
               </p>
             )}
             <div>
-              <p className="text-[9px] text-warning font-black uppercase mb-1">Total Extras</p>
-              <p className="font-mono font-bold text-lg text-warning">+{resumo.totalExtras.toFixed(2)}€</p>
+              <p className="text-[13px] text-warning font-normal mb-1">Total Extras</p>
+              <p className="tabular-nums font-semibold text-lg text-warning">+{resumo.totalExtras.toFixed(2)}€</p>
             </div>
             <div>
-              <p className="text-[9px] text-accent font-black uppercase mb-1">Explicações</p>
-              <p className="font-mono font-bold text-lg text-accent">+{resumo.totalExplicacoes.toFixed(2)}€</p>
+              <p className="text-[13px] text-accent font-normal mb-1">Explicações</p>
+              <p className="tabular-nums font-semibold text-lg text-accent">+{resumo.totalExplicacoes.toFixed(2)}€</p>
               {resumo.explicacoesSemPreco > 0 && (
-                <p className="text-[9px] text-warning font-bold mt-1 flex items-center gap-1">
+                <p className="text-xs text-warning font-semibold mt-1 flex items-center gap-1">
                   <AlertTriangle size={11} />
                   Preço não definido — {resumo.explicacoesSemPreco} {resumo.explicacoesSemPreco === 1 ? 'sessão' : 'sessões'} sem valor
                 </p>
               )}
             </div>
             <div className="text-right">
-              <p className="text-[9px] text-muted font-black uppercase mb-1">Assiduidade</p>
-              <p className="font-mono font-bold text-lg text-secondary">{resumo.totalSessoes} Dias</p>
+              <p className="text-[13px] text-muted font-normal mb-1">Assiduidade</p>
+              <p className="tabular-nums font-semibold text-lg text-secondary">{resumo.totalSessoes} Dias</p>
             </div>
           </div>
         </section>
 
         {/* DETALHE DIÁRIO (AUDIT TRAIL) */}
         <section className="space-y-4">
-          <h3 className="text-[10px] font-black text-muted uppercase tracking-widest ml-4">Histórico de Presenças e Consumos</h3>
+          <h3 className="text-[13px] font-normal text-muted ml-4">Histórico de Presenças e Consumos</h3>
           {diasDetalhados.length > 0 ? diasDetalhados.map((dia) => (
-            <div key={dia.data} className="bg-surface border border-border p-5 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-hover hover:border-border">
+            <div key={dia.data} className="bg-surface border border-border p-5 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4 transition-hover hover:border-border">
               <div className="flex items-center gap-4">
-                <div className="bg-raised px-4 py-2 rounded-2xl text-center min-w-[60px]">
-                  <p className="text-[10px] font-black text-muted uppercase">{new Date(dia.data).toLocaleString('pt-PT', { weekday: 'short' })}</p>
-                  <p className="font-black text-lg">{new Date(dia.data).getDate()}</p>
+                <div className="bg-raised px-4 py-2 rounded-[10px] text-center min-w-[60px]">
+                  <p className="text-[13px] font-normal text-muted">{new Date(dia.data).toLocaleString('pt-PT', { weekday: 'short' })}</p>
+                  <p className="font-semibold text-lg">{new Date(dia.data).getDate()}</p>
                 </div>
                 <div>
                   {dia.presenca && (
-                    <div className="flex items-center gap-2 text-success font-bold text-sm">
+                    <div className="flex items-center gap-2 text-success font-semibold text-sm">
                       <CheckCircle2 size={14} /> Aluno presente no centro
                     </div>
                   )}
                   {(dia.extras.length > 0 || dia.explicacoes.length > 0) && (
                     <div className="flex flex-wrap gap-2 mt-1">
                       {dia.extras.map((e: any, i: number) => (
-                        <span key={`extra-${i}`} className="text-[9px] bg-warning-bg text-warning border border-warning/20 px-2 py-0.5 rounded-md font-bold uppercase">
+                        <span key={`extra-${i}`} className="text-xs bg-warning-bg text-warning border border-warning/20 px-2 py-0.5 rounded-md font-medium">
                           {e.servicos?.nome || 'Extra'}: {e.preco_aplicado}€
                         </span>
                       ))}
                       {dia.explicacoes.map((ex: any, i: number) => (
-                        <span key={`explicacao-${i}`} className="text-[9px] bg-accent-soft text-accent border border-accent/20 px-2 py-0.5 rounded-md font-bold uppercase">
+                        <span key={`explicacao-${i}`} className="text-xs bg-accent-soft text-accent border border-accent/20 px-2 py-0.5 rounded-md font-medium">
                           Explicação: {ex.disciplina} — Prof. {ex.professor}: {ex.valor != null ? `${Number(ex.valor).toFixed(2)}€` : 'Sem preço'}
                         </span>
                       ))}
@@ -262,7 +262,7 @@ function ExtratoDetalhadoContent() {
                   )}
                 </div>
               </div>
-              <div className="text-right font-mono font-bold text-warning">
+              <div className="text-right tabular-nums font-semibold text-warning">
                 {(() => {
                   const temExplicacaoComPreco = dia.explicacoes.some((ex: any) => ex.valor != null);
                   if (dia.extras.length === 0 && !temExplicacaoComPreco) return '—';
@@ -273,8 +273,8 @@ function ExtratoDetalhadoContent() {
               </div>
             </div>
           )) : (
-            <div className="text-center py-12 bg-surface/70 border-2 border-dashed border-border rounded-3xl">
-              <p className="text-muted font-bold uppercase text-xs tracking-widest">Nenhum registo encontrado para este período</p>
+            <div className="text-center py-12 bg-surface/70 border-2 border-dashed border-border rounded-[10px]">
+              <p className="text-muted font-normal text-[13px]">Nenhum registo encontrado para este período</p>
             </div>
           )}
         </section>

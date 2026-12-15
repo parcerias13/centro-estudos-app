@@ -66,57 +66,57 @@ function RelatorioContent() {
 
   return (
     <main className="min-h-screen bg-page p-6">
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <div className="max-w-4xl mx-auto bg-surface rounded-[10px] overflow-hidden">
         {/* HEADER */}
         <div className="bg-raised p-8 text-primary flex justify-between items-start">
             <div>
-                <h1 className="text-3xl font-black uppercase tracking-wider mb-2 flex items-center gap-3">
+                <h1 className="mb-2 flex items-center gap-3 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
                     <FileText size={28} className="text-accent" />
                     Performance
                 </h1>
                 <p className="opacity-80 capitalize">Resumo de {nomeMes}</p>
             </div>
              <div className="text-right">
-                <p className="font-bold text-xl">{student.nome}</p>
-                <div className="mt-2 inline-flex items-center gap-2 bg-border px-3 py-1 rounded-full text-xs font-bold">
+                <p className="font-semibold text-xl">{student.nome}</p>
+                <div className="mt-2 inline-flex items-center gap-2 bg-border px-3 py-1 rounded-full text-xs font-medium">
                     <ShieldAlert size={14} className={student.saida_autorizada ? "text-success" : "text-danger"} />
                     {student.saida_autorizada ? "Saída Autorizada" : "Requer Acompanhante"}
                 </div>
             </div>
         </div>
 
-        <div className="p-8 text-slate-800">
+        <div className="p-8 text-primary">
             {/* STATS CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                <div className="bg-raised p-6 rounded-[10px] border border-border">
                     <div className="flex items-center gap-2 text-accent mb-2">
                         <Clock size={20} />
-                        <h3 className="font-bold uppercase text-[10px] tracking-widest">Horas Acumuladas</h3>
+                        <h3 className="font-normal text-[13px]">Horas Acumuladas</h3>
                     </div>
-                    <p className="text-4xl font-black">{stats.totalHours}<span className="text-sm text-muted font-normal ml-1">h</span></p>
+                    <p className="text-4xl font-semibold">{stats.totalHours}<span className="text-sm text-muted font-normal ml-1">h</span></p>
                 </div>
-                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                     <div className="flex items-center gap-2 text-purple-600 mb-2">
+                <div className="bg-raised p-6 rounded-[10px] border border-border">
+                     <div className="flex items-center gap-2 text-info mb-2">
                         <Calendar size={20} />
-                        <h3 className="font-bold uppercase text-[10px] tracking-widest">Frequência</h3>
+                        <h3 className="font-normal text-[13px]">Frequência</h3>
                     </div>
-                    <p className="text-4xl font-black">{stats.totalVisits}</p>
-                    <p className="text-[10px] text-secondary mt-1 font-bold uppercase">Sessões Concluídas</p>
+                    <p className="text-4xl font-semibold">{stats.totalVisits}</p>
+                    <p className="text-[13px] text-secondary mt-1 font-normal">Sessões Concluídas</p>
                 </div>
-                 <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
-                     <div className="flex items-center gap-2 text-orange-600 mb-2">
+                 <div className="bg-raised p-6 rounded-[10px] border border-border">
+                     <div className="flex items-center gap-2 text-warning mb-2">
                         <BookOpen size={20} />
-                        <h3 className="font-bold uppercase text-[10px] tracking-widest">Principal Foco</h3>
+                        <h3 className="font-normal text-[13px]">Principal Foco</h3>
                     </div>
-                    <p className="text-lg font-black truncate" title={stats.topSubject}>{stats.topSubject}</p>
+                    <p className="text-lg font-semibold truncate" title={stats.topSubject}>{stats.topSubject}</p>
                 </div>
             </div>
 
             {/* HISTORY TABLE */}
-            <h2 className="font-bold text-xl mb-4 text-secondary">Linha do Tempo</h2>
-            <div className="border border-slate-100 rounded-2xl overflow-hidden overflow-x-auto">
+            <h2 className="mb-4 text-secondary font-serif font-semibold text-[21px]">Linha do Tempo</h2>
+            <div className="border border-border rounded-[10px] overflow-hidden overflow-x-auto">
                 <table className="w-full text-left">
-                    <thead className="bg-slate-50 text-secondary text-[10px] uppercase font-black tracking-widest">
+                    <thead className="bg-raised text-secondary text-xs font-semibold">
                         <tr>
                             <th className="p-4">Data</th>
                             <th className="p-4">Disciplina</th>
@@ -124,20 +124,20 @@ function RelatorioContent() {
                             <th className="p-4 text-center">Estado</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-divider">
                         {history.length === 0 ? (
                             <tr><td colSpan={4} className="p-10 text-center text-secondary font-medium">Sem atividade registada este mês.</td></tr>
                         ) : (
                             history.map(entry => (
-                                <tr key={entry.id} className="hover:bg-slate-50/50 transition-colors">
-                                    <td className="p-4 font-bold text-muted">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</td>
+                                <tr key={entry.id} className="hover:bg-raised transition-colors">
+                                    <td className="p-4 font-semibold text-muted">{new Date(entry.entrada).toLocaleDateString('pt-PT')}</td>
                                     <td className="p-4 text-sm font-medium">{entry.subject_name || 'Estudo Geral'}</td>
-                                    <td className="p-4 font-mono text-xs text-secondary">
+                                    <td className="p-4 tabular-nums text-xs text-secondary">
                                         {new Date(entry.entrada).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})} 
                                         {entry.saida ? ` → ${new Date(entry.saida).toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'})}` : ' (Em curso...)'}
                                     </td>
                                     <td className="p-4 text-center">
-                                        <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-full ${entry.saida ? 'bg-success-bg text-success' : 'bg-accent-soft text-accent animate-pulse'}`}>
+                                        <span className={`text-[13px] font-normal px-3 py-1 rounded-full ${entry.saida ? 'bg-success-bg text-success' : 'bg-accent-soft text-accent'}`}>
                                             {entry.saida ? 'Concluído' : 'Estudar'}
                                         </span>
                                     </td>
@@ -149,11 +149,11 @@ function RelatorioContent() {
             </div>
 
             {/* ACTIONS */}
-            <div className="mt-10 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 no-print">
-                <Link href="/admin/alunos" className="flex items-center gap-2 text-secondary hover:text-slate-900 font-bold transition-colors text-sm">
+            <div className="mt-10 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-6 no-print">
+                <Link href="/admin/alunos" className="flex items-center gap-2 text-secondary hover:text-primary font-semibold transition-colors text-sm">
                     <ArrowLeft size={16} /> Painel de Gestão
                 </Link>
-                <button onClick={() => window.print()} className="bg-accent hover:bg-accent-hover text-on-accent px-8 py-4 rounded-2xl font-black flex items-center gap-3 shadow-lg shadow-accent/20">
+                <button onClick={() => window.print()} className="bg-accent hover:bg-accent-hover text-on-accent px-8 py-4 rounded-lg font-medium flex items-center gap-3">
                     <Download size={20} /> PDF
                 </button>
             </div>

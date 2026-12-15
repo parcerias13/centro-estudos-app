@@ -67,10 +67,10 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={TITULOS[acao]}>
-      <div className="bg-surface border border-border rounded-3xl p-6 w-full max-w-md space-y-5 shadow-2xl">
+    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={TITULOS[acao]}>
+      <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg font-black">{TITULOS[acao]}: {aluno.nome}</h2>
+          <h2 className="font-serif font-semibold text-[21px]">{TITULOS[acao]}: {aluno.nome}</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
         </div>
 
@@ -85,20 +85,20 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
             {acao === 'limpar' && (
               <div className="space-y-3">
                 <p>Isto é <strong>definitivo</strong>. Sem histórico, o aluno é apagado por completo (ficha, conta de login, fotografia e ficheiros). Com histórico, apaga-se a conta de login, o código dos encarregados, a fotografia e os ficheiros; ficam o nome, a faturação e o histórico.</p>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-muted">Escreve o nome do aluno para confirmar</label>
+                <label className="block text-[13px] font-normal text-muted">Escreve o nome do aluno para confirmar</label>
                 <input
                   type="text"
                   value={nomeEscrito}
                   onChange={(e) => setNomeEscrito(e.target.value)}
                   placeholder={aluno.nome}
                   aria-label="Nome do aluno para confirmar"
-                  className="w-full bg-page border border-border p-3 rounded-xl outline-none focus:border-accent"
+                  className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent"
                 />
               </div>
             )}
 
             {(acao === 'desativar' || acao === 'apagar') && previsao && (previsao.seriesAfetadas > 0 || previsao.sessoesFuturas > 0) && (
-              <p className="flex items-start gap-2 bg-warning-bg border border-warning/20 rounded-xl px-3 py-2 text-warning font-bold">
+              <p className="flex items-start gap-2 bg-warning-bg border border-warning/20 rounded-[10px] px-3 py-2 text-warning font-semibold">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                 Sai de {previsao.seriesAfetadas} explicação(ões) fixa(s) e de {previsao.sessoesFuturas} sessão(ões) futura(s). Sessões já dadas ficam.
               </p>
@@ -106,7 +106,7 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
 
             {podeEscolherMensalidade && pend && (
               <fieldset className="space-y-2">
-                <legend className="font-bold text-primary mb-1">
+                <legend className="font-semibold text-primary mb-1">
                   Anular a mensalidade de {NOMES_MESES[pend.mes - 1]} ({pend.valor.toFixed(2)} €)?
                 </legend>
                 <label className="flex items-center gap-2 min-h-11 cursor-pointer">
@@ -123,12 +123,12 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
         )}
 
         <div className="flex gap-3 justify-end">
-          <button type="button" onClick={onClose} className="px-5 py-3 min-h-11 rounded-xl border border-border text-secondary font-bold text-sm">Cancelar</button>
+          <button type="button" onClick={onClose} className="px-5 py-3 min-h-11 rounded-lg border border-field-border text-secondary font-medium text-sm">Cancelar</button>
           <button
             type="button"
             onClick={confirmar}
             disabled={carregando || aEnviar || confirmarDesativado}
-            className={`px-5 py-3 min-h-11 rounded-xl font-black text-sm flex items-center gap-2 disabled:opacity-50 ${acao === 'apagar' || acao === 'limpar' ? 'bg-danger text-on-danger' : 'bg-accent text-on-accent'}`}
+            className={`px-5 py-3 min-h-11 rounded-lg font-medium text-sm flex items-center gap-2 disabled:opacity-50 ${acao === 'apagar' || acao === 'limpar' ? 'bg-danger text-on-danger' : 'bg-accent text-on-accent'}`}
           >
             {aEnviar && <Loader2 size={16} className="animate-spin" />}
             Confirmar

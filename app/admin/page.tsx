@@ -461,15 +461,15 @@ export default function DashboardAdmin() {
     const jaPresente = checkinsAtivosIds.has(aluno.id);
     const aProcessar = alunosEmCheckin.has(aluno.id);
     return (
-      <div key={aluno.id} className="w-full p-3 bg-page/50 border border-border rounded-2xl flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-raised flex items-center justify-center font-black text-success shrink-0">
-          <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-xl" />
+      <div key={aluno.id} className="w-full p-3 bg-page/50 border border-border rounded-[10px] flex items-center gap-3">
+        <div className="w-10 h-10 rounded-[10px] bg-raised flex items-center justify-center font-semibold text-success shrink-0">
+          <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-[10px]" />
         </div>
-        <p className="font-bold text-sm flex-1 truncate">{aluno.nome}</p>
+        <p className="font-semibold text-sm flex-1 truncate">{aluno.nome}</p>
         <button
           disabled={jaPresente || aProcessar || !selectedSubject}
           onClick={() => handleManualCheckIn(aluno)}
-          className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shrink-0 disabled:opacity-40 ${jaPresente ? 'bg-success text-on-success' : 'bg-accent-soft text-accent hover:bg-accent hover:text-on-accent'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150 shrink-0 disabled:opacity-40 ${jaPresente ? 'bg-success text-on-success' : 'bg-accent-soft text-accent hover:bg-accent hover:text-on-accent'}`}
         >
           {aProcessar ? <Loader2 className="animate-spin" size={14} /> : jaPresente ? 'Presente' : 'Check-in'}
         </button>
@@ -488,31 +488,31 @@ export default function DashboardAdmin() {
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
 
   return (
-    <main className={`min-h-screen bg-page p-4 md:p-8 text-primary font-sans relative transition-all ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
+    <main className={`min-h-screen bg-page p-4 md:p-8 text-primary font-sans relative transition-colors duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
       
       {errorMsg && (
-        <div className="bg-warning-bg border border-warning/20 p-4 rounded-2xl mb-6 text-warning text-[10px] font-black flex items-center gap-2">
+        <div className="bg-warning-bg border border-warning/20 p-4 rounded-[10px] mb-6 text-warning text-xs font-semibold flex items-center gap-2">
             <AlertTriangle size={16} /> {errorMsg}
         </div>
       )}
 
       <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl md:text-3xl font-black italic uppercase tracking-tighter">Dashboard</h1>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Dashboard</h1>
         </div>
         
         <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
           {modoPresencas === 'individual' && (
-            <button onClick={() => setIsModalOpen(true)} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-2xl font-black flex items-center gap-2 shadow-lg shadow-accent/20 transition-all active:scale-95">
+            <button onClick={() => setIsModalOpen(true)} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-colors duration-150">
               <UserPlus size={20} /> ENTRADA MANUAL
             </button>
           )}
 
-          <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-2xl font-black flex items-center gap-2 border border-border transition-all active:scale-95">
+          <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-[10px] font-semibold flex items-center gap-2 border border-border transition-colors duration-150">
             <MapPin size={18} /> GESTÃO DE SALAS
           </Link>
 
-          <button onClick={fetchDados} className="p-3 bg-surface rounded-xl border border-border hover:text-accent transition-all">
+          <button onClick={fetchDados} className="p-3 bg-surface rounded-lg border border-field-border hover:text-accent transition-colors duration-150">
             <RefreshCw size={20} />
           </button>
         </div>
@@ -523,10 +523,10 @@ export default function DashboardAdmin() {
           <TurnoHojeCard showError={showError} showSuccess={showSuccess} />
 
           <div className="flex items-center justify-between px-2">
-            <h2 className="flex items-center gap-2 text-secondary font-black uppercase text-xs tracking-widest">
+            <h2 className="flex items-center gap-2 text-secondary font-normal text-[13px]">
               <Clock size={14} /> Monitorização de Sala
             </h2>
-            <span className="text-[10px] text-success font-bold uppercase animate-pulse">● Ao Vivo</span>
+            <span className="text-[13px] text-success font-normal">● Ao Vivo</span>
           </div>
 
           {(papel === 'admin' || papel === 'secretaria') && (
@@ -554,7 +554,7 @@ export default function DashboardAdmin() {
               papel={papel}
             />
           ) : presencas.length === 0 ? (
-            <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[2.5rem] text-center italic opacity-50">
+            <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
               Aguardando check-ins...
             </div>
           ) : (
@@ -567,15 +567,15 @@ export default function DashboardAdmin() {
               const corBase = !diaContratado ? 'bg-danger' : (estaValidado ? 'bg-success' : 'bg-accent');
 
               return (
-                <div key={p.id} className={`bg-surface border ${!diaContratado ? 'border-danger' : (estaValidado ? 'border-success/40' : 'border-border')} p-5 rounded-3xl flex flex-col md:flex-row items-center justify-between transition-all gap-4`}>
+                <div key={p.id} className={`bg-surface border ${!diaContratado ? 'border-danger' : (estaValidado ? 'border-success/40' : 'border-border')} p-5 rounded-[10px] flex flex-col md:flex-row items-center justify-between transition-colors duration-150 gap-4`}>
                   <div className="flex items-center gap-4 w-full md:w-auto">
-                  <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-xl font-black border border-border/50 ${corBase} ${!diaContratado ? 'text-on-danger' : (estaValidado ? 'text-on-success' : 'text-on-accent')}`}>
-                    <AvatarAluno valor={aluno?.avatar_url} nome={aluno?.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-2xl" />
+                  <div className={`w-14 h-14 shrink-0 rounded-[10px] flex items-center justify-center text-xl font-semibold border border-border/50 ${corBase} ${!diaContratado ? 'text-on-danger' : (estaValidado ? 'text-on-success' : 'text-on-accent')}`}>
+                    <AvatarAluno valor={aluno?.avatar_url} nome={aluno?.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-[10px]" />
                   </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-black">{aluno?.nome}</h3>
-                        {!diaContratado && <span className="bg-danger text-on-danger text-[8px] px-2 py-0.5 rounded-full font-black uppercase">Fora de Horário</span>}
+                        <h3 className="font-semibold text-[15px]">{aluno?.nome}</h3>
+                        {!diaContratado && <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium">Fora de Horário</span>}
                       </div>
                       <p className="text-xs text-muted font-medium">
                         {p.subject_name || 'Sessão Livre'} • <span className="capitalize">{nomeSala}</span>
@@ -585,26 +585,26 @@ export default function DashboardAdmin() {
 
                   <div className="flex items-center gap-2 sm:gap-4 w-full md:w-auto justify-between sm:justify-start">
                     <div className="text-right mr-2">
-                      <p className="text-accent font-mono font-bold text-lg">
+                      <p className="text-accent tabular-nums font-semibold text-lg">
                         {new Date(p.entrada).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-page p-1.5 rounded-2xl border border-border">
-                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleValidarEntrada(p.id))} className={`${estaValidado ? 'bg-success text-on-success' : 'bg-success-bg text-success'} p-2.5 rounded-xl transition-all min-w-14 disabled:opacity-50`}>
+                    <div className="flex items-center gap-2 bg-page p-1.5 rounded-[10px] border border-border">
+                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleValidarEntrada(p.id))} className={`${estaValidado ? 'bg-success text-on-success' : 'bg-success-bg text-success'} p-2.5 rounded-lg transition-colors duration-150 min-w-14 disabled:opacity-50`}>
                           {isSubmitting && !estaValidado ? <Loader2 className="animate-spin mx-auto" size={16} /> : <CheckCircle2 size={16} className="mx-auto" />}
-                          <span className="text-[8px] font-black block mt-1 uppercase">{estaValidado ? 'Aceite' : 'Aceitar'}</span>
+                          <span className="text-[13px] font-normal block mt-1">{estaValidado ? 'Aceite' : 'Aceitar'}</span>
                         </button>
-                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'entrada'))} className={`${p.msg_in_enviada ? 'bg-accent text-on-accent shadow-[0_0_10px_rgba(37,99,235,0.3)]' : 'bg-accent-soft text-accent'} p-2.5 rounded-xl transition-all min-w-14 relative disabled:opacity-50`}>
+                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'entrada'))} className={`${p.msg_in_enviada ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'} p-2.5 rounded-lg transition-colors duration-150 min-w-14 relative disabled:opacity-50`}>
                           <MessageCircle size={16} className="mx-auto" />
-                          <span className="text-[8px] font-black block mt-1 uppercase">{p.msg_in_enviada ? 'Enviada' : 'Msg In'}</span>
+                          <span className="text-[13px] font-normal block mt-1">{p.msg_in_enviada ? 'Enviada' : 'Msg In'}</span>
                           {p.msg_in_enviada && <CheckCircle2 size={10} className="absolute top-1 right-1" />}
                         </button>
-                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'saida'))} className={`${p.msg_out_enviada ? 'bg-purple-600 text-on-accent shadow-[0_0_10px_rgba(147,51,234,0.3)]' : 'bg-purple-500/10 text-purple-500'} p-2.5 rounded-xl transition-all min-w-14 relative disabled:opacity-50`}>
+                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleWhatsApp(p.id, aluno?.telefone_encarregado, aluno?.nome, 'saida'))} className={`${p.msg_out_enviada ? 'bg-accent text-on-accent' : 'bg-info-bg text-info'} p-2.5 rounded-lg transition-colors duration-150 min-w-14 relative disabled:opacity-50`}>
                           <MessageCircle size={16} className="mx-auto" />
-                          <span className="text-[8px] font-black block mt-1 uppercase">{p.msg_out_enviada ? 'Enviada' : 'Msg Out'}</span>
+                          <span className="text-[13px] font-normal block mt-1">{p.msg_out_enviada ? 'Enviada' : 'Msg Out'}</span>
                           {p.msg_out_enviada && <CheckCircle2 size={10} className="absolute top-1 right-1" />}
                         </button>
-                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleRejeitarEntrada(p.id))} className="bg-raised text-secondary hover:bg-danger hover:text-on-danger p-2.5 rounded-xl transition-all disabled:opacity-50">
+                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleRejeitarEntrada(p.id))} className="bg-surface text-secondary hover:bg-danger hover:text-on-danger p-2.5 rounded-lg transition-colors duration-150 disabled:opacity-50">
                           {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <LogOut size={16} />}
                         </button>
                     </div>
@@ -616,43 +616,43 @@ export default function DashboardAdmin() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-accent p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden group">
+          <div className="bg-accent p-8 rounded-[10px] relative overflow-hidden group">
             <Users size={80} className="absolute top-0 right-0 p-4 opacity-10" />
-            <p className="text-on-accent font-bold uppercase text-[10px] tracking-widest relative z-10">Total no Centro</p>
-            <h4 className="text-7xl font-black mt-2 relative z-10 text-on-accent">{presencas.length}</h4>
+            <p className="text-on-accent font-normal text-[13px] relative z-10">Total no Centro</p>
+            <h4 className="text-7xl font-semibold mt-2 relative z-10 text-on-accent">{presencas.length}</h4>
           </div>
           
-          <div className="bg-surface border border-border p-8 rounded-[2.5rem]">
-            <h4 className="font-black text-sm uppercase text-muted mb-6 flex items-center gap-2">
+          <div className="bg-surface border border-border p-8 rounded-[10px]">
+            <h4 className="font-semibold text-sm text-muted mb-6 flex items-center gap-2">
               <MapPin size={16} className="text-accent" /> Lotação das Salas
             </h4>
             <div className="space-y-5">
               {salasStatus.map(sala => (
                 <div key={sala.id} className="space-y-2">
-                  <div className="flex justify-between items-center text-xs font-bold">
+                  <div className="flex justify-between items-center text-xs font-semibold">
                     <span className="capitalize">{sala.nome}</span>
                     <span className="text-secondary">{sala.count} / {sala.capacidade}</span>
                   </div>
                   <div className="w-full bg-page rounded-full h-1.5 overflow-hidden">
-                    <div className="h-full bg-accent transition-all duration-1000" style={{ width: `${sala.percentage}%` }}></div>
+                    <div className="h-full bg-accent transition-colors duration-150 duration-150" style={{ width: `${sala.percentage}%` }}></div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-surface border border-border p-8 rounded-[2.5rem]">
-            <h4 className="font-black text-sm uppercase text-muted mb-6 flex items-center justify-between">
+          <div className="bg-surface border border-border p-8 rounded-[10px]">
+            <h4 className="font-semibold text-sm text-muted mb-6 flex items-center justify-between">
               <div className="flex items-center gap-2"><AlertTriangle size={16} className="text-warning" /> Próximos Testes</div>
-              <button onClick={() => setIsExamModalOpen(true)} className="p-1 bg-raised hover:bg-warning-bg hover:text-warning rounded-md transition-all">
+              <button onClick={() => setIsExamModalOpen(true)} className="p-1 bg-surface hover:bg-warning-bg hover:text-warning rounded-md transition-colors duration-150">
                 <Plus size={16} />
               </button>
             </h4>
             <div className="space-y-4">
               {proximosTestes.map(ex => (
                 <div key={ex.id} className="border-l-2 border-warning/50 pl-4 py-1">
-                  <p className="text-xs font-bold text-primary">{ex.alunos?.nome}</p>
-                  <p className="text-[10px] text-muted uppercase font-black">Teste de {ex.subject_name} • {new Date(ex.date).toLocaleDateString('pt-PT')}</p>
+                  <p className="text-xs font-semibold text-primary">{ex.alunos?.nome}</p>
+                  <p className="text-[13px] text-muted font-normal">Teste de {ex.subject_name} • {new Date(ex.date).toLocaleDateString('pt-PT')}</p>
                 </div>
               ))}
             </div>
@@ -662,17 +662,17 @@ export default function DashboardAdmin() {
 
       {/* --- MODAIS --- */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm">
-          <div className="bg-surface border border-border w-full max-w-lg rounded-[2.5rem] shadow-3xl p-6 animate-in zoom-in duration-200 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-black uppercase italic">Check-in Manual</h3>
+              <h3 className="font-serif font-semibold text-lg">Check-in Manual</h3>
               <button onClick={handleCloseCheckinModal}><X size={20}/></button>
             </div>
 
             <select
               value={selectedSubject?.id || ''}
               onChange={(e) => setSelectedSubject(subjects.find(s => String(s.id) === e.target.value) || null)}
-              className="w-full bg-page border border-border p-4 rounded-2xl outline-none font-bold text-primary mb-3"
+              className="w-full bg-surface border border-field-border p-4 rounded-lg font-semibold text-primary mb-3"
             >
               <option value="">Disciplina...</option>
               {subjects.map(sub => (<option key={sub.id} value={sub.id}>{sub.name}</option>))}
@@ -680,19 +680,19 @@ export default function DashboardAdmin() {
 
             <div className="relative mb-4">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
-              <input autoFocus placeholder="Procurar aluno..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-page border border-border p-4 pl-12 rounded-2xl outline-none focus:border-success transition-all font-bold" />
+              <input autoFocus placeholder="Procurar aluno..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg focus:border-success transition-colors duration-150 font-semibold" />
             </div>
 
             <div className="overflow-y-auto space-y-5 flex-1">
               <div className="space-y-2">
-                <p className="text-[10px] font-black uppercase text-muted tracking-widest px-1">Alunos do dia</p>
+                <p className="text-[13px] font-normal text-muted px-1">Alunos do dia</p>
                 {alunosDoDia.length === 0 ? (
-                  <p className="text-xs text-muted italic px-1">Nenhum aluno com aulas hoje.</p>
+                  <p className="text-xs text-muted px-1">Nenhum aluno com aulas hoje.</p>
                 ) : alunosDoDia.map(renderAlunoCheckinRow)}
               </div>
 
               <div className="space-y-2">
-                <button onClick={() => setMostrarOutros(v => !v)} className="w-full flex items-center justify-between px-1 py-2 text-[10px] font-black uppercase text-muted tracking-widest">
+                <button onClick={() => setMostrarOutros(v => !v)} className="w-full flex items-center justify-between px-1 py-2 text-sm font-medium text-muted">
                   <span>Outros alunos ({outrosAlunos.length})</span>
                   {mostrarOutros ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>
@@ -702,9 +702,9 @@ export default function DashboardAdmin() {
           </div>
 
           {toastCheckin && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-surface border border-success/40 rounded-2xl shadow-2xl px-5 py-4 flex items-center gap-4 animate-in slide-in-from-bottom duration-200">
-              <p className="text-sm font-bold text-success flex items-center gap-1.5"><CheckCircle2 size={16} className="shrink-0" /> {toastCheckin.nome} — {toastCheckin.disciplina}</p>
-              <button onClick={() => handleUndoCheckin(toastCheckin.registoId)} className="flex items-center gap-1 text-[10px] font-black uppercase text-secondary hover:text-primary transition-all shrink-0">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-surface border border-success/40 rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] px-5 py-4 flex items-center gap-4 animate-in slide-in-from-bottom duration-150">
+              <p className="text-sm font-semibold text-success flex items-center gap-1.5"><CheckCircle2 size={16} className="shrink-0" /> {toastCheckin.nome} — {toastCheckin.disciplina}</p>
+              <button onClick={() => handleUndoCheckin(toastCheckin.registoId)} className="flex items-center gap-1 text-sm font-medium text-secondary hover:text-primary transition-colors duration-150 shrink-0">
                 <Undo2 size={14} /> Desfazer
               </button>
             </div>
@@ -713,18 +713,18 @@ export default function DashboardAdmin() {
       )}
 
       {isExamModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80 backdrop-blur-sm">
-          <div className="bg-surface border border-border w-full max-w-lg rounded-[2.5rem] shadow-3xl p-6 animate-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6"><h3 className="text-xl font-black uppercase italic">Agendar Teste</h3><button onClick={fecharModalExame}><X size={20}/></button></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6"><h3 className="font-serif font-semibold text-lg">Agendar Teste</h3><button onClick={fecharModalExame}><X size={20}/></button></div>
 
             <div className="space-y-4">
               {/* ATALHO: ADICIONAR ANO ESCOLAR INTEIRO */}
               <div className="flex items-center gap-2">
-                <select value={examAnoInteiro} onChange={(e) => setExamAnoInteiro(e.target.value)} className="flex-1 bg-page border border-border p-3 rounded-xl text-sm font-bold outline-none text-primary">
+                <select value={examAnoInteiro} onChange={(e) => setExamAnoInteiro(e.target.value)} className="flex-1 bg-surface border border-field-border p-3 rounded-lg text-sm font-semibold text-primary">
                   <option value="">Ano escolar...</option>
                   {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>)}
                 </select>
-                <button type="button" onClick={handleAdicionarAnoInteiro} disabled={!examAnoInteiro || examAlunosComConta === null} className="px-4 py-3 bg-warning-bg text-warning font-black text-[11px] uppercase tracking-widest rounded-xl disabled:opacity-40 whitespace-nowrap">
+                <button type="button" onClick={handleAdicionarAnoInteiro} disabled={!examAnoInteiro || examAlunosComConta === null} className="px-4 py-3 bg-warning-bg text-warning font-medium text-xs rounded-lg disabled:opacity-40 whitespace-nowrap">
                   Adicionar ano inteiro
                 </button>
               </div>
@@ -732,13 +732,13 @@ export default function DashboardAdmin() {
               {/* PESQUISA + CHECKLIST DE ALUNOS */}
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
-                <input autoFocus placeholder="Pesquisar aluno..." value={examSearchQuery} onChange={(e) => setExamSearchQuery(e.target.value)} className="w-full bg-page border border-border p-4 pl-12 rounded-2xl outline-none focus:border-warning font-bold" />
+                <input autoFocus placeholder="Pesquisar aluno..." value={examSearchQuery} onChange={(e) => setExamSearchQuery(e.target.value)} className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg focus:border-warning font-semibold" />
               </div>
-              <div className="max-h-48 overflow-y-auto space-y-2 border border-border rounded-2xl p-2">
+              <div className="max-h-48 overflow-y-auto space-y-2 border border-border rounded-[10px] p-2">
                 {examAlunosComConta === null ? (
-                  <p className="text-xs text-muted italic text-center py-4">A verificar contas de acesso...</p>
+                  <p className="text-xs text-muted text-center py-4">A verificar contas de acesso...</p>
                 ) : alunosFiltradosExame.length === 0 ? (
-                  <p className="text-xs text-muted italic text-center py-4">Nenhum aluno encontrado.</p>
+                  <p className="text-xs text-muted text-center py-4">Nenhum aluno encontrado.</p>
                 ) : (
                   alunosFiltradosExame.map((aluno) => {
                     const selecionado = selectedExamStudents.some((s) => s.id === aluno.id);
@@ -747,13 +747,13 @@ export default function DashboardAdmin() {
                         key={aluno.id}
                         type="button"
                         onClick={() => toggleExamStudent(aluno)}
-                        className={`w-full p-3 rounded-xl flex items-center gap-3 transition-all ${selecionado ? 'bg-warning-bg border border-warning/40' : 'bg-page/50 border border-transparent hover:border-warning/30'}`}
+                        className={`w-full p-3 rounded-lg flex items-center gap-3 transition-colors duration-150 ${selecionado ? 'bg-warning-bg border border-warning/40' : 'bg-page/50 border border-transparent hover:border-warning/30'}`}
                       >
-                        <div className="w-9 h-9 rounded-xl bg-raised flex items-center justify-center font-black text-warning text-sm shrink-0">
-                          <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-xl" />
+                        <div className="w-9 h-9 rounded-[10px] bg-raised flex items-center justify-center font-semibold text-warning text-sm shrink-0">
+                          <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-[10px]" />
                         </div>
-                        <p className="font-bold text-sm text-left flex-1">{aluno.nome}</p>
-                        <span className="text-[10px] font-black text-muted shrink-0">{aluno.ano_escolar}º</span>
+                        <p className="font-semibold text-sm text-left flex-1">{aluno.nome}</p>
+                        <span className="text-xs font-semibold text-muted shrink-0">{aluno.ano_escolar}º</span>
                         {selecionado && <CheckCircle2 size={16} className="text-warning shrink-0" />}
                       </button>
                     );
@@ -761,15 +761,15 @@ export default function DashboardAdmin() {
                 )}
               </div>
               {selectedExamStudents.length > 0 && (
-                <p className="text-xs font-black text-warning uppercase">{selectedExamStudents.length} aluno(s) selecionado(s)</p>
+                <p className="text-[13px] font-normal text-warning">{selectedExamStudents.length} aluno(s) selecionado(s)</p>
               )}
 
-              <select value={examSubject} onChange={(e) => setExamSubject(e.target.value)} disabled={semDisciplinaComum} className="w-full bg-page border border-border p-4 rounded-2xl outline-none font-bold text-primary disabled:opacity-50">
+              <select value={examSubject} onChange={(e) => setExamSubject(e.target.value)} disabled={semDisciplinaComum} className="w-full bg-surface border border-field-border p-4 rounded-lg font-semibold text-primary disabled:opacity-50">
                 <option value="">Disciplina...</option>
                 {disciplinasComunsExame.map(sub => (<option key={sub.id} value={sub.name}>{sub.name}</option>))}
               </select>
               {semDisciplinaComum && (
-                <p className="text-danger text-xs font-bold bg-danger-bg border border-danger/20 px-4 py-3 rounded-xl">
+                <p className="text-danger text-xs font-medium bg-danger-bg border border-danger/20 px-4 py-3 rounded-md">
                   Os alunos selecionados não têm disciplinas em comum — escolhe alunos do mesmo ano.
                 </p>
               )}
@@ -779,7 +779,7 @@ export default function DashboardAdmin() {
                 onChange={(e) => setExamTopics(e.target.value)}
                 placeholder="Matéria (opcional)"
                 rows={2}
-                className="w-full bg-page border border-border p-4 rounded-2xl outline-none font-bold text-primary resize-none"
+                className="w-full bg-surface border border-field-border p-4 rounded-lg font-semibold text-primary resize-none"
               />
 
               <div className="relative">
@@ -788,7 +788,7 @@ export default function DashboardAdmin() {
                   type="date"
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
-                  className="w-full bg-page border border-border p-4 pl-12 rounded-2xl outline-none font-bold text-primary"
+                  className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg font-semibold text-primary"
                 />
               </div>
             </div>
@@ -796,7 +796,7 @@ export default function DashboardAdmin() {
             <button
               onClick={handleCreateExam}
               disabled={isSubmitting || selectedExamStudents.length === 0 || !examDate || !examSubject || semDisciplinaComum}
-              className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-2xl font-black disabled:opacity-50"
+              className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-5 rounded-lg font-medium disabled:opacity-50"
             >
               CONFIRMAR AGENDAMENTO{selectedExamStudents.length > 1 ? ` (${selectedExamStudents.length} alunos)` : ''}
             </button>

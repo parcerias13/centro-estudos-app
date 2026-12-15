@@ -142,19 +142,19 @@ export default function AgendaConteudo() {
         <div className="flex justify-end items-start mb-6 flex-wrap gap-4">
 
           {/* NAVEGAÇÃO MENSAL */}
-          <div className="flex items-center bg-surface border border-border rounded-2xl overflow-hidden p-1 shadow-xl">
-            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, -1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all">
+          <div className="flex items-center bg-surface border border-border rounded-[10px] overflow-hidden p-1">
+            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, -1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
               <ChevronLeft size={20} />
             </button>
             <div className="px-4 py-1 text-center min-w-40">
-              <p className="text-sm font-black text-primary capitalize">
+              <p className="text-sm font-semibold text-primary capitalize">
                 {format(currentMonth, 'MMMM yyyy', { locale: pt })}
               </p>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, 1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-all">
+            <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, 1)); }} className="p-2 hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
               <ChevronRight size={20} />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); irParaHoje(); }} className="ml-1 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-accent bg-accent-soft rounded-xl hover:brightness-95 transition-all">
+            <button onClick={(e) => { e.stopPropagation(); irParaHoje(); }} className="ml-1 px-3 py-2 text-xs font-medium text-accent bg-accent-soft rounded-lg hover:brightness-95 transition-colors duration-150">
               Hoje
             </button>
           </div>
@@ -164,18 +164,18 @@ export default function AgendaConteudo() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <input type="text" placeholder="Aluno..." value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)} className="w-full bg-surface/50 border border-border p-3 pl-10 rounded-xl text-sm outline-none focus:border-accent/50 transition-all" />
+            <input type="text" placeholder="Aluno..." value={filtroAluno} onChange={(e) => setFiltroAluno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150" />
           </div>
           <div className="relative">
             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <select value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className="w-full bg-surface/50 border border-border p-3 pl-10 rounded-xl text-sm outline-none focus:border-accent/50 transition-all appearance-none">
+            <select value={filtroDisciplina} onChange={(e) => setFiltroDisciplina(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
               <option value="">Todas as Disciplinas</option>
               {subjects.map((sub) => <option key={sub.id} value={sub.name}>{sub.name}</option>)}
             </select>
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
-            <select value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full bg-surface/50 border border-border p-3 pl-10 rounded-xl text-sm outline-none focus:border-accent/50 transition-all appearance-none">
+            <select value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className="w-full bg-surface/50 border border-field-border p-3 pl-10 rounded-lg text-sm focus:border-accent/50 transition-colors duration-150 appearance-none">
               <option value="">Todos os Anos</option>
               {[...Array(12)].map((_, i) => <option key={i + 1} value={i + 1}>{i + 1}º Ano</option>)}
             </select>
@@ -185,10 +185,10 @@ export default function AgendaConteudo() {
 
       {/* GRELHA DO CALENDÁRIO */}
       <div className="max-w-6xl mx-auto">
-        <div className="border border-border rounded-3xl overflow-hidden bg-page shadow-xl">
+        <div className="border border-border rounded-[10px] overflow-hidden bg-page">
           <div className="grid grid-cols-7 bg-surface border-b border-border">
             {DIAS_SEMANA.map((dia) => (
-              <div key={dia} className="text-center py-3 text-[10px] font-black uppercase tracking-widest text-muted">
+              <div key={dia} className="text-center py-3 text-[13px] font-normal text-muted">
                 {dia}
               </div>
             ))}
@@ -211,7 +211,7 @@ export default function AgendaConteudo() {
                   key={dayKey}
                   className={`min-h-28 md:min-h-32 p-2 border-r border-b border-border last:border-r-0 [&:nth-child(7n)]:border-r-0 flex flex-col gap-1 ${foraDoMes ? 'bg-surface/40' : 'bg-page'} ${hoje ? 'bg-accent-soft/40' : ''}`}
                 >
-                  <span className={`text-xs font-bold ${foraDoMes ? 'text-muted' : hoje ? 'text-accent' : 'text-secondary'}`}>
+                  <span className={`text-xs font-semibold ${foraDoMes ? 'text-muted' : hoje ? 'text-accent' : 'text-secondary'}`}>
                     {format(day, 'd')}
                   </span>
 
@@ -231,7 +231,7 @@ export default function AgendaConteudo() {
                             setGrupoSelecionadoIds(grupo.map((g: any) => g.id));
                             setSelectedDayKey(dayKey);
                           }}
-                          className={`w-full text-left text-[10px] font-bold px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
+                          className={`w-full text-left text-xs font-medium px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
                         >
                           {primeiro.subject_name} · {grupo.length} alunos
                         </button>
@@ -247,7 +247,7 @@ export default function AgendaConteudo() {
                       <div key={exam.id} className="relative group/chip">
                         <button
                           onClick={(e) => { e.stopPropagation(); setPinnedExamId(isPinned ? null : exam.id); }}
-                          className={`w-full text-left text-[10px] font-bold px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
+                          className={`w-full text-left text-xs font-medium px-2 py-1 rounded-lg truncate transition-opacity ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
                         >
                           {exam.subject_name} · {aluno?.ano_escolar}º
                         </button>
@@ -255,12 +255,12 @@ export default function AgendaConteudo() {
                         {/* POPOVER DE DETALHE — hover mostra, click fixa (só um de cada vez) */}
                         <div
                           onClick={(e) => e.stopPropagation()}
-                          className={`absolute top-full left-0 mt-1 z-40 w-52 bg-surface border border-border rounded-2xl p-3 shadow-2xl transition-opacity
+                          className={`absolute top-full left-0 mt-1 z-40 w-52 bg-surface border border-border rounded-[10px] p-3 shadow-[0_8px_24px_rgba(36,31,24,0.12)] transition-opacity
                             ${isPinned ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none group-hover/chip:opacity-100 group-hover/chip:pointer-events-auto'}`}
                         >
-                          <p className="font-black text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
-                          <p className="text-[10px] font-bold text-secondary mt-0.5">{exam.subject_name} · {aluno?.ano_escolar}º ano</p>
-                          <p className="text-[10px] text-muted mt-1.5 leading-relaxed">
+                          <p className="font-semibold text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
+                          <p className="text-xs font-semibold text-secondary mt-0.5">{exam.subject_name} · {aluno?.ano_escolar}º ano</p>
+                          <p className="text-xs text-muted mt-1.5 leading-relaxed">
                             {exam.topics || 'Sem matéria especificada'}
                           </p>
                         </div>
@@ -271,7 +271,7 @@ export default function AgendaConteudo() {
                   {excedente > 0 && (
                     <button
                       onClick={(e) => { e.stopPropagation(); setPinnedExamId(null); setGrupoSelecionadoIds(null); setSelectedDayKey(dayKey); }}
-                      className="text-[10px] font-black text-accent hover:underline text-left px-2"
+                      className="text-xs font-medium text-accent hover:underline text-left px-2"
                     >
                       +{excedente} mais
                     </button>
@@ -293,25 +293,25 @@ export default function AgendaConteudo() {
 
         return (
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
             onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) { setSelectedDayKey(null); setGrupoSelecionadoIds(null); } }}
           >
-            <div className="bg-surface border border-border rounded-3xl w-full max-w-md max-h-[70vh] overflow-y-auto shadow-2xl">
+            <div className="bg-surface border border-border rounded-[10px] w-full max-w-md max-h-[70vh] overflow-y-auto shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
               <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
                 <div>
-                  <h3 className="font-black text-lg text-primary capitalize">
+                  <h3 className="text-primary capitalize font-serif font-semibold text-lg">
                     {format(new Date(selectedDayKey + 'T00:00:00'), "d 'de' MMMM", { locale: pt })}
                   </h3>
                   {primeiroDoGrupo && (
-                    <p className="text-xs font-bold text-accent mt-0.5">
+                    <p className="text-xs font-semibold text-accent mt-0.5">
                       {primeiroDoGrupo.subject_name}{primeiroDoGrupo.topics ? ` — ${primeiroDoGrupo.topics}` : ''}
                     </p>
                   )}
-                  <p className="text-[10px] font-bold text-muted uppercase tracking-widest mt-0.5">
+                  <p className="text-[13px] font-normal text-muted mt-0.5">
                     {examsParaMostrar.length} {examsParaMostrar.length === 1 ? 'teste agendado' : 'testes agendados'}
                   </p>
                 </div>
-                <button onClick={() => { setSelectedDayKey(null); setGrupoSelecionadoIds(null); }} className="p-2 bg-page border border-border rounded-xl hover:bg-raised transition-colors text-secondary">
+                <button onClick={() => { setSelectedDayKey(null); setGrupoSelecionadoIds(null); }} className="p-2 bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary">
                   <X size={16} />
                 </button>
               </div>
@@ -320,12 +320,12 @@ export default function AgendaConteudo() {
                   const aluno = Array.isArray(exam.alunos) ? exam.alunos[0] : exam.alunos;
                   const intensidade = getIntensityClasses(examsDoDiaCompleto.length);
                   return (
-                    <div key={exam.id} className="flex justify-between items-start gap-3 p-3 rounded-2xl hover:bg-page/60 transition-colors">
+                    <div key={exam.id} className="flex justify-between items-start gap-3 p-3 rounded-[10px] hover:bg-page/60 transition-colors">
                       <div>
-                        <p className="font-black text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
-                        <p className="text-[11px] text-muted mt-0.5">{exam.topics || 'Sem matéria especificada'}</p>
+                        <p className="font-semibold text-sm text-primary">{aluno?.nome || 'Desconhecido'}</p>
+                        <p className="text-xs text-muted mt-0.5">{exam.topics || 'Sem matéria especificada'}</p>
                       </div>
-                      <span className={`text-[10px] font-black px-2.5 py-1 rounded-lg whitespace-nowrap ${intensidade}`}>
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap ${intensidade}`}>
                         {exam.subject_name} · {aluno?.ano_escolar}º
                       </span>
                     </div>

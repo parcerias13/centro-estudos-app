@@ -5,11 +5,11 @@ import { Loader2, CheckCircle2, Send } from 'lucide-react';
 
 type Props = { token: string; centro: string; primeiroNome: string };
 
-const CAMPO = 'w-full min-h-11 bg-page border border-border p-3 rounded-2xl text-base focus:border-accent outline-none';
-const ROTULO = 'block text-xs font-bold text-secondary mb-1';
+const CAMPO = 'w-full min-h-11 bg-page border border-border p-3 rounded-[10px] text-base focus:border-accent';
+const ROTULO = 'block text-xs font-semibold text-secondary mb-1';
 
 function Erro({ msg }: { msg?: string }) {
-  return msg ? <p className="text-danger text-xs font-bold mt-1" role="alert">{msg}</p> : null;
+  return msg ? <p className="text-danger text-xs font-semibold mt-1" role="alert">{msg}</p> : null;
 }
 
 export default function FichaForm({ token, centro, primeiroNome }: Props) {
@@ -55,9 +55,9 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
   if (enviado) {
     return (
       <main className="min-h-screen bg-page text-primary flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-8 text-center shadow-sm">
+        <div className="max-w-md w-full bg-surface border border-border rounded-[10px] p-8 text-center">
           <CheckCircle2 className="mx-auto mb-4 text-accent" size={40} />
-          <h1 className="text-xl font-bold mb-2">Obrigado!</h1>
+          <h1 className="mb-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Obrigado!</h1>
           <p className="text-secondary text-base">O centro vai rever os dados.</p>
         </div>
       </main>
@@ -68,12 +68,12 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
     <main className="min-h-screen bg-page text-primary p-4 sm:p-6">
       <div className="max-w-xl mx-auto">
         <header className="mb-6 pt-2">
-          <p className="text-xs font-black uppercase tracking-widest text-muted">{centro}</p>
-          <h1 className="text-2xl font-bold mt-1">Ficha do {primeiroNome}</h1>
+          <p className="text-[13px] font-normal text-muted">{centro}</p>
+          <h1 className="mt-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Ficha do {primeiroNome}</h1>
           <p className="text-secondary text-sm mt-2">Preencha os dados abaixo. O centro vai rever a informação antes de a guardar.</p>
         </header>
 
-        <form onSubmit={enviar} noValidate className="bg-surface border border-border rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm">
+        <form onSubmit={enviar} noValidate className="bg-surface border border-border rounded-[10px] p-5 sm:p-7 space-y-5">
           <div>
             <label htmlFor="f-email" className={ROTULO}>Email do encarregado *</label>
             <input id="f-email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={v.email_encarregado} onChange={set('email_encarregado')} className={CAMPO} />
@@ -121,7 +121,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
             <legend className={ROTULO}>O aluno pode sair sozinho do centro?</legend>
             <div className="flex gap-3">
               {([['sim', 'Sim'], ['nao', 'Não']] as const).map(([val, rot]) => (
-                <label key={val} className={`flex-1 min-h-11 flex items-center justify-center gap-2 border rounded-2xl cursor-pointer text-base font-bold ${saida === val ? 'border-accent bg-accent-soft' : 'border-border'}`}>
+                <label key={val} className={`flex-1 min-h-11 flex items-center justify-center gap-2 border rounded-[10px] cursor-pointer text-base font-semibold ${saida === val ? 'border-accent bg-accent-soft' : 'border-border'}`}>
                   <input type="radio" name="saida" value={val} checked={saida === val} onChange={() => setSaida(val)} className="accent-accent" />
                   {rot}
                 </label>
@@ -141,9 +141,9 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
             <Erro msg={erros.politica_aceite} />
           </div>
 
-          {erroGeral && <p className="text-danger text-sm font-bold" role="alert">{erroGeral}</p>}
+          {erroGeral && <p className="text-danger text-sm font-semibold" role="alert">{erroGeral}</p>}
 
-          <button type="submit" disabled={aEnviar} className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-2xl font-black text-sm flex items-center justify-center gap-2 disabled:opacity-60">
+          <button type="submit" disabled={aEnviar} className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60">
             {aEnviar ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
             Enviar
           </button>

@@ -83,34 +83,34 @@ export default function StudentProfile() {
         
         {/* CABEÇALHO */}
         <header className="flex items-center justify-between">
-            <Link href="/" className="p-3 bg-surface border border-border rounded-2xl hover:bg-raised transition-colors group">
+            <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
               <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
             </Link>
             <div className="text-right">
-                <h1 className="text-2xl font-black italic tracking-tighter text-primary">MEU PERFIL</h1>
-                <p className="text-[10px] font-black uppercase text-accent tracking-widest">Gestão de Conta</p>
+                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">MEU PERFIL</h1>
+                <p className="text-[13px] font-normal text-accent">Gestão de Conta</p>
             </div>
         </header>
 
         {/* CARTÃO DE IDENTIFICAÇÃO PREMIUM */}
-        <div className="bg-linear-to-br from-blue-900/20 to-slate-900 border border-accent/20 p-8 rounded-[2.5rem] flex items-center gap-6 shadow-2xl relative overflow-hidden">
+        <div className=" border border-accent/20 p-8 rounded-[10px] flex items-center gap-6 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5">
               <User size={120} />
           </div>
-          <div className="w-20 h-20 bg-accent text-on-accent rounded-3xl flex items-center justify-center text-3xl font-black shadow-lg shadow-accent/40 relative z-10">
+          <div className="w-20 h-20 bg-accent text-on-accent rounded-[10px] flex items-center justify-center text-3xl font-semibold relative z-10">
             {studentData?.nome?.charAt(0) || '?'}
           </div>
           <div className="relative z-10">
-            <h2 className="font-black text-2xl text-primary">{studentData?.nome || 'Aluno'}</h2>
-            <p className="text-secondary text-xs font-bold mt-1 flex items-center gap-1.5">
+            <h2 className="text-primary font-serif font-semibold text-[21px]">{studentData?.nome || 'Aluno'}</h2>
+            <p className="text-secondary text-xs font-semibold mt-1 flex items-center gap-1.5">
               <Mail size={12} className="text-muted" />
               {ehEmailFachada(user?.email) ? `Utilizador: ${usernameSemSufixo(user?.email)}` : user?.email}
             </p>
             <div className="flex gap-2 mt-3">
-               <span className="bg-page border border-border text-secondary text-[10px] px-3 py-1 rounded-lg uppercase font-black tracking-widest">
+               <span className="bg-page border border-border text-secondary text-xs px-3 py-1 rounded-md font-medium">
                  {studentData?.ano_escolar || '?'}º Ano
                </span>
-               <span className="bg-accent-soft border border-accent/20 text-accent text-[10px] px-3 py-1 rounded-lg uppercase font-black tracking-widest flex items-center gap-1">
+               <span className="bg-accent-soft border border-accent/20 text-accent text-xs px-3 py-1 rounded-md font-medium flex items-center gap-1">
                  <ShieldCheck size={12} /> Aluno Ativo
                </span>
             </div>
@@ -119,12 +119,12 @@ export default function StudentProfile() {
 
         {/* ESTATÍSTICAS PESSOAIS */}
         <div className="grid grid-cols-1 gap-4">
-            <div className="bg-surface border border-border p-6 rounded-4xl shadow-xl text-center">
-                <div className="bg-success-bg text-success w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-3">
+            <div className="bg-surface border border-border p-6 rounded-[10px] text-center">
+                <div className="bg-success-bg text-success w-10 h-10 rounded-[10px] flex items-center justify-center mx-auto mb-3">
                     <Clock size={20} />
                 </div>
-                <p className="text-3xl font-black text-primary">{stats.totalHours}<span className="text-sm font-bold text-muted ml-1">h</span></p>
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted mt-1">Tempo de Estudo</p>
+                <p className="text-3xl font-semibold text-primary">{stats.totalHours}<span className="text-sm font-semibold text-muted ml-1">h</span></p>
+                <p className="text-[13px] font-normal text-muted mt-1">Tempo de Estudo</p>
             </div>
         </div>
 
