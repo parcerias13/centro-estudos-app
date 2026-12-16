@@ -227,7 +227,7 @@ test.describe('Notas por confirmar', () => {
     await paragrafoConfirmacao.locator('xpath=following-sibling::div[1]').getByRole('button', { name: /^confirmar$/i }).click();
 
     await expect(page.getByText(/resumo da confirmação em lote/i)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText(/^3 confirmada\(s\)$/)).toBeVisible();
+    await expect(page.getByText(/^3 confirmadas$/)).toBeVisible();
 
     await page.getByRole('button', { name: /confirmadas/i }).click();
     for (const sufixo of ['lote1', 'lote2', 'lote3']) {

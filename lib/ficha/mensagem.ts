@@ -5,7 +5,7 @@ export function linkFicha(token: string): string {
 }
 
 export function mensagemFicha(p: { centro: string; nomeAluno: string; link: string }): string {
-  return `Olá! O ${p.centro} pede-lhe que complete a ficha do ${primeiroNome(p.nomeAluno)} no StudyCloud: ${p.link} . O link é pessoal e expira em 30 dias.`;
+  return `Olá! O ${p.centro} pede-lhe que complete a ficha de ${primeiroNome(p.nomeAluno)} no StudyCloud: ${p.link} . O link é pessoal e expira em 30 dias.`;
 }
 
 /** wa.me para um telefone português (9 dígitos), com a mensagem pronta. */

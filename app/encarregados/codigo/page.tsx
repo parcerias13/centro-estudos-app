@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -151,7 +152,7 @@ export default function AlterarCodigoPage() {
           </p>
         )}
         {!bloqueadoAte && tentativasRestantes != null && (
-          <p className="text-secondary text-[13px] text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
+          <p className="text-secondary text-[13px] text-center">{tentativasRestantes} {pl(tentativasRestantes, 'tentativa restante', 'tentativas restantes')}.</p>
         )}
         {sucesso && (
           <p className="text-success text-[14px] font-medium text-center flex items-center justify-center gap-1.5">

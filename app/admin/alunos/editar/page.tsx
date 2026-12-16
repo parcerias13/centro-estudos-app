@@ -402,7 +402,7 @@ function EditarAlunoContent() {
           <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <UserCheck className="text-accent" /> Editar ficha do aluno <EtiquetaEstado aluno={estadoAluno} comData />
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Atualização de perfil e conformidade</p>
+          <p className="text-secondary text-[13px] font-normal mt-1">Atualização de perfil e conformidade</p>
         </div>
       </div>
 
@@ -429,7 +429,7 @@ function EditarAlunoContent() {
                     onError={() => setAvatarComErro(true)}
                   />
                 ) : avatarComErro ? (
-                  <span className="text-2xl font-semibold text-muted">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
+                  <span className="text-2xl font-semibold text-secondary">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
                 ) : (
                   <Camera size={30} className="text-primary" />
                 )}
@@ -444,29 +444,29 @@ function EditarAlunoContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Nome completo</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
+              <label className="text-[13px] font-normal text-secondary">Nome completo</label>
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
-              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
+              <label className="text-[13px] font-normal text-secondary">Data de nascimento (opcional)</label>
+              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary" />
             </div>
 
             {ehEmailFachada(email) ? (
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted">Nome de utilizador</label>
+                <label className="text-[13px] font-normal text-secondary">Nome de utilizador</label>
                 <p className="w-full bg-page border border-border p-4 rounded-[10px] text-secondary tabular-nums">{usernameSemSufixo(email)}</p>
               </div>
             ) : (
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted">Email de acesso (aluno)</label>
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
+                <label className="text-[13px] font-normal text-secondary">Email de acesso (aluno)</label>
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" />
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Password</label>
+              <label className="text-[13px] font-normal text-secondary">Password</label>
               <button
                 type="button"
                 onClick={() => { setShowResetPassword(v => !v); setResetError(null); setResetSuccess(false); }}
@@ -477,7 +477,7 @@ function EditarAlunoContent() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Código dos encarregados</label>
+              <label className="text-[13px] font-normal text-secondary">Código dos encarregados</label>
               <button
                 type="button"
                 onClick={() => { setShowGerarCodigo(v => !v); setCodigoError(null); setCodigoGerado(null); }}
@@ -488,13 +488,13 @@ function EditarAlunoContent() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <GraduationCap size={12} /> Ano escolar
               </label>
               <select 
                 value={anoEscolar} 
                 onChange={(e) => setAnoEscolar(e.target.value)} 
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
@@ -504,31 +504,31 @@ function EditarAlunoContent() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <School size={12} /> Escola
               </label>
-              <input type="text" value={escola} onChange={(e) => setEscola(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: Escola Secundária de..." />
+              <input type="text" value={escola} onChange={(e) => setEscola(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: Escola Secundária de..." />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <Users2 size={12} /> Turma
               </label>
-              <input type="text" value={turma} onChange={(e) => setTurma(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 9ºB" />
+              <input type="text" value={turma} onChange={(e) => setTurma(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: 9ºB" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
-              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
+              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
-              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
+              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <Mail size={12}/> Email do encarregado (relatórios)
               </label>
               <input 
@@ -536,7 +536,7 @@ function EditarAlunoContent() {
                 required 
                 value={emailEncarregado} 
                 onChange={(e) => setEmailEncarregado(e.target.value)} 
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" 
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" 
                 placeholder="email@exemplo.com"
               />
             </div>
@@ -544,27 +544,27 @@ function EditarAlunoContent() {
             {!eProfessor && (
             <>
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <FileText size={12}/> NIF do encarregado
               </label>
               <input
                 type="text"
                 value={nifEncarregado}
                 onChange={(e) => setNifEncarregado(e.target.value)}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150"
                 placeholder="Ex: 123456789"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <MapPin size={12}/> Morada do encarregado
               </label>
               <input
                 type="text"
                 value={moradaEncarregado}
                 onChange={(e) => setMoradaEncarregado(e.target.value)}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150"
                 placeholder="Rua Exemplo, 123, Porto"
               />
             </div>
@@ -587,7 +587,7 @@ function EditarAlunoContent() {
                   <button
                     type="button"
                     onClick={() => setShowNovaPassword(v => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors"
                   >
                     {showNovaPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -637,7 +637,7 @@ function EditarAlunoContent() {
           {showGerarCodigo && (
             <div className="bg-page border border-warning/20 rounded-[10px] p-5 space-y-4 mt-2">
               <p className="text-[13px] font-normal text-warning">Código dos encarregados</p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-secondary">
                 Gera um novo código de 4 dígitos. É mostrado uma única vez — comunica-o logo ao encarregado.
               </p>
               {codigoGerado && (
@@ -683,7 +683,7 @@ function EditarAlunoContent() {
           <h2 className="text-[13px] font-normal text-accent">2. Plano financeiro e frequência</h2>
 
           <div className="space-y-2">
-            <label className="text-[13px] font-normal text-muted">Modalidade</label>
+            <label className="text-[13px] font-normal text-secondary">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
                 { id: 'sala_estudo', label: 'Sala de estudo' },
@@ -694,7 +694,7 @@ function EditarAlunoContent() {
                   key={opcao.id}
                   type="button"
                   onClick={() => setModalidade(opcao.id)}
-                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-muted'}`}
+                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-secondary'}`}
                 >
                   {opcao.label}
                 </button>
@@ -721,10 +721,10 @@ function EditarAlunoContent() {
           )}
 
           <div className="space-y-3">
-            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
+            <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
-                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
+                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-secondary'}`}>
                   {d.label}
                 </button>
               ))}
@@ -742,7 +742,7 @@ function EditarAlunoContent() {
             <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <h4 className="font-semibold text-sm flex items-center gap-2">Estado do aluno <EtiquetaEstado aluno={estadoAluno} comData /></h4>
-                <p className="text-[13px] text-muted font-normal">
+                <p className="text-[13px] text-secondary font-normal">
                   {estadoDoAluno(estadoAluno) === 'ativo' ? 'A frequentar o centro' : 'Fora da app e das novas mensalidades'}
                 </p>
               </div>
@@ -755,15 +755,15 @@ function EditarAlunoContent() {
 
             <div className={`bg-page p-5 rounded-[10px] border flex items-center justify-between transition-colors duration-150 ${usaApp ? 'border-accent/30' : 'border-border opacity-70'}`}>
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-[10px] ${usaApp ? 'bg-accent-soft text-accent' : 'bg-raised text-muted'}`}>
+                <div className={`p-3 rounded-[10px] ${usaApp ? 'bg-accent-soft text-accent' : 'bg-raised text-secondary'}`}>
                   <Smartphone size={20} className={usaApp ? '' : 'opacity-40'} />
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm">Autonomia digital</h4>
-                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Check-in via app' : 'Check-in via admin'}</p>
+                  <p className="text-[13px] text-secondary font-normal">{usaApp ? 'Check-in via app' : 'Check-in via admin'}</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
+              <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-secondary'}`}>
                 {usaApp ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
               </button>
             </div>
@@ -773,18 +773,18 @@ function EditarAlunoContent() {
             <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-4">
                 <div className={`p-3 rounded-[10px] ${!eMaiorDe13() ? 'bg-raised' : 'bg-warning-bg'}`}>
-                  <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-warning'} />
+                  <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-secondary' : 'text-warning'} />
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm flex items-center gap-2">LabAI { !eMaiorDe13() && <span className="bg-danger-bg text-danger text-xs px-2 py-0.5 rounded-md">Bloqueado</span> }</h4>
-                  <p className="text-[13px] text-muted font-normal">Consentimento parental</p>
+                  <p className="text-[13px] text-secondary font-normal">Consentimento parental</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
-                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-muted'}`}>
+                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-secondary'}`}>
                   {consentimentoIa ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
                 </button>
-              ) : ( <div className="text-muted"><ShieldAlert size={32} /></div> )}
+              ) : ( <div className="text-secondary"><ShieldAlert size={32} /></div> )}
             </div>
           </div>
           
@@ -810,7 +810,7 @@ function EditarAlunoContent() {
       <div className="mt-8 bg-danger-bg/40 border border-danger/20 rounded-[10px] p-6 flex items-center justify-between gap-4">
         <div>
           <h3 className="font-semibold text-sm text-danger">Zona de perigo</h3>
-          <p className="text-xs text-muted mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
+          <p className="text-xs text-secondary mt-1">Apagar esconde o aluno de todas as listas e bloqueia o acesso. O histórico fica guardado e a direção pode recuperá-lo.</p>
         </div>
         <button
           type="button"

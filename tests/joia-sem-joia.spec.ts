@@ -309,7 +309,7 @@ test.describe('Matrícula sem jóia — centros descartáveis ZZTESTE', () => {
     await expect(opcao).not.toBeChecked();
     if (cobrar) await opcao.check();
     await confirmar.click();
-    await expect(p.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 30_000 });
+    await expect(p.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 30_000 });
   }
 
   test('importação: jóia isenta por defeito (motivo de importado); com «Cobrar jóia a todos» cobra 100 €', async ({ browser }) => {
@@ -343,7 +343,7 @@ test.describe('Matrícula sem jóia — centros descartáveis ZZTESTE', () => {
       await expect(confirmar).toBeVisible({ timeout: 15_000 });
       await expect(p.getByTestId('importar-cobrar-joia')).toHaveCount(0);
       await confirmar.click();
-      await expect(p.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 30_000 });
+      await expect(p.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 30_000 });
       const { data: a } = await supabaseAdmin.from('alunos').select('id').eq('nome', nome).single();
       expect((await joiaEAjustes(a!.id)).joias).toHaveLength(0);
     });

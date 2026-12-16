@@ -15,6 +15,7 @@ import {
 } from '@/lib/materialAluno';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import {
   ArrowLeft, Star, Loader2, Clock, ClipboardCheck, CalendarClock, GraduationCap, NotebookPen,
   Save, ShieldAlert, FolderOpen, Upload, Trash2, ExternalLink, Eye, EyeOff,
@@ -24,7 +25,7 @@ import { useConfirmar } from '@/lib/ConfirmDialog';
 const TEXTO_MAX_CADERNO = 5000;
 
 function formatarDataCurta(dataISO: string): string {
-  return format(new Date(`${dataISO}T00:00:00`), "d 'de' MMM", { locale: pt });
+  return formatAbrev(new Date(`${dataISO}T00:00:00`), "d 'de' MMM");
 }
 
 function formatarHoras(horas: number): string {
@@ -448,8 +449,8 @@ export default function DetalheAlunoFixoPage() {
   if (!fixo) {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center gap-4">
-        <ShieldAlert size={48} className="text-muted" />
-        <p className="text-muted font-semibold">Este aluno não está nas tuas explicações fixas.</p>
+        <ShieldAlert size={48} className="text-secondary" />
+        <p className="text-secondary font-semibold">Este aluno não está nas tuas explicações fixas.</p>
         <Link
           href="/admin/os-meus-alunos"
           className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-semibold text-sm transition-colors duration-150"
@@ -506,39 +507,39 @@ export default function DetalheAlunoFixoPage() {
         ) : (
           <div className="space-y-4">
             <div className="bg-surface border border-border rounded-[10px] p-5">
-              <p className="text-[13px] font-normal text-muted mb-2">Próxima sessão</p>
+              <p className="text-[13px] font-normal text-secondary mb-2">Próxima sessão</p>
               {resumo.proximasSessoes.length > 0 ? (
                 <p className="text-primary font-semibold flex items-center gap-1.5">
                   <Clock size={14} className="text-accent shrink-0" />
                   {formatarDataCurta(resumo.proximasSessoes[0].data)} · {resumo.proximasSessoes[0].hora_inicio.slice(0, 5)}
                 </p>
               ) : (
-                <p className="text-muted">Sem sessão marcada</p>
+                <p className="text-secondary">Sem sessão marcada</p>
               )}
             </div>
 
             <div className="bg-surface border border-border rounded-[10px] p-5">
-              <p className="text-[13px] font-normal text-muted mb-2">Este mês</p>
+              <p className="text-[13px] font-normal text-secondary mb-2">Este mês</p>
               <p className="text-primary font-semibold">
                 {resumo.esteMesSessoes} {resumo.esteMesSessoes === 1 ? 'sessão dada' : 'sessões dadas'}, {formatarHoras(resumo.esteMesHoras)}
               </p>
             </div>
 
             <div className="bg-surface border border-border rounded-[10px] p-5">
-              <p className="text-[13px] font-normal text-muted mb-2">Próximo teste</p>
+              <p className="text-[13px] font-normal text-secondary mb-2">Próximo teste</p>
               {resumo.proximoTeste ? (
                 <p className="text-primary font-semibold">{resumo.proximoTeste.subject_name} · {formatarDataCurta(resumo.proximoTeste.date)}</p>
               ) : (
-                <p className="text-muted">Sem testes marcados</p>
+                <p className="text-secondary">Sem testes marcados</p>
               )}
             </div>
 
             <div className="bg-surface border border-border rounded-[10px] p-5">
-              <p className="text-[13px] font-normal text-muted mb-2">Última nota de sessão</p>
+              <p className="text-[13px] font-normal text-secondary mb-2">Última nota de sessão</p>
               {resumo.ultimaNota ? (
                 <p className="text-primary break-words">{resumo.ultimaNota.notas}</p>
               ) : (
-                <p className="text-muted">Ainda sem notas de sessão.</p>
+                <p className="text-secondary">Ainda sem notas de sessão.</p>
               )}
             </div>
           </div>
@@ -548,11 +549,11 @@ export default function DetalheAlunoFixoPage() {
       {aba === 'sessoes' && (
         <div className="space-y-6">
           <div>
-            <p className="text-[13px] font-normal text-muted mb-2">Próximas</p>
+            <p className="text-[13px] font-normal text-secondary mb-2">Próximas</p>
             {!resumo ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : resumo.proximasSessoes.length === 0 ? (
-              <p className="text-muted text-sm">Sem sessões futuras marcadas.</p>
+              <p className="text-secondary text-sm">Sem sessões futuras marcadas.</p>
             ) : (
               <div className="space-y-2">
                 {resumo.proximasSessoes.map((s) => (
@@ -566,18 +567,18 @@ export default function DetalheAlunoFixoPage() {
           </div>
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-2">Histórico</p>
+            <p className="text-[13px] font-normal text-secondary mb-2">Histórico</p>
             {!historicoCarregado ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : historico.length === 0 ? (
-              <p className="text-muted text-sm">Sem sessões dadas ainda.</p>
+              <p className="text-secondary text-sm">Sem sessões dadas ainda.</p>
             ) : (
               <div className="space-y-2">
                 {historico.map((s) => (
                   <div key={s.id} data-sessao-historico={s.id} className="bg-surface border border-border rounded-[10px] p-4 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-semibold text-primary">{formatarDataCurta(s.data)}</p>
-                      <p className="text-xs text-muted font-semibold">{s.horas_dadas != null ? formatarHoras(Number(s.horas_dadas)) : '—'}</p>
+                      <p className="text-xs text-secondary font-semibold">{s.horas_dadas != null ? formatarHoras(Number(s.horas_dadas)) : '—'}</p>
                     </div>
                     {s.notas && <p className="text-xs text-secondary break-words">{s.notas}</p>}
                   </div>
@@ -613,7 +614,7 @@ export default function DetalheAlunoFixoPage() {
           <div className="flex justify-center py-16"><Loader2 className="animate-spin text-accent" size={28} /></div>
         ) : (
           <div className="bg-surface border border-border rounded-[10px] p-5 space-y-3">
-            <p className="text-xs text-muted">Só tu vês isto. Fica guardado para as próximas sessões.</p>
+            <p className="text-xs text-secondary">Só tu vês isto. Fica guardado para as próximas sessões.</p>
             <textarea
               value={cadernoTexto}
               onChange={(e) => setCadernoTexto(e.target.value.slice(0, TEXTO_MAX_CADERNO))}
@@ -623,7 +624,7 @@ export default function DetalheAlunoFixoPage() {
               className="w-full bg-surface border border-field-border text-primary p-4 rounded-lg focus:border-accent text-sm resize-y min-h-40"
             />
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <p className="text-xs text-muted font-semibold">
+              <p className="text-xs text-secondary font-semibold">
                 {cadernoAtualizadoEm
                   ? `Guardado em ${formatarDataCurta(dataLisboaDe(cadernoAtualizadoEm))} às ${horaLisboaDe(cadernoAtualizadoEm)}`
                   : 'Ainda não guardaste nada.'}
@@ -646,11 +647,11 @@ export default function DetalheAlunoFixoPage() {
             <p className="text-sm font-semibold text-primary flex items-center gap-2"><Upload size={16} className="text-accent" /> Novo material</p>
 
             <div>
-              <label className="text-[13px] font-normal text-muted mb-1.5 block">Categoria</label>
+              <label className="text-[13px] font-normal text-secondary mb-1.5 block">Categoria</label>
               <select
                 value={formCategoria}
                 onChange={(e) => setFormCategoria(e.target.value as CategoriaMaterial)}
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent text-sm"
+                className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent text-sm"
               >
                 {CATEGORIAS_MATERIAL.map((c) => (
                   <option key={c.id} value={c.id}>{c.rotulo}</option>
@@ -659,19 +660,19 @@ export default function DetalheAlunoFixoPage() {
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted mb-1.5 block">Título</label>
+              <label className="text-[13px] font-normal text-secondary mb-1.5 block">Título</label>
               <input
                 type="text"
                 value={formTitulo}
                 onChange={(e) => setFormTitulo(e.target.value.slice(0, 120))}
                 maxLength={120}
                 placeholder="Ex.: Ficha de revisão — Capítulo 3"
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent text-sm"
+                className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent text-sm"
               />
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted mb-1.5 block">Nota (opcional)</label>
+              <label className="text-[13px] font-normal text-secondary mb-1.5 block">Nota (opcional)</label>
               <textarea
                 value={formNota}
                 onChange={(e) => setFormNota(e.target.value.slice(0, 500))}
@@ -683,7 +684,7 @@ export default function DetalheAlunoFixoPage() {
             </div>
 
             <div>
-              <label className="text-[13px] font-normal text-muted mb-1.5 block">Ficheiro</label>
+              <label className="text-[13px] font-normal text-secondary mb-1.5 block">Ficheiro</label>
               <input
                 ref={fileInputMaterialRef}
                 type="file"
@@ -691,8 +692,8 @@ export default function DetalheAlunoFixoPage() {
                 onChange={(e) => handleEscolherFicheiroMaterial(e.target.files?.[0] ?? null)}
                 className="w-full text-sm text-secondary file:mr-3 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:bg-accent file:text-on-accent file:font-normal file:text-[13px]"
               />
-              <p className="text-xs text-muted mt-1.5">PDF, JPEG, PNG, DOC ou DOCX · máx. {formatarTamanhoFicheiro(TAMANHO_MAXIMO_BYTES)}</p>
-              {validandoFicheiro && <p className="text-xs text-muted mt-1.5 flex items-center gap-1"><Loader2 className="animate-spin" size={10} /> A validar ficheiro...</p>}
+              <p className="text-xs text-secondary mt-1.5">PDF, JPEG, PNG, DOC ou DOCX · máx. {formatarTamanhoFicheiro(TAMANHO_MAXIMO_BYTES)}</p>
+              {validandoFicheiro && <p className="text-xs text-secondary mt-1.5 flex items-center gap-1"><Loader2 className="animate-spin" size={10} /> A validar ficheiro...</p>}
               {erroFicheiro && <p className="text-xs text-danger font-semibold mt-1.5">{erroFicheiro}</p>}
               {ficheiroEscolhido && !erroFicheiro && (
                 <p className="text-xs text-success font-semibold mt-1.5">{ficheiroEscolhido.name} · {formatarTamanhoFicheiro(ficheiroEscolhido.size)}</p>
@@ -709,11 +710,11 @@ export default function DetalheAlunoFixoPage() {
           </div>
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-2">Material carregado</p>
+            <p className="text-[13px] font-normal text-secondary mb-2">Material carregado</p>
             {carregandoMaterial && !materialCarregado ? (
               <div className="flex justify-center py-8"><Loader2 className="animate-spin text-accent" size={20} /></div>
             ) : materialLista.length === 0 ? (
-              <p className="text-muted text-sm">Ainda não carregaste material para este aluno.</p>
+              <p className="text-secondary text-sm">Ainda não carregaste material para este aluno.</p>
             ) : (
               <div className="space-y-2">
                 {materialLista.map((m) => (
@@ -721,7 +722,7 @@ export default function DetalheAlunoFixoPage() {
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-primary break-words">{m.titulo}</p>
-                        <p className="text-[13px] text-muted font-normal mt-0.5">
+                        <p className="text-[13px] text-secondary font-normal mt-0.5">
                           {rotuloCategoriaMaterial(m.categoria)} · {formatarDataCurta(dataLisboaDe(m.criado_em))} · {formatarTamanhoFicheiro(m.tamanho)}
                         </p>
                       </div>
@@ -765,16 +766,16 @@ export default function DetalheAlunoFixoPage() {
 function ListaTestes({ titulo, testes, vazio }: { titulo: string; testes: Exam[]; vazio: string }) {
   return (
     <div>
-      <p className="text-[13px] font-normal text-muted mb-2">{titulo}</p>
+      <p className="text-[13px] font-normal text-secondary mb-2">{titulo}</p>
       {testes.length === 0 ? (
-        <p className="text-muted text-sm">{vazio}</p>
+        <p className="text-secondary text-sm">{vazio}</p>
       ) : (
         <div className="space-y-2">
           {testes.map((exam) => (
             <div key={exam.id} data-teste-exam={exam.id} className="bg-surface border border-border rounded-[10px] p-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-primary break-words">{exam.subject_name} · {formatarDataCurta(exam.date)}</p>
-                {exam.topics && <p className="text-xs text-muted break-words">{exam.topics}</p>}
+                {exam.topics && <p className="text-xs text-secondary break-words">{exam.topics}</p>}
               </div>
               <NotaTesteEtiqueta exam={exam} />
             </div>
@@ -787,7 +788,7 @@ function ListaTestes({ titulo, testes, vazio }: { titulo: string; testes: Exam[]
 
 function NotaTesteEtiqueta({ exam }: { exam: Exam }) {
   if (exam.nota_valor == null) {
-    return <span className="shrink-0 text-xs text-muted font-semibold">—</span>;
+    return <span className="shrink-0 text-xs text-secondary font-semibold">—</span>;
   }
   if (!exam.nota_confirmada) {
     return (

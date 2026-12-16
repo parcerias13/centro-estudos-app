@@ -105,7 +105,7 @@ export default function SaidaTodosAlunos({ presentes, onAtualizar, showError, sh
       )}
 
       {aConfirmar && (
-        <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Saída de todos os alunos">
+        <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Saída de todos os alunos">
           <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
             <h2 className="font-serif font-semibold text-[21px]">Saída de todos os alunos</h2>
             <p data-testid="saida-todos-mensagem" className="text-sm text-secondary">

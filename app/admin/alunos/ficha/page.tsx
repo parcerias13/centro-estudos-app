@@ -236,7 +236,7 @@ function FichaAlunoContent() {
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
         <div className="flex items-center gap-4 flex-1 min-w-0">
-          <div className="w-14 h-14 shrink-0 rounded-[10px] bg-raised flex items-center justify-center text-xl font-semibold text-muted overflow-hidden border border-border/50">
+          <div className="w-14 h-14 shrink-0 rounded-[10px] bg-raised flex items-center justify-center text-xl font-semibold text-secondary overflow-hidden border border-border/50">
             <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
@@ -245,12 +245,12 @@ function FichaAlunoContent() {
               <EtiquetaEstado aluno={aluno} comData />
             </h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 text-xs font-semibold text-secondary">
-              <span className="flex items-center gap-1"><School size={12} className="text-muted" /> {aluno.escola || 'Escola não definida'}</span>
-              <span className="flex items-center gap-1"><Users2 size={12} className="text-muted" /> {aluno.turma || 'Turma não definida'}</span>
-              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-muted" /> {aluno.ano_escolar}.º ano</span>
+              <span className="flex items-center gap-1"><School size={12} className="text-secondary" /> {aluno.escola || 'Escola não definida'}</span>
+              <span className="flex items-center gap-1"><Users2 size={12} className="text-secondary" /> {aluno.turma || 'Turma não definida'}</span>
+              <span className="flex items-center gap-1"><GraduationCap size={12} className="text-secondary" /> {aluno.ano_escolar}.º ano</span>
             </div>
             {criadoPor && (
-              <p className="mt-1 text-xs font-semibold text-muted">Matrícula criada por {criadoPor}</p>
+              <p className="mt-1 text-xs font-semibold text-secondary">Matrícula criada por {criadoPor}</p>
             )}
           </div>
         </div>
@@ -268,7 +268,7 @@ function FichaAlunoContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-[13px] text-muted">
+              <tr className="border-b border-border text-[13px] text-secondary">
                 <th className="p-3 font-semibold">Disciplina</th>
                 <th className="p-3 font-semibold">Matéria</th>
                 <th className="p-3 font-semibold">Data</th>
@@ -278,7 +278,7 @@ function FichaAlunoContent() {
             </thead>
             <tbody className="divide-y divide-divider">
               {exams.length === 0 ? (
-                <tr><td colSpan={5} className="p-8 text-center text-muted">Sem testes registados.</td></tr>
+                <tr><td colSpan={5} className="p-8 text-center text-secondary">Sem testes registados.</td></tr>
               ) : (
                 exams.map((exam) => {
                   const semNota = exam.nota_valor === null || exam.nota_valor === undefined;
@@ -300,14 +300,14 @@ function FichaAlunoContent() {
                             onBlur={(e) => handleSalvarNotaTeste(exam, e.target.value)}
                             className="w-20 bg-surface border border-field-border py-2 pl-3 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50"
                           />
-                          <span className="text-xs font-semibold text-muted">
+                          <span className="text-xs font-semibold text-secondary">
                             /{exam.nota_valor != null ? exam.nota_escala : getEscalaTeste(aluno.ano_escolar).escala}
                           </span>
                         </div>
                       </td>
                       <td className="p-3 text-center whitespace-nowrap">
                         {semNota ? (
-                          <span className="text-[13px] font-normal text-muted">Sem nota</span>
+                          <span className="text-[13px] font-normal text-secondary">Sem nota</span>
                         ) : exam.nota_confirmada ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
                             <CheckCircle2 size={11} /> Confirmada
@@ -342,7 +342,7 @@ function FichaAlunoContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-[13px] text-muted">
+              <tr className="border-b border-border text-[13px] text-secondary">
                 <th className="p-3 font-semibold">Disciplina</th>
                 <th className="p-3 font-semibold text-center">1º período</th>
                 <th className="p-3 font-semibold text-center">2º período</th>
@@ -351,7 +351,7 @@ function FichaAlunoContent() {
             </thead>
             <tbody className="divide-y divide-divider">
               {disciplinasAplicaveis.length === 0 ? (
-                <tr><td colSpan={4} className="p-8 text-center text-muted">Sem disciplinas aplicáveis a este ano.</td></tr>
+                <tr><td colSpan={4} className="p-8 text-center text-secondary">Sem disciplinas aplicáveis a este ano.</td></tr>
               ) : (
                 disciplinasAplicaveis.map((disciplina: any) => (
                   <tr key={disciplina.id} className="hover:bg-raised/20 transition-colors">
@@ -381,7 +381,7 @@ function FichaAlunoContent() {
                                 onBlur={(e) => handleSalvarNotaPeriodo(disciplina.id, periodo, e.target.value)}
                                 className="w-16 bg-surface border border-field-border py-2 pl-2 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50"
                               />
-                              <span className="text-xs font-semibold text-muted">
+                              <span className="text-xs font-semibold text-secondary">
                                 /{linha?.nota_escala || escalaPeriodo.escala}
                               </span>
                             </div>

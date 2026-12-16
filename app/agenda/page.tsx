@@ -21,6 +21,7 @@ import {
   differenceInCalendarDays,
 } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import CampoData from '@/lib/CampoData';
 import CabecalhoAluno from '@/lib/CabecalhoAluno';
 import { useConfirmar } from '@/lib/ConfirmDialog';
@@ -383,7 +384,7 @@ export default function StudentAgenda() {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-[13px] font-normal text-accent">{rotuloRelativo(exam.date, hoje)}</p>
-                  <p className="text-[13px] text-secondary">{format(parseISO(exam.date), "d 'de' MMM", { locale: pt })}</p>
+                  <p className="text-[13px] text-secondary">{formatAbrev(parseISO(exam.date), "d 'de' MMM")}</p>
                 </div>
               </div>
             ))}

@@ -12,13 +12,14 @@ import { estadoCustoFixoNoMes, mesParaData, mensagemErroCusto, type PeriodoCusto
 import { obterPeriodosDoProfessor, tipoNoMes, type TipoRemuneracaoMes } from '@/lib/remuneracaoProfessores';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import CampoData from '@/lib/CampoData';
 import { useConfirmar } from '@/lib/ConfirmDialog';
 
 // 'AAAA-MM' ou 'AAAA-MM-DD' -> "Mar 2026" — só os primeiros 7 caracteres importam.
 function formatarMesAno(valor: string) {
   const mes = valor.slice(0, 7);
-  return format(new Date(`${mes}-01T00:00:00`), 'MMM yyyy', { locale: pt });
+  return formatAbrev(new Date(`${mes}-01T00:00:00`), 'MMM yyyy');
 }
 
 type ModoFormPeriodo = 'valor' | 'terminar';
@@ -711,7 +712,7 @@ export default function AdminTeam() {
   const estadoSalarioAtual = tarifaModalMember ? estadoCustoFixoNoMes(periodosSalario, mesAtual) : null;
   const estadoValorHoraAtual = tarifaModalMember ? estadoCustoFixoNoMes(periodosValorHora, mesAtual) : null;
 
-  const classeCampoEquipa = 'w-full min-h-11 bg-surface border border-field-border text-primary pl-10 pr-3 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted';
+  const classeCampoEquipa = 'w-full min-h-11 bg-surface border border-field-border text-primary pl-10 pr-3 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-secondary';
   const classeRotuloEquipa = 'block text-sm font-medium text-secondary mb-1.5';
   const nProfessores = team.filter((m) => m.role?.toLowerCase() === 'professor').length;
   const classeSecundarioEquipa = 'min-h-11 flex items-center gap-2 bg-surface border border-field-border px-4 rounded-lg text-sm font-medium text-primary hover:bg-raised transition-colors duration-150';
@@ -743,7 +744,7 @@ export default function AdminTeam() {
             <div>
               <label htmlFor="equipa-nome" className={classeRotuloEquipa}>Nome</label>
               <div className="relative">
-                <User className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
+                <User className="absolute left-3 top-3.5 text-secondary" size={16} aria-hidden="true" />
                 <input
                     id="equipa-nome"
                     type="text"
@@ -759,7 +760,7 @@ export default function AdminTeam() {
             <div>
               <label htmlFor="equipa-email" className={classeRotuloEquipa}>Email de acesso</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
+                <Mail className="absolute left-3 top-3.5 text-secondary" size={16} aria-hidden="true" />
                 <input
                     id="equipa-email"
                     type="email"
@@ -775,7 +776,7 @@ export default function AdminTeam() {
             <div>
               <label htmlFor="equipa-password" className={classeRotuloEquipa}>Palavra-passe provisória</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3.5 text-muted" size={16} aria-hidden="true" />
+                <Lock className="absolute left-3 top-3.5 text-secondary" size={16} aria-hidden="true" />
                 <input
                     id="equipa-password"
                     type="password"
@@ -830,7 +831,7 @@ export default function AdminTeam() {
             const tipoAtual = tipoAtualPorProfessor[member.id];
             const itensMembro: ItemMenu[] = [];
             if (!isAdminMember) {
-              itensMembro.push({ chave: 'repor', rotulo: 'Repor palavra-passe', icone: <KeyRound size={16} aria-hidden="true" className="text-muted" />, onClick: () => handleReporPasswordStaff(member), testId: `repor-password-${member.id}` });
+              itensMembro.push({ chave: 'repor', rotulo: 'Repor palavra-passe', icone: <KeyRound size={16} aria-hidden="true" className="text-secondary" />, onClick: () => handleReporPasswordStaff(member), testId: `repor-password-${member.id}` });
             }
             itensMembro.push({ chave: 'remover', rotulo: 'Remover da equipa', icone: <Trash2 size={16} aria-hidden="true" className="text-danger" />, onClick: () => handleDelete(member.id), testId: `remover-membro-${member.id}` });
             return (
@@ -892,7 +893,7 @@ export default function AdminTeam() {
 
       {tarifaModalMember && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharTarifaModal(); }}
         >
           <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 md:p-8 max-h-[90vh] overflow-y-auto">
@@ -1157,7 +1158,7 @@ export default function AdminTeam() {
 
       {resetResultado && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4"
           onClick={(e) => { if (e.target === e.currentTarget) fecharResetResultado(); }}
         >
           <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8">

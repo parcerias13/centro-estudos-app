@@ -107,7 +107,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
       <header className="flex flex-wrap items-center justify-between gap-3 p-6 border-b border-border">
         <div>
           <h2 className="text-sm font-semibold text-primary">Jóia de inscrição</h2>
-          <p className="text-xs text-muted mt-1">
+          <p className="text-xs text-secondary mt-1">
             {linhas.length > 0 ? `Esperado ${formatarEuro(totalEsperado)} · Pago ${formatarEuro(totalPago)}` : 'Nenhuma jóia neste mês.'}
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-page/50 border-b border-border text-xs text-muted">
+              <tr className="bg-page/50 border-b border-border text-xs text-secondary">
                 <th className="p-4 font-semibold">Aluno</th>
                 <th className="p-4 font-semibold text-right">Valor</th>
                 <th className="p-4 font-semibold text-center">Estado</th>
@@ -138,7 +138,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
                   <tr key={j.id} data-testid="joia-linha" className="hover:bg-raised/20">
                     <td className="p-4 font-semibold text-primary whitespace-nowrap">
                       <span className="flex items-center gap-2">{j.nome} <EtiquetaEstado aluno={{ ativo: j.ativo, apagado_em: j.apagado_em }} />
-                        {j.origem === 'manual' && <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-raised text-muted border border-border">à mão</span>}
+                        {j.origem === 'manual' && <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-raised text-secondary border border-border">à mão</span>}
                       </span>
                     </td>
                     <td className="p-4 text-right tabular-nums font-semibold text-secondary whitespace-nowrap">
@@ -147,14 +147,14 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
                         <div className="relative mt-1 flex justify-end">
                           <button type="button" data-testid="joia-ajustada" onClick={() => setHistoricoAberto(historicoAberto === j.id ? null : j.id)}
                             title={`${hist[0].motivo} — ${hist[0].nome_autor ?? 'direção'}, ${dataLisboaDe(hist[0].ajustado_em)} ${horaLisboaDe(hist[0].ajustado_em)}`}
-                            className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface text-muted border border-field-border min-h-6">ajustada</button>
+                            className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface text-secondary border border-field-border min-h-6">ajustada</button>
                           {historicoAberto === j.id && (
                             <div data-testid="joia-ajuste-historico" className="absolute right-0 top-full mt-1 z-20 w-72 text-left bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-3 space-y-2 font-sans whitespace-normal">
                               {hist.map((a) => (
                                 <div key={a.id} className="text-xs text-secondary">
                                   <p className="font-semibold text-primary">{textoValorJoia(a.valor_antes)} → {textoValorJoia(a.valor_depois)}</p>
                                   <p>{a.motivo}</p>
-                                  <p className="text-muted">{a.nome_autor ?? 'Direção'} · {dataLisboaDe(a.ajustado_em)} {horaLisboaDe(a.ajustado_em)}</p>
+                                  <p className="text-secondary">{a.nome_autor ?? 'Direção'} · {dataLisboaDe(a.ajustado_em)} {horaLisboaDe(a.ajustado_em)}</p>
                                 </div>
                               ))}
                             </div>
@@ -169,7 +169,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
                     </td>
                     <td className="p-4 text-center whitespace-nowrap">
                       {!j.pago && j.valor === 0 ? (
-                        <span data-testid="joia-isenta" className="px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-raised text-muted">Isenta</span>
+                        <span data-testid="joia-isenta" className="px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-raised text-secondary">Isenta</span>
                       ) : (
                         <button type="button" data-testid="joia-estado" onClick={() => alternarPago(j)}
                           className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${j.pago ? 'bg-success-bg text-success border-success/30' : 'bg-danger-bg text-danger border-danger/30'}`}>
@@ -182,7 +182,7 @@ export default function JoiasDoMes({ ano, mes, diaLimite, showError, showSuccess
                     <td className="p-4 text-center whitespace-nowrap">
                       <button type="button" data-testid="joia-ajustar" disabled={j.pago} onClick={() => setAjustar(j)}
                         className="text-xs font-medium px-2 py-1 min-h-8 rounded-md border border-field-border text-secondary hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed">Ajustar</button>
-                      {j.pago && <p data-testid="joia-ajustar-aviso" className="text-xs text-muted mt-0.5">Desmarca o pagamento para ajustar</p>}
+                      {j.pago && <p data-testid="joia-ajustar-aviso" className="text-xs text-secondary mt-0.5">Desmarca o pagamento para ajustar</p>}
                     </td>
                   </tr>
                 );
@@ -249,24 +249,24 @@ function CobrarJoiaModal({ valorCentro, onClose, onConcluido }: { valorCentro: n
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Cobrar jóia">
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Cobrar jóia">
       <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-serif font-semibold text-[21px]">Cobrar jóia de inscrição</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-secondary hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
         </div>
         <p className="text-sm text-secondary">Cria uma jóia no mês corrente (por exemplo, para um aluno reativado). Sem valor, usa o do centro{valorCentro !== null ? ` (${textoValorJoia(valorCentro)})` : ''}.</p>
         <div className="space-y-2">
-          <label htmlFor="joia-aluno" className="text-[13px] font-normal text-muted">Aluno</label>
-          <select id="joia-aluno" value={alunoId} onChange={(e) => setAlunoId(e.target.value)} className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent">
+          <label htmlFor="joia-aluno" className="text-[13px] font-normal text-secondary">Aluno</label>
+          <select id="joia-aluno" value={alunoId} onChange={(e) => setAlunoId(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent">
             <option value="">Escolhe o aluno</option>
             {alunos.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
           </select>
         </div>
         <div className="space-y-2">
-          <label htmlFor="joia-valor-cobrar" className="text-[13px] font-normal text-muted">Valor (€, opcional)</label>
+          <label htmlFor="joia-valor-cobrar" className="text-[13px] font-normal text-secondary">Valor (€, opcional)</label>
           <input id="joia-valor-cobrar" type="number" step="0.01" min={0} value={valor} onChange={(e) => setValor(e.target.value)} placeholder={valorCentro !== null ? String(valorCentro) : '0.00'}
-            className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent tabular-nums" />
+            className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent tabular-nums" />
         </div>
         {erro && <p role="alert" data-testid="joia-cobrar-erro" className="text-sm font-semibold text-danger bg-danger-bg border border-danger/30 rounded-[10px] px-3 py-2">{erro}</p>}
         <div className="flex gap-3 justify-end">

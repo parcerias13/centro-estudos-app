@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -547,7 +548,7 @@ export default function MensagensEncarregadoPage() {
         setAnexosEscolhidos(atualizados);
         const falhas = atualizados.filter((a) => a.estado === 'erro').length;
         if (falhas > 0) {
-          showError(`Mensagem enviada, mas ${falhas} anexo(s) falharam — toca em enviar para tentar outra vez.`);
+          showError(`Mensagem enviada, mas ${pl(falhas, '1 anexo falhou', `${falhas} anexos falharam`)} — toca em enviar para tentar outra vez.`);
           return; // mantém mensagemCriadaIdRef para só repetir os anexos em falta
         }
       }
@@ -784,7 +785,7 @@ function ModalPedirExplicacao({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-primary flex items-center gap-2 font-serif font-semibold text-[21px]"><HelpCircle className="text-accent" size={20} /> Pedir explicação</h2>

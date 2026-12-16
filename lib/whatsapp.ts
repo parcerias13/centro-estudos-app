@@ -10,8 +10,8 @@ export function urlWhatsApp(telefone: string, nome: string, tipo: 'entrada' | 's
   const numFinal = numApenasNumeros.startsWith('351') ? numApenasNumeros : `351${numApenasNumeros}`;
   const msg =
     tipo === 'entrada'
-      ? `Olá! Informamos que o(a) aluno(a) ${nome} deu entrada no Centro de Estudos! 📚`
-      : `Olá! Informamos que o(a) aluno(a) ${nome} concluiu a sua sessão de estudo!`;
+      ? `Olá! Informamos que ${nome} deu entrada no Centro de Estudos! 📚`
+      : `Olá! Informamos que ${nome} concluiu a sua sessão de estudo!`;
   return `https://wa.me/${numFinal}?text=${encodeURIComponent(msg)}`;
 }
 

@@ -518,7 +518,7 @@ test.describe('Completar ficha por link', () => {
     const pais = await browser.newContext({ viewport: { width: 390, height: 800 } });
     const pp = await pais.newPage();
     await pp.goto(`${BASE_URL}/ficha/${tokenNovo}`, { waitUntil: 'domcontentloaded' });
-    await expect(pp.getByRole('heading', { name: /Ficha do Ficha/ })).toBeVisible({ timeout: 20_000 });
+    await expect(pp.getByRole('heading', { name: /Ficha de Ficha/ })).toBeVisible({ timeout: 20_000 });
     expect(await pp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await pp.getByLabel(/Email do encarregado/).fill(`pais-ui-${SUFIXO}@zzteste.invalid`);
     await pp.getByLabel(/Telemóvel do encarregado/).fill('913 222 333');

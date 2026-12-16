@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
  * Campo de data da app: mostra e aceita dd/mm/aaaa (ou mm/aaaa com tipo="mes"),
  * igual em Safari, Chrome, telemóvel e computador. O valor que sai (onChange) e
  * que entra (value/defaultValue/min/max) continua em ISO: «yyyy-MM-dd» ou «yyyy-MM».
- * Aceita também ISO escrito à mão. Tem um calendário em português ao lado.
+ * Aceita também ISO escrito à mão. Tem um calendário em português ao lado; ao tocar
+ * no mês e ano do calendário abre-se a lista de anos e depois a de meses (datas de nascimento).
  *
  * Substituto direto de <input type="date"|"month">: `onChange` recebe `{ target: { value } }`.
  * Só emite quando a data está completa e é válida (ou quando o campo é limpo → '').
@@ -218,6 +219,21 @@ function Calendario({
   const base = /^\d{4}-\d{2}/.test(iso) ? iso : hojeIso;
   const [ano, setAno] = useState(+base.slice(0, 4));
   const [mes, setMes] = useState(+base.slice(5, 7)); // 1..12
+  // 'normal' = dias (ou meses, em tipo="mes"); 'anos' = lista de anos; 'meses' = escolher o mês do ano escolhido
+  const [vista, setVista] = useState<'normal' | 'anos' | 'meses'>('normal');
+  const anoAtualRef = useRef<HTMLButtonElement>(null);
+  const listaAnosRef = useRef<HTMLDivElement>(null);
+  const anoMin = min && /^\d{4}/.test(min) ? +min.slice(0, 4) : 1900;
+  const anoMax = max && /^\d{4}/.test(max) ? +max.slice(0, 4) : Math.max(+hojeIso.slice(0, 4) + 10, ano);
+  const anos = Array.from({ length: Math.max(anoMax - anoMin + 1, 1) }, (_, i) => anoMin + i);
+
+  // ao abrir a lista de anos, deixa o ano atual visível (sem mexer na página)
+  useEffect(() => {
+    if (vista !== 'anos') return;
+    const lista = listaAnosRef.current;
+    const botao = anoAtualRef.current;
+    if (lista && botao) lista.scrollTop = Math.max(0, botao.offsetTop - lista.clientHeight / 2 + botao.clientHeight / 2);
+  }, [vista]);
 
   const fora = (s: string) => (min ? s < min.slice(0, s.length) : false) || (max ? s > max.slice(0, s.length) : false);
   const classeNav = 'min-w-11 min-h-11 flex items-center justify-center rounded-lg text-secondary hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
@@ -243,14 +259,62 @@ function Calendario({
       className={`absolute z-[70] top-full mt-2 w-[288px] max-w-[calc(100vw-16px)] bg-surface border border-border rounded-[10px] p-3 shadow-[0_8px_24px_rgba(36,31,24,0.12)] ${alinharDireita ? 'right-0' : 'left-0'}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <button type="button" onClick={() => (tipo === 'mes' ? setAno(ano - 1) : irMes(-1))} aria-label={tipo === 'mes' ? 'Ano anterior' : 'Mês anterior'} className={classeNav}><ChevronLeft size={18} /></button>
-        <p className="font-serif font-semibold text-[16px] text-primary" aria-live="polite">
-          {tipo === 'mes' ? ano : `${MESES[mes - 1].charAt(0).toUpperCase()}${MESES[mes - 1].slice(1)} de ${ano}`}
-        </p>
-        <button type="button" onClick={() => (tipo === 'mes' ? setAno(ano + 1) : irMes(1))} aria-label={tipo === 'mes' ? 'Ano seguinte' : 'Mês seguinte'} className={classeNav}><ChevronRight size={18} /></button>
+        <button type="button" onClick={() => (tipo === 'mes' || vista !== 'normal' ? setAno(ano - 1) : irMes(-1))} aria-label={tipo === 'mes' || vista !== 'normal' ? 'Ano anterior' : 'Mês anterior'} className={classeNav}><ChevronLeft size={18} /></button>
+        <button
+          type="button"
+          onClick={() => setVista((v) => (v === 'normal' ? 'anos' : 'normal'))}
+          aria-expanded={vista !== 'normal'}
+          aria-label={vista === 'normal' ? 'Escolher o mês e o ano' : 'Voltar ao calendário'}
+          data-testid="campo-data-titulo"
+          className="min-h-11 px-3 flex items-center gap-1 rounded-lg font-serif font-semibold text-[16px] text-primary hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span aria-live="polite">
+            {vista === 'anos' ? 'Escolhe o ano' : vista === 'meses' ? `Escolhe o mês de ${ano}` : tipo === 'mes' ? ano : `${MESES[mes - 1].charAt(0).toUpperCase()}${MESES[mes - 1].slice(1)} de ${ano}`}
+          </span>
+          <ChevronDown size={16} aria-hidden="true" className={vista === 'normal' ? '' : 'rotate-180'} />
+        </button>
+        <button type="button" onClick={() => (tipo === 'mes' || vista !== 'normal' ? setAno(ano + 1) : irMes(1))} aria-label={tipo === 'mes' || vista !== 'normal' ? 'Ano seguinte' : 'Mês seguinte'} className={classeNav}><ChevronRight size={18} /></button>
       </div>
 
-      {tipo === 'mes' ? (
+      {vista === 'anos' ? (
+        <div ref={listaAnosRef} data-testid="campo-data-anos" className="relative max-h-[232px] overflow-y-auto grid grid-cols-3 gap-1" role="listbox" aria-label="Anos">
+          {anos.map((a) => {
+            const atual = a === ano;
+            const indisponivel = (min ? a < +min.slice(0, 4) : false) || (max ? a > +max.slice(0, 4) : false);
+            return (
+              <button
+                key={a}
+                ref={atual ? anoAtualRef : undefined}
+                type="button"
+                role="option"
+                aria-selected={atual}
+                disabled={indisponivel}
+                onClick={() => { setAno(a); setVista(tipo === 'mes' ? 'normal' : 'meses'); }}
+                className={`min-h-11 rounded-lg text-[14px] tabular-nums transition-colors duration-150 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${atual ? 'bg-accent text-on-accent font-medium' : 'text-primary hover:bg-raised'}`}
+              >
+                {a}
+              </button>
+            );
+          })}
+        </div>
+      ) : vista === 'meses' ? (
+        <div className="grid grid-cols-3 gap-1" data-testid="campo-data-meses">
+          {MESES_CURTOS.map((nome, i) => {
+            const s = `${ano}-${p2(i + 1)}`;
+            return (
+              <button
+                key={s}
+                type="button"
+                disabled={fora(s)}
+                onClick={() => { setMes(i + 1); setVista('normal'); }}
+                className={`min-h-11 rounded-lg text-[14px] transition-colors duration-150 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${i + 1 === mes ? 'bg-accent text-on-accent font-medium' : 'text-primary hover:bg-raised'}`}
+              >
+                {nome}
+              </button>
+            );
+          })}
+        </div>
+      ) : tipo === 'mes' ? (
         <div className="grid grid-cols-3 gap-1">
           {MESES_CURTOS.map((nome, i) => {
             const s = `${ano}-${p2(i + 1)}`;

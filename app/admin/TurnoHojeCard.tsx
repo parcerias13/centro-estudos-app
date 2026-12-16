@@ -136,7 +136,7 @@ export default function TurnoHojeCard({
 
       {!turno && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-sm text-muted font-semibold">Ainda sem entrada registada</p>
+          <p className="text-sm text-secondary font-semibold">Ainda sem entrada registada</p>
           <button
             type="button"
             onClick={handleRegistarEntrada}
@@ -151,7 +151,7 @@ export default function TurnoHojeCard({
       {turno && ehDeHoje && (
         <div className="space-y-3">
           <p className="text-sm text-primary font-semibold">Turno em curso desde {horaLisboaDe(turno.entrada)}</p>
-          <p className="text-xs text-muted font-semibold">{formatarDuracao(tempoDecorridoMin)} até agora</p>
+          <p className="text-xs text-secondary font-semibold">{formatarDuracao(tempoDecorridoMin)} até agora</p>
           <button
             type="button"
             onClick={handleRegistarSaidaHoje}
@@ -170,13 +170,13 @@ export default function TurnoHojeCard({
             O turno de {format(new Date(`${diaEntradaLisboa}T00:00:00`), 'dd/MM', { locale: pt })} ficou aberto desde {horaLisboaDe(turno.entrada)}
           </p>
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Hora de saída</label>
+            <label className="text-[13px] font-normal text-secondary ml-1">Hora de saída</label>
             <input
               type="time"
               value={saidaAntigaInput}
               onChange={(e) => setSaidaAntigaInput(e.target.value)}
               required
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 min-h-11"
+              className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1 min-h-11"
             />
           </div>
           <button

@@ -7,9 +7,11 @@
 // terem lógica copiada. Pasta com "_" para o Next.js nunca a tratar como
 // rota.
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import { Loader2, Plus, Search, Users } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { disciplinasComuns } from '@/lib/disciplinas';
@@ -33,12 +35,12 @@ export const rotuloAluno = (nome: string, anoEscolar: number | null | undefined)
 
 export function formatarDataCurta(dataISO: string | null | undefined): string {
   if (!dataISO) return '—';
-  return format(new Date(`${dataISO}T00:00:00`), "d 'de' MMM", { locale: pt });
+  return formatAbrev(new Date(`${dataISO}T00:00:00`), "d 'de' MMM");
 }
 
 export function formatarDataHoraCurta(dataISO: string | null | undefined): string {
   if (!dataISO) return '—';
-  return format(new Date(dataISO), "d 'de' MMM 'às' HH:mm", { locale: pt });
+  return formatAbrev(new Date(dataISO), "d 'de' MMM 'às' HH:mm");
 }
 
 // Nomes dos alunos de uma série (separados por vírgula, com o ano escolar
@@ -181,10 +183,10 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
 
       <div>
         <label className="text-sm font-medium text-secondary flex items-center gap-1.5 mb-1.5">
-          <Users size={12} /> Aluno(s)
+          <Users size={12} /> Alunos
         </label>
         <div className="relative mt-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={16} aria-hidden="true" />
           <input
             type="text"
             placeholder="Pesquisar aluno..."
@@ -231,7 +233,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
           )}
         </div>
         {alunoIds.length > 0 && (
-          <p className="text-[13px] text-accent mt-1.5">{alunoIds.length} selecionado(s)</p>
+          <p className="text-[13px] text-accent mt-1.5">{alunoIds.length} {pl(alunoIds.length, 'selecionado', 'selecionados')}</p>
         )}
       </div>
 

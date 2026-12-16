@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { format } from 'date-fns';
 import { supabase } from '@/lib/supabase';
@@ -237,7 +238,7 @@ export default function PedidosExplicacoes() {
       setLinhas((prev) => (prev || []).map((l) => (idsSet.has(l.id) ? { ...l, vista_em: agora, vista_por: userId } : l)));
       setTotalPorVer((prev) => Math.max(0, prev - ids.length));
       avisarAlteracoesVistas();
-      showSuccess(`${ids.length} alteração(ões) marcada(s) como vista(s).`);
+      showSuccess(`${ids.length} ${pl(ids.length, 'alteração marcada como vista', 'alterações marcadas como vistas')}.`);
     } finally {
       setMarcandoTodas(false);
     }

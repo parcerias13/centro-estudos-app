@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { X, Loader2, UploadCloud, AlertTriangle, CheckCircle2, Copy, KeyRound } from 'lucide-react';
@@ -251,7 +252,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4">
       <div className="bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
@@ -259,7 +260,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
             <h2 className="text-primary font-serif font-semibold text-[21px]">Importar alunos</h2>
           </div>
           {estado !== 'a_importar' && (
-            <button onClick={handleFechar} className="text-muted hover:text-primary transition-colors">
+            <button onClick={handleFechar} className="text-secondary hover:text-primary transition-colors">
               <X size={22} />
             </button>
           )}
@@ -291,7 +292,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                   <input type="checkbox" data-testid="importar-cobrar-joia" checked={cobrarJoiaImportados} onChange={(e) => setCobrarJoiaImportados(e.target.checked)} className="w-5 h-5 accent-[var(--color-accent)]" />
                   <span>
                     <span className="font-semibold text-primary">Cobrar jóia a todos os importados</span>
-                    <span className="block text-xs text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${formatarMoeda(valorJoia)}.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
+                    <span className="block text-xs text-secondary">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${formatarMoeda(valorJoia)}.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
                   </span>
                 </label>
               )}
@@ -308,7 +309,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                 return (
               <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted text-xs font-semibold">
+                  <thead className="bg-page text-secondary text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Linha</th>
                       <th className="p-3 text-left">Nome</th>
@@ -363,7 +364,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
             <div className="space-y-6">
               <div className="bg-success-bg border border-success/30 p-4 rounded-[10px] flex items-center gap-3 text-success">
                 <CheckCircle2 size={22} />
-                <p className="font-semibold">{criados} aluno(s) criado(s) com sucesso.</p>
+                <p className="font-semibold">{criados} {pl(criados, 'aluno criado', 'alunos criados')} com sucesso.</p>
               </div>
 
               {acessosGerados.length > 0 && (
@@ -381,7 +382,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                   </div>
                   <div className="overflow-x-auto rounded-[10px] border border-border">
                     <table className="w-full text-sm">
-                      <thead className="bg-page text-muted text-xs font-semibold">
+                      <thead className="bg-page text-secondary text-xs font-semibold">
                         <tr>
                           <th className="p-3 text-left">Aluno</th>
                           <th className="p-3 text-left">Ano</th>
@@ -412,7 +413,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
 
               {ignoradas.length > 0 && (
                 <div>
-                  <p className="text-danger font-semibold text-sm mb-3">{ignoradas.length} linha(s) ignorada(s):</p>
+                  <p className="text-danger font-semibold text-sm mb-3">{ignoradas.length} {pl(ignoradas.length, 'linha ignorada', 'linhas ignoradas')}:</p>
                   <div className="space-y-2">
                     {ignoradas.map((r) => (
                       <div key={r.linhaExcel} className="bg-danger-bg border border-danger/20 p-3 rounded-lg text-sm">

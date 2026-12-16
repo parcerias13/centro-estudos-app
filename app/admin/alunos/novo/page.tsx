@@ -230,7 +230,7 @@ export default function NovoAluno() {
           </p>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted">Nome de utilizador</p>
+            <p className="text-[13px] font-normal text-secondary">Nome de utilizador</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.nomeUtilizador}</code>
               <button type="button" onClick={() => copiar(resultado.nomeUtilizador, 'Nome de utilizador')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
@@ -240,7 +240,7 @@ export default function NovoAluno() {
           </div>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted">Password do aluno</p>
+            <p className="text-[13px] font-normal text-secondary">Password do aluno</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.password}</code>
               <button type="button" onClick={() => copiar(resultado.password, 'Password')} className="p-3 bg-surface hover:bg-border border border-field-border rounded-lg text-secondary hover:text-primary transition-colors duration-150">
@@ -250,7 +250,7 @@ export default function NovoAluno() {
           </div>
 
           <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-            <p className="text-[13px] font-normal text-muted flex items-center gap-1.5"><KeyRound size={11} /> Código dos encarregados</p>
+            <p className="text-[13px] font-normal text-secondary flex items-center gap-1.5"><KeyRound size={11} /> Código dos encarregados</p>
             {resultado.codigo ? (
               <div className="flex items-center gap-2">
                 <code className="flex-1 tabular-nums text-lg font-semibold text-primary bg-surface border border-border rounded-[10px] px-4 py-3">{resultado.codigo}</code>
@@ -265,14 +265,14 @@ export default function NovoAluno() {
 
           {resultado.joia !== null && (
             <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-              <p className="text-[13px] font-normal text-muted">Jóia de inscrição</p>
+              <p className="text-[13px] font-normal text-secondary">Jóia de inscrição</p>
               <p data-testid="joia-criada" className="text-lg font-semibold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : formatarMoeda(resultado.joia)}</p>
             </div>
           )}
 
           {resultado.eProfessor && (
             <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
-              <p className="text-[13px] font-normal text-muted">Mensalidade fixada</p>
+              <p className="text-[13px] font-normal text-secondary">Mensalidade fixada</p>
               <p className="text-lg font-semibold text-primary">{formatarMoeda(resultado.mensalidadeBase)}</p>
               {resultado.avisoSemTabela && (
                 <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
@@ -307,7 +307,7 @@ export default function NovoAluno() {
           <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <UserPlus className="text-accent" /> Nova matrícula
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Contrato de mensalidade fixa</p>
+          <p className="text-secondary text-[13px] font-normal mt-1">Contrato de mensalidade fixa</p>
         </div>
       </div>
 
@@ -333,7 +333,7 @@ export default function NovoAluno() {
                     onError={() => setAvatarComErro(true)}
                   />
                 ) : avatarComErro ? (
-                  <span className="text-2xl font-semibold text-muted">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
+                  <span className="text-2xl font-semibold text-secondary">{nome?.charAt(0) || <Camera size={30} className="text-primary" />}</span>
                 ) : (
                   <Camera size={30} className="text-primary" />
                 )}
@@ -348,22 +348,22 @@ export default function NovoAluno() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Nome completo</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" />
-              <p className="text-xs text-muted">O nome de utilizador, a password e o código dos encarregados são gerados automaticamente ao finalizar — vais vê-los uma vez só.</p>
+              <label className="text-[13px] font-normal text-secondary">Nome completo</label>
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" />
+              <p className="text-xs text-secondary">O nome de utilizador, a password e o código dos encarregados são gerados automaticamente ao finalizar — vais vê-los uma vez só.</p>
             </div>
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
-              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
+              <label className="text-[13px] font-normal text-secondary">Data de nascimento (opcional)</label>
+              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary" />
             </div>
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <GraduationCap size={12} /> Ano escolar
               </label>
               <select 
                 value={anoEscolar} 
                 onChange={(e) => setAnoEscolar(e.target.value)} 
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
               >
                 <option value="" disabled>Escolhe o ano</option>
                 {[...Array(12)].map((_, i) => (
@@ -373,17 +373,17 @@ export default function NovoAluno() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
-              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Smartphone size={12}/> Telemóvel do aluno</label>
+              <input type="text" value={telemovelAluno} onChange={(e) => setTelemovelAluno(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
             
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
-              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Phone size={12}/> Telemóvel encarregado (WhatsApp)</label>
+              <input type="text" required value={telefone} onChange={(e) => setTelefone(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" placeholder="Ex: 912345678" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <Mail size={12}/> Email do encarregado (relatórios)
               </label>
               <input 
@@ -391,33 +391,33 @@ export default function NovoAluno() {
                 required 
                 value={emailEncarregado} 
                 onChange={(e) => setEmailEncarregado(e.target.value)} 
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150" 
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150" 
                 placeholder="email@exemplo.com"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <FileText size={12}/> NIF do encarregado
               </label>
               <input
                 type="text"
                 value={nifEncarregado}
                 onChange={(e) => setNifEncarregado(e.target.value)}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150"
                 placeholder="Ex: 123456789"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-normal text-muted flex items-center gap-2">
+              <label className="text-[13px] font-normal text-secondary flex items-center gap-2">
                 <MapPin size={12}/> Morada do encarregado
               </label>
               <input
                 type="text"
                 value={moradaEncarregado}
                 onChange={(e) => setMoradaEncarregado(e.target.value)}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150"
                 placeholder="Rua Exemplo, 123, Porto"
               />
             </div>
@@ -431,7 +431,7 @@ export default function NovoAluno() {
           <h2 className="text-[13px] font-normal text-accent">2. Plano financeiro e frequência</h2>
 
           <div className="space-y-2">
-            <label className="text-[13px] font-normal text-muted">Modalidade</label>
+            <label className="text-[13px] font-normal text-secondary">Modalidade</label>
             <div className="flex flex-wrap gap-2">
               {([
                 { id: 'sala_estudo', label: 'Sala de estudo' },
@@ -442,7 +442,7 @@ export default function NovoAluno() {
                   key={opcao.id}
                   type="button"
                   onClick={() => setModalidade(opcao.id)}
-                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-muted'}`}
+                  className={`flex-1 min-w-32 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${modalidade === opcao.id ? 'bg-accent border-accent text-on-accent' : 'bg-surface border-field-border text-secondary'}`}
                 >
                   {opcao.label}
                 </button>
@@ -458,7 +458,7 @@ export default function NovoAluno() {
               {eProfessor ? (
                 <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-[10px] text-success font-semibold">
                   {formatarMoeda(mensalidadeCalculada)}
-                  <p className="text-xs text-muted font-normal mt-1">
+                  <p className="text-xs text-secondary font-normal mt-1">
                     {tabelaDias
                       ? 'Calculada pelo número de dias escolhidos (0 € em Só Explicações). Não pode ser alterada.'
                       : 'Este centro ainda não tem a tabela de mensalidades por dias: fica a 0 € e a direção tem de a definir.'}
@@ -478,10 +478,10 @@ export default function NovoAluno() {
           </div>
 
           <div className="space-y-3">
-            <label className="text-[13px] font-normal text-muted flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
+            <label className="text-[13px] font-normal text-secondary flex items-center gap-2"><Calendar size={14} /> Dias previstos de frequência</label>
             <div className="flex flex-wrap gap-2">
               {diasSemana.map(d => (
-                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-muted'}`}>
+                <button key={d.id} type="button" onClick={() => toggleDia(d.id)} className={`flex-1 min-w-27.5 p-3 rounded-lg border text-xs font-medium transition-colors duration-150 ${diasSelecionados.includes(d.id) ? 'bg-accent border-accent' : 'bg-surface border-field-border text-secondary'}`}>
                   {d.label}
                 </button>
               ))} 
@@ -501,10 +501,10 @@ export default function NovoAluno() {
                 <div>
                   <p className="font-semibold text-sm">Cobrar jóia de inscrição ({formatarMoeda(valorJoia)})</p>
                   {!cobrarJoia && (
-                    <p data-testid="joia-isento-texto" className="text-xs text-muted mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
+                    <p data-testid="joia-isento-texto" className="text-xs text-secondary mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
                   )}
                 </div>
-                <button type="button" data-testid="joia-interruptor" role="switch" aria-checked={cobrarJoia} aria-label="Cobrar jóia de inscrição" onClick={() => setCobrarJoia(!cobrarJoia)} className={`min-h-11 min-w-11 flex items-center justify-center transition-colors ${cobrarJoia ? 'text-accent' : 'text-muted'}`}>
+                <button type="button" data-testid="joia-interruptor" role="switch" aria-checked={cobrarJoia} aria-label="Cobrar jóia de inscrição" onClick={() => setCobrarJoia(!cobrarJoia)} className={`min-h-11 min-w-11 flex items-center justify-center transition-colors ${cobrarJoia ? 'text-accent' : 'text-secondary'}`}>
                   {cobrarJoia ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
                 </button>
               </div>
@@ -512,13 +512,13 @@ export default function NovoAluno() {
 
             <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${usaApp ? 'bg-page border-accent/30' : 'bg-surface/50 border-border opacity-70'}`}>
               <div className="flex items-center gap-3">
-                <Smartphone size={20} className={usaApp ? 'text-accent' : 'text-muted'} />
+                <Smartphone size={20} className={usaApp ? 'text-accent' : 'text-secondary'} />
                 <div>
                   <p className="font-semibold text-sm">Usa telemóvel?</p>
-                  <p className="text-[13px] text-muted font-normal">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo admin'}</p>
+                  <p className="text-[13px] text-secondary font-normal">{usaApp ? 'Faz check-in pela app' : 'Check-in feito pelo admin'}</p>
                 </div>
               </div>
-              <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-muted'}`}>
+              <button type="button" onClick={() => setUsaApp(!usaApp)} className={`transition-colors ${usaApp ? 'text-accent' : 'text-secondary'}`}>
                 {usaApp ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
               </button>
             </div>
@@ -527,18 +527,18 @@ export default function NovoAluno() {
 
             <div className={`p-5 rounded-[10px] border transition-colors duration-150 flex items-center justify-between ${!eMaiorDe13() ? 'bg-surface/50 border-border opacity-60' : 'bg-page border-warning/20'}`}>
               <div className="flex items-center gap-3">
-                <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-muted' : 'text-warning'} />
+                <BrainCircuit size={20} className={!eMaiorDe13() ? 'text-secondary' : 'text-warning'} />
                 <div>
                   <p className="font-semibold text-sm">Acesso LabAI</p>
-                  <p className="text-[13px] text-muted font-normal">{eMaiorDe13() ? 'Consentimento parental' : 'Bloqueado < 13 anos'}</p>
+                  <p className="text-[13px] text-secondary font-normal">{eMaiorDe13() ? 'Consentimento parental' : 'Bloqueado < 13 anos'}</p>
                 </div>
               </div>
               {eMaiorDe13() ? (
-                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-muted'}`}>
+                <button type="button" onClick={() => setConsentimentoIa(!consentimentoIa)} className={`transition-colors ${consentimentoIa ? 'text-warning' : 'text-secondary'}`}>
                   {consentimentoIa ? <ToggleRight size={40} /> : <ToggleLeft size={40} />}
                 </button>
               ) : (
-                <ShieldAlert size={24} className="text-muted" />
+                <ShieldAlert size={24} className="text-secondary" />
               )}
             </div>
           </div>

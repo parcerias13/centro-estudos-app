@@ -31,7 +31,7 @@ import { useConfirmar } from '@/lib/ConfirmDialog';
 
 /** 1.5 → «1,50» (para campos de preço; o símbolo € fica ao lado). */
 const decimalPt = (n: unknown): string => (Number.isFinite(Number(n)) ? Number(n).toFixed(2).replace('.', ',') : '');
-const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MESES_ABREV = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 
 const CATEGORIAS_DESPESA = ['Professores', 'Materiais', 'Comida', 'Outros'];
 
@@ -1578,7 +1578,7 @@ function GestaoTotalPageContent() {
                       value={linha.grupo}
                       onChange={(e) => atualizarLinhaCiclo(info.ciclo, 'grupo', e.target.value)}
                       placeholder="igual"
-                      className={`w-full min-h-11 bg-surface border px-3 rounded-lg text-[15px] tabular-nums transition-colors duration-150 text-right placeholder:text-muted placeholder:text-sm ${
+                      className={`w-full min-h-11 bg-surface border px-3 rounded-lg text-[15px] tabular-nums transition-colors duration-150 text-right placeholder:text-secondary placeholder:text-sm ${
                         erro?.grupo ? 'border-danger' : 'border-field-border'
                       }`}
                     />
@@ -1761,8 +1761,8 @@ function GestaoTotalPageContent() {
                     Remover serviço
                   </button>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex items-center gap-2 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
+                <div className="flex items-center gap-2 sm:shrink-0">
+                  <div className="flex flex-1 sm:flex-none items-center gap-2 min-w-0 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
                     <span className="text-[13px] text-secondary w-10">Preço</span>
                     <input
                       key={`preco-${s.id}-${s.preco}`}
@@ -1771,11 +1771,11 @@ function GestaoTotalPageContent() {
                       aria-label={`Preço de ${s.nome}`}
                       defaultValue={decimalPt(s.preco)}
                       onBlur={(e) => updatePrecoServico(s.id, e.target.value.replace(',', '.'))}
-                      className="w-20 bg-transparent text-right tabular-nums font-semibold text-[15px]"
+                      className="w-full min-w-0 sm:w-20 bg-transparent text-right tabular-nums font-semibold text-[15px]"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>
-                  <div className="flex items-center gap-2 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
+                  <div className="flex flex-1 sm:flex-none items-center gap-2 min-w-0 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
                     <span className="text-[13px] text-secondary w-10">Custo</span>
                     <input
                       key={`custo-${s.id}-${s.custo ?? ''}`}
@@ -1785,7 +1785,7 @@ function GestaoTotalPageContent() {
                       defaultValue={s.custo == null ? '' : decimalPt(s.custo)}
                       placeholder="—"
                       onBlur={(e) => updateCustoServico(s.id, e.target.value.replace(',', '.'))}
-                      className="w-20 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-muted"
+                      className="w-full min-w-0 sm:w-20 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-secondary"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>

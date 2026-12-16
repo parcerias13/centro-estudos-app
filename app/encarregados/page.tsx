@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback } from 'react';
 import { useGuardaPedidos } from '@/lib/guardaPedidos';
 import { useRouter } from 'next/navigation';
@@ -405,7 +406,7 @@ export default function EncarregadosPage() {
               </p>
             )}
             {!bloqueadoAte && tentativasRestantes != null && (
-              <p className="text-secondary text-[13px] text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
+              <p className="text-secondary text-[13px] text-center">{tentativasRestantes} {pl(tentativasRestantes, 'tentativa restante', 'tentativas restantes')}.</p>
             )}
 
             <button
@@ -763,7 +764,7 @@ export default function EncarregadosPage() {
             <div className="min-w-0">
               <p className="font-semibold text-[15px]">Notas</p>
               <p className="text-[13px] text-secondary font-normal">
-                {notasResumo ? `${notasResumo.confirmadas} confirmada(s) · ${notasResumo.porConfirmar} por confirmar` : '—'}
+                {notasResumo ? `${notasResumo.confirmadas} ${pl(notasResumo.confirmadas, 'confirmada', 'confirmadas')} · ${notasResumo.porConfirmar} por confirmar` : '—'}
               </p>
             </div>
           </div>
@@ -776,7 +777,7 @@ export default function EncarregadosPage() {
             <div className="min-w-0">
               <p className="font-semibold text-[15px]">Mensagens</p>
               <p className="text-[13px] text-secondary font-normal">
-                {naoLidas == null ? '—' : naoLidas > 0 ? `${naoLidas} não lida(s)` : 'Sem novas mensagens'}
+                {naoLidas == null ? '—' : naoLidas > 0 ? `${naoLidas} ${pl(naoLidas, 'não lida', 'não lidas')}` : 'Sem novas mensagens'}
               </p>
             </div>
           </div>

@@ -317,7 +317,7 @@ export default function PerfilStaffPage() {
                     onChange={(e) => setAtual(e.target.value)}
                     autoComplete="current-password"
                     placeholder="A tua palavra-passe atual"
-                    className="w-full bg-surface border border-field-border text-primary min-h-11 pl-3 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted"
+                    className="w-full bg-surface border border-field-border text-primary min-h-11 pl-3 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-secondary"
                   />
                   <button
                     type="button"
@@ -340,7 +340,7 @@ export default function PerfilStaffPage() {
                     onChange={(e) => setNova(e.target.value)}
                     autoComplete="new-password"
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-surface border border-field-border text-primary min-h-11 pl-3 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted"
+                    className="w-full bg-surface border border-field-border text-primary min-h-11 pl-3 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-secondary"
                   />
                   <button
                     type="button"
@@ -362,7 +362,7 @@ export default function PerfilStaffPage() {
                   onChange={(e) => setRepetirNova(e.target.value)}
                   autoComplete="new-password"
                   placeholder="Repetir a nova palavra-passe"
-                  className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted"
+                  className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-secondary"
                 />
               </div>
 
@@ -397,7 +397,7 @@ export default function PerfilStaffPage() {
     );
   }
 
-  const classeCampo = 'w-full min-h-11 bg-surface border border-field-border text-primary pl-11 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-muted';
+  const classeCampo = 'w-full min-h-11 bg-surface border border-field-border text-primary pl-11 pr-12 rounded-lg text-[15px] transition-colors duration-150 placeholder:text-secondary';
   const classeRotulo = 'block text-sm font-medium text-secondary mb-1.5';
   const botaoOlho = 'absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150';
 
@@ -433,7 +433,7 @@ export default function PerfilStaffPage() {
           <div>
             <label htmlFor="perfil-admin-atual" className={classeRotulo}>Palavra-passe atual</label>
             <div className="relative">
-              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input
                 id="perfil-admin-atual"
                 type={mostrarAtual ? 'text' : 'password'}
@@ -456,7 +456,7 @@ export default function PerfilStaffPage() {
           <div>
             <label htmlFor="perfil-admin-nova" className={classeRotulo}>Nova palavra-passe</label>
             <div className="relative">
-              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input
                 id="perfil-admin-nova"
                 type={mostrarNova ? 'text' : 'password'}
@@ -479,7 +479,7 @@ export default function PerfilStaffPage() {
           <div>
             <label htmlFor="perfil-admin-repetir" className={classeRotulo}>Repetir nova palavra-passe</label>
             <div className="relative">
-              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input
                 id="perfil-admin-repetir"
                 type={mostrarNova ? 'text' : 'password'}

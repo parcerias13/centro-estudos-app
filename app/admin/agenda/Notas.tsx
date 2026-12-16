@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
@@ -377,7 +378,7 @@ export default function NotasConteudo() {
     setAConfirmarLote(false);
     setSelecionados(new Set());
     const sucesso = chaves.filter((c) => novosResultados.get(c)?.status === 'ok').length;
-    showSuccess(`Confirmação concluída: ${sucesso} nota(s) confirmada(s).`);
+    showSuccess(`Confirmação concluída: ${sucesso} ${pl(sucesso, 'nota confirmada', 'notas confirmadas')}.`);
   };
 
   const handleConfirmarSelecionadas = () => executarConfirmacaoLote(Array.from(selecionados));
@@ -464,13 +465,13 @@ export default function NotasConteudo() {
       {/* Filtros */}
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
-          <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
           <input
             aria-label="Pesquisar aluno"
             value={pesquisa}
             onChange={(e) => setPesquisa(e.target.value)}
             placeholder="Nome do aluno"
-            className={`${classeFiltro} w-full pl-10 placeholder:text-muted`}
+            className={`${classeFiltro} w-full pl-10 placeholder:text-secondary`}
           />
         </div>
         <select aria-label="Filtrar por ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className={classeFiltro}>
@@ -574,10 +575,10 @@ export default function NotasConteudo() {
       {resumoLoteVisivel && !confirmandoLote && (
         <div className="bg-surface border border-border rounded-[10px] p-4 text-sm space-y-1">
           <p className="font-semibold text-primary">Resumo da confirmação em lote</p>
-          <p className="text-success">{resumoLote.confirmadas} confirmada(s)</p>
+          <p className="text-success">{resumoLote.confirmadas} {pl(resumoLote.confirmadas, 'confirmada', 'confirmadas')}</p>
           {resumoLote.falhadas.length > 0 && (
             <div className="text-danger space-y-1">
-              <p>{resumoLote.falhadas.length} falhada(s):</p>
+              <p>{resumoLote.falhadas.length} {pl(resumoLote.falhadas.length, 'falhada', 'falhadas')}:</p>
               <ul className="list-disc list-inside">
                 {resumoLote.falhadas.map(([chave, r]) => {
                   const linha = (linhasPendentes || []).find((l) => l.chave === chave);

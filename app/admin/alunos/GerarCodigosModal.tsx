@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
@@ -97,7 +98,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4">
       <div className="bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
@@ -105,7 +106,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
             <h2 className="text-primary font-serif font-semibold text-[21px]">Códigos dos encarregados</h2>
           </div>
           {!gerando && (
-            <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
+            <button onClick={onClose} className="text-secondary hover:text-primary transition-colors">
               <X size={22} />
             </button>
           )}
@@ -120,7 +121,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
             <div className="space-y-6">
               <div className="bg-success-bg border border-success/30 p-4 rounded-[10px] flex items-center gap-3 text-success">
                 <CheckCircle2 size={22} />
-                <p className="font-semibold">{acessosGerados.length} código(s) gerado(s) — guarda-os agora, só aparecem uma vez.</p>
+                <p className="font-semibold">{acessosGerados.length} {pl(acessosGerados.length, 'código gerado', 'códigos gerados')} — guarda-os agora, só aparecem uma vez.</p>
               </div>
               <div className="flex justify-end">
                 <button
@@ -132,7 +133,7 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
               </div>
               <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted text-xs font-semibold">
+                  <thead className="bg-page text-secondary text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Nome</th>
                       <th className="p-3 text-left">Código</th>
@@ -154,13 +155,13 @@ export default function GerarCodigosModal({ alunos, onClose }: Props) {
               <div className="flex items-center gap-3 bg-page border border-border rounded-[10px] p-4">
                 <AlertTriangle size={20} className={semCodigo.length > 0 ? 'text-warning' : 'text-success'} />
                 <p className="font-semibold text-sm">
-                  {semCodigo.length} de {estadoCodigos.length} aluno(s) sem código dos encarregados.
+                  {semCodigo.length} de {estadoCodigos.length} {pl(estadoCodigos.length, 'aluno', 'alunos')} sem código dos encarregados.
                 </p>
               </div>
 
               <div className="overflow-x-auto rounded-[10px] border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-page text-muted text-xs font-semibold">
+                  <thead className="bg-page text-secondary text-xs font-semibold">
                     <tr>
                       <th className="p-3 text-left">Aluno</th>
                       <th className="p-3 text-left">Estado</th>

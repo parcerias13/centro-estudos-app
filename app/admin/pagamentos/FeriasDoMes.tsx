@@ -98,12 +98,12 @@ export default function FeriasDoMes({ ano, mes, diaLimite, showError, showSucces
     <section data-testid="ferias-secao" className="mt-8 bg-surface border border-border rounded-[10px] overflow-visible">
       <header className="p-6 border-b border-border">
         <h2 className="text-sm font-semibold text-primary">Férias</h2>
-        <p data-testid="ferias-resumo" className="text-xs text-muted mt-1">Esperado {formatarEuro(totalEsperado)} · Pago {formatarEuro(totalPago)}</p>
+        <p data-testid="ferias-resumo" className="text-xs text-secondary mt-1">Esperado {formatarEuro(totalEsperado)} · Pago {formatarEuro(totalPago)}</p>
       </header>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-page/50 border-b border-border text-xs text-muted">
+            <tr className="bg-page/50 border-b border-border text-xs text-secondary">
               <th className="p-4 font-semibold">Aluno</th>
               <th className="p-4 font-semibold text-center">Dias extra</th>
               <th className="p-4 font-semibold text-right">Valor</th>

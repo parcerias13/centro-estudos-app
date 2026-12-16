@@ -179,17 +179,17 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
               <div className="space-y-1">
                 <label htmlFor="ferias-nome" className="block text-sm font-medium text-secondary mb-1.5">Nome</label>
                 <input id="ferias-nome" type="text" maxLength={80} value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} placeholder="ex: Natal"
-                  className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-sm focus:border-accent" />
               </div>
               <div className="space-y-1">
                 <label htmlFor="ferias-inicio" className="block text-sm font-medium text-secondary mb-1.5">Início</label>
                 <CampoData id="ferias-inicio" value={rascunho.inicio} onChange={(e) => setRascunho({ ...rascunho, inicio: e.target.value })}
-                  className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-sm focus:border-accent" />
               </div>
               <div className="space-y-1">
                 <label htmlFor="ferias-fim" className="block text-sm font-medium text-secondary mb-1.5">Fim</label>
                 <CampoData id="ferias-fim" value={rascunho.fim} onChange={(e) => setRascunho({ ...rascunho, fim: e.target.value })}
-                  className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-sm focus:border-accent" />
               </div>
             </div>
             {erroPeriodo && <p role="alert" data-testid="ferias-erro-periodo" className="text-danger text-[13px]">{erroPeriodo}</p>}

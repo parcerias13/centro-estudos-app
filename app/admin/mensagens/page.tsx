@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -130,7 +131,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
   const estilo = doCentro ? `${base} bg-accent text-on-accent ml-auto` : `${base} bg-surface border border-border text-primary`;
 
   const rodape = (
-    <p className={`text-[13px] font-normal ${doCentro ? 'text-on-accent/70' : 'text-muted'}`}>
+    <p className={`text-[13px] font-normal ${doCentro ? 'text-on-accent/70' : 'text-secondary'}`}>
       {doCentro && nomeAutorCentro ? `${nomeAutorCentro} · ` : ''}{horaOuDataMensagem(msg.criada_em)}
     </p>
   );
@@ -603,7 +604,7 @@ export default function MensagensAdminPage() {
         setAnexosEscolhidos(atualizados);
         const falhas = atualizados.filter((a) => a.estado === 'erro').length;
         if (falhas > 0) {
-          showError(`Mensagem enviada, mas ${falhas} anexo(s) falharam — toca em enviar para tentar outra vez.`);
+          showError(`Mensagem enviada, mas ${pl(falhas, '1 anexo falhou', `${falhas} anexos falharam`)} — toca em enviar para tentar outra vez.`);
           return;
         }
       }
@@ -668,13 +669,13 @@ export default function MensagensAdminPage() {
         <div className={`border-r border-border flex flex-col ${alunoSelecionadoId ? 'hidden md:flex' : 'flex'}`}>
           <div className="p-4 border-b border-border space-y-3">
             <div className="relative">
-              <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+              <Search size={16} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
               <input
                 aria-label="Pesquisar aluno"
                 value={pesquisa}
                 onChange={(e) => setPesquisa(e.target.value)}
                 placeholder="Nome do aluno"
-                className="w-full min-h-11 bg-surface border border-field-border text-primary text-[15px] pl-10 pr-3 rounded-lg placeholder:text-muted transition-colors duration-150"
+                className="w-full min-h-11 bg-surface border border-field-border text-primary text-[15px] pl-10 pr-3 rounded-lg placeholder:text-secondary transition-colors duration-150"
               />
             </div>
             <div className="flex gap-2">
@@ -841,7 +842,7 @@ export default function MensagensAdminPage() {
                     placeholder="Escreve a resposta"
                     aria-label="Resposta"
                     disabled={enviando}
-                    className="flex-1 min-h-11 bg-surface border border-field-border text-primary px-3 py-2.5 rounded-lg placeholder:text-muted transition-colors duration-150 resize-none disabled:opacity-50 text-[15px]"
+                    className="flex-1 min-h-11 bg-surface border border-field-border text-primary px-3 py-2.5 rounded-lg placeholder:text-secondary transition-colors duration-150 resize-none disabled:opacity-50 text-[15px]"
                   />
                   <button
                     onClick={handleEnviar}

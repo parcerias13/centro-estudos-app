@@ -539,10 +539,10 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
 
   if (isFuturo) {
     return (
-      <div className="bg-surface/70 border-2 border-dashed border-border p-16 rounded-[10px] text-center flex flex-col items-center">
-        <CalendarClock size={48} className="mb-6 text-muted" />
-        <p className="text-muted font-semibold text-lg">Este mês ainda não chegou.</p>
-        <p className="text-muted text-sm mt-2 max-w-md">
+      <div className="bg-surface border border-border p-16 rounded-[10px] text-center flex flex-col items-center">
+        <CalendarClock size={48} className="mb-6 text-secondary" />
+        <p className="text-secondary font-semibold text-lg">Este mês ainda não chegou.</p>
+        <p className="text-secondary text-sm mt-2 max-w-md">
           As mensalidades só são geradas quando o mês atual chega, para não fixar valores que ainda podem mudar entretanto.
         </p>
       </div>
@@ -552,7 +552,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   return (
     <>
       {linhasCriadasNestaAbertura > 0 && (
-        <p className="text-xs text-muted bg-surface/70 border border-border rounded-md px-4 py-2 mb-4">
+        <p className="text-xs text-secondary bg-surface border border-border rounded-md px-4 py-2 mb-4">
           Foram criadas {linhasCriadasNestaAbertura} mensalidade{linhasCriadasNestaAbertura === 1 ? '' : 's'} em falta para este mês.
         </p>
       )}
@@ -566,7 +566,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           </div>
           <p
             data-testid="resumo-total-em-falta"
-            className={`font-serif font-semibold text-[38px] md:text-[46px] leading-none tabular-nums ${emFaltaGeral > 0 ? 'text-danger' : 'text-muted'}`}
+            className={`font-serif font-semibold text-[38px] md:text-[46px] leading-none tabular-nums ${emFaltaGeral > 0 ? 'text-danger' : 'text-secondary'}`}
           >
             {formatarMoeda(emFaltaGeral)}
           </p>
@@ -604,7 +604,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
 
       {/* PESQUISA */}
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={16} />
         <input
           type="text"
           placeholder="Pesquisar aluno..."
@@ -647,13 +647,13 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
         <div>
           <table className="block w-full text-left">
             <thead className="sr-only">
-              <tr className="bg-page/50 border-b border-border text-xs text-muted">
+              <tr className="bg-page/50 border-b border-border text-xs text-secondary">
                 <th className="p-6 font-semibold" rowSpan={2}>Aluno</th>
                 <th className="p-3 font-semibold text-center border-l border-border" colSpan={4}>Mensalidade</th>
                 <th className="p-3 font-semibold text-center border-l border-border" colSpan={4}>Extras do mês</th>
                 <th className="p-3 font-semibold text-center border-l border-border" colSpan={2}>Explicações</th>
               </tr>
-              <tr className="bg-page/50 border-b border-border text-xs text-muted">
+              <tr className="bg-page/50 border-b border-border text-xs text-secondary">
                 <th className="p-4 font-semibold text-right border-l border-border">Valor esperado</th>
                 <th className="p-4 font-semibold text-center">Estado</th>
                 <th className="p-4 font-semibold text-right">Valor pago</th>
@@ -722,7 +722,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               {(ajustes[row.id]?.length ?? 0) > 0 ? (
                                 <span data-testid="mensalidade-valor-ajustado">
                                   {formatarEuro(Number(row.valor_esperado))}{' '}
-                                  <span className="text-xs font-normal text-muted">(ficha: {fichas[row.aluno_id] !== undefined ? formatarEuro(fichas[row.aluno_id]) : '—'})</span>
+                                  <span className="text-xs font-normal text-secondary">(ficha: {fichas[row.aluno_id] !== undefined ? formatarEuro(fichas[row.aluno_id]) : '—'})</span>
                                 </span>
                               ) : (
                                 <>{formatarMoeda(Number(row.valor_esperado))}</>
@@ -735,7 +735,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                     aria-expanded={ajusteAberto === row.id}
                                     title={`${ajustes[row.id][0].motivo} — ${ajustes[row.id][0].nome_autor ?? 'direção'}, ${dataLisboaDe(ajustes[row.id][0].ajustado_em)} ${horaLisboaDe(ajustes[row.id][0].ajustado_em)}`}
                                     onClick={() => setAjusteAberto(ajusteAberto === row.id ? null : row.id)}
-                                    className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface text-muted border border-field-border min-h-6"
+                                    className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface text-secondary border border-field-border min-h-6"
                                   >
                                     ajustado
                                   </button>
@@ -745,7 +745,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                         <div key={a.id} className="text-xs text-secondary">
                                           <p className="font-semibold text-primary">{formatarEuro(a.valor_antes)} → {formatarEuro(a.valor_depois)}</p>
                                           <p>{a.motivo}</p>
-                                          <p className="text-muted">{a.nome_autor ?? 'Direção'} · {dataLisboaDe(a.ajustado_em)} {horaLisboaDe(a.ajustado_em)}</p>
+                                          <p className="text-secondary">{a.nome_autor ?? 'Direção'} · {dataLisboaDe(a.ajustado_em)} {horaLisboaDe(a.ajustado_em)}</p>
                                         </div>
                                       ))}
                                     </div>
@@ -763,7 +763,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                   >
                                     Ajustar
                                   </button>
-                                  {row.pago && <p data-testid="mensalidade-ajustar-aviso" className="text-xs text-muted font-normal mt-0.5">Desmarca o pagamento para ajustar</p>}
+                                  {row.pago && <p data-testid="mensalidade-ajustar-aviso" className="text-xs text-secondary font-normal mt-0.5">Desmarca o pagamento para ajustar</p>}
                                 </div>
                               )}
                             </>
@@ -771,7 +771,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                         </td>
                         <td data-rotulo="Estado da mensalidade" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {row.id === null ? (
-                            <span className="text-muted tabular-nums">—</span>
+                            <span className="text-secondary tabular-nums">—</span>
                           ) : (
                             !row.pago && Number(row.valor_esperado) === 0 ? (
                               // Mês oferecido (0 €): nada a pagar, nunca parece dívida.
@@ -855,7 +855,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               >
                                 {formatarMoeda(extra.total)}
                               </button>
-                              <p className="text-xs text-muted mt-1">
+                              <p className="text-xs text-secondary mt-1">
                                 Consumos {formatarMoeda(extra.consumos)} · dias fora do horário {formatarMoeda(extra.diasFora)}
                               </p>
                               {diasPendentesCount > 0 && (
@@ -870,7 +870,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               )}
                             </>
                           ) : (
-                            <span className="text-muted font-semibold">—</span>
+                            <span className="text-secondary font-semibold">—</span>
                           )}
                         </td>
                         <td data-rotulo="Estado dos extras" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
@@ -894,12 +894,12 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               )}
                             </>
                           ) : (
-                            <span className="text-muted tabular-nums">—</span>
+                            <span className="text-secondary tabular-nums">—</span>
                           )}
                         </td>
                         <td data-rotulo="Valor pago (extras)" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extrasSemNadaAPagar ? (
-                            <span className="text-muted tabular-nums">—</span>
+                            <span className="text-secondary tabular-nums">—</span>
                           ) : (
                             <input
                               key={`evp-${row.aluno_id}-${extra?.valorPago}`}
@@ -916,7 +916,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                         </td>
                         <td data-rotulo="Data de pagamento (extras)" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extrasSemNadaAPagar ? (
-                            <span className="text-muted tabular-nums">—</span>
+                            <span className="text-secondary tabular-nums">—</span>
                           ) : (
                             <CampoData
                               key={`edp-${row.aluno_id}-${extra?.dataPagamento}`}
@@ -946,7 +946,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               )}
                             </>
                           ) : (
-                            <span className="text-muted font-semibold">—</span>
+                            <span className="text-secondary font-semibold">—</span>
                           )}
                         </td>
                         <td data-rotulo="Estado das explicações" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
@@ -969,7 +969,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                   : 'Pago'}
                             </button>
                           ) : (
-                            <span className="text-muted text-[13px] font-normal">Sem sessões</span>
+                            <span className="text-secondary text-[13px] font-normal">Sem sessões</span>
                           )}
                         </td>
                                               <td className="col-span-full order-[-1] lg:hidden space-y-3">
@@ -1028,9 +1028,9 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                       {expandidoExtras && extra && (
                         <tr className="block bg-page">
                           <td colSpan={11} className="block px-4 md:px-6 py-5">
-                            <p className="text-[13px] font-normal text-muted mb-2">Dias fora do horário de {getNome(row)} este mês</p>
+                            <p className="text-[13px] font-normal text-secondary mb-2">Dias fora do horário de {getNome(row)} este mês</p>
                             {diasDoAluno.length === 0 ? (
-                              <p className="text-xs text-muted">Sem dias fora do horário este mês.</p>
+                              <p className="text-xs text-secondary">Sem dias fora do horário este mês.</p>
                             ) : (
                               <div className="space-y-1.5">
                                 {diasDoAluno.map((d) => {
@@ -1044,7 +1044,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                           ? 'bg-warning-bg text-warning border-warning/30'
                                           : d.estado === 'aceite'
                                             ? 'bg-success-bg text-success border-success/30'
-                                            : 'bg-raised text-muted border-border'
+                                            : 'bg-raised text-secondary border-border'
                                       }`}>
                                         {d.estado === 'pendente' ? 'Por decidir' : d.estado === 'aceite' ? 'Aceite' : 'Dispensado'}
                                       </span>
@@ -1090,7 +1090,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                           <td colSpan={11} className="block px-4 md:px-6 py-5">
                             <div className="flex items-start justify-between gap-6">
                               <div className="space-y-1.5 flex-1">
-                                <p className="text-[13px] font-normal text-muted mb-2">Sessões de {getNome(row)} este mês</p>
+                                <p className="text-[13px] font-normal text-secondary mb-2">Sessões de {getNome(row)} este mês</p>
                                 {explicacoes!.sessoes.map((s, i) => (
                                   <div key={i} className="flex items-center justify-between text-xs bg-surface border border-border/60 rounded-md px-4 py-2">
                                     <span className="text-secondary font-semibold">
@@ -1107,7 +1107,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                 ))}
                               </div>
                               <div className="shrink-0 space-y-1">
-                                <label className="text-[13px] font-normal text-muted ml-1">Data de pagamento</label>
+                                <label className="text-[13px] font-normal text-secondary ml-1">Data de pagamento</label>
                                 <CampoData
                                   key={`dpe-${row.aluno_id}-${explicacoes!.dataPagamento}`}
                                   defaultValue={explicacoes!.dataPagamento ?? ''}
@@ -1128,7 +1128,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
           </table>
         </div>
 
-        <div className="bg-page/80 p-5 text-xs font-semibold text-muted flex justify-between items-center border-t border-border">
+        <div className="bg-page/80 p-5 text-xs font-semibold text-secondary flex justify-between items-center border-t border-border">
           <span>Total: {rowsFiltradas.length} {rowsFiltradas.length === 1 ? 'Aluno' : 'Alunos'}</span>
         </div>
       </div>
@@ -1283,20 +1283,20 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
       {/* BARRA DE RESUMO */}
       <div className="bg-surface border border-border rounded-[10px] p-8 mb-8 grid grid-cols-2 md:grid-cols-4 gap-6">
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Sessões dadas</p>
+          <p className="text-[13px] font-normal text-secondary mb-2">Sessões dadas</p>
           <p className="text-2xl font-semibold text-primary">{totalSessoes}</p>
         </div>
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Horas totais</p>
+          <p className="text-[13px] font-normal text-secondary mb-2">Horas totais</p>
           <p className="text-2xl font-semibold text-primary">{totalHoras.toFixed(1)}h</p>
         </div>
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Total acordado</p>
+          <p className="text-[13px] font-normal text-secondary mb-2">Total acordado</p>
           <p className={`text-2xl font-semibold ${totalGeral < 0 ? 'text-danger' : 'text-success'}`}>{formatarMoeda(totalGeral)}</p>
         </div>
         <div>
-          <p className="text-[13px] font-normal text-muted mb-2">Pendentes</p>
-          <p className={`text-2xl font-semibold ${pendentes > 0 ? 'text-danger' : 'text-muted'}`}>
+          <p className="text-[13px] font-normal text-secondary mb-2">Pendentes</p>
+          <p className={`text-2xl font-semibold ${pendentes > 0 ? 'text-danger' : 'text-secondary'}`}>
             {pendentes} de {linhasExibidas.length}
           </p>
         </div>
@@ -1304,7 +1304,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
 
       {/* PESQUISA */}
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={16} />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={16} />
         <input
           type="text"
           placeholder="Pesquisar professor..."
@@ -1325,13 +1325,13 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-page/50 border-b border-border text-xs text-muted">
+              <tr className="bg-page/50 border-b border-border text-xs text-secondary">
                 <th className="p-6 font-semibold">Professor</th>
                 <th className="p-6 font-semibold text-center">Sessões dadas</th>
                 <th className="p-6 font-semibold text-center">Horas totais</th>
                 <th className="p-6 font-semibold text-right">
                   Valor acordado
-                  <span className="block text-xs font-semibold text-muted normal-case mt-0.5">não inclui descontos nem Seg. Social</span>
+                  <span className="block text-xs font-semibold text-secondary normal-case mt-0.5">não inclui descontos nem Seg. Social</span>
                 </th>
                 <th className="p-6 font-semibold text-center">Estado</th>
               </tr>
@@ -1339,7 +1339,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
             <tbody className="divide-y divide-divider">
               {!loading && linhasFiltradas.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-16 text-center text-muted font-medium">
+                  <td colSpan={5} className="p-16 text-center text-secondary font-medium">
                     <GraduationCap size={48} className="mx-auto mb-4 opacity-20" />
                     {linhasExibidas.length === 0 ? 'Sem nada a pagar neste mês.' : 'Nenhum professor encontrado para a pesquisa.'}
                   </td>
@@ -1357,7 +1357,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                             <span className={`text-xs font-medium px-2 py-0.5 rounded-md border ${
                               linha.tipo === 'salario'
                                 ? 'bg-info-bg text-info border-info/20'
-                                : 'bg-border/40 text-muted border-border'
+                                : 'bg-border/40 text-secondary border-border'
                             }`}>
                               {linha.tipo === 'salario' ? 'Salário' : 'Variável'}
                             </span>
@@ -1422,9 +1422,9 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                             ) : (
                               <>
                                 <div>
-                                  <p className="text-[13px] font-normal text-muted mb-2">Sessões de {linha.nome} este mês</p>
+                                  <p className="text-[13px] font-normal text-secondary mb-2">Sessões de {linha.nome} este mês</p>
                                   {linha.sessoes.length === 0 ? (
-                                    <p className="text-xs text-muted">Sem sessões dadas.</p>
+                                    <p className="text-xs text-secondary">Sem sessões dadas.</p>
                                   ) : (
                                     <div className="space-y-1.5">
                                       {linha.sessoes.map((s, i) => (
@@ -1440,7 +1440,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                                 </div>
                                 <div>
                                   <div className="flex items-center justify-between mb-2">
-                                    <p className="text-[13px] font-normal text-muted">Horas de trabalho este mês</p>
+                                    <p className="text-[13px] font-normal text-secondary">Horas de trabalho este mês</p>
                                     <Link
                                       href={`/admin/equipa/horas-trabalho?professor=${linha.professorId}&mes=${mesStr}`}
                                       className="text-xs font-semibold text-accent hover:text-accent-hover"
@@ -1470,7 +1470,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
 
                             <div>
                               <div className="flex items-center justify-between mb-2">
-                                <p className="text-[13px] font-normal text-muted">Ajuste</p>
+                                <p className="text-[13px] font-normal text-secondary">Ajuste</p>
                                 {!ajusteFormAberto && (
                                   <button
                                     type="button"
@@ -1490,29 +1490,29 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                                 </div>
                               )}
                               {!ajusteFormAberto && linha.ajusteValor === 0 && (
-                                <p className="text-xs text-muted">Sem ajuste este mês.</p>
+                                <p className="text-xs text-secondary">Sem ajuste este mês.</p>
                               )}
                               {ajusteFormAberto && (
                                 <div className="bg-surface border border-border p-4 rounded-[10px] space-y-3">
                                   <div>
-                                    <label className="text-[13px] font-normal text-muted ml-1">Valor (€) — positivo ou negativo</label>
+                                    <label className="text-[13px] font-normal text-secondary ml-1">Valor (€) — positivo ou negativo</label>
                                     <input
                                       type="number"
                                       step="0.01"
                                       value={ajusteValorInput}
                                       onChange={(e) => setAjusteValorInput(e.target.value)}
                                       placeholder="0.00"
-                                      className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
+                                      className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent text-sm mt-1"
                                     />
                                   </div>
                                   <div>
-                                    <label className="text-[13px] font-normal text-muted ml-1">Nota (obrigatória se o valor não for zero)</label>
+                                    <label className="text-[13px] font-normal text-secondary ml-1">Nota (obrigatória se o valor não for zero)</label>
                                     <input
                                       type="text"
                                       value={ajusteNotaInput}
                                       onChange={(e) => setAjusteNotaInput(e.target.value)}
                                       placeholder="Ex: falta não justificada, prémio, início a meio do mês..."
-                                      className="w-full bg-surface border border-field-border text-primary p-2.5 rounded-lg focus:border-accent text-sm mt-1"
+                                      className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent text-sm mt-1"
                                     />
                                   </div>
                                   <div className="flex gap-2">
@@ -1524,7 +1524,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
                                     >
                                       {salvandoAjuste ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />} Guardar
                                     </button>
-                                    <button type="button" onClick={fecharAjusteForm} disabled={salvandoAjuste} className="px-4 text-xs font-medium text-muted hover:text-secondary">
+                                    <button type="button" onClick={fecharAjusteForm} disabled={salvandoAjuste} className="px-4 text-xs font-medium text-secondary hover:text-primary">
                                       Cancelar
                                     </button>
                                   </div>
@@ -1547,7 +1547,7 @@ function APagarTab({ ano, mes, centroId, showError, showSuccess }: any) {
           </table>
         </div>
 
-        <div className="bg-page/80 p-5 text-xs font-semibold text-muted flex justify-between items-center border-t border-border">
+        <div className="bg-page/80 p-5 text-xs font-semibold text-secondary flex justify-between items-center border-t border-border">
           <span>Total: {linhasFiltradas.length} {linhasFiltradas.length === 1 ? 'Professor' : 'Professores'}</span>
         </div>
       </div>

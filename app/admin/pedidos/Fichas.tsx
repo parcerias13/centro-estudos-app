@@ -182,7 +182,7 @@ export default function PedidosFichas() {
   return (
     <div className="max-w-4xl">
       {pedidos === null ? (
-        <Loader2 className="animate-spin text-muted" size={24} aria-label="A carregar" />
+        <Loader2 className="animate-spin text-secondary" size={24} aria-label="A carregar" />
       ) : pedidos.length === 0 ? (
         <div className="text-center py-14 px-6 bg-surface border border-border rounded-[10px]">
           <p className="text-secondary text-sm">Não há fichas por rever. Quando os pais enviarem uma ficha, aparece aqui.</p>

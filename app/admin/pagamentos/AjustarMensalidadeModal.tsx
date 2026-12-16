@@ -46,34 +46,34 @@ export default function AjustarMensalidadeModal({ mensalidadeId, funcao = 'ajust
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={funcao === 'ajustar_joia' ? 'Ajustar jóia' : 'Ajustar mensalidade'}>
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={funcao === 'ajustar_joia' ? 'Ajustar jóia' : 'Ajustar mensalidade'}>
       <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-serif font-semibold text-[21px]">{funcao === 'ajustar_joia' ? 'Ajustar jóia de inscrição' : 'Ajustar mensalidade'}: {nome}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-secondary hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
         </div>
 
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div className="bg-page border border-border rounded-[10px] p-3">
-            <dt className="text-[13px] font-normal text-muted">Valor atual do mês</dt>
+            <dt className="text-[13px] font-normal text-secondary">Valor atual do mês</dt>
             <dd data-testid="ajuste-valor-atual" className="tabular-nums font-semibold text-primary">{formatarEuro(valorAtual)}</dd>
           </div>
           <div className="bg-page border border-border rounded-[10px] p-3">
-            <dt className="text-[13px] font-normal text-muted">{funcao === 'ajustar_joia' ? 'Valor do centro' : 'Valor da ficha'}</dt>
+            <dt className="text-[13px] font-normal text-secondary">{funcao === 'ajustar_joia' ? 'Valor do centro' : 'Valor da ficha'}</dt>
             <dd data-testid="ajuste-valor-ficha" className="tabular-nums font-semibold text-primary">{valorFicha === null ? '—' : formatarEuro(valorFicha)}</dd>
           </div>
         </dl>
-        <p className="text-xs text-muted">
+        <p className="text-xs text-secondary">
           {funcao === 'ajustar_joia' ? 'Põe 0 para isentar o aluno da jóia.' : 'O ajuste muda só este mês. Os meses seguintes continuam a sair com o valor da ficha.'}
         </p>
 
         <div className="space-y-2">
-          <label htmlFor="ajuste-valor" className="text-[13px] font-normal text-muted">Novo valor (€)</label>
+          <label htmlFor="ajuste-valor" className="text-[13px] font-normal text-secondary">Novo valor (€)</label>
           <input id="ajuste-valor" type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0.00"
-            className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent tabular-nums" />
+            className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent tabular-nums" />
         </div>
         <div className="space-y-2">
-          <label htmlFor="ajuste-motivo" className="text-[13px] font-normal text-muted">Motivo (obrigatório)</label>
+          <label htmlFor="ajuste-motivo" className="text-[13px] font-normal text-secondary">Motivo (obrigatório)</label>
           <textarea id="ajuste-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={400}
             className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent" />
         </div>

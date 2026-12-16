@@ -78,10 +78,10 @@ async function importar(ficheiro: string) {
 
 async function confirmarEColher() {
   await page.getByRole('button', { name: /confirmar importação/i }).click();
-  await expect(page.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 20_000 });
   const texto = await page.evaluate(() => document.body.innerText);
-  const matchCriados = texto.match(/(\d+) aluno\(s\) criado\(s\) com sucesso/);
-  const matchIgnoradas = texto.match(/(\d+) linha\(s\) ignorada\(s\)/);
+  const matchCriados = texto.match(/(\d+) alunos? criados? com sucesso/);
+  const matchIgnoradas = texto.match(/(\d+) linhas? ignoradas?/);
   return {
     criados: matchCriados ? parseInt(matchCriados[1], 10) : -1,
     ignoradas: matchIgnoradas ? parseInt(matchIgnoradas[1], 10) : 0,

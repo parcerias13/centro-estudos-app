@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -589,7 +590,7 @@ function ExplicacoesPageContent() {
       showError('Não há sessões de hoje por marcar.');
       return;
     }
-    if (!await confirmar({ titulo: 'Marcar sessões como dadas', mensagem: `Marcar as ${hojeSessoes.length} sessões de hoje de ${nomeProfessorSelecionado} como dadas?`, confirmarTexto: 'Marcar como dadas' })) return;
+    if (!await confirmar({ titulo: 'Marcar sessões como dadas', mensagem: `Marcar ${pl(hojeSessoes.length, 'a sessão', `as ${hojeSessoes.length} sessões`)} de hoje de ${nomeProfessorSelecionado} como dadas?`, confirmarTexto: 'Marcar como dadas' })) return;
 
     setMarcandoHoje(true);
     try {
@@ -1274,19 +1275,19 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       {dialogoConfirmar}
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-primary font-serif font-semibold text-[21px]">
             {format(new Date(sessao.data + 'T00:00:00'), "d 'de' MMMM", { locale: pt })} · {sessao.hora_inicio?.slice(0, 5)}
           </h2>
-          <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
+          <button onClick={onClose} className="text-secondary hover:text-primary transition-colors">
             <X size={20} />
           </button>
         </div>
         <p className="text-sm text-secondary font-semibold mb-1">{nomes || 'Sem alunos'}</p>
-        {sessao.subjects?.name && <p className="text-xs text-muted mb-6">{sessao.subjects.name}</p>}
+        {sessao.subjects?.name && <p className="text-xs text-secondary mb-6">{sessao.subjects.name}</p>}
 
         <div className="space-y-4">
           {foiCanceladaTardeIndividual ? (
@@ -1310,7 +1311,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
                   return novo;
                 })}
                 className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
-                  dado ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-muted border-field-border'
+                  dado ? 'bg-success-bg text-success border-success/30' : 'bg-surface text-secondary border-field-border'
                 }`}
               >
                 {dado ? 'Sim' : 'Não'}
@@ -1319,19 +1320,19 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
           )}
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Horas dadas</label>
+            <label className="text-[13px] font-normal text-secondary ml-1">Horas dadas</label>
             <input
               type="number"
               step="0.25"
               value={horasDadas}
               onChange={(e) => setHorasDadas(e.target.value)}
               placeholder="Ex: 1.5"
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+              className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1"
             />
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Notas / materiais</label>
+            <label className="text-[13px] font-normal text-secondary ml-1">Notas / materiais</label>
             <textarea
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
@@ -1342,7 +1343,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
           </div>
 
           {sessao.valor_calculado != null && !escondeValorCalculado && (
-            <p className="text-xs text-muted">
+            <p className="text-xs text-secondary">
               Último valor calculado: <span className="font-semibold text-primary">{formatarMoeda(sessao.valor_calculado)}</span>
             </p>
           )}
@@ -1351,7 +1352,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
               próprio valor_calculado acima fica visível a ele. */}
           {role !== 'professor' && sessao.dado && sessao.explicacoes_alunos?.length > 0 && (
             <div className="bg-page p-3 rounded-[10px] border border-border space-y-1.5">
-              <p className="text-[13px] font-normal text-muted">Cobrado à família</p>
+              <p className="text-[13px] font-normal text-secondary">Cobrado à família</p>
               {sessao.explicacoes_alunos.map((ea: any) => (
                 <div key={ea.id} className="flex items-center justify-between text-xs">
                   <span className="text-secondary font-semibold">
@@ -1377,7 +1378,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
 
         {podeAlterarSessao && (
           <div className="mt-6 pt-6 border-t border-border space-y-3">
-            <p className="text-[13px] font-normal text-muted">Ações</p>
+            <p className="text-[13px] font-normal text-secondary">Ações</p>
 
             {!acaoAberta ? (
               <div className="flex flex-wrap gap-2">
@@ -1427,14 +1428,14 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
 
                 {acaoAberta === 'cancelar' && (
                   <div>
-                    <label className="text-[13px] font-normal text-muted ml-1">Motivo (opcional)</label>
+                    <label className="text-[13px] font-normal text-secondary ml-1">Motivo (opcional)</label>
                     <input
                       type="text"
                       aria-label="Motivo"
                       value={motivoAcao}
                       onChange={(e) => setMotivoAcao(e.target.value)}
                       placeholder="Só a direção vê isto"
-                      className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                      className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1"
                     />
                   </div>
                 )}
@@ -1442,22 +1443,22 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
                 {acaoAberta === 'mudar' && (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[13px] font-normal text-muted ml-1">Nova data</label>
+                      <label className="text-[13px] font-normal text-secondary ml-1">Nova data</label>
                       <CampoData
                         aria-label="Nova data"
                         value={novaData}
                         onChange={(e) => setNovaData(e.target.value)}
-                        className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                        className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1"
                       />
                     </div>
                     <div>
-                      <label className="text-[13px] font-normal text-muted ml-1">Nova hora</label>
+                      <label className="text-[13px] font-normal text-secondary ml-1">Nova hora</label>
                       <input
                         type="time"
                         aria-label="Nova hora"
                         value={novaHora}
                         onChange={(e) => setNovaHora(e.target.value)}
-                        className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1"
+                        className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1"
                       />
                     </div>
                   </div>
@@ -1465,12 +1466,12 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
 
                 {acaoAberta === 'professor' && (
                   <div>
-                    <label className="text-[13px] font-normal text-muted ml-1">Novo professor</label>
+                    <label className="text-[13px] font-normal text-secondary ml-1">Novo professor</label>
                     <select
                       aria-label="Novo professor"
                       value={novoProfessorId}
                       onChange={(e) => setNovoProfessorId(e.target.value)}
-                      className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 appearance-none"
+                      className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1 appearance-none"
                     >
                       <option value="">Escolhe...</option>
                       {outrosProfessores.map((p: any) => (
@@ -1696,12 +1697,12 @@ function NovaExplicacaoModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) handleTentarFechar(); }}>
+    <div className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) handleTentarFechar(); }}>
       {dialogoConfirmar}
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-primary font-serif font-semibold text-[21px]">Nova explicação</h2>
-          <button onClick={handleTentarFechar} className="text-muted hover:text-primary transition-colors">
+          <button onClick={handleTentarFechar} className="text-secondary hover:text-primary transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -1734,11 +1735,11 @@ function NovaExplicacaoModal({
 
         <div className="space-y-4">
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1 flex items-center gap-1.5">
-              <Users size={12} /> Aluno(s)
+            <label className="text-[13px] font-normal text-secondary ml-1 flex items-center gap-1.5">
+              <Users size={12} /> Alunos
             </label>
             <div className="relative mt-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={14} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={14} />
               <input
                 type="text"
                 placeholder="Pesquisar aluno..."
@@ -1760,7 +1761,7 @@ function NovaExplicacaoModal({
             </label>
             <div className="max-h-40 overflow-y-auto mt-2 space-y-1 border border-border rounded-[10px] p-2">
               {alunosFiltrados.length === 0 ? (
-                <p className="text-xs text-muted p-2">
+                <p className="text-xs text-secondary p-2">
                   {mostrarSalaEstudo ? 'Nenhum aluno encontrado.' : SEM_RESULTADOS_SO_EXPLICACOES}
                 </p>
               ) : (
@@ -1794,39 +1795,39 @@ function NovaExplicacaoModal({
               )}
             </div>
             {alunoIds.length > 0 && (
-              <p className="text-xs text-accent font-semibold mt-1.5">{alunoIds.length} selecionado(s)</p>
+              <p className="text-xs text-accent font-semibold mt-1.5">{alunoIds.length} {pl(alunoIds.length, 'selecionado', 'selecionados')}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Data</label>
+              <label className="text-[13px] font-normal text-secondary ml-1">Data</label>
               <CampoData
                 value={data}
                 onChange={(e) => setData(e.target.value)}
                 disabled={etapa !== 'nova'}
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 disabled:opacity-50"
+                className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1 disabled:opacity-50"
               />
             </div>
             <div>
-              <label className="text-[13px] font-normal text-muted ml-1">Hora</label>
+              <label className="text-[13px] font-normal text-secondary ml-1">Hora</label>
               <input
                 type="time"
                 value={horaInicio}
                 onChange={(e) => setHoraInicio(e.target.value)}
                 disabled={etapa !== 'nova'}
-                className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 disabled:opacity-50"
+                className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1 disabled:opacity-50"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Disciplina (opcional)</label>
+            <label className="text-[13px] font-normal text-secondary ml-1">Disciplina (opcional)</label>
             <select
               value={disciplinaId}
               onChange={(e) => setDisciplinaId(e.target.value)}
               disabled={etapa !== 'nova'}
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 appearance-none disabled:opacity-50"
+              className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] focus:border-accent mt-1 appearance-none disabled:opacity-50"
             >
               <option value="">Sem disciplina</option>
               {disciplinasComunsExplicacao.map((s: any) => (

@@ -74,7 +74,7 @@ export default function EstadoFicha({ aluno, onErro, onSucesso }: {
   return (
     <section data-testid="estado-ficha" className="bg-surface border border-border rounded-[10px] p-5 mb-8">
       <h2 className="text-sm font-semibold text-accent mb-3 flex items-center gap-2"><Link2 size={16} /> Ficha pelos pais</h2>
-      {!carregado ? <Loader2 className="animate-spin text-muted" size={18} /> : (
+      {!carregado ? <Loader2 className="animate-spin text-secondary" size={18} /> : (
         <>
           <p className="text-sm text-secondary mb-3">{estado}</p>
           <div className="flex flex-wrap gap-2">

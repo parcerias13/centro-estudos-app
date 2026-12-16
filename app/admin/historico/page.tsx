@@ -85,7 +85,7 @@ export default function HistoryPage() {
   const pesquisa = search.trim().length > 0;
   const nomeDe = (entry: any) => (Array.isArray(entry.alunos) ? entry.alunos[0]?.nome : entry.alunos?.nome) || 'Desconhecido';
   const colunas = 'md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.2fr)_80px_80px_90px_130px]';
-  const classeCampo = 'min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] w-full transition-colors duration-150 placeholder:text-muted';
+  const classeCampo = 'min-h-11 bg-surface border border-field-border text-primary px-3 rounded-lg text-[15px] w-full transition-colors duration-150 placeholder:text-secondary';
 
   return (
     <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-7xl mx-auto font-sans">
@@ -113,7 +113,7 @@ export default function HistoryPage() {
           <div className="sm:w-72">
             <label htmlFor="historico-pesquisa" className="block text-sm font-medium text-secondary mb-1.5">Pesquisar</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input
                 id="historico-pesquisa"
                 type="text"
@@ -167,7 +167,7 @@ export default function HistoryPage() {
                     <p className="order-last md:order-none col-span-2 md:col-span-1 text-[13px] text-secondary flex items-center gap-2">
                       <span aria-hidden="true" className={`w-[7px] h-[7px] rounded-full ${isAtivo ? 'bg-warning' : 'bg-success'}`} />
                       {isAtivo ? 'Em estudo' : 'Concluída'}
-                      <span className="md:hidden text-muted">· {calculateDuration(entry.entrada, entry.saida)}</span>
+                      <span className="md:hidden text-secondary">· {calculateDuration(entry.entrada, entry.saida)}</span>
                     </p>
                   </li>
                 );

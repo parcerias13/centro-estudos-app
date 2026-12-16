@@ -106,7 +106,7 @@ export default function AvisosEmailConfig({ showError, showSuccess }: Props) {
       </div>
 
       {!carregado ? (
-        <Loader2 className="animate-spin text-muted" size={20} />
+        <Loader2 className="animate-spin text-secondary" size={20} />
       ) : (
         <form onSubmit={guardar} className="space-y-5">
           <p className="text-[13px] text-secondary">

@@ -259,7 +259,7 @@ export default function RefeitorioPage() {
 
       {/* MODAL DE ADIÇÃO MANUAL - Preservado e Reforçado */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/40">
           <div className="bg-surface border border-border w-full max-w-xl rounded-[10px] p-5 md:p-8 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-primary font-serif font-semibold text-[21px]">Registar serviço extra</h2>
@@ -267,7 +267,7 @@ export default function RefeitorioPage() {
             </div>
             
             <div className="relative mb-6">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input 
                 autoFocus 
                 placeholder="Qual o aluno?" aria-label="Pesquisar aluno" 
@@ -281,7 +281,7 @@ export default function RefeitorioPage() {
               {alunosFiltrados.map(aluno => (
                 <div key={aluno.id} className="w-full py-4 flex flex-col gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-raised flex items-center justify-center font-semibold text-muted overflow-hidden">
+                    <div className="w-10 h-10 rounded-full bg-raised flex items-center justify-center font-semibold text-secondary overflow-hidden">
                       <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
                     </div>
                     <p className="font-semibold text-primary break-words">{aluno.nome}</p>

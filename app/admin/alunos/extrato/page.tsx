@@ -180,28 +180,28 @@ function ExtratoDetalhadoContent() {
             <div>
               <p className="text-accent font-normal text-[13px] mb-1">Dossier de faturação</p>
               <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">{student?.nome}</h1>
-              <p className="text-[13px] text-muted font-normal mt-1">Regime de mensalidade acordada</p>
+              <p className="text-[13px] text-secondary font-normal mt-1">Regime de mensalidade acordada</p>
             </div>
             <div className="text-right">
-              <p className="text-[13px] text-muted font-normal mb-1">Total do mês</p>
+              <p className="text-[13px] text-secondary font-normal mb-1">Total do mês</p>
               <p className="text-5xl font-semibold text-primary">{formatarMoeda(resumo.totalGeral)}</p>
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-border/50">
             <div>
-              <p className="text-[13px] text-muted font-normal mb-1">Mensalidade base</p>
+              <p className="text-[13px] text-secondary font-normal mb-1">Mensalidade base</p>
               <p className="tabular-nums font-semibold text-lg text-primary">{formatarMoeda(resumo.mensalidadeFixa)}</p>
             </div>
             {resumo.temJoia && (
               <div>
-                <p className="text-[13px] text-muted font-normal mb-1">Jóia de inscrição</p>
+                <p className="text-[13px] text-secondary font-normal mb-1">Jóia de inscrição</p>
                 <p data-testid="extrato-joia" className="tabular-nums font-semibold text-lg text-primary">+{formatarMoeda(resumo.totalJoia)}</p>
               </div>
             )}
             {resumo.diasFerias > 0 && (
               <div>
-                <p className="text-[13px] text-muted font-normal mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
+                <p className="text-[13px] text-secondary font-normal mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
                 <p data-testid="extrato-ferias" className="tabular-nums font-semibold text-lg text-primary">+{formatarMoeda(resumo.totalFerias)}</p>
               </div>
             )}
@@ -225,7 +225,7 @@ function ExtratoDetalhadoContent() {
               )}
             </div>
             <div className="text-right">
-              <p className="text-[13px] text-muted font-normal mb-1">Assiduidade</p>
+              <p className="text-[13px] text-secondary font-normal mb-1">Assiduidade</p>
               <p className="tabular-nums font-semibold text-lg text-secondary">{resumo.totalSessoes} Dias</p>
             </div>
           </div>
@@ -233,12 +233,12 @@ function ExtratoDetalhadoContent() {
 
         {/* DETALHE DIÁRIO (AUDIT TRAIL) */}
         <section className="space-y-4">
-          <h3 className="text-[13px] font-normal text-muted ml-4">Histórico de presenças e consumos</h3>
+          <h3 className="text-[13px] font-normal text-secondary ml-4">Histórico de presenças e consumos</h3>
           {diasDetalhados.length > 0 ? diasDetalhados.map((dia) => (
             <div key={dia.data} className="bg-surface border border-border p-5 rounded-[10px] flex flex-col md:flex-row md:items-center justify-between gap-4 transition-hover hover:border-border">
               <div className="flex items-center gap-4">
                 <div className="bg-raised px-4 py-2 rounded-[10px] text-center min-w-[60px]">
-                  <p className="text-[13px] font-normal text-muted">{new Date(dia.data).toLocaleString('pt-PT', { weekday: 'short' })}</p>
+                  <p className="text-[13px] font-normal text-secondary">{new Date(dia.data).toLocaleString('pt-PT', { weekday: 'short' })}</p>
                   <p className="font-semibold text-lg">{new Date(dia.data).getDate()}</p>
                 </div>
                 <div>
@@ -274,8 +274,8 @@ function ExtratoDetalhadoContent() {
               </div>
             </div>
           )) : (
-            <div className="text-center py-12 bg-surface/70 border-2 border-dashed border-border rounded-[10px]">
-              <p className="text-muted font-normal text-[13px]">Nenhum registo encontrado para este período</p>
+            <div className="text-center py-12 bg-surface border border-border rounded-[10px]">
+              <p className="text-secondary font-normal text-[13px]">Nenhum registo encontrado para este período</p>
             </div>
           )}
         </section>

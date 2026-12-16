@@ -159,7 +159,7 @@ export function EscolherProfessorModal({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div role="dialog" aria-label="Escolher professor" data-testid="escolher-professor" className="bg-surface border border-border rounded-[10px] w-full max-w-md max-h-[85vh] flex flex-col">

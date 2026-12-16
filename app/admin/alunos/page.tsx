@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
@@ -221,27 +222,27 @@ export default function ListaAlunos() {
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
 
   const itensImportarExportar: ItemMenu[] = [
-    { chave: 'template', rotulo: 'Template', icone: <FileSpreadsheet size={16} aria-hidden="true" className="text-muted" />, onClick: handleDownloadTemplate },
-    { chave: 'importar', rotulo: 'Importar Excel', icone: <UploadCloud size={16} aria-hidden="true" className="text-muted" />, onClick: () => inputImportacaoRef.current?.click() },
-    { chave: 'exportar', rotulo: 'Exportar faturação', icone: <Receipt size={16} aria-hidden="true" className="text-muted" />, onClick: () => setMostrarExportarFaturacao(true) },
+    { chave: 'template', rotulo: 'Template', icone: <FileSpreadsheet size={16} aria-hidden="true" className="text-secondary" />, onClick: handleDownloadTemplate },
+    { chave: 'importar', rotulo: 'Importar Excel', icone: <UploadCloud size={16} aria-hidden="true" className="text-secondary" />, onClick: () => inputImportacaoRef.current?.click() },
+    { chave: 'exportar', rotulo: 'Exportar faturação', icone: <Receipt size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarExportarFaturacao(true) },
   ];
 
   const itensDoAluno = (aluno: any): ItemMenu[] => {
     const itens: ItemMenu[] = [
-      { chave: 'notas', rotulo: 'Notas', icone: <ClipboardList size={16} aria-hidden="true" className="text-muted" />, href: `/admin/alunos/ficha?id=${aluno.id}` },
+      { chave: 'notas', rotulo: 'Notas', icone: <ClipboardList size={16} aria-hidden="true" className="text-secondary" />, href: `/admin/alunos/ficha?id=${aluno.id}` },
     ];
     // Extrato (mensalidade e preços): nunca para o professor.
     if (role !== 'professor') {
-      itens.push({ chave: 'extrato', rotulo: 'Extrato detalhado por dia', icone: <FileText size={16} aria-hidden="true" className="text-muted" />, href: `/admin/alunos/extrato?id=${aluno.id}` });
+      itens.push({ chave: 'extrato', rotulo: 'Extrato detalhado por dia', icone: <FileText size={16} aria-hidden="true" className="text-secondary" />, href: `/admin/alunos/extrato?id=${aluno.id}` });
     }
-    itens.push({ chave: 'relatorio', rotulo: 'Relatório de performance', icone: <FileBarChart size={16} aria-hidden="true" className="text-muted" />, href: `/admin/relatorio?id=${aluno.id}` });
+    itens.push({ chave: 'relatorio', rotulo: 'Relatório de performance', icone: <FileBarChart size={16} aria-hidden="true" className="text-secondary" />, href: `/admin/relatorio?id=${aluno.id}` });
     if ((role === 'admin' || role === 'secretaria') && !aluno.apagado_em) {
-      itens.push({ chave: 'pedir-ficha', rotulo: 'Pedir aos pais para completar a ficha', icone: <Link2 size={16} aria-hidden="true" className="text-muted" />, onClick: () => setPedirFicha({ id: aluno.id, nome: aluno.nome }), testId: 'pedir-ficha' });
+      itens.push({ chave: 'pedir-ficha', rotulo: 'Pedir aos pais para completar a ficha', icone: <Link2 size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setPedirFicha({ id: aluno.id, nome: aluno.nome }), testId: 'pedir-ficha' });
     }
     return itens;
   };
 
-  const classeCampo = 'w-full min-h-11 bg-surface border border-field-border px-3 rounded-lg text-[15px] text-primary placeholder:text-muted';
+  const classeCampo = 'w-full min-h-11 bg-surface border border-field-border px-3 rounded-lg text-[15px] text-primary placeholder:text-secondary';
   const classeRotulo = 'block text-sm font-medium text-secondary mb-1.5';
 
   return (
@@ -250,7 +251,7 @@ export default function ListaAlunos() {
       <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
         <div>
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Alunos</h1>
-          <p className="text-secondary text-sm mt-1.5">{totalAtivos} matrículas ativas</p>
+          <p className="text-secondary text-sm mt-1.5">{totalAtivos} {pl(totalAtivos, 'matrícula ativa', 'matrículas ativas')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -319,7 +320,7 @@ export default function ListaAlunos() {
         <div className="col-span-2 md:col-span-1">
           <label htmlFor="filtro-pesquisar" className={classeRotulo}>Pesquisar</label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
             <input
               id="filtro-pesquisar"
               type="text"

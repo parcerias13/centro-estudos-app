@@ -7,11 +7,12 @@ import { dataLisboaDe } from '@/lib/dataLisboa';
 import { listarMaterialAluno, obterUrlAssinadaMaterial, marcarMaterialVisto, rotuloCategoriaMaterial, formatarTamanhoFicheiro, type MaterialAluno } from '@/lib/materialAluno';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import { FolderOpen, Loader2, ExternalLink, FileText } from 'lucide-react';
 import CabecalhoAluno from '@/lib/CabecalhoAluno';
 
 function formatarDataCurta(dataISO: string): string {
-  return format(new Date(`${dataISO}T00:00:00`), "d 'de' MMM", { locale: pt });
+  return formatAbrev(new Date(`${dataISO}T00:00:00`), "d 'de' MMM");
 }
 
 export default function MaterialAlunoPage() {

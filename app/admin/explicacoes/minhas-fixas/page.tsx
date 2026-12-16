@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -179,7 +180,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
     try {
       const { data, error } = await supabase.rpc('recusar_serie', { p_serie: serie.id });
       if (error) { showError(error.message); return; }
-      showSuccess(`Explicação fixa retirada.${typeof data === 'number' ? ` ${data} sessão(ões) futura(s) removida(s).` : ''}`);
+      showSuccess(`Explicação fixa retirada.${typeof data === 'number' ? ` ${data} ${pl(data, 'sessão futura removida', 'sessões futuras removidas')}.` : ''}`);
       onAtualizado();
     } finally {
       setProcessando(false);
@@ -209,7 +210,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
           <p className="text-[15px] font-semibold text-primary break-words">
             {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)} h
           </p>
-          <p className="text-sm text-secondary mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
+          <p className="text-sm text-secondary mt-0.5 break-words">{nomesAlunos || `${nAlunos} ${pl(nAlunos, 'aluno', 'alunos')}`}</p>
           <p className="text-[13px] text-secondary mt-1 tabular-nums">
             {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
           </p>

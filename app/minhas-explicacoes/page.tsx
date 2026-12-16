@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
@@ -215,7 +216,7 @@ function SessaoCard({ sessao: s, passou, onCancelar }: { sessao: Explicacao; pas
             <div className="space-y-2">
               <p className="text-[13px] text-secondary break-words">
                 {passouLimiteGratis(s)
-                  ? `Faltam menos de ${s.gratis_horas} horas: se cancelares, a sessão será cobrada à família.`
+                  ? `Faltam menos de ${s.gratis_horas} ${pl(Number(s.gratis_horas), 'hora', 'horas')}: se cancelares, a sessão será cobrada à família.`
                   : `Cancelamento gratuito até ${formatarLimiteGratis(s.limite_gratis)}.`}
               </p>
               <button
@@ -287,7 +288,7 @@ function FolhaCancelamento({
 
         <p className="text-[14px] text-secondary break-words">
           {passouLimiteGratis(sessao)
-            ? `Faltam menos de ${sessao.gratis_horas} horas: esta sessão será cobrada à família.`
+            ? `Faltam menos de ${sessao.gratis_horas} ${pl(Number(sessao.gratis_horas), 'hora', 'horas')}: esta sessão será cobrada à família.`
             : 'O professor, o centro e a tua família são avisados.'}
         </p>
 

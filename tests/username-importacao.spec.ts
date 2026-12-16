@@ -63,10 +63,10 @@ async function importar(ficheiro: string) {
   await page.setInputFiles('input[type="file"]', ficheiro);
   await expect(page.getByRole('button', { name: /confirmar importação/i })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /confirmar importação/i }).click();
-  await expect(page.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 20_000 });
   const texto = await page.evaluate(() => document.body.innerText);
-  const matchCriados = texto.match(/(\d+) aluno\(s\) criado\(s\) com sucesso/);
-  const matchIgnoradas = texto.match(/(\d+) linha\(s\) ignorada\(s\)/);
+  const matchCriados = texto.match(/(\d+) alunos? criados? com sucesso/);
+  const matchIgnoradas = texto.match(/(\d+) linhas? ignoradas?/);
   await page.getByRole('button', { name: /concluir/i }).click();
   return {
     criados: matchCriados ? parseInt(matchCriados[1], 10) : -1,
@@ -194,11 +194,11 @@ test.describe('Importação de alunos por Excel — nome de utilizador', () => {
     await expect(aviso).toHaveCount(2);
 
     await page.getByRole('button', { name: /confirmar importação/i }).click();
-    await expect(page.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 20_000 });
 
     const texto = await page.evaluate(() => document.body.innerText);
-    expect(texto).toMatch(/2 aluno\(s\) criado\(s\) com sucesso/);
-    expect(texto).not.toMatch(/linha\(s\) ignorada\(s\)/);
+    expect(texto).toMatch(/2 alunos criados com sucesso/);
+    expect(texto).not.toMatch(/linhas? ignoradas?/);
 
     // Relatório mostra as 6 colunas (Aluno, Ano, Nascimento, Utilizador,
     // Palavra-passe, Código — o cabeçalho da tabela é text-transform:
@@ -256,9 +256,9 @@ test.describe('Importação de alunos por Excel — nome de utilizador', () => {
     await expect(page.getByText(/Nome repetido: este aluno ficará com um número no fim/i)).toHaveCount(0);
 
     await page.getByRole('button', { name: /confirmar importação/i }).click();
-    await expect(page.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 20_000 });
     const texto = await page.evaluate(() => document.body.innerText);
-    expect(texto).toMatch(/2 aluno\(s\) criado\(s\) com sucesso/);
+    expect(texto).toMatch(/2 alunos criados com sucesso/);
     expect(texto).toContain(utilizador1);
     expect(texto).toContain(utilizador2);
 

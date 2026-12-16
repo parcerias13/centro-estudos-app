@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -108,7 +109,7 @@ export default function SeriesExplicacoesPage() {
     try {
       const { data, error } = await supabase.rpc('recusar_serie', { p_serie: serieId });
       if (error) { showError(error.message); return; }
-      showSuccess(`Explicação fixa recusada.${typeof data === 'number' ? ` ${data} sessão(ões) futura(s) removida(s).` : ''}`);
+      showSuccess(`Explicação fixa recusada.${typeof data === 'number' ? ` ${data} ${pl(data, 'sessão futura removida', 'sessões futuras removidas')}.` : ''}`);
       if (centroId) carregarSeries(centroId);
     } finally {
       setProcessandoValidacaoId(null);
@@ -274,7 +275,7 @@ function ResumoSerie({ serie, nomeProfessor, nAlunos, nomesAlunos }: { serie: an
       <p className="text-sm text-secondary mt-0.5 break-words">
         {serie.subjects?.name || 'Sem disciplina'} · {DIA_SEMANA_LABEL[serie.dia_semana] || '—'} · {serie.hora_inicio?.slice(0, 5)} · {Number(serie.duracao_horas)} h
       </p>
-      <p className="text-sm text-secondary mt-0.5 break-words">{nomesAlunos || `${nAlunos} aluno(s)`}</p>
+      <p className="text-sm text-secondary mt-0.5 break-words">{nomesAlunos || `${nAlunos} ${pl(nAlunos, 'aluno', 'alunos')}`}</p>
       <p className="text-[13px] text-secondary mt-1 tabular-nums">
         {formatarDataCurta(serie.data_inicio)} → {serie.data_fim ? formatarDataCurta(serie.data_fim) : 'sem fim'}
       </p>
@@ -332,7 +333,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
 
   const handlePausar = async () => {
     if (!pausarDe || !pausarAte) return showError('Escolhe o intervalo da pausa.');
-    if (!await confirmar({ titulo: 'Pausar explicação fixa', mensagem: `Isto vai cancelar ${contagemPausa ?? 0} sessões e avisar ${nAlunos} famílias, com uma só mensagem por aluno. Continuar?`, confirmarTexto: 'Pausar', perigo: true })) return;
+    if (!await confirmar({ titulo: 'Pausar explicação fixa', mensagem: `Isto vai cancelar ${contagemPausa ?? 0} ${pl(contagemPausa ?? 0, 'sessão', 'sessões')} e avisar ${nAlunos} ${pl(nAlunos, 'família', 'famílias')}, com uma só mensagem por aluno. Continuar?`, confirmarTexto: 'Pausar', perigo: true })) return;
     setProcessando(true);
     try {
       const { error } = await supabase.rpc('pausar_serie', { p_serie: serie.id, p_de: pausarDe, p_ate: pausarAte });
@@ -421,7 +422,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
           </div>
           {pausarDe && pausarAte && (
             <p className="text-[13px] text-warning">
-              {calculandoContagem ? 'A calcular…' : `Isto vai cancelar ${contagemPausa ?? 0} sessões e avisar ${nAlunos} famílias, com uma só mensagem por aluno.`}
+              {calculandoContagem ? 'A calcular…' : `Isto vai cancelar ${contagemPausa ?? 0} ${pl(contagemPausa ?? 0, 'sessão', 'sessões')} e avisar ${nAlunos} ${pl(nAlunos, 'família', 'famílias')}, com uma só mensagem por aluno.`}
             </p>
           )}
           <div className="flex gap-2">

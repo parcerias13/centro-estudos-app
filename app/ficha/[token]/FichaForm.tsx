@@ -70,7 +70,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
       <div className="max-w-xl mx-auto">
         <header className="mb-6 pt-2">
           <p className="text-[13px] font-normal text-secondary">{centro}</p>
-          <h1 className="mt-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Ficha do {primeiroNome}</h1>
+          <h1 className="mt-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Ficha de {primeiroNome}</h1>
           <p className="text-secondary text-sm mt-2">Preencha os dados abaixo. O centro vai rever a informação antes de a guardar.</p>
         </header>
 

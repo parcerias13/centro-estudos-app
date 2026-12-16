@@ -506,7 +506,7 @@ export default function DisciplinasEMateriais() {
                                 value={matTitle}
                                 onChange={(e) => setMatTitle(e.target.value)}
                                 placeholder="Ex: Resumo Cap. 1"
-                                className="w-full min-h-11 bg-surface border border-field-border px-3 rounded-lg text-primary text-[15px] placeholder:text-muted"
+                                className="w-full min-h-11 bg-surface border border-field-border px-3 rounded-lg text-primary text-[15px] placeholder:text-secondary"
                               />
                             </div>
                             <div>
@@ -568,7 +568,7 @@ export default function DisciplinasEMateriais() {
                                 value={matUrl}
                                 onChange={(e) => setMatUrl(e.target.value)}
                                 placeholder={matType === 'video' ? 'Link do YouTube...' : 'https://...'}
-                                className="w-full bg-transparent text-primary text-[15px] placeholder:text-muted"
+                                className="w-full bg-transparent text-primary text-[15px] placeholder:text-secondary"
                               />
                             )}
                           </div>
@@ -607,13 +607,13 @@ export default function DisciplinasEMateriais() {
 
       {/* MODAL: ADICIONAR DISCIPLINA */}
       {showAddSubject && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-primary/40 z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-border rounded-[10px] p-6 md:p-8 w-full max-w-md shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-primary font-serif font-semibold text-[21px]">Nova disciplina</h2>
               <button
                 onClick={() => { setShowAddSubject(false); setNewSubjectName(''); setNewSubjectYears([]); setSubjectError(null); }}
-                className="text-muted hover:text-primary transition-colors"
+                className="text-secondary hover:text-primary transition-colors"
               >
                 <X size={22} />
               </button>
@@ -630,7 +630,7 @@ export default function DisciplinasEMateriais() {
                   value={newSubjectName}
                   onChange={(e) => setNewSubjectName(e.target.value)}
                   placeholder="Ex: Biologia"
-                  className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary font-semibold mt-2 placeholder:text-muted"
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent text-primary font-semibold mt-2 placeholder:text-secondary"
                 />
               </div>
               <div>

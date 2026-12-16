@@ -10,6 +10,7 @@ import {
 } from '@/lib/osMeusAlunos';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { formatAbrev } from '@/lib/mesAbrev';
 import { ArrowLeft, Star, Loader2, Clock, ListTree } from 'lucide-react';
 
 function capitalizar(s: string): string {
@@ -19,7 +20,7 @@ function capitalizar(s: string): string {
 /** "Segunda-feira, 10 de nov · 15:30" */
 function formatarProximaSessaoLabel(dataISO: string, horaInicio: string): string {
   const data = new Date(`${dataISO}T00:00:00`);
-  const diaMes = capitalizar(format(data, "EEEE, d 'de' MMM", { locale: pt }));
+  const diaMes = capitalizar(formatAbrev(data, "EEEE, d 'de' MMM"));
   return `${diaMes} · ${horaInicio.slice(0, 5)}`;
 }
 
@@ -173,7 +174,7 @@ export default function OsMeusAlunosPage() {
           <h1 className="flex items-center gap-3 break-words font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             <Star className="text-accent shrink-0" /> Os meus alunos
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1">Explicações fixas</p>
+          <p className="text-secondary text-[13px] font-normal mt-1">Explicações fixas</p>
         </div>
       </div>
 
@@ -182,9 +183,9 @@ export default function OsMeusAlunosPage() {
           <Loader2 className="animate-spin text-accent" size={32} />
         </div>
       ) : cartoes.length === 0 ? (
-        <div className="bg-surface/70 border-2 border-dashed border-border p-12 md:p-16 rounded-[10px] text-center flex flex-col items-center">
-          <Star size={48} className="mb-6 text-muted" />
-          <p className="text-muted font-semibold text-lg mb-4">Ainda não tens alunos fixos.</p>
+        <div className="bg-surface border border-border p-12 md:p-16 rounded-[10px] text-center flex flex-col items-center">
+          <Star size={48} className="mb-6 text-secondary" />
+          <p className="text-secondary font-semibold text-lg mb-4">Ainda não tens alunos fixos.</p>
           <Link
             href="/admin/explicacoes/minhas-fixas"
             className="inline-flex items-center gap-2 min-h-11 px-5 py-3 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-semibold text-sm transition-colors duration-150"
@@ -234,7 +235,7 @@ function CartaoAluno({ cartao, hoje }: { cartao: Cartao; hoje: string }) {
             Próxima sessão: {formatarProximaSessaoLabel(cartao.proximaSessao.data, cartao.proximaSessao.hora)}
           </p>
         ) : (
-          <p className="text-muted">Sem sessão marcada</p>
+          <p className="text-secondary">Sem sessão marcada</p>
         )}
       </div>
 
@@ -247,10 +248,10 @@ function CartaoAluno({ cartao, hoje }: { cartao: Cartao; hoje: string }) {
           Teste de {cartao.proximoTeste.subjectName} {rotuloDiasTeste(diasTeste!)}
         </span>
       ) : (
-        <p className="text-[13px] text-muted font-normal">Sem testes marcados</p>
+        <p className="text-[13px] text-secondary font-normal">Sem testes marcados</p>
       )}
 
-      <p className="text-xs text-muted line-clamp-2 break-words">
+      <p className="text-xs text-secondary line-clamp-2 break-words">
         <span className="font-semibold text-secondary">Última sessão: </span>
         {cartao.ultimaNota ? cartao.ultimaNota.notas : 'ainda sem notas.'}
       </p>

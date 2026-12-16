@@ -600,7 +600,7 @@ export default function ListaDoDiaPresencas({
         {mostrarForaLista && (
           <div className="p-6 space-y-3 border-b border-divider bg-page">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
               <input
                 autoFocus
                 aria-label="Procurar aluno"
@@ -770,15 +770,15 @@ export default function ListaDoDiaPresencas({
               <button onClick={() => setFechandoSessao(null)}><X size={20} /></button>
             </div>
             <p className="text-sm text-secondary mb-1">{fechandoSessao.nome}</p>
-            <p className="text-[13px] text-muted font-normal mb-4">
+            <p className="text-[13px] text-secondary font-normal mb-4">
               Entrada: {new Date(fechandoSessao.entrada).toLocaleString('pt-PT')}
             </p>
-            <label className="text-[13px] font-normal text-muted ml-1">Hora de saída</label>
+            <label className="text-[13px] font-normal text-secondary ml-1">Hora de saída</label>
             <input
               type="time"
               value={horaFechar}
               onChange={(e) => setHoraFechar(e.target.value)}
-              className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-primary mt-1 mb-3"
+              className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-primary mt-1 mb-3"
             />
             {erroFechar && <p className="text-danger text-xs font-semibold mb-3">{erroFechar}</p>}
             <button

@@ -1,5 +1,6 @@
 'use client'
 
+import { pl } from '@/lib/plural';
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
@@ -235,7 +236,7 @@ export default function AdminLayout({
       {/* Overlay Mobile */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-40 md:hidden"
+          className="fixed inset-0 bg-primary/40 z-40 md:hidden"
           onClick={() => setIsMenuOpen(false)}
         />
       )}
@@ -268,10 +269,10 @@ export default function AdminLayout({
                       ? alteracoesPorVer + fichasPorRever
                       : null
                 const tituloBadge = item.name === 'Mensagens'
-                  ? `${badge} mensagem(ns) por ler`
+                  ? `${badge} ${pl(Number(badge), 'mensagem por ler', 'mensagens por ler')}`
                   : item.name === 'Pedidos'
-                    ? `${badge} pedido(s) por tratar`
-                    : `${badge} nota(s) por confirmar`
+                    ? `${badge} ${pl(Number(badge), 'pedido por tratar', 'pedidos por tratar')}`
+                    : `${badge} ${pl(Number(badge), 'nota por confirmar', 'notas por confirmar')}`
                 return (
                   <Link
                     key={item.href}

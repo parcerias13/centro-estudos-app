@@ -358,7 +358,7 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
       await p.setInputFiles('input[type="file"]', ficheiro);
       await expect(p.getByRole('button', { name: /confirmar importação/i })).toBeVisible({ timeout: 15_000 });
       await p.getByRole('button', { name: /confirmar importação/i }).click();
-      await expect(p.getByText(/aluno\(s\) criado\(s\) com sucesso/i)).toBeVisible({ timeout: 20_000 });
+      await expect(p.getByText(/alunos? criados? com sucesso/i)).toBeVisible({ timeout: 20_000 });
       await p.getByRole('button', { name: /concluir/i }).click();
     });
 

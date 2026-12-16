@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
@@ -418,8 +419,8 @@ export default function DashboardAdmin() {
       });
 
       const partesSucesso: string[] = [];
-      if (criados > 0) partesSucesso.push(`${criados} novo(s)`);
-      if (atualizados > 0) partesSucesso.push(`${atualizados} atualizado(s)`);
+      if (criados > 0) partesSucesso.push(`${criados} ${pl(criados, 'novo', 'novos')}`);
+      if (atualizados > 0) partesSucesso.push(`${atualizados} ${pl(atualizados, 'atualizado', 'atualizados')}`);
 
       if (falhas.length === 0) {
         showSuccess(`Teste agendado: ${partesSucesso.join(', ')}.`);
@@ -564,7 +565,7 @@ export default function DashboardAdmin() {
               onTotalEsperados={setResumoLista}
             />
           ) : presencas.length === 0 ? (
-            <div className="bg-surface/70 border-2 border-dashed border-border p-20 rounded-[10px] text-center opacity-50">
+            <div className="bg-surface border border-border p-20 rounded-[10px] text-center opacity-50">
               Aguardando check-ins...
             </div>
           ) : (
@@ -587,7 +588,7 @@ export default function DashboardAdmin() {
                         <h3 className="font-semibold text-[15px]">{aluno?.nome}</h3>
                         {!diaContratado && <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium">Fora de horário</span>}
                       </div>
-                      <p className="text-xs text-muted font-medium">
+                      <p className="text-xs text-secondary font-medium">
                         {p.subject_name || 'Sessão livre'} • <span className="inline-block first-letter:uppercase">{nomeSala}</span>
                       </p>
                     </div>
@@ -699,27 +700,27 @@ export default function DashboardAdmin() {
             <select
               value={selectedSubject?.id || ''}
               onChange={(e) => setSelectedSubject(subjects.find(s => String(s.id) === e.target.value) || null)}
-              className="w-full bg-surface border border-field-border p-4 rounded-lg font-semibold text-primary mb-3"
+              className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-primary mb-3"
             >
               <option value="">Disciplina...</option>
               {subjects.map(sub => (<option key={sub.id} value={sub.id}>{sub.name}</option>))}
             </select>
 
             <div className="relative mb-4">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={20} />
               <input autoFocus placeholder="Procurar aluno..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg focus:border-success transition-colors duration-150 font-semibold" />
             </div>
 
             <div className="overflow-y-auto space-y-5 flex-1">
               <div className="space-y-2">
-                <p className="text-[13px] font-normal text-muted px-1">Alunos do dia</p>
+                <p className="text-[13px] font-normal text-secondary px-1">Alunos do dia</p>
                 {alunosDoDia.length === 0 ? (
-                  <p className="text-xs text-muted px-1">Nenhum aluno com aulas hoje.</p>
+                  <p className="text-xs text-secondary px-1">Nenhum aluno com aulas hoje.</p>
                 ) : alunosDoDia.map(renderAlunoCheckinRow)}
               </div>
 
               <div className="space-y-2">
-                <button onClick={() => setMostrarOutros(v => !v)} className="w-full flex items-center justify-between px-1 py-2 text-sm font-medium text-muted">
+                <button onClick={() => setMostrarOutros(v => !v)} className="w-full flex items-center justify-between px-1 py-2 text-sm font-medium text-secondary">
                   <span>Outros alunos ({outrosAlunos.length})</span>
                   {mostrarOutros ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>
@@ -758,14 +759,14 @@ export default function DashboardAdmin() {
 
               {/* PESQUISA + CHECKLIST DE ALUNOS */}
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={20} />
                 <input autoFocus placeholder="Pesquisar aluno..." value={examSearchQuery} onChange={(e) => setExamSearchQuery(e.target.value)} className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg focus:border-warning font-semibold" />
               </div>
               <div className="max-h-48 overflow-y-auto space-y-2 border border-border rounded-[10px] p-2">
                 {examAlunosComConta === null ? (
-                  <p className="text-xs text-muted text-center py-4">A verificar contas de acesso...</p>
+                  <p className="text-xs text-secondary text-center py-4">A verificar contas de acesso...</p>
                 ) : alunosFiltradosExame.length === 0 ? (
-                  <p className="text-xs text-muted text-center py-4">Nenhum aluno encontrado.</p>
+                  <p className="text-xs text-secondary text-center py-4">Nenhum aluno encontrado.</p>
                 ) : (
                   alunosFiltradosExame.map((aluno) => {
                     const selecionado = selectedExamStudents.some((s) => s.id === aluno.id);
@@ -780,7 +781,7 @@ export default function DashboardAdmin() {
                           <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover rounded-[10px]" />
                         </div>
                         <p className="font-semibold text-sm text-left flex-1">{aluno.nome}</p>
-                        <span className="text-xs font-semibold text-muted shrink-0">{aluno.ano_escolar}º</span>
+                        <span className="text-xs font-semibold text-secondary shrink-0">{aluno.ano_escolar}º</span>
                         {selecionado && <CheckCircle2 size={16} className="text-warning shrink-0" />}
                       </button>
                     );
@@ -788,10 +789,10 @@ export default function DashboardAdmin() {
                 )}
               </div>
               {selectedExamStudents.length > 0 && (
-                <p className="text-[13px] font-normal text-warning">{selectedExamStudents.length} aluno(s) selecionado(s)</p>
+                <p className="text-[13px] font-normal text-warning">{selectedExamStudents.length} {pl(selectedExamStudents.length, 'aluno selecionado', 'alunos selecionados')}</p>
               )}
 
-              <select value={examSubject} onChange={(e) => setExamSubject(e.target.value)} disabled={semDisciplinaComum} className="w-full bg-surface border border-field-border p-4 rounded-lg font-semibold text-primary disabled:opacity-50">
+              <select value={examSubject} onChange={(e) => setExamSubject(e.target.value)} disabled={semDisciplinaComum} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] font-semibold text-primary disabled:opacity-50">
                 <option value="">Disciplina...</option>
                 {disciplinasComunsExame.map(sub => (<option key={sub.id} value={sub.name}>{sub.name}</option>))}
               </select>
@@ -810,7 +811,7 @@ export default function DashboardAdmin() {
               />
 
               <div className="relative">
-                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
+                <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} />
                 <CampoData
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}

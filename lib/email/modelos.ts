@@ -46,7 +46,7 @@ export function modeloResumoMes(p: { centro: string; mes: number; diaLimite: num
   const mesAnt = nomeDoMes(p.mes === 1 ? 12 : p.mes - 1);
   const nome = primeiroNome(p.nomeAluno);
   const paragrafos = [
-    `Já pode ver o que há a pagar do ${nome} na área dos encarregados.`,
+    `Já pode ver o que há a pagar de ${nome} na área dos encarregados.`,
     `A mensalidade de ${mes}.`,
   ];
   if (p.comVariaveis) paragrafos.push(`As explicações e os extras de ${mesAnt}.`);
@@ -67,9 +67,9 @@ export function modeloLembretePagamento(p: { centro: string; mes: number; diaLim
 export function modeloLinkFicha(p: { centro: string; nomeAluno: string; link: string }): EmailMontado {
   return montar({
     centro: p.centro,
-    assunto: `${p.centro}: complete a ficha do ${primeiroNome(p.nomeAluno)}`,
+    assunto: `${p.centro}: complete a ficha de ${primeiroNome(p.nomeAluno)}`,
     paragrafos: [
-      `O ${p.centro} pede-lhe que complete a ficha do ${primeiroNome(p.nomeAluno)}.`,
+      `O ${p.centro} pede-lhe que complete a ficha de ${primeiroNome(p.nomeAluno)}.`,
       'O link é pessoal e expira em 30 dias.',
     ],
     botao: 'Completar a ficha',
@@ -81,8 +81,8 @@ export function modeloLinkFicha(p: { centro: string; nomeAluno: string; link: st
 export function modeloConfirmacaoFicha(p: { centro: string; nomeAluno: string }): EmailMontado {
   return montar({
     centro: p.centro,
-    assunto: `${p.centro}: recebemos a ficha do ${primeiroNome(p.nomeAluno)}`,
-    paragrafos: [`Recebemos os dados da ficha do ${primeiroNome(p.nomeAluno)}. O centro vai rever a informação.`],
+    assunto: `${p.centro}: recebemos a ficha de ${primeiroNome(p.nomeAluno)}`,
+    paragrafos: [`Recebemos os dados da ficha de ${primeiroNome(p.nomeAluno)}. O centro vai rever a informação.`],
     botao: 'Abrir o StudyCloud',
   });
 }

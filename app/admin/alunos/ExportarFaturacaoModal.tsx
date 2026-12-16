@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { X, Receipt, Users, UserCheck, Loader2 } from 'lucide-react';
@@ -151,7 +152,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
         const resumo = calcularResumoExtrato(
           valorMensalidadeDoMes(a.id in linhasDoMes ? { valor_esperado: linhasDoMes[a.id] } : null, a.mensalidade_base), extrasPorAluno[a.id] || [], explicacoesPorAluno[a.id] || [], joiaPorAluno[a.id] || 0, feriasPorAluno[a.id]?.valor ?? 0);
         const avisoPreco = resumo.explicacoesSemPreco > 0
-          ? `${resumo.explicacoesSemPreco} sessão(ões) sem preço`
+          ? `${resumo.explicacoesSemPreco} ${pl(resumo.explicacoesSemPreco, 'sessão sem preço', 'sessões sem preço')}`
           : '';
         const aviso = [a.ativo === false ? 'Inativo' : '', avisoPreco].filter(Boolean).join(' · ');
         return [
@@ -223,14 +224,14 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4">
       <div className="bg-surface border border-border rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <Receipt className="text-accent" size={22} />
             <h2 className="text-primary font-serif font-semibold text-[21px]">Exportar faturação</h2>
           </div>
-          <button onClick={onClose} className="text-muted hover:text-primary transition-colors">
+          <button onClick={onClose} className="text-secondary hover:text-primary transition-colors">
             <X size={22} />
           </button>
         </div>
@@ -243,7 +244,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           )}
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-3">Alunos a incluir</p>
+            <p className="text-[13px] font-normal text-secondary mb-3">Alunos a incluir</p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setModo('todos')}
@@ -252,7 +253,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
                 <Users size={20} />
                 <div className="text-left">
                   <p className="font-semibold text-sm">Todos os alunos</p>
-                  <p className="text-[13px] font-normal text-muted">{alunosOrdenados.length} no total</p>
+                  <p className="text-[13px] font-normal text-secondary">{alunosOrdenados.length} no total</p>
                 </div>
               </button>
               <button
@@ -262,7 +263,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
                 <UserCheck size={20} />
                 <div className="text-left">
                   <p className="font-semibold text-sm">Selecionar alunos</p>
-                  <p className="text-[13px] font-normal text-muted">{selecionados.size} selecionado(s)</p>
+                  <p className="text-[13px] font-normal text-secondary">{selecionados.size} {pl(selecionados.size, 'selecionado', 'selecionados')}</p>
                 </div>
               </button>
             </div>
@@ -271,10 +272,10 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           {modo === 'selecionar' && (
             <div>
               <div className="flex justify-between items-center mb-2">
-                <p className="text-[13px] font-normal text-muted">Lista de alunos</p>
+                <p className="text-[13px] font-normal text-secondary">Lista de alunos</p>
                 <div className="flex gap-3">
                   <button onClick={selecionarTodos} className="text-sm font-medium text-accent hover:text-accent">Selecionar todos</button>
-                  <button onClick={limparSelecao} className="text-sm font-medium text-muted hover:text-secondary">Limpar</button>
+                  <button onClick={limparSelecao} className="text-sm font-medium text-secondary hover:text-primary">Limpar</button>
                 </div>
               </div>
               <div className="bg-page border border-border rounded-[10px] max-h-56 overflow-y-auto p-2 space-y-1">
@@ -294,12 +295,12 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
           )}
 
           <div>
-            <p className="text-[13px] font-normal text-muted mb-3">Mês de referência</p>
+            <p className="text-[13px] font-normal text-secondary mb-3">Mês de referência</p>
             <div className="grid grid-cols-2 gap-3">
               <select
                 value={mes}
                 onChange={(e) => setMes(parseInt(e.target.value))}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary appearance-none cursor-pointer"
               >
                 {NOMES_MESES.map((nome, i) => (
                   <option key={i + 1} value={i + 1}>{nome}</option>
@@ -309,7 +310,7 @@ export default function ExportarFaturacaoModal({ alunos, onClose }: Props) {
                 type="number"
                 value={ano}
                 onChange={(e) => setAno(parseInt(e.target.value) || ano)}
-                className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary"
+                className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent transition-colors duration-150 text-primary"
               />
             </div>
           </div>

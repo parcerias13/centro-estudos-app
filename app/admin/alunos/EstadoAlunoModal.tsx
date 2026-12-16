@@ -1,5 +1,6 @@
 'use client';
 
+import { pl } from '@/lib/plural';
 import { useEffect, useState } from 'react';
 import { X, Loader2, AlertTriangle } from 'lucide-react';
 import { chamarEstadoAluno, type AcaoEstadoAluno, type PrevisaoEstado, type RespostaEstado } from '@/lib/estadoAluno';
@@ -68,11 +69,11 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={TITULOS[acao]}>
+    <div className="fixed inset-0 bg-primary/40 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={TITULOS[acao]}>
       <div className="bg-surface border border-border rounded-[10px] p-6 w-full max-w-md space-y-5 shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
         <div className="flex items-start justify-between gap-3">
           <h2 className="font-serif font-semibold text-[21px]">{TITULOS[acao]}: {aluno.nome}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-muted hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-secondary hover:text-primary min-h-11 min-w-11 flex items-center justify-center"><X size={18} /></button>
         </div>
 
         {carregando ? (
@@ -86,14 +87,14 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
             {acao === 'limpar' && (
               <div className="space-y-3">
                 <p>Isto é <strong>definitivo</strong>. Sem histórico, o aluno é apagado por completo (ficha, conta de login, fotografia e ficheiros). Com histórico, apaga-se a conta de login, o código dos encarregados, a fotografia e os ficheiros; ficam o nome, a faturação e o histórico.</p>
-                <label className="block text-[13px] font-normal text-muted">Escreve o nome do aluno para confirmar</label>
+                <label className="block text-[13px] font-normal text-secondary">Escreve o nome do aluno para confirmar</label>
                 <input
                   type="text"
                   value={nomeEscrito}
                   onChange={(e) => setNomeEscrito(e.target.value)}
                   placeholder={aluno.nome}
                   aria-label="Nome do aluno para confirmar"
-                  className="w-full bg-surface border border-field-border p-3 rounded-lg focus:border-accent"
+                  className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent"
                 />
               </div>
             )}
@@ -101,7 +102,7 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
             {(acao === 'desativar' || acao === 'apagar') && previsao && (previsao.seriesAfetadas > 0 || previsao.sessoesFuturas > 0) && (
               <p className="flex items-start gap-2 bg-warning-bg border border-warning/20 rounded-[10px] px-3 py-2 text-warning font-semibold">
                 <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-                Sai de {previsao.seriesAfetadas} explicação(ões) fixa(s) e de {previsao.sessoesFuturas} sessão(ões) futura(s). Sessões já dadas ficam.
+                Sai de {previsao.seriesAfetadas} {pl(previsao.seriesAfetadas, 'explicação fixa', 'explicações fixas')} e de {previsao.sessoesFuturas} {pl(previsao.sessoesFuturas, 'sessão futura', 'sessões futuras')}. Sessões já dadas ficam.
               </p>
             )}
 
