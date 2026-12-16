@@ -513,7 +513,7 @@ export default function ListaDoDiaPresencas({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 min-h-11 px-3 rounded-lg border border-field-border bg-surface text-sm text-secondary">
+            <label className="flex max-w-full items-center gap-2 min-h-11 px-3 rounded-lg border border-field-border bg-surface text-sm text-secondary">
               <CalendarDays size={16} aria-hidden="true" />
               <span>Dia</span>
               <CampoData
@@ -522,7 +522,7 @@ export default function ListaDoDiaPresencas({
                 min={limites.min}
                 max={limites.max}
                 onChange={(e) => escolherDia(e.target.value)}
-                className="bg-transparent text-primary font-medium text-sm"
+                className="bg-transparent text-primary font-medium text-sm w-36 min-w-0"
               />
             </label>
             {retro && (

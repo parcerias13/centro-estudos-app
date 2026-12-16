@@ -258,7 +258,7 @@ function CobrarJoiaModal({ valorCentro, onClose, onConcluido }: { valorCentro: n
         <p className="text-sm text-secondary">Cria uma jóia no mês corrente (por exemplo, para um aluno reativado). Sem valor, usa o do centro{valorCentro !== null ? ` (${textoValorJoia(valorCentro)})` : ''}.</p>
         <div className="space-y-2">
           <label htmlFor="joia-aluno" className="text-[13px] font-normal text-secondary">Aluno</label>
-          <select id="joia-aluno" value={alunoId} onChange={(e) => setAlunoId(e.target.value)} className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent">
+          <select id="joia-aluno" value={alunoId} onChange={(e) => setAlunoId(e.target.value)} className="w-full bg-surface border border-field-border h-11 min-h-11 px-3 rounded-lg text-[15px] focus:border-accent">
             <option value="">Escolhe o aluno</option>
             {alunos.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
           </select>
