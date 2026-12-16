@@ -2,6 +2,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -96,7 +97,7 @@ test.describe('Modalidade — formulários e proteção server-side', () => {
 
     context = await browser.newContext();
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
   });

@@ -6,6 +6,8 @@ import dotenv from 'dotenv';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { textoDaConfirmacao, confirmarDialogo } from './helpers/confirmacao';
+import { formatarMoeda } from '../lib/moeda';
 dotenv.config({ path: '.env.local' });
 
 // Ajuste de apresentação: a lista "Custos Fixos" de um mês passa a mostrar
@@ -260,14 +262,13 @@ test.describe('Gestão > Custos — terminados/futuros numa gaveta à parte (ZZT
       for (let m = TERMINADO_DE; m <= TERMINADO_ATE; m = somarMeses(m, 1)) soma += valorNoMes(periodos, m) ?? 0;
       return soma;
     })();
-    const avisoEsperado = `Este custo contou de ${mesParaLabelCurto(TERMINADO_DE)} a ${mesParaLabelCurto(TERMINADO_ATE)}, num total de ${total.toFixed(2)} €. Se o apagares, deixa de contar nesses meses e o lucro desses meses muda. Continuar?`;
+    const avisoEsperado = `Este custo contou de ${mesParaLabelCurto(TERMINADO_DE)} a ${mesParaLabelCurto(TERMINADO_ATE)}, num total de ${formatarMoeda(total)}. Se o apagares, deixa de contar nesses meses e o lucro desses meses muda. Continuar?`;
 
-    let mensagemCapturada = '';
-    page.once('dialog', (d) => { mensagemCapturada = d.message(); d.accept(); });
     await linha.getByText('Apagar').click();
-    await page.waitForTimeout(500);
+    const mensagemCapturada = await textoDaConfirmacao(page);
+    await confirmarDialogo(page);
 
-    expect(mensagemCapturada).toBe(avisoEsperado);
+    expect(mensagemCapturada).toContain(avisoEsperado.replace(/\s+/g, ' '));
     await expect(linha).toHaveCount(0, { timeout: 10_000 });
 
     // Total "depois" do mesmo mês passado: caiu exatamente o valor do terminado.
@@ -292,12 +293,11 @@ test.describe('Gestão > Custos — terminados/futuros numa gaveta à parte (ZZT
     await expect(linha).toBeVisible({ timeout: 10_000 });
     await expect(linha).toContainText(`a partir de ${mesParaLabelCurto(FUTURO_DE)}`);
 
-    let mensagemCapturada = '';
-    page.once('dialog', (d) => { mensagemCapturada = d.message(); d.accept(); });
     await linha.getByText('Apagar').click();
-    await page.waitForTimeout(500);
+    const mensagemCapturada = await textoDaConfirmacao(page);
+    await confirmarDialogo(page);
 
-    expect(mensagemCapturada).toBe(`Apagar o custo fixo "${NOME_FUTURO}"? Ainda não começou.`);
+    expect(mensagemCapturada).toContain(`Apagar o custo fixo "${NOME_FUTURO}"? Ainda não começou.`);
     await expect(linha).toHaveCount(0, { timeout: 10_000 });
   });
 

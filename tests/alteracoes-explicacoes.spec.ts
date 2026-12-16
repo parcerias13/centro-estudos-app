@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import dotenv from 'dotenv';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Avisos e alterações: cancelar/reativar/mudar/trocar de professor via
@@ -297,7 +298,7 @@ test.describe('Avisos e alterações de explicações — centro descartável ZZ
     const linhaProfessor = page.getByTestId('alteracao-linha').filter({ hasText: 'Trocou de professor' });
     await expect(linhaProfessor).toBeVisible({ timeout: 15_000 });
 
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await linhaProfessor.getByRole('button', { name: /^reverter$/i }).click();
     await expect(linhaProfessor.getByText(/revertida/i)).toBeVisible({ timeout: 15_000 });
 

@@ -5,6 +5,7 @@ import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { textoDaConfirmacao, confirmarDialogo } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Explicações fixas criadas pelo professor, com validação da direção
@@ -253,11 +254,9 @@ test.describe('Explicações fixas criadas pelo professor — validação pela d
 
     const linhaProf2 = page.locator(`[data-serie-porvalidar="${serieProf2Id}"]`);
     await expect(linhaProf2).toContainText('Prof FixasVal Dois');
-    page.once('dialog', (d) => {
-      expect(d.message()).toContain('Recusar remove as sessões futuras ainda não dadas desta explicação fixa.');
-      d.accept();
-    });
     await linhaProf2.getByRole('button', { name: 'Recusar' }).click();
+    expect(await textoDaConfirmacao(page)).toContain('Recusar remove as sessões futuras ainda não dadas desta explicação fixa.');
+    await confirmarDialogo(page);
     await expect(page.getByText(/Explicação fixa recusada\./)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/Por validar ·/)).toHaveCount(0, { timeout: 15_000 });
 
@@ -317,11 +316,9 @@ test.describe('Explicações fixas criadas pelo professor — validação pela d
 
     const cartaoNova = page.locator(`[data-serie-fixa-professor="${serieNovaId}"]`);
     await expect(cartaoNova.getByRole('button', { name: 'Retirar' })).toBeVisible({ timeout: 15_000 });
-    page.once('dialog', (d) => {
-      expect(d.message()).toContain('Retirar remove as sessões futuras ainda não dadas.');
-      d.accept();
-    });
     await cartaoNova.getByRole('button', { name: 'Retirar' }).click();
+    expect(await textoDaConfirmacao(page)).toContain('Retirar remove as sessões futuras ainda não dadas.');
+    await confirmarDialogo(page);
     await expect(page.getByText(/Explicação fixa retirada\./)).toBeVisible({ timeout: 15_000 });
 
     await context.close();

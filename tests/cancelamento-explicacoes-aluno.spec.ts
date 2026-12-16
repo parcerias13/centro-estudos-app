@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import dotenv from 'dotenv';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Cancelamento de explicações pelo aluno + página "As minhas explicações":
@@ -303,7 +304,7 @@ test.describe('Cancelamento de explicações pelo aluno — centro descartável 
     await loginUI(pageAdmin, admin.email, admin.password);
     await pageAdmin.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await pageAdmin.getByRole('button', { name: /^todas$/i }).click();
-    const linha = pageAdmin.locator('tr').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
+    const linha = pageAdmin.getByTestId('alteracao-linha').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
     await expect(linha).toBeVisible({ timeout: 15_000 });
     await expect(linha).toContainText('Não cobrada');
     await expect(linha).toContainText('Sessão cancelada');
@@ -449,9 +450,9 @@ test.describe('Cancelamento de explicações pelo aluno — centro descartável 
     await loginUI(pageAdmin, admin.email, admin.password);
     await pageAdmin.goto(`${BASE_URL}/admin/pedidos?separador=explicacoes`, { waitUntil: 'networkidle' });
     await pageAdmin.getByRole('button', { name: /^todas$/i }).click();
-    const linha = pageAdmin.locator('tr').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
+    const linha = pageAdmin.getByTestId('alteracao-linha').filter({ hasText: 'Cancelada pelo aluno' }).filter({ hasText: 'Aluno Canc A' }).first();
     await expect(linha).toBeVisible({ timeout: 15_000 });
-    pageAdmin.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(pageAdmin);
     await linha.getByRole('button', { name: /repor aluno/i }).click();
     await expect(pageAdmin.getByText(/reposto nesta sessão/i)).toBeVisible({ timeout: 10_000 });
     await contextAdmin.close();

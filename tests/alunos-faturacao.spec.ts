@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import ExcelJS from 'exceljs';
 import path from 'node:path';
 import os from 'node:os';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -106,7 +107,7 @@ async function loginUI(p: Page, identificador: string, password: string) {
 async function comSessaoUI(browser: Browser, conta: { email: string; password: string }, acao: (p: Page) => Promise<void>) {
   const context = await browser.newContext();
   const p = await context.newPage();
-  p.on('dialog', (dialog) => dialog.accept());
+  await aceitarConfirmacoes(p);
   try {
     await loginUI(p, conta.email, conta.password);
     await acao(p);
@@ -343,7 +344,7 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
       await p.goto(`${BASE_URL}/admin/alunos/extrato?id=${alunoSemLinha.id}`, { waitUntil: 'networkidle' });
       await expect(p.getByText(alunoSemLinha.nome)).toBeVisible({ timeout: 15_000 });
       const blocoMensalidade = p.locator('p', { hasText: 'Mensalidade Base' }).locator('xpath=following-sibling::p');
-      await expect(blocoMensalidade).toContainText('0.00€');
+      await expect(blocoMensalidade).toContainText('0,00 €');
     });
   });
 
@@ -388,7 +389,7 @@ test.describe('NIF, morada e mensalidade base em alunos_faturacao — centro des
       await p.goto(`${BASE_URL}/admin/alunos/extrato?id=${aluno.id}`, { waitUntil: 'networkidle' });
       await expect(p.getByText(nome)).toBeVisible({ timeout: 15_000 });
       const blocoMensalidade = p.locator('p', { hasText: 'Mensalidade Base' }).locator('xpath=following-sibling::p');
-      await expect(blocoMensalidade).toContainText('45.00€');
+      await expect(blocoMensalidade).toContainText('45,00 €');
 
       await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
       await p.getByRole('button', { name: /importar e exportar/i }).click();

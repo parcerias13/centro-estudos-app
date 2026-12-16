@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 import { eSoExplicacoes, mensalidadePorDias } from '../lib/mensalidadePorDias';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -77,7 +78,7 @@ async function loginUI(p: Page, conta: Conta) {
 async function comSessaoUI(browser: Browser, conta: Conta, acao: (p: Page) => Promise<void>) {
   const context = await browser.newContext();
   const p = await context.newPage();
-  p.on('dialog', (dialog) => dialog.accept());
+  await aceitarConfirmacoes(p);
   try {
     await loginUI(p, conta);
     await acao(p);
@@ -178,9 +179,9 @@ test.describe('Matrícula pelo professor — centros descartáveis ZZTESTE', () 
       // Sem input de mensalidade para o professor: só o valor calculado.
       await expect(p.getByPlaceholder('0.00')).toHaveCount(0);
       const calculada = p.getByTestId('mensalidade-calculada');
-      await expect(calculada).toContainText('0.00');
+      await expect(calculada).toContainText('0,00 €');
       for (const dia of ['Segunda', 'Quarta', 'Sexta']) await p.getByRole('button', { name: dia }).click();
-      await expect(calculada).toContainText('115.00');
+      await expect(calculada).toContainText('115,00 €');
 
       await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();

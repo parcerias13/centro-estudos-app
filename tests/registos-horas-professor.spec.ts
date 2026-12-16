@@ -8,6 +8,7 @@ import { getHojeLisboa, dataLisboaDe, instanteLisboaParaUTC } from '@/lib/dataLi
 import { definirTarifaStaff } from './helpers/staffRemuneracao';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Registo de horas de trabalho dos professores (registos_horas_professor) —
@@ -394,7 +395,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     const totalCard = page.getByText('Total do Mês').locator('..');
 
     await page.getByRole('button', { name: 'Adicionar Horas' }).click();
-    await page.locator('input[type="date"]').fill(hojeISO);
+    await page.locator('input[placeholder="dd/mm/aaaa"]').fill(hojeISO);
     await page.locator('input[type="time"]').first().fill('09:00');
     await page.locator('input[type="time"]').nth(1).fill('10:00');
     await page.getByRole('button', { name: 'Guardar' }).click();
@@ -421,7 +422,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
     await expect(totalCard.getByText('3 h 00 min', { exact: true })).toBeVisible();
 
     // apagar um dos registos
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await page.getByRole('button').filter({ has: page.locator('svg.lucide-trash-2') }).first().click();
     await expect(page.getByText('Registo apagado.')).toBeVisible({ timeout: 10_000 });
 
@@ -474,7 +475,7 @@ test.describe('Registo de horas de trabalho dos professores — centro descartá
 
     const bloco = page.getByText('Valor por Hora de Trabalho').locator('..');
     await bloco.getByRole('button', { name: 'Definir valor a partir de...' }).click();
-    await bloco.locator('input[type="month"]').fill('2026-01');
+    await bloco.locator('input[placeholder="mm/aaaa"]').fill('2026-01');
     await bloco.locator('input[type="number"]').fill('12');
     await bloco.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Valor atualizado.')).toBeVisible({ timeout: 10_000 });

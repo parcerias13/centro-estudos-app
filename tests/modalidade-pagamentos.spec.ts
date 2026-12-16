@@ -2,6 +2,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -83,7 +84,7 @@ test.describe('Modalidade — Pagamentos e lista de Alunos', () => {
 
     context = await browser.newContext();
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
 
@@ -177,16 +178,16 @@ test.describe('Modalidade — Pagamentos e lista de Alunos', () => {
 
     // Etiquetas no cartão de cada aluno — verde (Sala de Estudo), roxo
     // (Explicações), as duas juntas para "ambos".
-    const containerDoAluno = (nome: string) => page.locator('h3', { hasText: nome }).locator('xpath=..');
+    // O serviço aparece numa frase («3.º ano · Sala de estudo e explicações»).
+    const cartao = (nome: string) => page.getByTestId('cartao-aluno').filter({ hasText: nome });
 
-    await expect(containerDoAluno(alunoSala.nome).getByText('Sala de estudo', { exact: true })).toBeVisible();
-    await expect(containerDoAluno(alunoSala.nome).getByText('Explicações', { exact: true })).toHaveCount(0);
+    await expect(cartao(alunoSala.nome)).toContainText('· Sala de estudo');
+    await expect(cartao(alunoSala.nome)).not.toContainText('Sala de estudo e explicações');
 
-    await expect(containerDoAluno(alunoSoExplicacoes.nome).getByText('Explicações', { exact: true })).toBeVisible();
-    await expect(containerDoAluno(alunoSoExplicacoes.nome).getByText('Sala de estudo', { exact: true })).toHaveCount(0);
+    await expect(cartao(alunoSoExplicacoes.nome)).toContainText('· Explicações');
+    await expect(cartao(alunoSoExplicacoes.nome)).not.toContainText('Sala de estudo');
 
-    await expect(containerDoAluno(alunoAmbos.nome).getByText('Sala de estudo', { exact: true })).toBeVisible();
-    await expect(containerDoAluno(alunoAmbos.nome).getByText('Explicações', { exact: true })).toBeVisible();
+    await expect(cartao(alunoAmbos.nome)).toContainText('Sala de estudo e explicações');
 
     // Filtro: "Só Explicações" mostra só o aluno dessa modalidade.
     await selectModalidade.selectOption('so_explicacoes');

@@ -7,6 +7,7 @@ import { gerarUsernameBase, emailFachada } from '@/lib/username';
 import { getHojeLisboa, dataLisboaDe, janelaLarga, horaLisboaDe } from '@/lib/dataLisboa';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Check-in do aluno por centro (~/Desktop/plano-checkin-aluno.md): seletor
@@ -210,7 +211,7 @@ test.describe('Check-in do aluno (botão único vs. disciplina) — centro desca
 
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.goto(`${BASE_URL}/login`);
     await page.locator('input[name="identificador"]').fill(alunos.disciplinaDefault.email);
     await page.locator('input[type="password"]').fill(alunos.disciplinaDefault.password);
@@ -333,7 +334,7 @@ test.describe('Check-in do aluno (botão único vs. disciplina) — centro desca
 
     const contextProf = await browser.newContext({ storageState: professorState });
     const pageProf = await contextProf.newPage();
-    pageProf.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(pageProf);
     await pageProf.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = linhaDoAluno(pageProf, alunos.validarProfessor.nome);

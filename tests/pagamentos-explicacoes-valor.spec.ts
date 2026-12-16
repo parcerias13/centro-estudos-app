@@ -4,6 +4,7 @@ import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 import { definirTarifaStaff } from './helpers/staffRemuneracao';
 import { definirFaturacaoAluno } from './helpers/alunosFaturacao';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -235,7 +236,7 @@ test.describe('Pagamentos — dinheiro das explicações nos totais (Mensalidade
 
     context = await browser.newContext();
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
   });

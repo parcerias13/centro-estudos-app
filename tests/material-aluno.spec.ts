@@ -5,6 +5,7 @@ import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Material por aluno: separador "Material" em Os Meus Alunos (professor) +
@@ -499,7 +500,7 @@ test.describe('Material por aluno (professor + aluno) — centro descartável ZZ
 
     const item = page.locator(`[data-material-item="${materialAItemId}"]`);
     await expect(item).toBeVisible({ timeout: 10_000 });
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await item.getByRole('button', { name: 'Apagar' }).click();
     await expect(page.getByText('Material apagado.')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator(`[data-material-item="${materialAItemId}"]`)).toHaveCount(0);
@@ -586,7 +587,10 @@ test.describe('Material por aluno (professor + aluno) — centro descartável ZZ
       await pageProf.goto(`${BASE_URL}/admin/os-meus-alunos/${alunoA.id}`, { waitUntil: 'networkidle' });
       await pageProf.getByRole('button', { name: 'Material' }).click();
       const semScrollMaterial = await pageProf.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
-      expect(semScrollMaterial, `separador Material sem scroll horizontal a ${largura}px`).toBe(true);
+      const culpados = semScrollMaterial ? [] : await pageProf.evaluate(() => Array.from(document.querySelectorAll('body *'))
+        .filter((el) => (el as HTMLElement).scrollWidth > (el as HTMLElement).clientWidth + 1 && (el as HTMLElement).clientWidth > 0)
+        .slice(0, 6).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} «${(el.textContent || '').slice(0, 30)}»`));
+      expect(semScrollMaterial, `separador Material sem scroll horizontal a ${largura}px: ${culpados.join(' | ')} (scrollWidth ${await pageProf.evaluate(() => document.documentElement.scrollWidth)}/${await pageProf.evaluate(() => document.documentElement.clientWidth)})`).toBe(true);
     }
     await contextProf.close();
 

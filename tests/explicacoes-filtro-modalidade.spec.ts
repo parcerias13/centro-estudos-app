@@ -202,7 +202,7 @@ test.describe('Filtro por modalidade na escolha de alunos para explicações —
     await expect(modal.getByRole('button', { name: NOME_SALA })).toBeVisible();
 
     // --- grava-se na mesma, com o aluno de sala de estudo ---
-    await modal.locator('input[type="date"]').fill(HOJE);
+    await modal.locator('input[placeholder="dd/mm/aaaa"]').fill(HOJE);
     await modal.locator('input[type="time"]').fill('09:10');
     await modal.getByRole('button', { name: /marcar explicação/i }).click();
     await expect(page.getByText('Explicação marcada com sucesso.')).toBeVisible({ timeout: 15_000 });

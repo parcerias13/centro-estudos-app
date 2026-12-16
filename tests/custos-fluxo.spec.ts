@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Fluxo completo da secção "Custos" de Gestão + Performance, num centro
@@ -130,7 +131,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
     await page.getByPlaceholder('ex: Renda, Salário Professores').fill(NOME_CUSTO);
     await page.locator('select').first().selectOption('Professores');
     await page.getByPlaceholder('0.00').first().fill('500');
-    await page.locator('input[type="month"]').first().fill(mesAtual);
+    await page.locator('input[placeholder="mm/aaaa"]').first().fill(mesAtual);
     await page.getByRole('button', { name: 'Criar Custo Fixo' }).click();
 
     const linha = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
@@ -153,7 +154,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
     const linha = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
     await linha.getByText('Alterar valor').click();
     await linha.locator('input[type="number"]').fill('650');
-    await linha.locator('input[type="month"]').fill(mesSeguinte);
+    await linha.locator('input[placeholder="mm/aaaa"]').fill(mesSeguinte);
     await linha.getByRole('button', { name: 'Guardar' }).click();
     await expect(linha.getByRole('button', { name: 'Guardar' })).toHaveCount(0, { timeout: 10_000 });
 
@@ -173,7 +174,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
 
     const linha = page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_CUSTO });
     await linha.getByText('Terminar').click();
-    await linha.locator('input[type="month"]').fill(mesDepoisDisso);
+    await linha.locator('input[placeholder="mm/aaaa"]').fill(mesDepoisDisso);
     await linha.getByRole('button', { name: 'Confirmar' }).click();
     await expect(linha.getByRole('button', { name: 'Confirmar' })).toHaveCount(0, { timeout: 10_000 });
 
@@ -211,7 +212,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
     const totais = page.locator('div').filter({ hasText: 'Total do mês' }).last();
     await expect(totais).toContainText('542,50');
 
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await linhaVar.getByText('Apagar').click();
     await expect(linhaVar).toHaveCount(0, { timeout: 10_000 });
     await expect(totais).toContainText('500,00');
@@ -245,7 +246,7 @@ test.describe('Fluxo completo de Custos — Gestão + Performance (ZZTESTE)', ()
         await page.getByPlaceholder('ex: Renda, Salário Professores').fill(NOME_LONGO);
         await page.locator('select').first().selectOption({ label: 'Materiais' });
         await page.getByPlaceholder('0.00').first().fill('99.99');
-        await page.locator('input[type="month"]').first().fill(mesAtual);
+        await page.locator('input[placeholder="mm/aaaa"]').first().fill(mesAtual);
         await page.getByRole('button', { name: 'Criar Custo Fixo' }).click();
         await expect(page.locator('[data-custo-fixo-linha="1"]', { hasText: NOME_LONGO })).toBeVisible({ timeout: 10_000 });
       }

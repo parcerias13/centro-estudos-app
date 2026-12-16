@@ -9,6 +9,7 @@ import { getHojeLisboa } from '../lib/dataLisboa';
 import { mensalidadeEmAtraso } from '../lib/mensalidadeEmAtraso';
 import { validarValorJoia, textoValorJoia } from '../lib/joias';
 import { calcularResumoExtrato } from '../lib/extrato';
+import { formatarMoeda } from '../lib/moeda';
 
 dotenv.config({ path: '.env.local' });
 
@@ -184,7 +185,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
     expect(validarValorJoia(10000)).toEqual({ ok: true, valor: 10000 });
     for (const mau of [-1, 10000.01, 'abc', 1.234, true]) expect(validarValorJoia(mau).ok).toBe(false);
     expect(textoValorJoia(0)).toBe('Isenta');
-    expect(textoValorJoia(100)).toBe('100 €');
+    expect(textoValorJoia(100)).toBe(formatarMoeda(100));
     const base = { pago: false, ano: 2020, mes: 1, diaLimite: 8, hojeISO: '2026-12-03' };
     expect(mensalidadeEmAtraso({ ...base, valorEsperado: 0 })).toBe(false);
     expect(mensalidadeEmAtraso({ ...base, valorEsperado: 100 })).toBe(true);
@@ -222,7 +223,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await p.getByLabel('Só sai acompanhado').check(); // escolha obrigatória da saída
       await p.getByRole('button', { name: /finalizar matrícula/i }).click();
       await expect(p.getByText('Matrícula criada')).toBeVisible({ timeout: 20_000 });
-      await expect(p.getByTestId('joia-criada')).toHaveText('Jóia de inscrição: 100.00 €');
+      await expect(p.getByTestId('joia-criada')).toHaveText('Jóia de inscrição: 100,00 €');
     });
   });
 
@@ -279,7 +280,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await ir(p, `${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
       let linha = linhaJoia(p, a.nome);
       await expect(linha).toBeVisible({ timeout: 20_000 });
-      await expect(linha.getByTestId('joia-valor')).toHaveText('100 €');
+      await expect(linha.getByTestId('joia-valor')).toHaveText('100,00 €');
 
       // Marcar / desmarcar.
       await linha.getByTestId('joia-estado').click();
@@ -306,7 +307,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await dialogo.getByLabel('Motivo (obrigatório)').fill(MOTIVO);
       await dialogo.getByRole('button', { name: 'Guardar ajuste' }).click();
       linha = linhaJoia(p, a.nome);
-      await expect(linha.getByTestId('joia-valor')).toHaveText('60 €', { timeout: 15_000 });
+      await expect(linha.getByTestId('joia-valor')).toHaveText('60,00 €', { timeout: 15_000 });
       await linha.getByTestId('joia-ajustada').click();
       await expect(linha.getByTestId('joia-ajuste-historico')).toContainText(MOTIVO);
 
@@ -354,7 +355,7 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       const dialogo = p.getByRole('dialog', { name: 'Cobrar jóia' });
       await dialogo.getByLabel('Aluno').selectOption({ label: a.nome });
       await dialogo.getByTestId('joia-cobrar-confirmar').click();
-      await expect(linhaJoia(p, a.nome).getByTestId('joia-valor')).toHaveText('100 €', { timeout: 15_000 });
+      await expect(linhaJoia(p, a.nome).getByTestId('joia-valor')).toHaveText('100,00 €', { timeout: 15_000 });
       await expect(linhaJoia(p, a.nome)).toContainText('à mão');
     });
     const j = await joiasDe(a.id);
@@ -375,14 +376,14 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       // Pagamentos: marca a jóia como paga (para a Performance).
       await ir(p, `${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
       const linha = linhaJoia(p, a.nome);
-      await expect(linha.getByTestId('joia-valor')).toHaveText('100 €', { timeout: 20_000 });
+      await expect(linha.getByTestId('joia-valor')).toHaveText('100,00 €', { timeout: 20_000 });
       await linha.getByTestId('joia-estado').click();
       await expect(linha.getByTestId('joia-estado')).toHaveText('Pago', { timeout: 15_000 });
 
       // Extrato: mensalidade 115 + jóia 100 = 215.
       await ir(p, `${BASE_URL}/admin/alunos/extrato?id=${a.id}`, { waitUntil: 'networkidle' });
-      await expect(p.getByTestId('extrato-joia')).toHaveText('+100.00€', { timeout: 15_000 });
-      await expect(p.getByText('215.00€').first()).toBeVisible();
+      await expect(p.getByTestId('extrato-joia')).toHaveText('+100,00 €', { timeout: 15_000 });
+      await expect(p.getByText('215,00 €').first()).toBeVisible();
       expect(await p.content()).not.toContain(MOTIVO);
 
       // Excel: coluna "Jóia de inscrição" e total.
@@ -415,9 +416,9 @@ test.describe('Jóia de inscrição — centros descartáveis ZZTESTE', () => {
       await p.fill('input[inputMode="numeric"]', CODIGO);
       await p.getByRole('button', { name: /^entrar$/i }).click();
       await expect(p.getByTestId('resumo-mes')).toBeVisible({ timeout: 15_000 });
-      await expect(p.getByTestId('joia-valor')).toHaveText('100.00€');
+      await expect(p.getByTestId('joia-valor')).toHaveText('100,00 €');
       await expect(p.getByTestId('joia-selo')).toContainText('Pago');
-      await expect(p.getByTestId('total-mes')).toHaveText('215.00€');
+      await expect(p.getByTestId('total-mes')).toHaveText('215,00 €');
       expect(await p.content()).not.toContain(MOTIVO);
     });
   });

@@ -2,6 +2,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -158,7 +159,7 @@ test.describe('Geração de mensalidades — só no mês corrente, nunca inventa
 
     context = await browser.newContext();
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
   });

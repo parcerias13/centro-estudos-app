@@ -212,7 +212,7 @@ test.describe('Presenças retroativas da Lista do Dia — centro descartável ZZ
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
     const seletor = page.getByTestId('lista-dia-seletor');
     await expect(seletor).toBeVisible({ timeout: 15_000 });
-    await expect(seletor).toHaveValue(hoje);
+    await expect(seletor).toHaveValue(hoje.split('-').reverse().join('/'));
     await expect(seletor).toHaveAttribute('max', hoje);
     await expect(seletor).toHaveAttribute('min', somarDias(hoje, -7));
     await expect(page.getByTestId('faixa-retro')).toHaveCount(0);
@@ -223,7 +223,7 @@ test.describe('Presenças retroativas da Lista do Dia — centro descartável ZZ
     await seletor.fill(diaRetro);
     await expect(page.getByTestId('faixa-retro')).toBeVisible();
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByTestId('lista-dia-seletor')).toHaveValue(hoje);
+    await expect(page.getByTestId('lista-dia-seletor')).toHaveValue(hoje.split('-').reverse().join('/'));
     await expect(page.getByTestId('faixa-retro')).toHaveCount(0);
     await context.close();
   });
@@ -237,13 +237,13 @@ test.describe('Presenças retroativas da Lista do Dia — centro descartável ZZ
     await seletor.fill(somarDias(hoje, -8));
     await expect(page.getByText(/últimos 7 dias/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId('faixa-retro')).toHaveCount(0);
-    await expect(seletor).toHaveValue(hoje);
+    await expect(seletor).toHaveValue(hoje.split('-').reverse().join('/'));
 
     await seletor.fill(somarDias(hoje, -7));
     await expect(page.getByTestId('faixa-retro')).toBeVisible();
     await page.getByTestId('lista-dia-voltar-hoje').click();
     await expect(page.getByTestId('faixa-retro')).toHaveCount(0);
-    await expect(seletor).toHaveValue(hoje);
+    await expect(seletor).toHaveValue(hoje.split('-').reverse().join('/'));
     await context.close();
   });
 

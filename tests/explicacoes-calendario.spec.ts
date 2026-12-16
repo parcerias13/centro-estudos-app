@@ -288,7 +288,7 @@ test.describe('Explicações — calendário em lista compacta', () => {
     await expect(modal.getByRole('heading', { name: 'Nova Explicação' })).toBeVisible();
     await modal.getByPlaceholder('Pesquisar aluno...').fill('Aluno Grupo Um');
     await modal.getByText('Aluno Grupo Um · 7.º ano').click();
-    await modal.locator('input[type="date"]').fill(DIA_VAZIO);
+    await modal.locator('input[placeholder="dd/mm/aaaa"]').fill(DIA_VAZIO);
     await modal.locator('input[type="time"]').fill('16:00');
     await modal.getByRole('button', { name: /marcar explicação/i }).click();
     await expect(modal).toHaveCount(0, { timeout: 15_000 });
@@ -305,7 +305,7 @@ test.describe('Explicações — calendário em lista compacta', () => {
     await expect(modal.getByText(/pedido da família/i)).toBeVisible();
     // O aluno do pedido já vem pré-selecionado (initialAlunoIds) — tocar-lhe
     // outra vez desmarcava-o, por isso só falta data/hora.
-    await modal.locator('input[type="date"]').fill(DIA_VAZIO);
+    await modal.locator('input[placeholder="dd/mm/aaaa"]').fill(DIA_VAZIO);
     await modal.locator('input[type="time"]').fill('17:00');
     await modal.getByRole('button', { name: /marcar explicação/i }).click();
     await expect(modal).toHaveCount(0, { timeout: 15_000 });

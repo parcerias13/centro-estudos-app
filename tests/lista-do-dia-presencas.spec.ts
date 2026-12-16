@@ -7,6 +7,7 @@ import { gerarUsernameBase, emailFachada } from '@/lib/username';
 import { diaSemanaLisboa, getHojeLisboa, instanteLisboaParaUTC, dataLisboaDe, janelaLarga } from '@/lib/dataLisboa';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes, textoDaConfirmacao, cancelarDialogo, confirmarDialogo } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Lista do Dia (~/Desktop/plano-presencas.md) — centro descartável ZZTESTE
@@ -338,7 +339,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const context = await browser.newContext({ storageState: adminState });
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.tapSaida.nome);
@@ -361,7 +362,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
   test('Desfazer: Chegou criado por toque apaga a linha; Saiu volta a pôr saida a nulo', async ({ browser }) => {
     const context = await browser.newContext({ storageState: adminState });
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linhaChegou = await linhaDoAluno(page, alunos.desfazerChegou.nome);
@@ -437,15 +438,13 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const context = await browser.newContext({ storageState: adminState });
     const page = await context.newPage();
-    let dialogRecebido: string | null = null;
-    page.on('dialog', (d) => { dialogRecebido = d.message(); d.dismiss(); });
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linhaRecente = await linhaDoAluno(page, alunos.desfazerChegou.nome);
     await expect(linhaRecente).toContainText(/na sala/i, { timeout: 15_000 });
     await linhaRecente.getByRole('button', { name: /desfazer/i }).click();
     await expect(linhaRecente).toContainText(/esperado/i, { timeout: 15_000 });
-    expect(dialogRecebido).toBeNull(); // nenhum confirm apareceu
+    await expect(page.getByTestId('dialogo-confirmar')).toHaveCount(0); // nenhum diálogo de confirmação apareceu
     const { data: apagadaRecente } = await supabaseAdmin.from('diario_bordo').select('id').eq('id', seedRecente!.id);
     expect(apagadaRecente ?? []).toHaveLength(0);
 
@@ -466,20 +465,18 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     const linhaAntiga = await linhaDoAluno(page, alunos.desfazerToqueAntigo.nome);
     await expect(linhaAntiga).toContainText(/na sala/i, { timeout: 15_000 });
 
-    dialogRecebido = null;
-    page.removeAllListeners('dialog');
-    page.on('dialog', (d) => { dialogRecebido = d.message(); d.dismiss(); }); // 1ª vez: cancelar
-    await linhaAntiga.getByRole('button', { name: /desfazer/i }).click();
-    await page.waitForTimeout(500);
+    await linhaAntiga.getByRole('button', { name: /desfazer/i }).click(); // 1ª vez: cancelar
+    const dialogRecebido = await textoDaConfirmacao(page);
     expect(dialogRecebido).toContain(alunos.desfazerToqueAntigo.nome);
     expect(dialogRecebido).toMatch(/min de estudo/i);
+    await cancelarDialogo(page);
+    await expect(page.getByTestId('dialogo-confirmar')).toHaveCount(0);
     await expect(linhaAntiga).toContainText(/na sala/i); // continua lá — cancelou
     const { data: aindaLa } = await supabaseAdmin.from('diario_bordo').select('id').eq('id', seedAntigo!.id);
     expect(aindaLa ?? []).toHaveLength(1);
 
-    page.removeAllListeners('dialog');
-    page.on('dialog', (d) => d.accept()); // 2ª vez: confirmar
-    await linhaAntiga.getByRole('button', { name: /desfazer/i }).click();
+    await linhaAntiga.getByRole('button', { name: /desfazer/i }).click(); // 2ª vez: confirmar
+    await confirmarDialogo(page);
     await expect(linhaAntiga).toContainText(/esperado/i, { timeout: 15_000 });
     const { data: apagadaAntiga } = await supabaseAdmin.from('diario_bordo').select('id').eq('id', seedAntigo!.id);
     expect(apagadaAntiga ?? []).toHaveLength(0);
@@ -500,7 +497,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const context = await browser.newContext({ storageState: adminState });
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.checkinProprio.nome);
@@ -528,7 +525,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const context = await browser.newContext({ storageState: adminState });
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
 
     const linha = await linhaDoAluno(page, alunos.realtime.nome);
@@ -552,7 +549,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
 
     const linhaForaHorario = await linhaDoAluno(page, alunos.foraHorario.nome);
     await expect(linhaForaHorario).toContainText(/fora do horário/i, { timeout: 15_000 });
-    await expect(linhaForaHorario).toContainText('10.00€'); // config_centro.valor_dia_fora_horario, admin vê o valor
+    await expect(linhaForaHorario).toContainText('10,00 €'); // config_centro.valor_dia_fora_horario, admin vê o valor
 
     await page.getByRole('button', { name: /aluno fora da lista/i }).click();
     await page.getByPlaceholder(/procurar aluno/i).fill(alunos.foraDaLista.nome);
@@ -724,7 +721,7 @@ test.describe('Lista do Dia — centro descartável ZZTESTE', () => {
     // Só há uma disciplina no centro ZZTESTE — sem outra para trocar, cancela.
     await page.getByRole('button', { name: /cancelar troca/i }).click();
 
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.getByRole('button', { name: /terminar sessão/i }).click();
     await expect(page.getByText(/bom estudo/i)).toHaveCount(0, { timeout: 15_000 });
 

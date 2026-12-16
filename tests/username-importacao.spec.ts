@@ -6,6 +6,7 @@ import ExcelJS from 'exceljs';
 import path from 'node:path';
 import os from 'node:os';
 import { gerarUsernameBase } from '@/lib/username';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -100,7 +101,7 @@ test.describe('Importação de alunos por Excel — nome de utilizador', () => {
     context = await browser.newContext();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
   });
@@ -203,8 +204,8 @@ test.describe('Importação de alunos por Excel — nome de utilizador', () => {
     // Palavra-passe, Código — o cabeçalho da tabela é text-transform:
     // uppercase, e innerText reflete o texto tal como é renderizado) com a
     // data no formato DD/MM/AAAA.
-    expect(texto).toContain('ALUNO');
-    expect(texto).toContain('NASCIMENTO');
+    expect(texto).toMatch(/aluno/i);
+    expect(texto).toMatch(/nascimento/i);
     expect(texto).toContain(data1);
     expect(texto).toContain(data2);
     expect(texto).toContain('maria.costa');

@@ -5,6 +5,7 @@ import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Explicações fixas (séries) + ações sobre sessões (cancelar/mudar/trocar/
@@ -311,7 +312,7 @@ test.describe('Séries de explicações e ações sobre sessões — centro desc
     await loginUI(page, prof3.email, prof3.password);
     await page.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
 
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.getByRole('button', { name: /marcar as de hoje como dadas/i }).click();
     await expect(page.getByText(/1 sessão marcada como dadas\.|sessão marcada como dadas\./i)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/1 ficou de fora \(sem duração definida\)/i)).toBeVisible({ timeout: 15_000 });
@@ -400,7 +401,7 @@ test.describe('Séries de explicações e ações sobre sessões — centro desc
     await expect(page.getByText(new RegExp(`Isto vai cancelar ${contagemEsperada} sess`))).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/avisar 1 famílias, com uma só mensagem por aluno/)).toBeVisible();
 
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.getByRole('button', { name: 'Confirmar Pausa' }).click();
     await expect(page.getByText('Explicação fixa pausada.')).toBeVisible({ timeout: 15_000 });
 
@@ -446,7 +447,7 @@ test.describe('Séries de explicações e ações sobre sessões — centro desc
     const cartao2 = page.locator('[data-serie-cartao]');
     await cartao2.getByRole('button', { name: /terminar a partir de/i }).click();
     await page.getByLabel('Terminar a partir de').fill(terminarA);
-    page.once('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await page.getByRole('button', { name: 'Confirmar' }).click();
     await expect(page.getByText('Explicação fixa terminada a partir dessa data.')).toBeVisible({ timeout: 15_000 });
 

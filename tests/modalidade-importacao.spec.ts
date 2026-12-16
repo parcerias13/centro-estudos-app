@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import ExcelJS from 'exceljs';
 import path from 'node:path';
 import os from 'node:os';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 
 dotenv.config({ path: '.env.local' });
 
@@ -118,7 +119,7 @@ test.describe('Importação de alunos — modalidade e data de nascimento opcion
     context = await browser.newContext();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     page = await context.newPage();
-    page.on('dialog', (dialog) => dialog.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, admin.email, admin.password);
     expect(page.url()).toContain('/admin');
   });

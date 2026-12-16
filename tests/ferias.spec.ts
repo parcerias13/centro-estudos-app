@@ -434,13 +434,13 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       await p.waitForLoadState('networkidle');
       const linha = p.getByTestId('ferias-linha').filter({ hasText: u.nome });
       await expect(linha.getByTestId('ferias-dias')).toHaveText('3 dias extra', { timeout: 20_000 });
-      await expect(linha.getByTestId('ferias-valor')).toHaveText('60 €');
+      await expect(linha.getByTestId('ferias-valor')).toHaveText('60,00 €');
       await expect(p.getByTestId('ferias-linha').filter({ hasText: w.nome })).toHaveCount(0);
 
       // Marcar pago: valor calculado e data de hoje (Lisboa).
       await linha.getByTestId('ferias-estado').click();
       await expect(linha.getByTestId('ferias-estado')).toHaveText('Pago', { timeout: 15_000 });
-      await expect(linha.getByTestId('ferias-valor-pago')).toHaveText('60 €');
+      await expect(linha.getByTestId('ferias-valor-pago')).toHaveText('60,00 €');
       await expect(linha.getByTestId('ferias-data')).toHaveText(HOJE);
       expect(await pagamentoFerias(u.id, ANO_ANT, MES_ANT)).toMatchObject({ pago: true, data_pagamento: HOJE });
       expect(Number((await pagamentoFerias(u.id, ANO_ANT, MES_ANT))?.valor_pago)).toBe(60);
@@ -450,7 +450,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       await p.reload({ waitUntil: 'networkidle' });
       await p.locator('main').last().getByRole('button').filter({ has: p.locator('svg') }).nth(0).click();
       await p.waitForLoadState('networkidle');
-      await expect(linha.getByTestId('ferias-valor')).toContainText('70 €', { timeout: 20_000 });
+      await expect(linha.getByTestId('ferias-valor')).toContainText('70,00 €', { timeout: 20_000 });
       await expect(linha.getByTestId('ferias-valor-mudou')).toHaveText('Pago 60,00 €, valor atual 70,00 €');
 
       // Desmarcar limpa valor e data; marcar de novo grava 70 (máximo semanal).
@@ -471,8 +471,8 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       // Extrato: 70 de férias (4 dias × 20 = 80, limitado ao máximo semanal 70).
       await ir(p, `${BASE_URL}/admin/alunos/extrato?id=${u.id}`, { waitUntil: 'networkidle' });
       await p.locator('select').first().selectOption(String(MES_ANT));
-      await expect(p.getByTestId('extrato-ferias')).toHaveText('+70.00€', { timeout: 15_000 });
-      await expect(p.getByText('100.00€').first()).toBeVisible(); // total: férias 70 + jóia 30
+      await expect(p.getByTestId('extrato-ferias')).toHaveText('+70,00 €', { timeout: 15_000 });
+      await expect(p.getByText('100,00 €').first()).toBeVisible(); // total: férias 70 + jóia 30
 
       // Excel: coluna Férias antes do Total.
       await ir(p, `${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
@@ -506,7 +506,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
     await comSessao(browser, secretariaA, async (p) => {
       await ir(p, `${BASE_URL}/admin/alunos/extrato?id=${u.id}`, { waitUntil: 'networkidle' });
       await p.locator('select').first().selectOption(String(MES_ANT));
-      await expect(p.getByTestId('extrato-ferias')).toHaveText('+70.00€', { timeout: 15_000 });
+      await expect(p.getByTestId('extrato-ferias')).toHaveText('+70,00 €', { timeout: 15_000 });
     });
 
     // Professor não chega às páginas de pagamentos.
@@ -531,9 +531,9 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       }
       await expect(p.getByTestId('resumo-mes-titulo')).toHaveText(esperado, { timeout: 10_000 });
       await expect(p.getByTestId('ferias-dias')).toHaveText('4 dias extra', { timeout: 15_000 });
-      await expect(p.getByTestId('ferias-valor')).toHaveText('70.00€');
+      await expect(p.getByTestId('ferias-valor')).toHaveText('70,00 €');
       await expect(p.getByTestId('ferias-selo')).toContainText('Pago');
-      await expect(p.getByTestId('total-mes')).toHaveText('100.00€'); // férias 70 + jóia 30
+      await expect(p.getByTestId('total-mes')).toHaveText('100,00 €'); // férias 70 + jóia 30
       await expect(p.getByText('Sem movimentos neste mês.')).toHaveCount(0);
     });
   });

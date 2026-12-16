@@ -178,14 +178,14 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
       await p.goto(`${BASE_URL}/admin/pagamentos`, { waitUntil: 'networkidle' });
       const linha0 = linhaPagamentos(p, principal.nome);
       await linha0.getByTestId('mensalidade-ajustar').click();
-      await expect(p.getByTestId('ajuste-valor-atual')).toHaveText('115 €');
-      await expect(p.getByTestId('ajuste-valor-ficha')).toHaveText('115 €');
+      await expect(p.getByTestId('ajuste-valor-atual')).toHaveText('115,00 €');
+      await expect(p.getByTestId('ajuste-valor-ficha')).toHaveText('115,00 €');
       await p.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 
       await ajustarPelaUI(p, principal, '80', MOTIVO);
       const linha = linhaPagamentos(p, principal.nome);
-      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('80 €', { timeout: 15_000 });
-      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('(ficha: 115 €)');
+      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('80,00 €', { timeout: 15_000 });
+      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('(ficha: 115,00 €)');
       await linha.getByTestId('mensalidade-ajustada').click();
       await expect(linha.getByTestId('mensalidade-ajuste-historico')).toContainText(MOTIVO);
       await expect(linha.getByTestId('mensalidade-ajuste-historico')).toContainText(`admin Ajuste ${SUFIXO}`);
@@ -256,7 +256,7 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
       await p.fill('input[inputMode="numeric"]', CODIGO);
       await p.getByRole('button', { name: /^entrar$/i }).click();
       await expect(p.getByTestId('resumo-mes')).toBeVisible({ timeout: 15_000 });
-      await expect(p.getByTestId('mensalidade-valor')).toHaveText('80.00€');
+      await expect(p.getByTestId('mensalidade-valor')).toHaveText('80,00 €');
       expect(await p.content()).not.toContain(MOTIVO);
     });
   });
@@ -265,10 +265,10 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
     await comSessao(browser, admin, async (p) => {
       await p.goto(`${BASE_URL}/admin/alunos/extrato?id=${principal.id}`, { waitUntil: 'networkidle' });
       const mensalidade = p.locator('p', { hasText: 'Mensalidade Base' }).locator('xpath=following-sibling::p');
-      await expect(mensalidade).toContainText('80.00€', { timeout: 15_000 });
+      await expect(mensalidade).toContainText('80,00 €', { timeout: 15_000 });
       expect(await p.content()).not.toContain(MOTIVO);
       await p.locator('select', { hasText: 'Janeiro' }).first().selectOption(String(MES_OUTRO));
-      await expect(mensalidade).toContainText('115.00€', { timeout: 15_000 });
+      await expect(mensalidade).toContainText('115,00 €', { timeout: 15_000 });
 
       const exportar = async (mes: number): Promise<number> => {
         await p.goto(`${BASE_URL}/admin/alunos`, { waitUntil: 'networkidle' });
@@ -297,7 +297,7 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
     await comSessao(browser, admin, async (p) => {
       await ajustarPelaUI(p, oferta, '0', 'Mês oferecido');
       const linha = linhaPagamentos(p, oferta.nome);
-      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('0 €', { timeout: 15_000 });
+      await expect(linha.getByTestId('mensalidade-valor-ajustado')).toContainText('0,00 €', { timeout: 15_000 });
       await expect(linha.getByTestId('mensalidade-oferecido')).toBeVisible();
       await expect(linha.getByTestId('mensalidade-atraso')).toHaveCount(0);
       await expect(linha.getByTestId('mensalidade-estado')).toHaveCount(0);
@@ -308,7 +308,7 @@ test.describe('Ajuste da mensalidade do mês — centro descartável ZZTESTE', (
       await p.fill('input[inputMode="numeric"]', CODIGO);
       await p.getByRole('button', { name: /^entrar$/i }).click();
       await expect(p.getByTestId('resumo-mes')).toBeVisible({ timeout: 15_000 });
-      await expect(p.getByTestId('mensalidade-valor')).toHaveText('0.00€');
+      await expect(p.getByTestId('mensalidade-valor')).toHaveText('0,00 €');
       await expect(p.getByTestId('mensalidade-selo')).toContainText('Sem custo');
       await expect(p.getByTestId('mensalidade-atraso')).toHaveCount(0);
     });

@@ -369,7 +369,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await expect(page.getByText(`${pad2(8)}/${pad2(MES_ALVO.mes)}`)).toHaveCount(0); // sessão cancelada a tempo nunca aparece
     await expect(linhasExplicacao.filter({ hasText: 'Grupo' })).toHaveCount(1);
     await expect(linhasExplicacao.filter({ hasText: 'Cancelada tarde (cobrada)' })).toHaveCount(1);
-    await expect(page.getByTestId('explicacoes-total')).toContainText('52.00€');
+    await expect(page.getByTestId('explicacoes-total')).toContainText('52,00 €');
     await expect(page.getByText('1 sessão ainda sem preço')).toBeVisible();
 
     // Selos iniciais: nada foi marcado pago ainda
@@ -377,20 +377,20 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await expect(page.getByTestId('mensalidade-selo')).toContainText('Por pagar');
 
     // Mensalidade: mostra a linha de Pagamentos (55€), nunca a ficha (40€)
-    await expect(page.getByTestId('mensalidade-valor')).toHaveText('55.00€');
+    await expect(page.getByTestId('mensalidade-valor')).toHaveText('55,00 €');
 
     // Extras agrupados + detalhe
-    await expect(page.getByTestId('extras-total')).toHaveText('5.90€');
+    await expect(page.getByTestId('extras-total')).toHaveText('5,90 €');
     await page.getByRole('button', { name: 'Ver detalhe' }).click();
     const extras = page.getByTestId('extras-lista').locator('li');
     await expect(extras).toHaveCount(2);
     await expect(extras.filter({ hasText: NOME_LANCHE })).toContainText('× 2');
-    await expect(extras.filter({ hasText: NOME_LANCHE })).toContainText('2.40€');
+    await expect(extras.filter({ hasText: NOME_LANCHE })).toContainText('2,40 €');
     await expect(extras.filter({ hasText: NOME_TRANSPORTE })).toContainText('× 1');
-    await expect(extras.filter({ hasText: NOME_TRANSPORTE })).toContainText('3.50€');
+    await expect(extras.filter({ hasText: NOME_TRANSPORTE })).toContainText('3,50 €');
 
     // Total do mês: 55 (mensalidade) + 52 (explicações) + 5.90 (extras) = 112.90€
-    await expect(page.getByTestId('total-mes')).toHaveText('112.90€');
+    await expect(page.getByTestId('total-mes')).toHaveText('112,90 €');
     await expect(page.getByTestId('aviso-mes-atual')).toHaveCount(0); // não é o mês atual
 
     await context.close();

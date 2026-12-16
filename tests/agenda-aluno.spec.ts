@@ -11,6 +11,7 @@ import {
 import { pt } from 'date-fns/locale';
 
 import { GESTAO_DIR } from './helpers/gestaoDir';
+import { aceitarConfirmacoes } from './helpers/confirmacao';
 dotenv.config({ path: '.env.local' });
 
 // Redesenho da Agenda do Aluno (app/agenda/page.tsx): calendário do mês,
@@ -189,7 +190,7 @@ async function abrirNovoTesteViaBotao(page: Page) {
 
 async function preencherEGuardar(page: Page, opts: { subject: string; date: string; topics?: string }) {
   await page.locator('select').selectOption({ label: opts.subject });
-  await page.locator('input[type="date"]').fill(opts.date);
+  await page.locator('input[placeholder="dd/mm/aaaa"]').fill(opts.date);
   if (opts.topics !== undefined) await page.locator('textarea').fill(opts.topics);
   await page.getByRole('button', { name: /^guardar$/i }).click();
 }
@@ -271,9 +272,9 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
     await loginUI(page, aluno1.email, aluno1.password);
     await abrirAgenda(page);
     const irPara = criarNavegadorDeMes(page);
-    // O bottom sheet do dia (fixed, rounded-t-3xl) — scoped para não
+    // O bottom sheet do dia (fixed, rounded-t-[10px]) — scoped para não
     // confundir com o mesmo texto a aparecer também em "Próximos Testes".
-    const sheet = page.locator('div.rounded-t-3xl');
+    const sheet = page.locator('div.rounded-t-\\[10px\\]');
 
     await irPara(dia1ISO);
 
@@ -363,7 +364,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
     const pageAdmin = await contextAdmin.newPage();
     await loginUI(pageAdmin, admin.email, admin.password);
     await pageAdmin.goto(`${BASE_URL}/admin/agenda`, { waitUntil: 'networkidle' });
-    await pageAdmin.locator('input[placeholder="Aluno..."]').fill(`Aluno Agenda ${SUFIXO}-1`);
+    await pageAdmin.getByLabel('Filtrar por aluno').fill(`Aluno Agenda ${SUFIXO}-1`);
     await expect(pageAdmin.getByRole('button', { name: new RegExp(`${subjNovo.name} · 8º`) })).toBeVisible({ timeout: 15_000 });
     await contextAdmin.close();
 
@@ -383,7 +384,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
 
     await abrirNovoTesteViaBotao(page);
     await page.locator('select').selectOption({ label: subjDuploToque.name });
-    await page.locator('input[type="date"]').fill(HOJE);
+    await page.locator('input[placeholder="dd/mm/aaaa"]').fill(HOJE);
     await page.locator('textarea').fill('Duplo toque');
     const botaoGuardar = page.getByRole('button', { name: /^guardar$/i });
     // force:true ignora a verificação de "disabled" do segundo toque — é
@@ -428,7 +429,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
 
     const novaDataFutura = addDiasISO(HOJE, 3);
     await page.locator('select').selectOption({ label: subjIngles.name });
-    await page.locator('input[type="date"]').fill(novaDataFutura);
+    await page.locator('input[placeholder="dd/mm/aaaa"]').fill(novaDataFutura);
     await page.locator('textarea').fill('Depois de editar');
     await page.getByRole('button', { name: /^guardar$/i }).click();
     await expect(page.getByText(/teste atualizado/i)).toBeVisible({ timeout: 10_000 });
@@ -444,7 +445,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
     await page.getByRole('button', { name: labelDiaContendo(novaDataFutura, subjIngles.name) }).click();
     await cartaoDoExameNoSheet(page, subjIngles.name).getByRole('button', { name: /^editar$/i }).click();
     const dataPassadaInvalida = addDiasISO(HOJE, -2);
-    await page.locator('input[type="date"]').fill(dataPassadaInvalida);
+    await page.locator('input[placeholder="dd/mm/aaaa"]').fill(dataPassadaInvalida);
     await page.getByRole('button', { name: /^guardar$/i }).click();
     await expect(page.getByText('Só podes corrigir testes que ainda não aconteceram e ainda não têm nota.')).toBeVisible({ timeout: 10_000 });
 
@@ -463,7 +464,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
 
     const context = await browser.newContext();
     const page = await context.newPage();
-    page.on('dialog', (d) => d.accept());
+    await aceitarConfirmacoes(page);
     await loginUI(page, aluno1.email, aluno1.password);
     await abrirAgenda(page);
     const irPara = criarNavegadorDeMes(page);
@@ -496,7 +497,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
       await abrirAgenda(page);
       await abrirNovoTesteViaBotao(page);
 
-      const input = page.locator('input[type="date"]');
+      const input = page.locator('input[placeholder="dd/mm/aaaa"]');
       const cartao = page.locator('form');
       const boxInput = await input.boundingBox();
       const boxCartao = await cartao.boundingBox();
@@ -516,7 +517,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
         return { color: cs.color, backgroundColor: cs.backgroundColor };
       });
       expect(estilo.color).toBe('rgb(255, 255, 255)');
-      expect(estilo.backgroundColor).toBe('rgb(126, 34, 206)');
+      expect(estilo.backgroundColor).toBe('rgb(20, 82, 45)');
 
       await context.close();
     }

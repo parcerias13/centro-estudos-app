@@ -421,7 +421,7 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await pageAdmin.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
     const linhaAdmin = pageAdmin.locator('div[role="button"]', { hasText: alunoPrincipal.nome! }).first();
     await expect(linhaAdmin).toContainText(/fora do horário/i, { timeout: 15_000 });
-    await expect(linhaAdmin).toContainText('10.00€');
+    await expect(linhaAdmin).toContainText('10,00 €');
     await contextAdmin.close();
 
     const profState = await loginUI(browser, professor.email, professor.password, '/admin');
@@ -645,20 +645,20 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
     await irParaMesEncarregado(page, MES_ALVO.ano, MES_ALVO.mes);
 
     // Mensalidade: por pagar, em atraso, "a pagar até dia 5"
-    await expect(page.getByTestId('mensalidade-valor')).toHaveText('50.00€');
+    await expect(page.getByTestId('mensalidade-valor')).toHaveText('50,00 €');
     await expect(page.getByTestId('mensalidade-selo')).toContainText('Por pagar');
     await expect(page.getByTestId('mensalidade-atraso')).toBeVisible();
     await expect(page.getByText('A pagar até dia 5')).toBeVisible();
 
     // Extras do mês: 1.50 + 1.50 (consumos) + 10 (DIA1 aceite) = 13.00€, Pago (marcado no teste g)
-    await expect(page.getByTestId('extras-total')).toHaveText('13.00€');
+    await expect(page.getByTestId('extras-total')).toHaveText('13,00 €');
     await expect(page.getByText('A pagar no fim do mês')).toBeVisible();
     await page.getByRole('button', { name: /ver detalhe/i }).click();
     await expect(page.getByTestId('extras-dia-fora-linha')).toContainText(`Dia fora do horário · ${pad2(DIA1)}/${pad2(MES_ALVO.mes)}`);
-    await expect(page.getByTestId('extras-dia-fora-linha')).toContainText('10.00€');
+    await expect(page.getByTestId('extras-dia-fora-linha')).toContainText('10,00 €');
 
     // Total do mês: 50 (mensalidade) + 0 (sem explicações) + 13 (extras) = 63.00€
-    await expect(page.getByTestId('total-mes')).toHaveText('63.00€');
+    await expect(page.getByTestId('total-mes')).toHaveText('63,00 €');
 
     // Como pagar
     await expect(page.getByTestId('como-pagar')).toBeVisible();
