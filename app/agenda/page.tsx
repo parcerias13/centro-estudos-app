@@ -6,9 +6,8 @@ import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { disciplinasParaAno } from '@/lib/disciplinas';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
-  ArrowLeft, Calendar, Loader2, Plus, ChevronLeft, ChevronRight, X, Pencil, Trash2, Lock,
+  Calendar, Loader2, Plus, ChevronLeft, ChevronRight, X, Pencil, Trash2, Lock,
 } from 'lucide-react';
-import Link from 'next/link';
 import {
   startOfMonth,
   endOfMonth,
@@ -22,6 +21,9 @@ import {
   differenceInCalendarDays,
 } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import CampoData from '@/lib/CampoData';
+import CabecalhoAluno from '@/lib/CabecalhoAluno';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -57,6 +59,7 @@ type FormState = { subject: string; date: string; topics: string };
 
 export default function StudentAgenda() {
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [exams, setExams] = useState<any[]>([]);
@@ -233,7 +236,7 @@ export default function StudentAgenda() {
   };
 
   const handleApagar = async (exam: any) => {
-    if (!confirm(`Apagar o teste de ${exam.subject_name} de ${format(parseISO(exam.date), "d 'de' MMMM", { locale: pt })}?`)) return;
+    if (!await confirmar({ titulo: 'Apagar teste', mensagem: `Apagar o teste de ${exam.subject_name} de ${format(parseISO(exam.date), "d 'de' MMMM", { locale: pt })}?`, confirmarTexto: 'Apagar teste', perigo: true })) return;
 
     const { data, error } = await supabase
       .from('exams')
@@ -259,14 +262,12 @@ export default function StudentAgenda() {
   const examsDoDiaSelecionado = selectedDayKey ? (examsPorDia[selectedDayKey] || []) : [];
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
-      <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
-      </Link>
-
-      <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-        <Calendar className="text-accent" /> A minha agenda
-      </h1>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 max-w-xl mx-auto space-y-6 pb-20">
+      <CabecalhoAluno
+        titulo="A minha agenda"
+        icone={<Calendar className="text-accent shrink-0" size={26} aria-hidden="true" />}
+        linha={proximosTestes.length > 0 ? `${proximosTestes.length} ${proximosTestes.length === 1 ? 'teste marcado' : 'testes marcados'}` : 'Calendário de testes'}
+      />
 
       {/* CALENDÁRIO DO MÊS */}
       <section className="bg-surface border border-border rounded-[10px] p-4 space-y-3 overflow-hidden">
@@ -279,7 +280,7 @@ export default function StudentAgenda() {
           >
             <ChevronLeft size={20} />
           </button>
-          <p className="text-sm font-semibold text-primary capitalize text-center flex-1 truncate">
+          <p className="text-sm font-semibold text-primary first-letter:uppercase text-center flex-1 truncate">
             {format(currentMonth, 'MMMM yyyy', { locale: pt })}
           </p>
           <button
@@ -301,7 +302,7 @@ export default function StudentAgenda() {
 
         <div className="grid grid-cols-7">
           {DIAS_SEMANA.map((dia) => (
-            <div key={dia} className="text-center py-1 text-[13px] font-normal text-muted">
+            <div key={dia} className="text-center py-1 text-[13px] font-normal text-secondary">
               {dia}
             </div>
           ))}
@@ -332,7 +333,7 @@ export default function StudentAgenda() {
                 className={`min-h-16 min-w-11 rounded-lg p-1 flex flex-col items-center gap-1 transition-colors
                   ${selecionado ? 'bg-accent' : eHoje ? 'ring-inset ring-accent' : ''}
                   ${foraDoMes ? 'opacity-40' : ''}
-                  ${jaPassou && !selecionado ? 'opacity-50' : ''}
+                  ${jaPassou && !selecionado ? 'opacity-60' : ''}
                   ${!selecionado ? 'hover:bg-raised' : ''}
                 `}
               >
@@ -356,20 +357,20 @@ export default function StudentAgenda() {
       {/* PRÓXIMOS TESTES */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13px] font-normal text-muted">Próximos testes</h2>
+          <h2 className="text-[13px] font-normal text-secondary">Próximos testes</h2>
           <button
             type="button"
             onClick={() => abrirNovoTeste()}
-            className="flex items-center gap-1 text-xs font-medium text-on-accent bg-accent px-3 py-2 rounded-lg min-h-11 hover:brightness-110 transition-colors duration-150"
+            className="flex items-center gap-1.5 text-[15px] font-medium text-on-accent bg-accent px-4 rounded-lg min-h-11 hover:bg-accent-hover transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <Plus size={14} /> Novo teste
+            <Plus size={16} aria-hidden="true" /> Novo teste
           </button>
         </div>
 
         {proximosTestes.length === 0 ? (
           <div className="bg-surface border border-border rounded-[10px] p-6 text-center space-y-2">
-            <Calendar className="mx-auto text-muted" size={28} />
-            <p className="text-muted text-sm">Ainda não marcaste nenhum teste.</p>
+            <Calendar className="mx-auto text-secondary" size={28} />
+            <p className="text-secondary text-sm">Ainda não marcaste nenhum teste.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -378,11 +379,11 @@ export default function StudentAgenda() {
                 <span className={`w-2 h-10 rounded-full shrink-0 ${corDisciplina(exam.subject_name)}`} />
                 <div className="min-w-0 flex-1">
                   <h4 className="font-semibold text-primary truncate">{exam.subject_name}</h4>
-                  <p className="text-xs text-muted truncate">{exam.topics || 'Ver matéria no caderno'}</p>
+                  <p className="text-[13px] text-secondary truncate">{exam.topics || 'Ver matéria no caderno'}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-[13px] font-normal text-accent">{rotuloRelativo(exam.date, hoje)}</p>
-                  <p className="text-xs text-muted">{format(parseISO(exam.date), "d 'de' MMM", { locale: pt })}</p>
+                  <p className="text-[13px] text-secondary">{format(parseISO(exam.date), "d 'de' MMM", { locale: pt })}</p>
                 </div>
               </div>
             ))}
@@ -390,12 +391,13 @@ export default function StudentAgenda() {
         )}
       </section>
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
 
       {/* BOTTOM SHEET: testes do dia */}
       {selectedDayKey && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
+          className="fixed inset-0 bg-primary/40 z-50 flex items-end justify-center"
           onClick={(e) => { if (e.target === e.currentTarget) setSelectedDayKey(null); }}
         >
           <div
@@ -403,7 +405,7 @@ export default function StudentAgenda() {
             style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
-              <h3 className="text-primary capitalize font-serif font-semibold text-lg">
+              <h3 className="text-primary first-letter:uppercase font-serif font-semibold text-lg">
                 {format(parseISO(selectedDayKey), "d 'de' MMMM", { locale: pt })}
               </h3>
               <button
@@ -411,20 +413,20 @@ export default function StudentAgenda() {
                 aria-label="Fechar"
                 className="min-h-11 min-w-11 flex items-center justify-center bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary"
               >
-                <X size={16} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
             <div className="p-4 space-y-3">
               {examsDoDiaSelecionado.length === 0 ? (
                 <div className="text-center space-y-3 py-4">
-                  <p className="text-muted text-sm">Sem testes neste dia.</p>
+                  <p className="text-secondary text-sm">Sem testes neste dia.</p>
                   <button
                     type="button"
                     onClick={() => { setSelectedDayKey(null); abrirNovoTeste(selectedDayKey); }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-on-accent bg-accent px-4 py-3 rounded-lg min-h-11 hover:brightness-110 transition-colors duration-150"
+                    className="inline-flex items-center gap-1.5 text-[15px] font-medium text-on-accent bg-accent px-4 rounded-lg min-h-11 hover:bg-accent-hover transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <Plus size={14} /> Marcar teste neste dia
+                    <Plus size={16} aria-hidden="true" /> Marcar teste neste dia
                   </button>
                 </div>
               ) : (
@@ -438,13 +440,13 @@ export default function StudentAgenda() {
                           <span className={`inline-block text-[13px] font-normal px-2 py-1 rounded-lg text-on-accent ${corDisciplina(exam.subject_name)}`}>
                             {exam.subject_name}
                           </span>
-                          <p className="text-sm text-secondary mt-2">{exam.topics || 'Sem matéria especificada'}</p>
-                          <p className="text-xs text-muted mt-1 capitalize">
+                          <p className="text-[15px] text-secondary mt-2">{exam.topics || 'Sem matéria especificada'}</p>
+                          <p className="text-[13px] text-secondary mt-1 first-letter:uppercase">
                             {format(parseISO(exam.date), "d 'de' MMMM", { locale: pt })} · {rotuloRelativo(exam.date, hoje)}
                           </p>
                         </div>
                         {!editavel && (
-                          <span className="flex items-center gap-1 text-[13px] font-normal text-muted shrink-0">
+                          <span className="flex items-center gap-1 text-[13px] font-normal text-secondary shrink-0">
                             <Lock size={12} /> {temNota ? 'Nota registada' : 'Fechado'}
                           </span>
                         )}
@@ -455,16 +457,16 @@ export default function StudentAgenda() {
                           <button
                             type="button"
                             onClick={() => { setSelectedDayKey(null); abrirEditarTeste(exam); }}
-                            className="flex-1 flex items-center justify-center gap-1 text-xs font-medium text-primary bg-surface border border-field-border px-3 py-3 rounded-lg min-h-11 hover:bg-raised transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1.5 text-[15px] font-medium text-primary bg-surface border border-field-border px-3 rounded-lg min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
-                            <Pencil size={13} /> Editar
+                            <Pencil size={15} aria-hidden="true" /> Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => handleApagar(exam)}
-                            className="flex-1 flex items-center justify-center gap-1 text-xs font-medium text-danger bg-danger-bg border border-danger/20 px-3 py-3 rounded-lg min-h-11 hover:brightness-95 transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1.5 text-[15px] font-medium text-danger bg-danger-bg border border-danger/20 px-3 rounded-lg min-h-11 hover:bg-danger-bg/70 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
-                            <Trash2 size={13} /> Apagar
+                            <Trash2 size={15} aria-hidden="true" /> Apagar
                           </button>
                         </div>
                       )}
@@ -480,7 +482,7 @@ export default function StudentAgenda() {
       {/* BOTTOM SHEET: novo / editar teste */}
       {showForm && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center"
+          className="fixed inset-0 bg-primary/40 z-50 flex items-end justify-center"
           onClick={(e) => { if (e.target === e.currentTarget) fecharForm(); }}
         >
           <div
@@ -496,18 +498,19 @@ export default function StudentAgenda() {
                 aria-label="Fechar"
                 className="min-h-11 min-w-11 flex items-center justify-center bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors text-secondary"
               >
-                <X size={16} />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleGuardar} className="p-5 space-y-4 box-border w-full min-w-0">
               <div className="space-y-1 min-w-0">
-                <label className="text-[13px] font-normal text-muted ml-1">Disciplina</label>
+                <label htmlFor="teste-disciplina" className="text-sm font-medium text-primary">Disciplina</label>
                 <select
+                  id="teste-disciplina"
                   required
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary cursor-pointer"
+                  className="w-full box-border bg-surface border border-field-border px-3 min-h-12 rounded-lg text-primary text-[15px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <option value="">Selecionar disciplina...</option>
                   {subjects.length > 0 ? (
@@ -519,33 +522,34 @@ export default function StudentAgenda() {
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[13px] font-normal text-muted ml-1">Data do teste</label>
-                <input
-                  type="date"
+                <label htmlFor="teste-data" className="text-sm font-medium text-primary">Data do teste</label>
+                <CampoData
+                  id="teste-data"
                   required
                   min={editingId ? undefined : hoje}
                   value={form.date}
                   onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg focus:border-accent text-primary block min-w-0"
+                  className="w-full box-border bg-surface border border-field-border px-3 min-h-12 rounded-lg text-primary text-[15px] block min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 />
               </div>
 
               <div className="space-y-1 min-w-0">
-                <label className="text-[13px] font-normal text-muted ml-1">Matéria / tópicos</label>
+                <label htmlFor="teste-topicos" className="text-sm font-medium text-primary">Matéria / tópicos</label>
                 <textarea
+                  id="teste-topicos"
                   placeholder="Ex: Capítulos 1 a 3"
                   value={form.topics}
                   onChange={(e) => setForm((f) => ({ ...f, topics: e.target.value }))}
-                  className="w-full box-border bg-surface border border-field-border p-4 rounded-lg h-24 resize-none focus:border-accent"
+                  className="w-full box-border bg-surface border border-field-border p-3 rounded-lg h-24 resize-none text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full bg-accent hover:brightness-110 text-on-accent font-medium py-4 rounded-lg transition-colors duration-150 disabled:opacity-50 min-h-11"
+                className="w-full bg-accent hover:bg-accent-hover text-on-accent font-medium text-[15px] rounded-lg transition-colors duration-150 disabled:opacity-50 min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                {sending ? 'A guardar...' : 'GUARDAR'}
+                {sending ? 'A guardar...' : 'Guardar'}
               </button>
             </form>
           </div>

@@ -26,7 +26,11 @@ import {
   validarLinhasCiclo, guardarPrecosCiclo,
   type Ciclo, type TipoPrecoCiclo, type PrecoCiclo, type LinhaCicloFormulario,
 } from '@/lib/precosCiclo';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
+/** 1.5 → «1,50» (para campos de preço; o símbolo € fica ao lado). */
+const decimalPt = (n: unknown): string => (Number.isFinite(Number(n)) ? Number(n).toFixed(2).replace('.', ',') : '');
 const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
 const CATEGORIAS_DESPESA = ['Professores', 'Materiais', 'Comida', 'Outros'];
@@ -49,6 +53,7 @@ function GestaoTotalPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -568,7 +573,7 @@ function GestaoTotalPageContent() {
   };
 
   const handleDeleteService = async (id: string, nome: string) => {
-    if (confirm(`Remover o serviço "${nome}"?`)) {
+    if (await confirmar({ titulo: 'Remover serviço', mensagem: `Remover o serviço "${nome}"?`, confirmarTexto: 'Remover serviço', perigo: true })) {
       await supabase.from('servicos').delete().eq('id', id);
       loadTudo();
     }
@@ -661,11 +666,11 @@ function GestaoTotalPageContent() {
     const futuro = estadoCustoFixoNoMes(f.periodos, mesAtual).estado === 'nao_comecou';
 
     if (futuro) {
-      if (!confirm(`Apagar o custo fixo "${f.nome}"? Ainda não começou.`)) return;
+      if (!await confirmar({ titulo: 'Apagar custo fixo', mensagem: `Apagar o custo fixo "${f.nome}"? Ainda não começou.`, confirmarTexto: 'Apagar custo fixo', perigo: true })) return;
     } else {
       const { inicioMes, fimMes, total } = calcularHistoricoCusto(f.periodos);
-      const aviso = `Este custo contou de ${mesParaLabelCurto(inicioMes)} a ${mesParaLabelCurto(fimMes)}, num total de ${total.toFixed(2)} €. Se o apagares, deixa de contar nesses meses e o lucro desses meses muda. Continuar?`;
-      if (!confirm(aviso)) return;
+      const aviso = `Este custo contou de ${mesParaLabelCurto(inicioMes)} a ${mesParaLabelCurto(fimMes)}, num total de ${formatarMoeda(total)}. Se o apagares, deixa de contar nesses meses e o lucro desses meses muda. Continuar?`;
+      if (!await confirmar({ titulo: 'Apagar custo fixo', mensagem: aviso, confirmarTexto: 'Apagar custo fixo', perigo: true })) return;
     }
 
     const { data, error } = await supabase.from('custos_fixos').delete().eq('id', f.id).select('id');
@@ -730,7 +735,7 @@ function GestaoTotalPageContent() {
   };
 
   const handleApagarFixo = async (id: string, nome: string) => {
-    if (!confirm(`Apagar o custo fixo "${nome}"? Deixa de contar em todos os meses.`)) return;
+    if (!await confirmar({ titulo: 'Apagar custo fixo', mensagem: `Apagar o custo fixo "${nome}"? Deixa de contar em todos os meses.`, confirmarTexto: 'Apagar custo fixo', perigo: true })) return;
     const { error } = await supabase.from('custos_fixos').delete().eq('id', id);
     if (error) {
       showError('Erro ao apagar custo fixo: ' + mensagemErroCusto(error));
@@ -858,7 +863,7 @@ function GestaoTotalPageContent() {
   };
 
   const handleApagarVariavel = async (id: string, categoria: string, valor: number) => {
-    if (!confirm(`Remover este custo (${categoria} — ${Number(valor).toFixed(2)}€)?`)) return;
+    if (!await confirmar({ titulo: 'Remover custo', mensagem: `Remover este custo (${categoria} — ${formatarMoeda(valor)})?`, confirmarTexto: 'Remover custo', perigo: true })) return;
     const { error } = await supabase.from('despesas').delete().eq('id', id);
     if (error) {
       showError('Erro ao remover: ' + error.message);
@@ -958,7 +963,7 @@ function GestaoTotalPageContent() {
   };
 
   const handleApagarPreco = async (id: string) => {
-    if (!confirm('Remover este preço?')) return;
+    if (!await confirmar({ titulo: 'Remover preço', mensagem: 'Remover este preço?', confirmarTexto: 'Remover preço', perigo: true })) return;
     const { error } = await supabase.from('precos_explicacoes_familia').delete().eq('id', id);
     if (error) {
       showError('Erro ao remover preço: ' + error.message);
@@ -1058,9 +1063,9 @@ function GestaoTotalPageContent() {
     textoSimulador = 'Sem preço definido para este ciclo.';
   } else {
     const porAluno = valorCobrado({ tipo: tipoCiclo, valor: precoEscolhidoSimulador.valor }, horasSimulador);
-    textoSimulador = `Cada aluno do ${simAno}.º ano paga ${formatarValorPtPt(porAluno)} €.`;
+    textoSimulador = `Cada aluno do ${simAno}.º ano paga ${formatarMoeda(porAluno)}.`;
     if (numAlunosSimulador > 1) {
-      textoSimulador += ` (o centro cobra ${formatarValorPtPt(porAluno * numAlunosSimulador)} € no total)`;
+      textoSimulador += ` (o centro cobra ${formatarMoeda(porAluno * numAlunosSimulador)} no total)`;
     }
   }
 
@@ -1121,7 +1126,7 @@ function GestaoTotalPageContent() {
                 <ChevronLeft size={18} />
               </button>
               <div className="px-3 text-center min-w-32" data-mes-selecionado={mesSelecionado}>
-                <p className="text-sm font-medium text-primary capitalize">{mesParaLabel(mesSelecionado)}</p>
+                <p className="text-sm font-medium text-primary first-letter:uppercase">{mesParaLabel(mesSelecionado)}</p>
               </div>
               <button
                 type="button"
@@ -1211,8 +1216,7 @@ function GestaoTotalPageContent() {
                     </div>
                     <div className="space-y-1">
                       <label className="block text-sm font-medium text-secondary mb-1.5">A partir de</label>
-                      <input
-                        type="month"
+                      <CampoData tipo="mes"
                         value={novoFixoDesde}
                         onChange={e => setNovoFixoDesde(e.target.value)}
                         className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
@@ -1288,8 +1292,7 @@ function GestaoTotalPageContent() {
                               </div>
                               <div className="flex-1 space-y-1">
                                 <label className="block text-sm font-medium text-secondary mb-1.5">A partir de</label>
-                                <input
-                                  type="month"
+                                <CampoData tipo="mes"
                                   value={alterarDesde}
                                   onChange={e => setAlterarDesde(e.target.value)}
                                   className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
@@ -1312,8 +1315,7 @@ function GestaoTotalPageContent() {
                           <form onSubmit={handleConfirmarTerminar} className="mt-4 border-t border-divider pt-4 space-y-3">
                             <div className="space-y-1">
                               <label className="block text-sm font-medium text-secondary mb-1.5">Terminar a partir de</label>
-                              <input
-                                type="month"
+                              <CampoData tipo="mes"
                                 value={terminarAPartir}
                                 onChange={e => setTerminarAPartir(e.target.value)}
                                 className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
@@ -1438,8 +1440,7 @@ function GestaoTotalPageContent() {
                       </div>
                       <div className="w-full sm:w-40 space-y-1">
                         <label className="block text-sm font-medium text-secondary mb-1.5">Data</label>
-                        <input
-                          type="date"
+                        <CampoData
                           value={varData}
                           onChange={e => setVarData(e.target.value)}
                           className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] transition-colors duration-150"
@@ -1499,7 +1500,7 @@ function GestaoTotalPageContent() {
       )}
 
       {abaAtiva === 'precos' && (
-      <div role="tabpanel" id="painel-precos" aria-labelledby="tab-precos" className="grid grid-cols-1 max-w-3xl mx-auto gap-8">
+      <div role="tabpanel" id="painel-precos" aria-labelledby="tab-precos" className="grid grid-cols-1 max-w-6xl mx-auto gap-8">
 
         {/* EXPLICAÇÕES (preços por ciclo) — vem primeiro: é o preço que a maior parte dos alunos usa */}
         <section data-testid="precos-ciclo-secao" className="bg-surface border border-border p-5 md:p-6 rounded-[10px]">
@@ -1703,7 +1704,7 @@ function GestaoTotalPageContent() {
                     type="number"
                     value={novoPreco}
                     onChange={e => setNovoPreco(e.target.value)}
-                    placeholder="0.00"
+                    placeholder="0,00"
                     min="0"
                     step="0.01"
                     className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] tabular-nums transition-colors duration-150"
@@ -1745,11 +1746,11 @@ function GestaoTotalPageContent() {
             </form>
           )}
 
-          <div className="border border-border rounded-[10px] divide-y divide-divider max-h-[400px] overflow-y-auto custom-scrollbar">
+          <div className="border-t border-divider divide-y divide-divider max-h-[400px] overflow-y-auto custom-scrollbar">
             {servicos.length > 0 ? servicos.map(s => (
               <div 
                 key={s.id} 
-                className="group px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex flex-col min-w-0">
                   <span className="font-semibold text-[15px] text-primary break-words">{s.nome}</span>
@@ -1764,23 +1765,27 @@ function GestaoTotalPageContent() {
                   <div className="flex items-center gap-2 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
                     <span className="text-[13px] text-secondary w-10">Preço</span>
                     <input
-                      type="number"
+                      key={`preco-${s.id}-${s.preco}`}
+                      type="text"
+                      inputMode="decimal"
                       aria-label={`Preço de ${s.nome}`}
-                      defaultValue={s.preco}
-                      onBlur={(e) => updatePrecoServico(s.id, e.target.value)}
-                      className="w-16 bg-transparent text-right tabular-nums font-semibold text-[15px]"
+                      defaultValue={decimalPt(s.preco)}
+                      onBlur={(e) => updatePrecoServico(s.id, e.target.value.replace(',', '.'))}
+                      className="w-20 bg-transparent text-right tabular-nums font-semibold text-[15px]"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>
                   <div className="flex items-center gap-2 min-h-11 bg-surface px-3 rounded-lg border border-field-border">
                     <span className="text-[13px] text-secondary w-10">Custo</span>
                     <input
-                      type="number"
+                      key={`custo-${s.id}-${s.custo ?? ''}`}
+                      type="text"
+                      inputMode="decimal"
                       aria-label={`Custo de ${s.nome}`}
-                      defaultValue={s.custo ?? ''}
+                      defaultValue={s.custo == null ? '' : decimalPt(s.custo)}
                       placeholder="—"
-                      onBlur={(e) => updateCustoServico(s.id, e.target.value)}
-                      className="w-16 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-muted"
+                      onBlur={(e) => updateCustoServico(s.id, e.target.value.replace(',', '.'))}
+                      className="w-20 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-muted"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>
@@ -1940,7 +1945,7 @@ function GestaoTotalPageContent() {
       )}
 
       {abaAtiva === 'regras' && (
-      <div role="tabpanel" id="painel-regras" aria-labelledby="tab-regras" className="grid grid-cols-1 max-w-3xl mx-auto gap-8">
+      <div role="tabpanel" id="painel-regras" aria-labelledby="tab-regras" className="grid grid-cols-1 max-w-6xl mx-auto gap-8">
         <div role="group" aria-labelledby="grupo-centro" data-testid="grupo-centro" className="space-y-3">
           <h2 id="grupo-centro" className="font-serif font-semibold text-[21px] text-primary">O centro</h2>
           <div className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
@@ -2267,6 +2272,7 @@ function GestaoTotalPageContent() {
       </div>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

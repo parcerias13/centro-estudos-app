@@ -12,6 +12,8 @@ import {
   DIA_SEMANA_LABEL, formatarDataCurta, nomesEAlunosDaSerie,
   FormularioSerie, SeloEstadoSerie,
 } from '../_shared/fixasShared';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 export default function MinhasFixasPage() {
   const { toast, showError, showSuccess } = useStatusToast();
@@ -157,6 +159,7 @@ export default function MinhasFixasPage() {
 }
 
 function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: any) {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [modoAberto, setModoAberto] = useState<'terminar' | null>(null);
   const [terminarData, setTerminarData] = useState(() => getHojeLisboa());
   const [processando, setProcessando] = useState(false);
@@ -171,7 +174,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
   };
 
   const handleRetirar = async () => {
-    if (!confirm('Retirar remove as sessões futuras ainda não dadas.')) return;
+    if (!await confirmar({ titulo: 'Retirar explicação fixa', mensagem: 'Retirar remove as sessões futuras ainda não dadas.', confirmarTexto: 'Retirar', perigo: true })) return;
     setProcessando(true);
     try {
       const { data, error } = await supabase.rpc('recusar_serie', { p_serie: serie.id });
@@ -185,7 +188,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
 
   const handleTerminar = async () => {
     if (!terminarData) return showError('Escolhe a data.');
-    if (!confirm('Apaga as sessões futuras ainda não dadas a partir dessa data. Continuar?')) return;
+    if (!await confirmar({ titulo: 'Terminar explicação fixa', mensagem: 'Apaga as sessões futuras ainda não dadas a partir dessa data. Continuar?', confirmarTexto: 'Terminar', perigo: true })) return;
     setProcessando(true);
     try {
       const { error } = await supabase.rpc('terminar_serie_a_partir_de', { p_serie: serie.id, p_data: terminarData });
@@ -200,6 +203,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
 
   return (
     <li data-serie-fixa-professor={serie.id} className="px-4 md:px-6 py-4 space-y-3">
+      {dialogoConfirmar}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[15px] font-semibold text-primary break-words">
@@ -252,8 +256,7 @@ function CartaoFixaProfessor({ serie, showError, showSuccess, onAtualizado }: an
         <div className="border-t border-divider pt-4 space-y-3">
           <div>
             <label className="block text-sm font-medium text-secondary mb-1.5">Terminar a partir de</label>
-            <input
-              type="date"
+            <CampoData
               aria-label="Terminar a partir de"
               value={terminarData}
               onChange={(e) => setTerminarData(e.target.value)}

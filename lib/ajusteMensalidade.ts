@@ -1,3 +1,4 @@
+import { formatarMoeda } from './moeda';
 // Ajuste da mensalidade de UM mês (mensalidades.valor_esperado), feito pela
 // direção com a função ajustar_mensalidade. A ficha (alunos_faturacao.
 // mensalidade_base) continua a ser o valor por defeito de cada mês.
@@ -29,5 +30,5 @@ export function valorMensalidadeDoMes(
 }
 
 export function formatarEuro(valor: number): string {
-  return `${Number(valor).toFixed(2).replace(/\.00$/, '')} €`;
+  return formatarMoeda(valor);
 }

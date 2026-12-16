@@ -147,7 +147,7 @@ export default function AgendaConteudo() {
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <div className="px-3 text-center min-w-36">
-              <p className="text-sm font-medium text-primary capitalize">
+              <p className="text-sm font-medium text-primary first-letter:uppercase">
                 {format(currentMonth, 'MMMM yyyy', { locale: pt })}
               </p>
             </div>
@@ -309,7 +309,7 @@ export default function AgendaConteudo() {
             <div className="bg-surface border border-border rounded-[10px] w-full max-w-md max-h-[70vh] overflow-y-auto shadow-[0_8px_24px_rgba(36,31,24,0.12)]">
               <div className="flex justify-between items-center p-5 border-b border-border sticky top-0 bg-surface">
                 <div>
-                  <h3 className="text-primary capitalize font-serif font-semibold text-lg">
+                  <h3 className="text-primary first-letter:uppercase font-serif font-semibold text-lg">
                     {format(new Date(selectedDayKey + 'T00:00:00'), "d 'de' MMMM", { locale: pt })}
                   </h3>
                   {primeiroDoGrupo && (

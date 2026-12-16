@@ -10,8 +10,9 @@ import { getHojeLisboa } from '@/lib/dataLisboa';
 import { ABERTURA_PERIODOS, periodoJaAbriu } from '@/lib/periodos';
 import { disciplinasParaAno, foraDoAno } from '@/lib/disciplinas';
 import {
-  ArrowLeft, Loader2, ClipboardList, BookOpen, Lock, Clock, CheckCircle2, Plus, X, AlertTriangle,
+  Loader2, ClipboardList, Lock, Clock, CheckCircle2, Plus, X, AlertTriangle,
 } from 'lucide-react';
+import CabecalhoAluno from '@/lib/CabecalhoAluno';
 import { format } from 'date-fns';
 
 type EstadoTeste = 'confirmada' | 'aguarda_staff' | 'por_confirmar' | 'sem_nota' | 'agendado';
@@ -227,233 +228,219 @@ export default function AsMinhasNotas() {
   const idsComHistorico = [...new Set(notasPeriodo.map((n: any) => n.disciplina_id))];
   const disciplinasAplicaveis = disciplinasParaAno(subjects, aluno?.ano_escolar ?? null, idsComHistorico);
 
+  const classeCampoNota = 'bg-surface border border-field-border rounded-lg text-center tabular-nums font-semibold text-primary text-[16px] min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50';
+  const classeBotaoGuardar = 'min-h-11 min-w-11 px-4 flex items-center justify-center gap-1.5 bg-accent hover:bg-accent-hover text-on-accent text-[15px] font-medium rounded-lg transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  const escalaPeriodoAluno = getEscalaPeriodo(aluno?.ano_escolar);
+
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
-      <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
-      </Link>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 pb-20 font-sans">
+      <div className="max-w-xl mx-auto space-y-8">
+        <CabecalhoAluno
+          titulo="As minhas notas"
+          icone={<ClipboardList className="text-accent shrink-0" size={26} aria-hidden="true" />}
+          linha={`Ano letivo ${anoLetivoAtual}`}
+        />
 
-      <div>
-        <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-          <ClipboardList className="text-accent" /> As minhas notas
-        </h1>
-        <p className="text-secondary text-[13px] font-normal mt-1">{anoLetivoAtual}</p>
-      </div>
+        {/* NOTAS DE TESTES */}
+        <section className="space-y-3" aria-labelledby="notas-testes-titulo">
+          <h2 id="notas-testes-titulo" className="font-serif font-semibold text-[21px] text-primary">Notas de testes</h2>
 
-      {/* NOTAS DE TESTES */}
-      <section className="space-y-3">
-        <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <BookOpen size={14} /> Notas de testes
-        </h2>
+          {exams.length === 0 ? (
+            <p className="bg-surface border border-border rounded-[10px] px-5 py-6 text-[15px] text-secondary">
+              Ainda não há testes registados. Marca os teus testes na <Link href="/agenda" className="text-accent font-medium underline underline-offset-2">agenda</Link>.
+            </p>
+          ) : (
+            <ul className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
+              {exams.map((exam) => {
+                const estado = estadoCartaoTeste(exam, userId, hoje);
+                const escalaExibida = exam.nota_valor != null ? exam.nota_escala : getEscalaTeste(aluno?.ano_escolar).escala;
+                const aGuardar = salvandoTeste === exam.id;
 
-        {exams.length === 0 ? (
-          <p className="text-muted text-sm">Sem testes registados.</p>
-        ) : (
-          exams.map((exam) => {
-            const estado = estadoCartaoTeste(exam, userId, hoje);
-            const escalaExibida = exam.nota_valor != null ? exam.nota_escala : getEscalaTeste(aluno?.ano_escolar).escala;
-            const aGuardar = salvandoTeste === exam.id;
-
-            return (
-              <div key={exam.id} className="bg-surface border border-border rounded-[10px] p-5 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-primary truncate">{exam.subject_name}</h3>
-                    <p className="text-xs text-muted truncate">
-                      {format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}{exam.topics ? ` · ${exam.topics}` : ''}
-                    </p>
-                  </div>
-                  {estado === 'confirmada' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
-                      <CheckCircle2 size={11} /> Confirmada
-                    </span>
-                  )}
-                  {estado === 'aguarda_staff' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
-                      <Clock size={11} /> Aguarda confirmação
-                    </span>
-                  )}
-                  {estado === 'por_confirmar' && (
-                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
-                      <Clock size={11} /> Por confirmar
-                    </span>
-                  )}
-                </div>
-
-                {estado === 'agendado' && (
-                  <p className="text-xs text-muted">Podes registar a nota depois do teste.</p>
-                )}
-
-                {(estado === 'confirmada' || estado === 'aguarda_staff') && (
-                  <div className="flex items-center gap-1.5 text-secondary">
-                    <Lock size={14} className="text-muted" />
-                    <span className="tabular-nums font-semibold text-lg">{exam.nota_valor}</span>
-                    <span className="text-xs font-semibold text-muted">/{escalaExibida}</span>
-                  </div>
-                )}
-
-                {(estado === 'por_confirmar' || estado === 'sem_nota') && (
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        step="0.01"
-                        min={getEscalaTeste(aluno?.ano_escolar).min}
-                        max={getEscalaTeste(aluno?.ano_escolar).max}
-                        value={valoresTeste[exam.id] ?? (exam.nota_valor?.toString() ?? '')}
-                        onChange={(e) => setValoresTeste((prev) => ({ ...prev, [exam.id]: e.target.value }))}
-                        placeholder="—"
-                        disabled={aGuardar}
-                        className="w-20 bg-surface border border-field-border py-2 pl-3 pr-1 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
-                      />
-                      <span className="text-xs font-semibold text-muted">/{escalaExibida}</span>
-                    </div>
-                    <button
-                      onClick={() => handleGuardarNotaTeste(exam)}
-                      disabled={aGuardar}
-                      className="flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-3 py-2 rounded-md transition-colors duration-150 disabled:opacity-50"
-                    >
-                      {aGuardar ? <Loader2 size={12} className="animate-spin" /> : null}
-                      Guardar
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </section>
-
-      {/* NOTAS DE PERÍODO */}
-      <section className="space-y-3">
-        <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <ClipboardList size={14} /> Notas de período
-        </h2>
-
-        <div className="bg-surface border border-border rounded-[10px] p-4 overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-border text-[13px] text-muted">
-                <th className="p-2 font-semibold">Disciplina</th>
-                <th className="p-2 font-semibold text-center">1º</th>
-                <th className="p-2 font-semibold text-center">2º</th>
-                <th className="p-2 font-semibold text-center">3º</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-divider">
-              {disciplinasAplicaveis.length === 0 ? (
-                <tr><td colSpan={4} className="p-6 text-center text-muted text-sm">Sem disciplinas aplicáveis a este ano.</td></tr>
-              ) : (
-                disciplinasAplicaveis.map((disciplina: any) => (
-                  <tr key={disciplina.id}>
-                    <td className="p-2 font-semibold text-primary text-sm whitespace-nowrap">
-                      {disciplina.name}
-                      {foraDoAno(disciplina, aluno?.ano_escolar ?? null) && (
-                        <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning align-middle" title="Já não se aplica ao teu ano atual — continua visível por teres notas aqui.">
-                          <AlertTriangle size={8} /> Fora do ano
+                return (
+                  <li key={exam.id} className="px-[14px] md:px-6 py-3.5 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-[15px] text-primary break-words">{exam.subject_name}</h3>
+                        <p className="text-[13px] text-secondary break-words tabular-nums">
+                          {format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}{exam.topics ? ` · ${exam.topics}` : ''}
+                        </p>
+                      </div>
+                      {estado === 'confirmada' && (
+                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success-bg text-success">
+                          <CheckCircle2 size={12} aria-hidden="true" /> Confirmada
                         </span>
                       )}
-                    </td>
+                      {estado === 'aguarda_staff' && (
+                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning">
+                          <Clock size={12} aria-hidden="true" /> Aguarda confirmação
+                        </span>
+                      )}
+                      {estado === 'por_confirmar' && (
+                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning">
+                          <Clock size={12} aria-hidden="true" /> Por confirmar
+                        </span>
+                      )}
+                    </div>
+
+                    {estado === 'agendado' && (
+                      <p className="text-[14px] text-secondary">Podes registar a nota depois do teste.</p>
+                    )}
+
+                    {(estado === 'confirmada' || estado === 'aguarda_staff') && (
+                      <div className="flex items-center gap-2 text-secondary">
+                        <Lock size={14} className="text-secondary" aria-hidden="true" />
+                        <span className="tabular-nums font-semibold text-[20px] text-primary">{exam.nota_valor}</span>
+                        <span className="text-[14px] text-secondary">/{escalaExibida}</span>
+                      </div>
+                    )}
+
+                    {(estado === 'por_confirmar' || estado === 'sem_nota') && (
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <div className="flex items-center gap-2">
+                          <label htmlFor={`nota-teste-${exam.id}`} className="sr-only">Nota do teste de {exam.subject_name}</label>
+                          <input
+                            id={`nota-teste-${exam.id}`}
+                            type="number"
+                            step="0.01"
+                            min={getEscalaTeste(aluno?.ano_escolar).min}
+                            max={getEscalaTeste(aluno?.ano_escolar).max}
+                            value={valoresTeste[exam.id] ?? (exam.nota_valor?.toString() ?? '')}
+                            onChange={(e) => setValoresTeste((prev) => ({ ...prev, [exam.id]: e.target.value }))}
+                            placeholder="—"
+                            disabled={aGuardar}
+                            className={`${classeCampoNota} w-24 px-3`}
+                          />
+                          <span className="text-[14px] text-secondary">/{escalaExibida}</span>
+                        </div>
+                        <button onClick={() => handleGuardarNotaTeste(exam)} disabled={aGuardar} className={classeBotaoGuardar}>
+                          {aGuardar ? <Loader2 size={14} className="animate-spin" /> : null}
+                          Guardar
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        {/* NOTAS DE PERÍODO */}
+        <section className="space-y-3" aria-labelledby="notas-periodo-titulo">
+          <h2 id="notas-periodo-titulo" className="font-serif font-semibold text-[21px] text-primary">Notas de período</h2>
+
+          {disciplinasAplicaveis.length === 0 ? (
+            <p className="bg-surface border border-border rounded-[10px] px-5 py-6 text-[15px] text-secondary">Não há disciplinas aplicáveis ao teu ano.</p>
+          ) : (
+            <ul className="bg-surface border border-border rounded-[10px] divide-y divide-border">
+              {disciplinasAplicaveis.map((disciplina: any) => (
+                <li key={disciplina.id} className="px-[14px] md:px-6 py-3.5">
+                  <h3 className="font-semibold text-[15px] text-primary break-words flex flex-wrap items-center gap-2">
+                    {disciplina.name}
+                    {foraDoAno(disciplina, aluno?.ano_escolar ?? null) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning" title="Já não se aplica ao teu ano atual — continua visível por teres notas aqui.">
+                        <AlertTriangle size={12} aria-hidden="true" /> Fora do ano
+                      </span>
+                    )}
+                  </h3>
+                  <div className="mt-1 divide-y divide-divider">
                     {([1, 2, 3] as const).map((periodo) => {
                       const linha = notasPeriodo.find((n) => n.disciplina_id === disciplina.id && n.periodo === periodo);
                       const estado = estadoCelulaPeriodo(linha, periodo, anoLetivoAtual, userId);
                       const key = `${disciplina.id}-${periodo}`;
-                      const escalaPeriodo = getEscalaPeriodo(aluno?.ano_escolar);
                       const aGuardar = salvandoPeriodo === key;
 
                       return (
-                        <td key={periodo} className="p-2 text-center">
-                          {estado === 'bloqueado' && (
-                            <div className="flex flex-col items-center gap-0.5" title={`Disponível a partir de ${dataAberturaPeriodo(periodo, anoLetivoAtual)}`}>
-                              <Lock size={12} className="text-muted" />
-                              <span className="text-xs text-muted">{dataAberturaPeriodo(periodo, anoLetivoAtual)}</span>
-                            </div>
-                          )}
+                        <div key={periodo} className="flex items-center justify-between gap-3 min-h-11 py-1.5">
+                          <span className="text-[14px] text-secondary shrink-0">{periodo}.º período</span>
 
-                          {estado === 'vazio' && celulaAberta !== key && (
-                            <button onClick={() => setCelulaAberta(key)} className="text-muted hover:text-accent transition-colors">
-                              <Plus size={16} />
-                            </button>
-                          )}
+                          <div className="flex items-center justify-end gap-2 flex-wrap min-w-0">
+                            {estado === 'bloqueado' && (
+                              <span className="flex items-center gap-1.5 text-[13px] text-secondary tabular-nums" title={`Disponível a partir de ${dataAberturaPeriodo(periodo, anoLetivoAtual)}`}>
+                                <Lock size={13} aria-hidden="true" /> a partir de {dataAberturaPeriodo(periodo, anoLetivoAtual)}
+                              </span>
+                            )}
 
-                          {estado === 'vazio' && celulaAberta === key && (
-                            <div className="flex flex-col items-center gap-1">
-                              <div className="flex items-center gap-1">
+                            {estado === 'vazio' && celulaAberta !== key && (
+                              <button
+                                onClick={() => setCelulaAberta(key)}
+                                aria-label={`Adicionar nota do ${periodo}.º período a ${disciplina.name}`}
+                                className="min-h-11 px-3 flex items-center gap-1.5 text-[15px] font-medium text-accent rounded-lg hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              >
+                                <Plus size={16} aria-hidden="true" /> Adicionar
+                              </button>
+                            )}
+
+                            {estado === 'vazio' && celulaAberta === key && (
+                              <>
                                 <input
                                   type="number"
                                   step="1"
-                                  min={escalaPeriodo.min}
-                                  max={escalaPeriodo.max}
+                                  min={escalaPeriodoAluno.min}
+                                  max={escalaPeriodoAluno.max}
                                   value={valoresPeriodo[key] ?? ''}
                                   onChange={(e) => setValoresPeriodo((prev) => ({ ...prev, [key]: e.target.value }))}
                                   disabled={aGuardar}
-                                  className="w-12 bg-surface border border-field-border py-1 px-1 rounded-lg text-center tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
+                                  aria-label={`Nota do ${periodo}.º período a ${disciplina.name}`}
+                                  className={`${classeCampoNota} w-16`}
                                   autoFocus
                                 />
-                                <span className="text-xs font-semibold text-muted">/{escalaPeriodo.escala}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <button
-                                  onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)}
-                                  disabled={aGuardar}
-                                  className="bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-2 py-1 rounded-md transition-colors duration-150 disabled:opacity-50"
-                                >
-                                  {aGuardar ? <Loader2 size={10} className="animate-spin" /> : 'Guardar'}
+                                <span className="text-[14px] text-secondary">/{escalaPeriodoAluno.escala}</span>
+                                <button onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)} disabled={aGuardar} className={classeBotaoGuardar}>
+                                  {aGuardar ? <Loader2 size={14} className="animate-spin" /> : 'Guardar'}
                                 </button>
                                 <button
                                   onClick={() => { setCelulaAberta(null); setValoresPeriodo((prev) => { const cp = { ...prev }; delete cp[key]; return cp; }); }}
                                   disabled={aGuardar}
-                                  className="text-muted hover:text-danger transition-colors"
+                                  aria-label="Cancelar"
+                                  className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-secondary hover:text-danger transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                 >
-                                  <X size={14} />
+                                  <X size={18} aria-hidden="true" />
                                 </button>
-                              </div>
-                            </div>
-                          )}
+                              </>
+                            )}
 
-                          {(estado === 'confirmada' || estado === 'aguarda_staff') && (
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className={estado === 'confirmada' ? 'text-success' : 'text-warning'}>●</span>
-                              <span className="tabular-nums font-semibold text-sm text-primary">{linha.nota}<span className="text-xs text-muted">/{linha.nota_escala}</span></span>
-                            </div>
-                          )}
+                            {(estado === 'confirmada' || estado === 'aguarda_staff') && (
+                              <span className="flex items-center gap-2 tabular-nums">
+                                <span className={`text-[13px] ${estado === 'confirmada' ? 'text-success' : 'text-warning'}`}>
+                                  {estado === 'confirmada' ? '● Confirmada' : '● Aguarda confirmação'}
+                                </span>
+                                <span className="font-semibold text-[16px] text-primary">{linha.nota}<span className="text-[13px] font-normal text-secondary">/{linha.nota_escala}</span></span>
+                              </span>
+                            )}
 
-                          {estado === 'por_confirmar' && (
-                            <div className="flex flex-col items-center gap-1">
-                              <span className="text-warning">○</span>
-                              <div className="flex items-center gap-1">
+                            {estado === 'por_confirmar' && (
+                              <>
+                                <span className="text-[13px] text-warning">○ Por confirmar</span>
                                 <input
                                   type="number"
                                   step="1"
-                                  min={escalaPeriodo.min}
-                                  max={escalaPeriodo.max}
+                                  min={escalaPeriodoAluno.min}
+                                  max={escalaPeriodoAluno.max}
                                   value={valoresPeriodo[key] ?? linha.nota.toString()}
                                   onChange={(e) => setValoresPeriodo((prev) => ({ ...prev, [key]: e.target.value }))}
                                   disabled={aGuardar}
-                                  className="w-12 bg-surface border border-field-border py-1 px-1 rounded-lg text-center tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-50"
+                                  aria-label={`Nota do ${periodo}.º período a ${disciplina.name}`}
+                                  className={`${classeCampoNota} w-16`}
                                 />
-                                <span className="text-xs font-semibold text-muted">/{linha.nota_escala}</span>
-                              </div>
-                              <button
-                                onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)}
-                                disabled={aGuardar}
-                                className="bg-accent hover:bg-accent-hover text-on-accent text-xs font-medium px-2 py-1 rounded-md transition-colors duration-150 disabled:opacity-50"
-                              >
-                                {aGuardar ? <Loader2 size={10} className="animate-spin" /> : 'Guardar'}
-                              </button>
-                            </div>
-                          )}
-                        </td>
+                                <span className="text-[14px] text-secondary">/{linha.nota_escala}</span>
+                                <button onClick={() => handleGuardarNotaPeriodo(disciplina.id, periodo)} disabled={aGuardar} className={classeBotaoGuardar}>
+                                  {aGuardar ? <Loader2 size={14} className="animate-spin" /> : 'Guardar'}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
                       );
                     })}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-muted px-1">● confirmada &nbsp;·&nbsp; ○ por confirmar</p>
-      </section>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[13px] text-secondary">● confirmada pelo centro &nbsp;·&nbsp; ○ por confirmar</p>
+        </section>
+      </div>
 
       <StatusToast toast={toast} />
     </main>

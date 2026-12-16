@@ -8,6 +8,8 @@ import {
   fraseJaExisteComoModalidade, LinhaImportacao,
 } from './importAlunosConfig';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
+import { useConfirmar } from '@/lib/ConfirmDialog';
+import { formatarMoeda } from '@/lib/moeda';
 
 interface ResultadoImportacao {
   linhaExcel: number;
@@ -43,6 +45,7 @@ type Estado = 'a_ler' | 'preview' | 'a_importar' | 'relatorio';
 
 export default function ImportarAlunosModal({ file, onClose, onImported }: Props) {
   const { toast, showError } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [estado, setEstado] = useState<Estado>('a_ler');
   const [linhas, setLinhas] = useState<LinhaImportacao[]>([]);
   const [erroLeitura, setErroLeitura] = useState<string | null>(null);
@@ -236,13 +239,13 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
 
   const temAcessosPorCopiar = acessosGerados.length > 0 && !jaCopiou;
 
-  const handleFechar = () => {
-    if (temAcessosPorCopiar && !confirm('Ainda não copiaste os acessos gerados — só são mostrados uma vez. Fechar sem copiar?')) return;
+  const handleFechar = async () => {
+    if (temAcessosPorCopiar && !await confirmar({ titulo: 'Acessos por copiar', mensagem: 'Ainda não copiaste os acessos gerados — só são mostrados uma vez. Fechar sem copiar?', confirmarTexto: 'Fechar sem copiar', perigo: true })) return;
     onClose();
   };
 
-  const handleConcluir = () => {
-    if (temAcessosPorCopiar && !confirm('Ainda não copiaste os acessos gerados — só são mostrados uma vez. Continuar sem copiar?')) return;
+  const handleConcluir = async () => {
+    if (temAcessosPorCopiar && !await confirmar({ titulo: 'Acessos por copiar', mensagem: 'Ainda não copiaste os acessos gerados — só são mostrados uma vez. Continuar sem copiar?', confirmarTexto: 'Continuar sem copiar', perigo: true })) return;
     if (criados > 0) onImported();
     onClose();
   };
@@ -288,7 +291,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
                   <input type="checkbox" data-testid="importar-cobrar-joia" checked={cobrarJoiaImportados} onChange={(e) => setCobrarJoiaImportados(e.target.checked)} className="w-5 h-5 accent-[var(--color-accent)]" />
                   <span>
                     <span className="font-semibold text-primary">Cobrar jóia a todos os importados</span>
-                    <span className="block text-xs text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${valorJoia.toFixed(2).replace(/\.00$/, '')} €.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
+                    <span className="block text-xs text-muted">{cobrarJoiaImportados ? `Cada aluno fica com a jóia de ${formatarMoeda(valorJoia)}.` : 'Desligado: ficam isentos (já frequentavam o centro).'}</span>
                   </span>
                 </label>
               )}
@@ -449,6 +452,7 @@ export default function ImportarAlunosModal({ file, onClose, onImported }: Props
           )}
         </div>
       </div>
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </div>
   );

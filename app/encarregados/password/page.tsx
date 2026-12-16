@@ -93,80 +93,85 @@ export default function AlterarPasswordEncarregadoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
-      <Link href="/encarregados" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar</span>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 max-w-md mx-auto space-y-6 pb-20">
+      <Link href="/encarregados" className="inline-flex items-center gap-2 min-h-11 text-secondary hover:text-primary transition-colors duration-150 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <ArrowLeft size={20} aria-hidden="true" /> <span className="text-[15px] font-medium">Voltar ao resumo</span>
       </Link>
 
       <div>
-        <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
-          <Lock className="text-accent" /> Alterar Palavra-Passe
+        <h1 className="flex items-center gap-2.5 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+          <Lock className="text-accent" /> Alterar palavra-passe
         </h1>
         <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
-      <p className="text-xs font-medium text-warning bg-warning-bg border border-warning/20 rounded-md px-4 py-3">
+      <p className="text-[14px] font-medium text-warning bg-warning-bg rounded-lg px-4 py-3">
         Esta palavra-passe também é a do seu educando: se a mudar, diga-lhe a nova.
       </p>
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
-        <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Palavra-passe atual</label>
+        <div className="space-y-1.5">
+          <label htmlFor="pw-atual" className="block text-sm font-medium text-primary">Palavra-passe atual</label>
           <div className="relative">
             <input
+              id="pw-atual"
               type={mostrarAtual ? 'text' : 'password'}
               value={atual}
               onChange={(e) => setAtual(e.target.value)}
               disabled={enviando}
               placeholder="A palavra-passe atual"
-              className="w-full bg-surface border border-field-border text-primary p-4 pr-12 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+              className="w-full bg-surface border border-field-border text-primary min-h-12 px-3 pr-12 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setMostrarAtual((v) => !v)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors"
+              aria-label={mostrarAtual ? 'Esconder a palavra-passe' : 'Mostrar a palavra-passe'}
+              className="absolute right-0 top-0 h-full min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {mostrarAtual ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Nova Palavra-Passe</label>
+        <div className="space-y-1.5">
+          <label htmlFor="pw-nova" className="block text-sm font-medium text-primary">Nova palavra-passe</label>
           <div className="relative">
             <input
+              id="pw-nova"
               type={mostrarNova ? 'text' : 'password'}
               value={nova}
               onChange={(e) => setNova(e.target.value)}
               disabled={enviando}
               placeholder="Mínimo 6 caracteres"
-              className="w-full bg-surface border border-field-border text-primary p-4 pr-12 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+              className="w-full bg-surface border border-field-border text-primary min-h-12 px-3 pr-12 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setMostrarNova((v) => !v)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors"
+              aria-label={mostrarNova ? 'Esconder a palavra-passe' : 'Mostrar a palavra-passe'}
+              className="absolute right-0 top-0 h-full min-w-11 flex items-center justify-center text-secondary hover:text-primary transition-colors duration-150 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {mostrarNova ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Repetir nova palavra-passe</label>
+        <div className="space-y-1.5">
+          <label htmlFor="pw-repetir" className="block text-sm font-medium text-primary">Repetir nova palavra-passe</label>
           <input
+            id="pw-repetir"
             type={mostrarNova ? 'text' : 'password'}
             value={repetirNova}
             onChange={(e) => setRepetirNova(e.target.value)}
             disabled={enviando}
             placeholder="Repetir a nova palavra-passe"
-            className="w-full bg-surface border border-field-border text-primary p-4 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+            className="w-full bg-surface border border-field-border text-primary min-h-12 px-3 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
           />
         </div>
 
-        {erro && <p className="text-danger text-xs font-semibold text-center">{erro}</p>}
+        {erro && <p role="alert" className="text-danger text-[14px] font-medium text-center">{erro}</p>}
         {sucesso && (
-          <p className="text-success text-xs font-semibold text-center flex items-center justify-center gap-1.5">
+          <p className="text-success text-[14px] font-medium text-center flex items-center justify-center gap-1.5">
             <CheckCircle2 size={14} /> Palavra-passe alterada.
           </p>
         )}
@@ -174,7 +179,7 @@ export default function AlterarPasswordEncarregadoPage() {
         <button
           type="submit"
           disabled={enviando || !atual || !nova || !repetirNova}
-          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+          className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <KeyRound size={18} />}
           Guardar nova palavra-passe

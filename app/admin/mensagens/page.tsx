@@ -17,6 +17,7 @@ import {
   FileText, HelpCircle, CalendarCheck, CheckCircle2, Clock, XCircle, Check, Paperclip, X,
   CalendarX, CalendarDays, UserCog, PauseCircle, UserX,
 } from 'lucide-react';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 const ICONES_ALTERACAO: Record<ChaveIconeAlteracao, typeof CalendarCheck> = {
   cancelada: CalendarX, reativada: CalendarCheck, hora: Clock, dia: CalendarDays, professor: UserCog, pausa: PauseCircle,
@@ -223,6 +224,7 @@ function CartaoMensagem({ msg, nomeAutorCentro, showError }: { msg: Mensagem; no
 
 export default function MensagensAdminPage() {
   const { toast, showError } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
 
   const [loading, setLoading] = useState(true);
   const [centroId, setCentroId] = useState<string | null>(null);
@@ -616,7 +618,7 @@ export default function MensagensAdminPage() {
 
   const handleRecusar = async (msg: Mensagem) => {
     if (recusandoId || !alunoSelecionadoId) return;
-    if (!confirm('Recusar este pedido de explicação? A família não recebe nenhuma mensagem automática — se quiseres explicar o motivo, responde em texto.')) return;
+    if (!await confirmar({ titulo: 'Recusar pedido de explicação', mensagem: 'Recusar este pedido de explicação? A família não recebe nenhuma mensagem automática — se quiseres explicar o motivo, responde em texto.', confirmarTexto: 'Recusar pedido', perigo: true })) return;
 
     setRecusandoId(msg.id);
     try {
@@ -856,6 +858,7 @@ export default function MensagensAdminPage() {
         </div>
       </div>
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </div>
   );

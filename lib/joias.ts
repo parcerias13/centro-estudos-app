@@ -1,3 +1,4 @@
+import { formatarMoeda } from './moeda';
 // Jóia de inscrição: valor cobrado uma vez a cada aluno novo (joias).
 // Leitura: direção e secretaria. Escrita: só pelas rotas/funções do servidor,
 // e o pagamento (marcar/desmarcar) pela direção.
@@ -44,7 +45,7 @@ export function normalizarJoia(r: Record<string, unknown>): Joia {
 /** Texto do valor: "Isenta" quando é 0 €. */
 export function textoValorJoia(valor: number): string {
   if (Number(valor) === 0) return 'Isenta';
-  return `${Number(valor).toFixed(2).replace(/\.00$/, '')} €`;
+  return formatarMoeda(valor);
 }
 
 /** Validação do valor_joia do centro: vazio = sem jóia; senão 0 a 10000, 2 casas. */

@@ -49,7 +49,7 @@ export function VistaTodos({
       <section data-testid="todos-hoje" className="rounded-[10px] border border-border bg-surface">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-6 pt-4 pb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="font-serif font-semibold text-[21px] text-primary capitalize break-words">{tituloHoje}</h2>
+            <h2 className="font-serif font-semibold text-[21px] text-primary first-letter:uppercase break-words">{tituloHoje}</h2>
             <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-medium bg-accent text-on-accent">hoje</span>
           </div>
           <span className="text-[13px] text-secondary whitespace-nowrap">

@@ -9,6 +9,7 @@ import { avisarAlteracoesVistas } from '@/lib/eventoAlteracoesAdmin';
 import {
   Loader2, CalendarX, CalendarCheck, CalendarDays, UserCog, Eye, RotateCcw, CheckCheck, UserX, Undo2,
 } from 'lucide-react';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 type Tipo = 'cancelada' | 'reativada' | 'horario' | 'professor' | 'cancelada_aluno';
 
@@ -116,6 +117,7 @@ function nomesAlunosDaLinha(linha: LinhaAlteracao): string {
 
 export default function PedidosExplicacoes() {
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
 
   const [loadingPagina, setLoadingPagina] = useState(true);
   const [role, setRole] = useState<string | null>(null);
@@ -243,7 +245,7 @@ export default function PedidosExplicacoes() {
 
   const handleReverter = async (linha: LinhaAlteracao) => {
     if (revertendoId || linha.revertida_em) return;
-    if (!confirm('Reverter esta alteração? A sessão volta ao estado anterior.')) return;
+    if (!await confirmar({ titulo: 'Reverter alteração', mensagem: 'Reverter esta alteração? A sessão volta ao estado anterior.', confirmarTexto: 'Reverter', perigo: true })) return;
 
     setRevertendoId(linha.id);
     try {
@@ -262,7 +264,7 @@ export default function PedidosExplicacoes() {
 
   const handleReporAluno = async (linha: LinhaAlteracao) => {
     if (repondoId || !linha.aluno_id) return;
-    if (!confirm(`Repor ${linha.contexto?.aluno || 'o aluno'} nesta sessão? Volta a contar como ativa para ele.`)) return;
+    if (!await confirmar({ titulo: 'Repor aluno na sessão', mensagem: `Repor ${linha.contexto?.aluno || 'o aluno'} nesta sessão? Volta a contar como ativa para ele.`, confirmarTexto: 'Repor aluno' })) return;
 
     setRepondoId(linha.id);
     try {
@@ -374,6 +376,7 @@ export default function PedidosExplicacoes() {
         </>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </div>
   );

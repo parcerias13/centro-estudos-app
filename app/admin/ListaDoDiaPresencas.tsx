@@ -15,6 +15,9 @@ import { pt } from 'date-fns/locale';
 import {
   Search, X, Plus, Undo2, MessageCircle, CheckCircle2, Loader2, AlertTriangle, Clock, CalendarDays,
 } from 'lucide-react';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
+import { formatarMoeda } from '@/lib/moeda';
 
 // Chegadas marcadas pelo staff (toque ou "+ Aluno fora da lista") nunca
 // escolhem disciplina nem sala — ver decisão "SEM SELETOR DE DISCIPLINA".
@@ -69,6 +72,7 @@ export default function ListaDoDiaPresencas({
   papel,
   onTotalEsperados,
 }: Props) {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [whatsappAoTocar, setWhatsappAoTocar] = useState(false);
   const [processando, setProcessando] = useState<Set<string>>(new Set());
 
@@ -389,7 +393,7 @@ export default function ListaDoDiaPresencas({
           const minutosDesdeEntrada = (Date.now() - entradaMs) / 60_000;
           if (minutosDesdeEntrada >= 3) {
             const minutos = Math.round(minutosDesdeEntrada);
-            if (!confirm(`Apagar a presença de ${item.aluno.nome}? Esta sessão, com ${minutos} min de estudo, deixa de contar nos relatórios.`)) {
+            if (!await confirmar({ titulo: 'Apagar a presença', mensagem: `Apagar a presença de ${item.aluno.nome}? Esta sessão, com ${minutos} min de estudo, deixa de contar nos relatórios.`, confirmarTexto: 'Apagar presença', perigo: true })) {
               return;
             }
           }
@@ -512,8 +516,7 @@ export default function ListaDoDiaPresencas({
             <label className="flex items-center gap-2 min-h-11 px-3 rounded-lg border border-field-border bg-surface text-sm text-secondary">
               <CalendarDays size={16} aria-hidden="true" />
               <span>Dia</span>
-              <input
-                type="date"
+              <CampoData
                 data-testid="lista-dia-seletor"
                 value={dia}
                 min={limites.min}
@@ -656,7 +659,7 @@ export default function ListaDoDiaPresencas({
                           <p className="font-semibold text-[15px] leading-snug break-words">{item.aluno.nome}</p>
                           {temLinhaHoje && item.foraDoHorario && (
                             <span className="bg-danger-bg text-danger text-xs px-2 py-0.5 rounded-md font-medium shrink-0">
-                              Fora do horário{papel !== 'professor' ? ` · +${valorDiaForaHorario.toFixed(2)}€` : ''}
+                              Fora do horário{papel !== 'professor' ? ` · +${formatarMoeda(valorDiaForaHorario)}` : ''}
                             </span>
                           )}
                         </div>
@@ -789,6 +792,7 @@ export default function ListaDoDiaPresencas({
           </div>
         </div>
       )}
+      {dialogoConfirmar}
     </div>
   );
 }

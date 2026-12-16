@@ -13,6 +13,7 @@ import { obterFeriasMes } from '@/lib/ferias';
 import { calcularResumoExtrato, intervaloDoMesExtrato } from '@/lib/extrato';
 import { valorMensalidadeDoMes } from '@/lib/ajusteMensalidade';
 import { useBloqueioProfessor } from '@/lib/bloqueioProfessor';
+import { formatarMoeda } from '@/lib/moeda';
 
 function ExtratoDetalhadoContent() {
   const bloqueadoParaProfessor = useBloqueioProfessor();
@@ -183,25 +184,25 @@ function ExtratoDetalhadoContent() {
             </div>
             <div className="text-right">
               <p className="text-[13px] text-muted font-normal mb-1">Total do mês</p>
-              <p className="text-5xl font-semibold text-primary">{resumo.totalGeral.toFixed(2)}€</p>
+              <p className="text-5xl font-semibold text-primary">{formatarMoeda(resumo.totalGeral)}</p>
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-8 border-t border-border/50">
             <div>
               <p className="text-[13px] text-muted font-normal mb-1">Mensalidade base</p>
-              <p className="tabular-nums font-semibold text-lg text-primary">{resumo.mensalidadeFixa.toFixed(2)}€</p>
+              <p className="tabular-nums font-semibold text-lg text-primary">{formatarMoeda(resumo.mensalidadeFixa)}</p>
             </div>
             {resumo.temJoia && (
               <div>
                 <p className="text-[13px] text-muted font-normal mb-1">Jóia de inscrição</p>
-                <p data-testid="extrato-joia" className="tabular-nums font-semibold text-lg text-primary">+{resumo.totalJoia.toFixed(2)}€</p>
+                <p data-testid="extrato-joia" className="tabular-nums font-semibold text-lg text-primary">+{formatarMoeda(resumo.totalJoia)}</p>
               </div>
             )}
             {resumo.diasFerias > 0 && (
               <div>
                 <p className="text-[13px] text-muted font-normal mb-1">Férias · {resumo.diasFerias} {resumo.diasFerias === 1 ? 'dia extra' : 'dias extra'}</p>
-                <p data-testid="extrato-ferias" className="tabular-nums font-semibold text-lg text-primary">+{resumo.totalFerias.toFixed(2)}€</p>
+                <p data-testid="extrato-ferias" className="tabular-nums font-semibold text-lg text-primary">+{formatarMoeda(resumo.totalFerias)}</p>
               </div>
             )}
             {resumo.feriasErro && (
@@ -211,11 +212,11 @@ function ExtratoDetalhadoContent() {
             )}
             <div>
               <p className="text-[13px] text-warning font-normal mb-1">Total extras</p>
-              <p className="tabular-nums font-semibold text-lg text-warning">+{resumo.totalExtras.toFixed(2)}€</p>
+              <p className="tabular-nums font-semibold text-lg text-warning">+{formatarMoeda(resumo.totalExtras)}</p>
             </div>
             <div>
               <p className="text-[13px] text-accent font-normal mb-1">Explicações</p>
-              <p className="tabular-nums font-semibold text-lg text-accent">+{resumo.totalExplicacoes.toFixed(2)}€</p>
+              <p className="tabular-nums font-semibold text-lg text-accent">+{formatarMoeda(resumo.totalExplicacoes)}</p>
               {resumo.explicacoesSemPreco > 0 && (
                 <p className="text-xs text-warning font-semibold mt-1 flex items-center gap-1">
                   <AlertTriangle size={11} />
@@ -250,12 +251,12 @@ function ExtratoDetalhadoContent() {
                     <div className="flex flex-wrap gap-2 mt-1">
                       {dia.extras.map((e: any, i: number) => (
                         <span key={`extra-${i}`} className="text-xs bg-warning-bg text-warning border border-warning/20 px-2 py-0.5 rounded-md font-medium">
-                          {e.servicos?.nome || 'Extra'}: {e.preco_aplicado}€
+                          {e.servicos?.nome || 'Extra'}: {formatarMoeda(e.preco_aplicado)}
                         </span>
                       ))}
                       {dia.explicacoes.map((ex: any, i: number) => (
                         <span key={`explicacao-${i}`} className="text-xs bg-accent-soft text-accent border border-accent/20 px-2 py-0.5 rounded-md font-medium">
-                          Explicação: {ex.disciplina} — Prof. {ex.professor}: {ex.valor != null ? `${Number(ex.valor).toFixed(2)}€` : 'Sem preço'}
+                          Explicação: {ex.disciplina} — Prof. {ex.professor}: {ex.valor != null ? formatarMoeda(ex.valor) : 'Sem preço'}
                         </span>
                       ))}
                     </div>
@@ -268,7 +269,7 @@ function ExtratoDetalhadoContent() {
                   if (dia.extras.length === 0 && !temExplicacaoComPreco) return '—';
                   const totalExtrasDia = dia.extras.reduce((a: any, c: any) => a + (Number(c.preco_aplicado) || 0), 0);
                   const totalExplicacoesDia = dia.explicacoes.reduce((a: any, c: any) => a + (c.valor != null ? Number(c.valor) : 0), 0);
-                  return `+${(totalExtrasDia + totalExplicacoesDia).toFixed(2)}€`;
+                  return `+${formatarMoeda(totalExtrasDia + totalExplicacoesDia)}`;
                 })()}
               </div>
             </div>

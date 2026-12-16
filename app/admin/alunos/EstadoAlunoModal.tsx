@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { X, Loader2, AlertTriangle } from 'lucide-react';
 import { chamarEstadoAluno, type AcaoEstadoAluno, type PrevisaoEstado, type RespostaEstado } from '@/lib/estadoAluno';
+import { formatarMoeda } from '@/lib/moeda';
 
 const NOMES_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -107,7 +108,7 @@ export default function EstadoAlunoModal({ aluno, acao, role, onClose, onConclui
             {podeEscolherMensalidade && pend && (
               <fieldset className="space-y-2">
                 <legend className="font-semibold text-primary mb-1">
-                  Anular a mensalidade de {NOMES_MESES[pend.mes - 1]} ({pend.valor.toFixed(2)} €)?
+                  Anular a mensalidade de {NOMES_MESES[pend.mes - 1]} ({formatarMoeda(pend.valor)})?
                 </legend>
                 <label className="flex items-center gap-2 min-h-11 cursor-pointer">
                   <input type="radio" name="mensalidade" checked={mensalidade === 'anular'} onChange={() => setMensalidade('anular')} />

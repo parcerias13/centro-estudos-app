@@ -13,12 +13,15 @@ import { ehEmailFachada, usernameSemSufixo } from '@/lib/username';
 import { BUCKET_AVATARES, TIPOS_IMAGEM_PERMITIDOS, ACCEPT_AVATAR, construirCaminhoAvatar, caminhoDoAvatar } from '@/lib/avataresAlunos';
 import { useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import { ArrowLeft, Save, Loader2, UserCheck, ShieldAlert, ToggleLeft, ToggleRight, Calendar, Camera, BrainCircuit, Baby, Smartphone, Phone, GraduationCap, Mail, DollarSign, KeyRound, Eye, EyeOff, RefreshCw, FileText, MapPin, School, Users2, Trash2, Copy } from 'lucide-react';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 function EditarAlunoContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const studentId = searchParams.get('id');
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
 
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -194,7 +197,7 @@ function EditarAlunoContent() {
   // de imediato — ao contrário do botão "Guardar", que é para quem escreve
   // uma password à mão.
   const handleGerarPassword = async () => {
-    if (!confirm('A password atual deixa de funcionar e os pais ficam sem acesso até receberem a nova. Continuar?')) return;
+    if (!await confirmar({ titulo: 'Gerar nova password', mensagem: 'A password atual deixa de funcionar e os pais ficam sem acesso até receberem a nova. Continuar?', confirmarTexto: 'Gerar nova password', perigo: true })) return;
     setResetError(null);
     setResetSuccess(false);
     setResetLoading(true);
@@ -243,7 +246,7 @@ function EditarAlunoContent() {
   };
 
   const handleGerarCodigo = async (forcar = false) => {
-    if (!forcar && !confirm('Vais gerar um novo código de 4 dígitos para os encarregados. Continuar?')) return;
+    if (!forcar && !await confirmar({ titulo: 'Gerar novo código', mensagem: 'Vais gerar um novo código de 4 dígitos para os encarregados. Continuar?', confirmarTexto: 'Gerar código' })) return;
     setCodigoError(null);
     setGerandoCodigo(true);
     try {
@@ -256,7 +259,7 @@ function EditarAlunoContent() {
       if (res.ok) {
         setCodigoGerado(body.codigo);
       } else if (res.status === 409 && body?.error === 'codigo_da_familia') {
-        if (confirm('Os pais já escolheram o código deles. Gerar um novo apaga-o. Continuar?')) {
+        if (await confirmar({ titulo: 'Substituir o código dos pais', mensagem: 'Os pais já escolheram o código deles. Gerar um novo apaga-o. Continuar?', confirmarTexto: 'Gerar novo código', perigo: true })) {
           await handleGerarCodigo(true);
           return;
         }
@@ -447,7 +450,7 @@ function EditarAlunoContent() {
 
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
-              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
+              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
 
             {ehEmailFachada(email) ? (
@@ -830,6 +833,7 @@ function EditarAlunoContent() {
         />
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

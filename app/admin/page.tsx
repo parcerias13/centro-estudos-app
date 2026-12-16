@@ -13,11 +13,14 @@ import TurnoHojeCard from './TurnoHojeCard';
 import { obterConfigExtrasCentro } from '@/lib/extrasCentro';
 import { Users, AlertTriangle, ShieldAlert, Clock, Loader2, RefreshCw, MessageCircle, LogOut, MapPin, CheckCircle2, XCircle, UserPlus, Search, X, Plus, Calendar, ChevronDown, ChevronUp, Undo2 } from 'lucide-react';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 
 export default function DashboardAdmin() {
   const [resumoLista, setResumoLista] = useState<{ esperadosHoje: number; naSala: number } | null>(null);
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [presencas, setPresencas] = useState<any[]>([]);
   const [proximosTestes, setProximosTestes] = useState<any[]>([]);
   const [salas, setSalas] = useState<any[]>([]);
@@ -226,7 +229,7 @@ export default function DashboardAdmin() {
   };
 
   const handleRejeitarEntrada = async (presencaId: string) => {
-    if (!confirm("O aluno não está no centro?")) return;
+    if (!await confirmar({ titulo: 'Rejeitar entrada', mensagem: 'O aluno não está no centro?', confirmarTexto: 'Rejeitar entrada', perigo: true })) return;
     const { error } = await supabase.from('diario_bordo').delete().eq('id', presencaId);
     if (!error) fetchDados();
     else showError('Erro ao rejeitar entrada: ' + error.message);
@@ -244,7 +247,7 @@ export default function DashboardAdmin() {
   // Dia poder encadear a abertura do WhatsApp só quando a saída é mesmo
   // confirmada — o modo individual continua a ignorar o valor devolvido.
   const handleDarSaida = async (presencaId: string): Promise<boolean> => {
-    if(!confirm("Confirmar saída física?")) return false;
+    if (!await confirmar({ titulo: 'Marcar saída', mensagem: 'Confirmar saída física?', confirmarTexto: 'Marcar saída' })) return false;
     const { error } = await supabase.from('diario_bordo').update({ saida: new Date().toISOString() }).eq('id', presencaId);
     if (!error) { fetchDados(); return true; }
     showError('Erro ao registar saída: ' + error.message);
@@ -252,7 +255,7 @@ export default function DashboardAdmin() {
   };
 
   const handleManualCheckIn = async (aluno: any) => {
-    if (!selectedSubject) return alert('Seleciona a disciplina primeiro.');
+    if (!selectedSubject) return showError('Seleciona a disciplina primeiro.');
     if (alunosEmCheckin.has(aluno.id)) return;
 
     setAlunosEmCheckin(prev => new Set(prev).add(aluno.id));
@@ -278,7 +281,7 @@ export default function DashboardAdmin() {
 
       fetchDados();
     } catch (error: any) {
-      alert('Erro ao fazer check-in: ' + error.message);
+      showError('Erro ao fazer check-in: ' + error.message);
     } finally {
       setAlunosEmCheckin(prev => {
         const next = new Set(prev);
@@ -292,7 +295,7 @@ export default function DashboardAdmin() {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToastCheckin(null);
     const { error } = await supabase.from('diario_bordo').delete().eq('id', registoId);
-    if (error) alert('Erro ao desfazer: ' + error.message);
+    if (error) showError('Erro ao desfazer: ' + error.message);
     fetchDados();
   };
 
@@ -585,7 +588,7 @@ export default function DashboardAdmin() {
                         {!diaContratado && <span className="bg-danger text-on-danger text-xs px-2 py-0.5 rounded-full font-medium">Fora de horário</span>}
                       </div>
                       <p className="text-xs text-muted font-medium">
-                        {p.subject_name || 'Sessão livre'} • <span className="capitalize">{nomeSala}</span>
+                        {p.subject_name || 'Sessão livre'} • <span className="inline-block first-letter:uppercase">{nomeSala}</span>
                       </p>
                     </div>
                   </div>
@@ -644,7 +647,7 @@ export default function DashboardAdmin() {
                 {salasStatus.map(sala => (
                   <li key={sala.id} className="px-5 py-3.5 space-y-2">
                     <div className="flex justify-between items-baseline gap-3 text-sm">
-                      <span className="font-medium first-letter:uppercase">{sala.nome}</span>
+                      <span className="font-medium inline-block first-letter:uppercase">{sala.nome}</span>
                       <span className="text-secondary tabular-nums shrink-0">{sala.count} / {sala.capacidade}</span>
                     </div>
                     <div className="w-full bg-raised rounded-full h-1.5 overflow-hidden">
@@ -808,8 +811,7 @@ export default function DashboardAdmin() {
 
               <div className="relative">
                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
-                <input
-                  type="date"
+                <CampoData
                   value={examDate}
                   onChange={(e) => setExamDate(e.target.value)}
                   className="w-full bg-surface border border-field-border p-4 pl-12 rounded-lg font-semibold text-primary"
@@ -828,6 +830,7 @@ export default function DashboardAdmin() {
         </div>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} offset />
     </main>
       );

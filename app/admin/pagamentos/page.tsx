@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { startOfMonth, addMonths, format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import CampoData from '@/lib/CampoData';
 
 type Aba = 'mensalidades' | 'a_pagar';
 
@@ -834,10 +835,9 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                           />
                         </td>
                         <td data-rotulo="Data de pagamento" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
-                          <input
+                          <CampoData
                             key={`dp-${row.id}-${row.data_pagamento}`}
                             data-testid="mensalidade-data-pagamento"
-                            type="date"
                             defaultValue={row.data_pagamento ?? ''}
                             disabled={!row.pago || row.id === null}
                             onChange={(e) => handleUpdateData(row, e.target.value)}
@@ -918,10 +918,9 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                           {extrasSemNadaAPagar ? (
                             <span className="text-muted tabular-nums">—</span>
                           ) : (
-                            <input
+                            <CampoData
                               key={`edp-${row.aluno_id}-${extra?.dataPagamento}`}
                               data-testid="extras-data-pagamento"
-                              type="date"
                               defaultValue={extra?.dataPagamento ?? ''}
                               disabled={!extra?.pago}
                               onChange={(e) => handleUpdateExtraDataPagamento(row.aluno_id, e.target.value)}
@@ -1109,9 +1108,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               </div>
                               <div className="shrink-0 space-y-1">
                                 <label className="text-[13px] font-normal text-muted ml-1">Data de pagamento</label>
-                                <input
+                                <CampoData
                                   key={`dpe-${row.aluno_id}-${explicacoes!.dataPagamento}`}
-                                  type="date"
                                   defaultValue={explicacoes!.dataPagamento ?? ''}
                                   disabled={!explicacoes!.pagoRegistrado}
                                   onChange={(e) => handleUpdateDataPagamentoExplicacoes(row.aluno_id, e.target.value)}

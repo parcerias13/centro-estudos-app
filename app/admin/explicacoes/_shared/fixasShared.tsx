@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { disciplinasComuns } from '@/lib/disciplinas';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import { modalidadeDoAluno, filtrarAlunosParaExplicacao, AVISO_ALUNO_SALA_ESTUDO, SEM_RESULTADOS_SO_EXPLICACOES } from '@/lib/modalidadeAlunos';
+import CampoData from '@/lib/CampoData';
 
 export const DIAS_SEMANA = [
   { valor: 1, label: 'Seg' },
@@ -295,8 +296,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
 
       <div>
         <label className="block text-sm font-medium text-secondary mb-1.5">Início</label>
-        <input
-          type="date"
+        <CampoData
           aria-label="Início"
           value={dataInicio}
           onChange={(e) => setDataInicio(e.target.value)}
@@ -317,8 +317,7 @@ export function FormularioSerie({ modo, professorFixo, professores, subjects, al
       {!semDataFim && (
         <div>
           <label className="block text-sm font-medium text-secondary mb-1.5">Data de fim</label>
-          <input
-            type="date"
+          <CampoData
             aria-label="Data de fim"
             value={dataFim}
             onChange={(e) => setDataFim(e.target.value)}

@@ -13,8 +13,11 @@ import {
   DIA_SEMANA_LABEL, formatarDataCurta, formatarDataHoraCurta, nomesEAlunosDaSerie,
   FormularioSerie,
 } from '../_shared/fixasShared';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 export default function SeriesExplicacoesPage() {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const { toast, showError, showSuccess } = useStatusToast();
 
   const [loadingPagina, setLoadingPagina] = useState(true);
@@ -100,7 +103,7 @@ export default function SeriesExplicacoesPage() {
   };
 
   const handleRecusar = async (serieId: string) => {
-    if (!confirm('Recusar remove as sessões futuras ainda não dadas desta explicação fixa.')) return;
+    if (!await confirmar({ titulo: 'Recusar explicação fixa', mensagem: 'Recusar remove as sessões futuras ainda não dadas desta explicação fixa.', confirmarTexto: 'Recusar', perigo: true })) return;
     setProcessandoValidacaoId(serieId);
     try {
       const { data, error } = await supabase.rpc('recusar_serie', { p_serie: serieId });
@@ -257,6 +260,7 @@ export default function SeriesExplicacoesPage() {
           )}
         </section>
       )}
+      {dialogoConfirmar}
 
       <StatusToast toast={toast} />
     </main>
@@ -279,6 +283,7 @@ function ResumoSerie({ serie, nomeProfessor, nAlunos, nomesAlunos }: { serie: an
 }
 
 function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizado }: any) {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [modoAberto, setModoAberto] = useState<'pausar' | 'terminar' | null>(null);
   const [pausarDe, setPausarDe] = useState('');
   const [pausarAte, setPausarAte] = useState('');
@@ -327,7 +332,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
 
   const handlePausar = async () => {
     if (!pausarDe || !pausarAte) return showError('Escolhe o intervalo da pausa.');
-    if (!confirm(`Isto vai cancelar ${contagemPausa ?? 0} sessões e avisar ${nAlunos} famílias, com uma só mensagem por aluno. Continuar?`)) return;
+    if (!await confirmar({ titulo: 'Pausar explicação fixa', mensagem: `Isto vai cancelar ${contagemPausa ?? 0} sessões e avisar ${nAlunos} famílias, com uma só mensagem por aluno. Continuar?`, confirmarTexto: 'Pausar', perigo: true })) return;
     setProcessando(true);
     try {
       const { error } = await supabase.rpc('pausar_serie', { p_serie: serie.id, p_de: pausarDe, p_ate: pausarAte });
@@ -342,7 +347,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
 
   const handleTerminar = async () => {
     if (!terminarData) return showError('Escolhe a data.');
-    if (!confirm('Apaga as sessões futuras ainda não dadas a partir dessa data. Continuar?')) return;
+    if (!await confirmar({ titulo: 'Terminar explicação fixa', mensagem: 'Apaga as sessões futuras ainda não dadas a partir dessa data. Continuar?', confirmarTexto: 'Terminar', perigo: true })) return;
     setProcessando(true);
     try {
       const { error } = await supabase.rpc('terminar_serie_a_partir_de', { p_serie: serie.id, p_data: terminarData });
@@ -357,6 +362,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
 
   return (
     <li data-serie-cartao={serie.id} className="px-4 md:px-6 py-4 space-y-3">
+      {dialogoConfirmar}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <ResumoSerie serie={serie} nomeProfessor={nomeProfessor} nAlunos={nAlunos} nomesAlunos={nomesAlunos} />
@@ -396,8 +402,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-secondary mb-1.5">De</label>
-              <input
-                type="date"
+              <CampoData
                 aria-label="Pausar de"
                 value={pausarDe}
                 onChange={(e) => setPausarDe(e.target.value)}
@@ -406,8 +411,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
             </div>
             <div>
               <label className="block text-sm font-medium text-secondary mb-1.5">Até</label>
-              <input
-                type="date"
+              <CampoData
                 aria-label="Pausar até"
                 value={pausarAte}
                 onChange={(e) => setPausarAte(e.target.value)}
@@ -440,8 +444,7 @@ function CartaoSerie({ serie, nomeProfessor, showError, showSuccess, onAtualizad
         <div className="border-t border-divider pt-4 space-y-3">
           <div>
             <label className="block text-sm font-medium text-secondary mb-1.5">Terminar a partir de</label>
-            <input
-              type="date"
+            <CampoData
               aria-label="Terminar a partir de"
               value={terminarData}
               onChange={(e) => setTerminarData(e.target.value)}

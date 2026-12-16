@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, User, Loader2, Mail, Clock, ShieldCheck } from 'lucide-react';
+import { User, Loader2, Mail, Clock, ShieldCheck } from 'lucide-react';
+import CabecalhoAluno from '@/lib/CabecalhoAluno';
 import { useRouter } from 'next/navigation';
 import { ehEmailFachada, usernameSemSufixo } from '@/lib/username';
 
@@ -78,56 +78,38 @@ export default function StudentProfile() {
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 pb-20 font-sans">
-      <div className="max-w-xl mx-auto space-y-8">
-        
-        {/* CABEÇALHO */}
-        <header className="flex items-center justify-between">
-            <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
-              <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
-            </Link>
-            <div className="text-right">
-                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Meu perfil</h1>
-                <p className="text-[13px] font-normal text-accent">Gestão de conta</p>
-            </div>
-        </header>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 pb-20 font-sans">
+      <div className="max-w-xl mx-auto space-y-6">
+        <CabecalhoAluno titulo="O meu perfil" linha="A tua conta e o teu tempo de estudo" icone={<User className="text-accent shrink-0" size={26} aria-hidden="true" />} />
 
-        {/* CARTÃO DE IDENTIFICAÇÃO PREMIUM */}
-        <div className=" border border-accent/20 p-8 rounded-[10px] flex items-center gap-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-              <User size={120} />
-          </div>
-          <div className="w-20 h-20 bg-accent text-on-accent rounded-[10px] flex items-center justify-center text-3xl font-semibold relative z-10">
+        <section className="bg-surface border border-border rounded-[10px] p-5 md:p-6 flex items-center gap-4">
+          <div className="w-14 h-14 bg-raised text-accent rounded-full flex items-center justify-center text-2xl font-serif font-semibold shrink-0" aria-hidden="true">
             {studentData?.nome?.charAt(0) || '?'}
           </div>
-          <div className="relative z-10">
-            <h2 className="text-primary font-serif font-semibold text-[21px]">{studentData?.nome || 'Aluno'}</h2>
-            <p className="text-secondary text-xs font-semibold mt-1 flex items-center gap-1.5">
-              <Mail size={12} className="text-muted" />
+          <div className="min-w-0">
+            <h2 className="text-primary font-serif font-semibold text-[21px] leading-tight break-words">{studentData?.nome || 'Aluno'}</h2>
+            <p className="text-secondary text-[13px] mt-1 flex items-start gap-1.5 break-all">
+              <Mail size={14} className="text-secondary shrink-0 mt-0.5" aria-hidden="true" />
               {ehEmailFachada(user?.email) ? `Utilizador: ${usernameSemSufixo(user?.email)}` : user?.email}
             </p>
-            <div className="flex gap-2 mt-3">
-               <span className="bg-page border border-border text-secondary text-xs px-3 py-1 rounded-md font-medium">
-                 {studentData?.ano_escolar || '?'}.º ano
-               </span>
-               <span className="bg-accent-soft border border-accent/20 text-accent text-xs px-3 py-1 rounded-md font-medium flex items-center gap-1">
-                 <ShieldCheck size={12} /> Aluno ativo
-               </span>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <span className="bg-raised text-secondary text-xs px-2 py-0.5 rounded-md font-medium">
+                {studentData?.ano_escolar || '?'}.º ano
+              </span>
+              <span className="bg-success-bg text-success text-xs px-2 py-0.5 rounded-md font-medium flex items-center gap-1">
+                <ShieldCheck size={12} aria-hidden="true" /> Aluno ativo
+              </span>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* ESTATÍSTICAS PESSOAIS */}
-        <div className="grid grid-cols-1 gap-4">
-            <div className="bg-surface border border-border p-6 rounded-[10px] text-center">
-                <div className="bg-success-bg text-success w-10 h-10 rounded-[10px] flex items-center justify-center mx-auto mb-3">
-                    <Clock size={20} />
-                </div>
-                <p className="text-3xl font-semibold text-primary">{stats.totalHours}<span className="text-sm font-semibold text-muted ml-1">h</span></p>
-                <p className="text-[13px] font-normal text-muted mt-1">Tempo de estudo</p>
-            </div>
-        </div>
-
+        <section className="bg-surface border border-border rounded-[10px] p-5 md:p-6">
+          <div className="flex items-center gap-2 text-[13px] text-secondary"><Clock size={16} aria-hidden="true" /> Tempo de estudo</div>
+          <p className="font-serif font-semibold text-[44px] leading-none tracking-[-0.015em] text-accent tabular-nums mt-2">
+            {stats.totalHours}<span className="text-[18px] font-medium text-secondary ml-1.5">{stats.totalHours === 1 ? 'hora' : 'horas'}</span>
+          </p>
+          <p className="text-[13px] text-secondary mt-2">Soma das tuas sessões no centro.</p>
+        </section>
       </div>
     </main>
   );

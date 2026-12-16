@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { formatarMoeda } from './moeda';
 
 /**
  * Preços das explicações por ciclo (precos_explicacoes_ciclo) — o preço que
@@ -99,7 +100,7 @@ export function formatarValorPtPt(valor: number): string {
 
 /** '16,00 €' / '16,00 € / hora' — para o simulador e mensagens, nunca para gravar. */
 export function formatarEuroPtPt(valor: number, sufixo?: string): string {
-  return `${formatarValorPtPt(valor)} €${sufixo ? ` / ${sufixo}` : ''}`;
+  return `${formatarMoeda(valor)}${sufixo ? ` / ${sufixo}` : ''}`;
 }
 
 /** Linhas do centro, agrupadas em { porCiclo, extra } — extra = alunos_a_partir_de > 2, nunca editados aqui. */

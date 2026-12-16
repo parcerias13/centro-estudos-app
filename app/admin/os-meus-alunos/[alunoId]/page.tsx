@@ -19,6 +19,7 @@ import {
   ArrowLeft, Star, Loader2, Clock, ClipboardCheck, CalendarClock, GraduationCap, NotebookPen,
   Save, ShieldAlert, FolderOpen, Upload, Trash2, ExternalLink, Eye, EyeOff,
 } from 'lucide-react';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 const TEXTO_MAX_CADERNO = 5000;
 
@@ -56,6 +57,7 @@ export default function DetalheAlunoFixoPage() {
   const params = useParams<{ alunoId: string }>();
   const alunoId = params.alunoId;
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const hoje = getHojeLisboa();
 
   const [loadingPagina, setLoadingPagina] = useState(true);
@@ -425,7 +427,7 @@ export default function DetalheAlunoFixoPage() {
 
   const handleApagarMaterial = async (material: MaterialAluno) => {
     if (apagandoMaterialId) return;
-    if (!confirm(`Apagar "${material.titulo}"? Esta ação não pode ser desfeita.`)) return;
+    if (!await confirmar({ titulo: 'Apagar material', mensagem: `Apagar "${material.titulo}"? Esta ação não pode ser desfeita.`, confirmarTexto: 'Apagar material', perigo: true })) return;
     setApagandoMaterialId(material.id);
     try {
       const { avisoFicheiro } = await apagarMaterial(supabase, material);
@@ -464,14 +466,14 @@ export default function DetalheAlunoFixoPage() {
         <Link href="/admin/os-meus-alunos" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors shrink-0">
           <ArrowLeft size={20} className="text-secondary" />
         </Link>
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 flex-wrap break-words font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+        <div className="min-w-0 flex-1">
+          <h1 className="flex items-center gap-x-3 gap-y-1 flex-wrap [overflow-wrap:anywhere] font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
             {fixo.nome}
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success border border-success/30 shrink-0">
-              <Star size={10} /> Fixo
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success-bg text-success shrink-0">
+              <Star size={12} aria-hidden="true" /> Fixo
             </span>
           </h1>
-          <p className="text-muted text-[13px] font-normal mt-1 break-words">
+          <p className="text-secondary text-[13px] font-normal mt-1 [overflow-wrap:anywhere]">
             {fixo.anoEscolar ? `${fixo.anoEscolar}.º ano` : 'Ano não definido'}
             {fixo.disciplinas.length > 0 ? ` · ${fixo.disciplinas.join(', ')}` : ''}
           </p>
@@ -754,6 +756,7 @@ export default function DetalheAlunoFixoPage() {
         </div>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

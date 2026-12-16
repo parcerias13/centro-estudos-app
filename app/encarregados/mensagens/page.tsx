@@ -66,20 +66,20 @@ function ChipPedido({ estado }: { estado: string | null }) {
   const valor = (estado || 'pendente').toLowerCase();
   if (valor === 'marcada') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success-bg text-success">
         <CheckCircle2 size={11} /> Marcada
       </span>
     );
   }
   if (valor === 'recusada') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-danger-bg text-danger">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger">
         <XCircle size={11} /> Recusada
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning">
       <Clock size={11} /> Pendente
     </span>
   );
@@ -125,9 +125,9 @@ function TagAnexo({ anexo, corTexto, showError }: { anexo: Anexo; corTexto: stri
     <button
       onClick={handleAbrir}
       disabled={abrindo}
-      className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border border-current/20 ${corTexto} bg-black/10 hover:bg-black/20 transition-colors duration-150 disabled:opacity-50`}
+      className={`inline-flex items-center gap-1.5 text-[13px] font-medium px-3 min-h-11 rounded-lg border border-current/20 ${corTexto} bg-black/10 hover:bg-black/20 transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
     >
-      {abrindo ? <Loader2 className="animate-spin" size={10} /> : <Paperclip size={10} />}
+      {abrindo ? <Loader2 className="animate-spin" size={12} /> : <Paperclip size={12} aria-hidden="true" />}
       {anexo.nome_original} · {formatarTamanhoFicheiro(anexo.tamanho)}
     </button>
   );
@@ -150,9 +150,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
   if (msg.tipo === 'texto') {
     return (
       <div className={estilo}>
-        <p className="text-sm whitespace-pre-wrap break-words">{msg.texto}</p>
+        <p className="text-[15px] whitespace-pre-wrap break-words">{msg.texto}</p>
         {anexos}
-        <p className={`text-[13px] font-normal ${minha ? 'text-on-accent/70' : 'text-muted'}`}>
+        <p className={`text-[13px] font-normal ${minha ? 'text-on-accent' : 'text-secondary'}`}>
           {horaOuDataMensagem(msg.criada_em)}
         </p>
       </div>
@@ -167,16 +167,16 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
           <FileText size={16} />
           <p className="font-normal text-[13px]">Relatório mensal</p>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-xs">
+        <div className="grid grid-cols-2 gap-2 text-[13px]">
           {p.mes != null && p.ano != null && (
-            <p className="text-muted">Período: <span className="font-semibold text-primary">{String(p.mes).padStart(2, '0')}/{p.ano}</span></p>
+            <p className="text-secondary">Período: <span className="font-semibold text-primary">{String(p.mes).padStart(2, '0')}/{p.ano}</span></p>
           )}
-          {p.horas != null && <p className="text-muted">Horas: <span className="font-semibold text-primary">{p.horas}</span></p>}
-          {p.sessoes != null && <p className="text-muted">Sessões: <span className="font-semibold text-primary">{p.sessoes}</span></p>}
-          {p.disciplina_principal && <p className="text-muted col-span-2">Disciplina principal: <span className="font-semibold text-primary">{p.disciplina_principal}</span></p>}
+          {p.horas != null && <p className="text-secondary">Horas: <span className="font-semibold text-primary">{p.horas}</span></p>}
+          {p.sessoes != null && <p className="text-secondary">Sessões: <span className="font-semibold text-primary">{p.sessoes}</span></p>}
+          {p.disciplina_principal && <p className="text-secondary col-span-2">Disciplina principal: <span className="font-semibold text-primary">{p.disciplina_principal}</span></p>}
         </div>
         {anexos}
-        <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+        <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
     );
   }
@@ -194,10 +194,10 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         </div>
         {p.disciplina && <p className="text-sm">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
         {p.dias.length > 0 && (
-          <p className="text-xs opacity-90">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
+          <p className="text-[13px]">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
         )}
-        {p.horario && <p className="text-xs opacity-90">Horário: {p.horario}</p>}
-        {p.nota && <p className="text-xs opacity-90">"{p.nota}"</p>}
+        {p.horario && <p className="text-[13px]">Horário: {p.horario}</p>}
+        {p.nota && <p className="text-[13px]">"{p.nota}"</p>}
         {anexos}
         <p className="text-[13px] font-normal text-on-accent/70">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
@@ -213,7 +213,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
             <CalendarDays size={16} />
             <p className="font-normal text-[13px]">Alteração a uma explicação</p>
           </div>
-          <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+          <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
         </div>
       );
     }
@@ -224,10 +224,10 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
           <Icone size={16} />
           <p className="font-normal text-[13px]">{tituloAlteracao(a)}</p>
         </div>
-        <div className="text-xs space-y-0.5">
-          {linhasAlteracao(a).map((linha, i) => <p key={i} className="text-muted">{linha}</p>)}
+        <div className="text-[13px] space-y-0.5">
+          {linhasAlteracao(a).map((linha, i) => <p key={i} className="text-secondary">{linha}</p>)}
         </div>
-        <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+        <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
     );
   }
@@ -240,13 +240,13 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <CalendarCheck size={16} />
         <p className="font-normal text-[13px]">Explicação confirmada</p>
       </div>
-      <div className="text-xs space-y-0.5">
-        {p.data && <p className="text-muted">Data: <span className="font-semibold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
-        {p.hora_inicio && <p className="text-muted">Hora: <span className="font-semibold text-primary">{p.hora_inicio}</span></p>}
-        {p.professor && <p className="text-muted">Professor: <span className="font-semibold text-primary">{p.professor}</span></p>}
+      <div className="text-[13px] space-y-0.5">
+        {p.data && <p className="text-secondary">Data: <span className="font-semibold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
+        {p.hora_inicio && <p className="text-secondary">Hora: <span className="font-semibold text-primary">{p.hora_inicio}</span></p>}
+        {p.professor && <p className="text-secondary">Professor: <span className="font-semibold text-primary">{p.professor}</span></p>}
       </div>
       {anexos}
-      <p className="text-[13px] font-normal text-muted">{horaOuDataMensagem(msg.criada_em)}</p>
+      <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
     </div>
   );
 }
@@ -566,27 +566,30 @@ export default function MensagensEncarregadoPage() {
 
   return (
     <main className="min-h-screen bg-page text-primary flex flex-col max-w-md mx-auto">
-      <header className="p-6 pb-4 flex items-center gap-3 border-b border-border">
-        <Link href="/encarregados" className="flex items-center gap-2 text-muted hover:text-primary transition-colors shrink-0">
-          <ArrowLeft size={20} /> <span className="font-semibold text-sm">Voltar</span>
+      <header className="px-[18px] pt-5 pb-4 space-y-3 border-b border-border">
+        <Link href="/encarregados" className="inline-flex items-center gap-2 min-h-11 text-secondary hover:text-primary transition-colors duration-150 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <ArrowLeft size={20} aria-hidden="true" /> <span className="text-[15px] font-medium">Voltar ao resumo</span>
         </Link>
-        <div className="bg-accent-soft text-accent p-2 rounded-[10px]"><MessageCircle size={18} /></div>
-        <h1 className="flex-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Mensagens</h1>
-        <button
-          onClick={() => setModalPedidoAberto(true)}
-          disabled={disciplinasDisponiveis.length === 0}
-          title={disciplinasDisponiveis.length === 0 ? 'Sem disciplinas disponíveis' : undefined}
-          className="flex items-center gap-1.5 text-xs font-medium bg-accent-soft text-accent px-3 py-2 rounded-lg transition-colors duration-150 disabled:opacity-40 shrink-0"
-        >
-          <HelpCircle size={14} /> Pedir explicação
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <h1 className="flex items-center gap-2.5 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+            <MessageCircle className="text-accent shrink-0" size={26} aria-hidden="true" /> Mensagens
+          </h1>
+          <button
+            onClick={() => setModalPedidoAberto(true)}
+            disabled={disciplinasDisponiveis.length === 0}
+            title={disciplinasDisponiveis.length === 0 ? 'Sem disciplinas disponíveis' : undefined}
+            className="min-h-11 flex items-center gap-2 text-[15px] font-medium bg-accent-soft text-accent px-4 rounded-lg transition-colors duration-150 disabled:opacity-40 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <HelpCircle size={16} aria-hidden="true" /> Pedir explicação
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {mensagens === null ? (
           <div className="flex justify-center py-10"><Loader2 className="animate-spin text-accent" /></div>
         ) : mensagens.length === 0 ? (
-          <p className="text-muted text-sm text-center pt-10">Ainda não há mensagens.</p>
+          <p className="text-secondary text-[15px] text-center pt-10">Ainda não há mensagens. Escreve a primeira abaixo.</p>
         ) : (
           <>
             {temAnteriores && (
@@ -594,7 +597,7 @@ export default function MensagensEncarregadoPage() {
                 <button
                   onClick={carregarAnteriores}
                   disabled={carregandoAnteriores}
-                  className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-primary bg-surface border border-field-border px-3 py-1.5 rounded-full transition-colors duration-150 disabled:opacity-50"
+                  className="min-h-11 flex items-center gap-1.5 text-[14px] font-medium text-secondary hover:text-primary bg-surface border border-field-border px-4 rounded-lg transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {carregandoAnteriores ? <Loader2 className="animate-spin" size={12} /> : <ChevronUp size={12} />}
                   Carregar anteriores
@@ -604,7 +607,7 @@ export default function MensagensEncarregadoPage() {
             {comSeparadoresDeDia(mensagens).map((it) =>
               it.tipo === 'separador' ? (
                 <div key={it.chave} className="flex justify-center py-1">
-                  <span className="text-xs font-medium text-muted bg-surface border border-border px-3 py-1 rounded-full">
+                  <span className="text-[13px] text-secondary px-3 py-1">
                     {it.rotulo}
                   </span>
                 </div>
@@ -623,17 +626,17 @@ export default function MensagensEncarregadoPage() {
             {anexosEscolhidos.map((a) => (
               <span
                 key={a.id}
-                className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full border ${
+                className={`inline-flex items-center gap-1.5 text-[13px] font-medium px-2.5 py-1.5 rounded-md border ${
                   a.estado === 'erro' ? 'bg-danger-bg text-danger border-danger/30'
                     : a.estado === 'enviado' ? 'bg-success-bg text-success border-success/30'
-                    : 'bg-surface text-muted border-border'
+                    : 'bg-surface text-secondary border-border'
                 }`}
               >
-                <Paperclip size={10} />
+                <Paperclip size={12} aria-hidden="true" />
                 {higienizarNomeFicheiro(a.file.name)} · {formatarTamanhoFicheiro(a.file.size)}
                 {a.estado !== 'enviado' && (
-                  <button onClick={() => handleRemoverAnexo(a.id)} className="hover:text-danger" title="Remover">
-                    <X size={10} />
+                  <button onClick={() => handleRemoverAnexo(a.id)} className="min-w-8 min-h-8 -my-1 -mr-1.5 flex items-center justify-center hover:text-danger" aria-label="Remover anexo" title="Remover">
+                    <X size={14} aria-hidden="true" />
                   </button>
                 )}
               </span>
@@ -653,7 +656,8 @@ export default function MensagensEncarregadoPage() {
             onClick={() => fileInputRef.current?.click()}
             disabled={enviando || anexosEscolhidos.length >= MAX_ANEXOS_POR_MENSAGEM}
             title="Anexar ficheiro"
-            className="bg-surface border border-field-border text-muted hover:text-primary p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
+            aria-label="Anexar ficheiro"
+            className="w-11 h-11 bg-surface border border-field-border text-secondary hover:text-primary rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Paperclip size={18} />
           </button>
@@ -667,13 +671,14 @@ export default function MensagensEncarregadoPage() {
             rows={1}
             placeholder="Escreve uma mensagem..."
             disabled={enviando}
-            className="flex-1 bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent transition-colors duration-150 resize-none disabled:opacity-50 text-sm"
+            aria-label="Mensagem"
+            className="flex-1 min-h-11 bg-surface border border-field-border text-primary px-3 py-2.5 rounded-lg transition-colors duration-150 resize-none disabled:opacity-50 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           />
           <button
             onClick={handleEnviar}
             disabled={enviando || (!texto.trim() && anexosEscolhidos.length === 0)}
             aria-label="Enviar mensagem"
-            className="bg-accent hover:bg-accent-hover text-on-accent p-3 rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50"
+            className="w-11 h-11 bg-accent hover:bg-accent-hover text-on-accent rounded-lg shrink-0 flex items-center justify-center transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {enviando ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
           </button>
@@ -783,16 +788,17 @@ function ModalPedirExplicacao({
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-primary flex items-center gap-2 font-serif font-semibold text-[21px]"><HelpCircle className="text-accent" size={20} /> Pedir explicação</h2>
-          <button onClick={onClose} className="text-muted hover:text-primary transition-colors"><X size={20} /></button>
+          <button onClick={onClose} aria-label="Fechar" className="min-w-11 min-h-11 flex items-center justify-center rounded-lg text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><X size={20} aria-hidden="true" /></button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Disciplina</label>
+            <label htmlFor="pedido-disciplina" className="text-sm font-medium text-primary">Disciplina</label>
             <select
+              id="pedido-disciplina"
               value={disciplinaId}
               onChange={(e) => setDisciplinaId(e.target.value)}
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 appearance-none"
+              className="w-full bg-surface border border-field-border text-primary min-h-12 px-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent mt-1.5 appearance-none"
             >
               <option value="">Escolhe a disciplina</option>
               {disciplinas.map((d) => (
@@ -802,15 +808,16 @@ function ModalPedirExplicacao({
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Dias da semana</label>
+            <span className="text-sm font-medium text-primary">Dias da semana</span>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {DIAS_SEMANA.map((d) => (
                 <button
                   key={d.valor}
                   type="button"
                   onClick={() => toggleDia(d.valor)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
-                    dias.includes(d.valor) ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-muted border-field-border'
+                  aria-pressed={dias.includes(d.valor)}
+                  className={`min-h-11 min-w-11 px-3 rounded-lg text-[14px] font-medium border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    dias.includes(d.valor) ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-secondary border-field-border'
                   }`}
                 >
                   {d.rotulo}
@@ -820,26 +827,28 @@ function ModalPedirExplicacao({
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Horário que dá jeito</label>
+            <label htmlFor="pedido-horario" className="text-sm font-medium text-primary">Horário que dá jeito</label>
             <input
+              id="pedido-horario"
               type="text"
               value={horario}
               onChange={(e) => setHorario(e.target.value)}
               placeholder="Ex: depois das 18h"
               maxLength={120}
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 text-sm"
+              className="w-full bg-surface border border-field-border text-primary min-h-12 px-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent mt-1.5 text-[15px]"
             />
           </div>
 
           <div>
-            <label className="text-[13px] font-normal text-muted ml-1">Nota (opcional)</label>
+            <label htmlFor="pedido-nota" className="text-sm font-medium text-primary">Nota (opcional)</label>
             <textarea
+              id="pedido-nota"
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               rows={3}
               maxLength={NOTA_MAX}
               placeholder="Algo que ajude o centro a preparar a sessão..."
-              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus:border-accent mt-1 resize-none text-sm"
+              className="w-full bg-surface border border-field-border text-primary p-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent mt-1.5 resize-none text-[15px]"
             />
           </div>
         </div>
@@ -847,7 +856,7 @@ function ModalPedirExplicacao({
         <button
           onClick={handleCriar}
           disabled={enviando || !disciplinaId || dias.length === 0}
-          className="w-full mt-6 bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+          className="w-full mt-6 min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <Plus size={18} />}
           Enviar pedido

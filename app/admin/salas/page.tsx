@@ -4,8 +4,12 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, Plus, Users, BookOpen, Loader2, Save, Trash2 } from 'lucide-react';
+import { useStatusToast, StatusToast } from '@/lib/statusToast';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 export default function GestaoSalas() {
+  const { toast, showError } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [loading, setLoading] = useState(true);
   const [salas, setSalas] = useState<any[]>([]);
   const [disciplinas, setDisciplinas] = useState<any[]>([]);
@@ -69,12 +73,12 @@ export default function GestaoSalas() {
   };
 
   const handleEliminarSala = async (id: string) => {
-    if (!confirm("Tem a certeza que deseja eliminar esta sala? Isto pode afetar o roteamento de disciplinas.")) return;
+    if (!await confirmar({ titulo: 'Eliminar sala', mensagem: 'Tem a certeza que deseja eliminar esta sala? Isto pode afetar o roteamento de disciplinas.', confirmarTexto: 'Eliminar sala', perigo: true })) return;
     
     const { error } = await supabase.from('salas').delete().eq('id', id);
     
     if (error) {
-      alert("Erro ao eliminar sala: " + error.message);
+      showError("Erro ao eliminar sala: " + error.message);
     } else {
       fetchDados();
     }
@@ -90,7 +94,7 @@ export default function GestaoSalas() {
       .eq('id', disciplinaId);
 
     if (error) {
-      alert("Erro ao mapear: " + error.message);
+      showError("Erro ao mapear: " + error.message);
     } else {
       fetchDados(); // Atualiza a UI para refletir o roteamento
     }
@@ -157,7 +161,7 @@ export default function GestaoSalas() {
                salas.map(sala => (
                  <div key={sala.id} className="bg-surface border border-border p-5 rounded-[10px] flex items-center justify-between group">
                    <div>
-                     <p className="font-semibold text-primary text-lg capitalize">{sala.nome}</p>
+                     <p className="font-semibold text-primary text-lg first-letter:uppercase">{sala.nome}</p>
                      <p className="text-[13px] text-muted font-normal mt-1 flex items-center gap-1">
                        <Users size={12} /> Máx: {sala.capacidade}
                      </p>
@@ -229,6 +233,8 @@ export default function GestaoSalas() {
         </div>
 
       </div>
+      {dialogoConfirmar}
+      <StatusToast toast={toast} />
     </main>
   );
 }

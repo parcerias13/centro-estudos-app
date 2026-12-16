@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import { Loader2, CheckCircle2, Send } from 'lucide-react';
+import CampoData from '@/lib/CampoData';
 
 type Props = { token: string; centro: string; primeiroNome: string };
 
-const CAMPO = 'w-full min-h-11 bg-page border border-border p-3 rounded-[10px] text-base focus:border-accent';
-const ROTULO = 'block text-xs font-semibold text-secondary mb-1';
+const CAMPO = 'w-full min-h-12 bg-surface border border-field-border px-3 rounded-lg text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+const ROTULO = 'block text-sm font-medium text-primary mb-1.5';
 
 function Erro({ msg }: { msg?: string }) {
-  return msg ? <p className="text-danger text-xs font-semibold mt-1" role="alert">{msg}</p> : null;
+  return msg ? <p className="text-danger text-[13px] mt-1.5" role="alert">{msg}</p> : null;
 }
 
 export default function FichaForm({ token, centro, primeiroNome }: Props) {
@@ -24,7 +25,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
   const [aEnviar, setAEnviar] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
-  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -68,7 +69,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
     <main className="min-h-screen bg-page text-primary p-4 sm:p-6">
       <div className="max-w-xl mx-auto">
         <header className="mb-6 pt-2">
-          <p className="text-[13px] font-normal text-muted">{centro}</p>
+          <p className="text-[13px] font-normal text-secondary">{centro}</p>
           <h1 className="mt-1 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Ficha do {primeiroNome}</h1>
           <p className="text-secondary text-sm mt-2">Preencha os dados abaixo. O centro vai rever a informação antes de a guardar.</p>
         </header>
@@ -101,7 +102,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
           </div>
           <div>
             <label htmlFor="f-nasc" className={ROTULO}>Data de nascimento do aluno</label>
-            <input id="f-nasc" type="date" value={v.data_nascimento} onChange={set('data_nascimento')} className={CAMPO} />
+            <CampoData id="f-nasc" value={v.data_nascimento} onChange={set('data_nascimento')} className={CAMPO} />
             <Erro msg={erros.data_nascimento} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -121,7 +122,7 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
             <legend className={ROTULO}>O aluno pode sair sozinho do centro?</legend>
             <div className="flex gap-3">
               {([['sim', 'Sim'], ['nao', 'Não']] as const).map(([val, rot]) => (
-                <label key={val} className={`flex-1 min-h-11 flex items-center justify-center gap-2 border rounded-[10px] cursor-pointer text-base font-semibold ${saida === val ? 'border-accent bg-accent-soft' : 'border-border'}`}>
+                <label key={val} className={`flex-1 min-h-11 flex items-center justify-center gap-2 border rounded-lg cursor-pointer text-base font-medium ${saida === val ? 'border-accent bg-accent-soft' : 'border-field-border'}`}>
                   <input type="radio" name="saida" value={val} checked={saida === val} onChange={() => setSaida(val)} className="accent-accent" />
                   {rot}
                 </label>
@@ -135,13 +136,13 @@ export default function FichaForm({ token, centro, primeiroNome }: Props) {
               <input type="checkbox" checked={politica} onChange={(e) => setPolitica(e.target.checked)} className="mt-1 h-5 w-5 accent-accent shrink-0" />
               <span className="text-sm">
                 Li a política de privacidade do centro. *
-                <span className="block text-xs text-muted mt-1">O centro trata estes dados para gerir a frequência e a faturação do aluno.</span>
+                <span className="block text-[13px] text-secondary mt-1">O centro trata estes dados para gerir a frequência e a faturação do aluno.</span>
               </span>
             </label>
             <Erro msg={erros.politica_aceite} />
           </div>
 
-          {erroGeral && <p className="text-danger text-sm font-semibold" role="alert">{erroGeral}</p>}
+          {erroGeral && <p className="text-danger text-sm font-medium" role="alert">{erroGeral}</p>}
 
           <button type="submit" disabled={aEnviar} className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60">
             {aEnviar ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}

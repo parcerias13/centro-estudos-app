@@ -10,6 +10,8 @@ import { eSoExplicacoes, mensalidadePorDias, type TabelaMensalidadeDias } from '
 import { BUCKET_AVATARES, TIPOS_IMAGEM_PERMITIDOS, ACCEPT_AVATAR, construirCaminhoAvatar } from '@/lib/avataresAlunos';
 import { useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import { ArrowLeft, Save, Loader2, UserPlus, ShieldAlert, Calendar, Camera, BrainCircuit, Baby, ToggleLeft, ToggleRight, Smartphone, Phone, GraduationCap, Mail, DollarSign, Copy, CheckCircle2, KeyRound, FileText, MapPin } from 'lucide-react';
+import CampoData from '@/lib/CampoData';
+import { formatarMoeda } from '@/lib/moeda';
 
 export default function NovoAluno() {
   const router = useRouter();
@@ -264,14 +266,14 @@ export default function NovoAluno() {
           {resultado.joia !== null && (
             <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
               <p className="text-[13px] font-normal text-muted">Jóia de inscrição</p>
-              <p data-testid="joia-criada" className="text-lg font-semibold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : `${resultado.joia.toFixed(2)} €`}</p>
+              <p data-testid="joia-criada" className="text-lg font-semibold text-primary">Jóia de inscrição: {resultado.joiaIsenta ? 'isenta (já frequentava o centro)' : resultado.joia === 0 ? 'isenta' : formatarMoeda(resultado.joia)}</p>
             </div>
           )}
 
           {resultado.eProfessor && (
             <div className="bg-page border border-border rounded-[10px] p-5 space-y-2">
               <p className="text-[13px] font-normal text-muted">Mensalidade fixada</p>
-              <p className="text-lg font-semibold text-primary">{resultado.mensalidadeBase.toFixed(2)} €</p>
+              <p className="text-lg font-semibold text-primary">{formatarMoeda(resultado.mensalidadeBase)}</p>
               {resultado.avisoSemTabela && (
                 <p className="text-warning text-sm font-semibold bg-warning-bg border border-warning/20 rounded-[10px] px-4 py-3">Este centro ainda não tem a tabela de mensalidades por dias — a mensalidade ficou a 0 €. A direção tem de a definir.</p>
               )}
@@ -352,7 +354,7 @@ export default function NovoAluno() {
             </div>
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted">Data de nascimento (opcional)</label>
-              <input type="date" value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
+              <CampoData value={dataNascimento} onChange={(e) => setDataNascimento(e.target.value)} className="w-full bg-surface border border-field-border p-4 rounded-lg focus:border-accent transition-colors duration-150 text-primary" />
             </div>
             <div className="space-y-2">
               <label className="text-[13px] font-normal text-muted flex items-center gap-2">
@@ -455,7 +457,7 @@ export default function NovoAluno() {
               </label>
               {eProfessor ? (
                 <div data-testid="mensalidade-calculada" className="w-full bg-page border border-success/30 p-4 rounded-[10px] text-success font-semibold">
-                  {mensalidadeCalculada.toFixed(2)} €
+                  {formatarMoeda(mensalidadeCalculada)}
                   <p className="text-xs text-muted font-normal mt-1">
                     {tabelaDias
                       ? 'Calculada pelo número de dias escolhidos (0 € em Só Explicações). Não pode ser alterada.'
@@ -497,7 +499,7 @@ export default function NovoAluno() {
             {valorJoia !== null && (
               <div className="bg-page p-5 rounded-[10px] border border-border flex items-center justify-between md:col-span-2">
                 <div>
-                  <p className="font-semibold text-sm">Cobrar jóia de inscrição ({valorJoia.toFixed(2).replace(/\.00$/, '')} €)</p>
+                  <p className="font-semibold text-sm">Cobrar jóia de inscrição ({formatarMoeda(valorJoia)})</p>
                   {!cobrarJoia && (
                     <p data-testid="joia-isento-texto" className="text-xs text-muted mt-1">Aluno que já frequentava o centro — fica registado como isento.</p>
                   )}

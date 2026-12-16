@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { isUnlocked, unlock, lock, touch, subscribe } from '@/lib/encarregadoUnlock';
 import { getHojeLisboa } from '@/lib/dataLisboa';
+import { formatarMoeda } from '@/lib/moeda';
 import { getAnoLetivoAtual } from '@/lib/anoLetivo';
 import { mensalidadeEmAtraso } from '@/lib/mensalidadeEmAtraso';
 import { obterDadosPagamentoCentro, type DadosPagamentoCentro } from '@/lib/extrasCentro';
@@ -63,11 +64,6 @@ function nomeMes(mes: number): string {
   return new Intl.DateTimeFormat('pt-PT', { month: 'long' }).format(new Date(2000, mes - 1, 1));
 }
 
-/** Mesmo formato de euros do resto do projeto: "12.34€" (sem espaço). */
-function euro(valor: number): string {
-  return `${Number(valor).toFixed(2)}€`;
-}
-
 /** "dd/MM" por extração direta da string yyyy-MM-dd — nunca um Date, para nunca escorregar de dia por fuso. */
 function dataCurta(dataISO: string): string {
   return `${dataISO.slice(8, 10)}/${dataISO.slice(5, 7)}`;
@@ -86,12 +82,12 @@ function diaDaSemanaPorExtenso(dataISO: string): string {
 
 function SeloPago({ pago }: { pago: boolean }) {
   return pago ? (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-success-bg text-success shrink-0">
-      <CheckCircle2 size={11} /> Pago
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-success-bg text-success shrink-0">
+      <CheckCircle2 size={12} /> Pago
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-warning-bg text-warning shrink-0">
-      <Clock size={11} /> Por pagar
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-warning-bg text-warning shrink-0">
+      <Clock size={12} /> Por pagar
     </span>
   );
 }
@@ -366,9 +362,9 @@ export default function EncarregadosPage() {
   // --- PORTA DO CÓDIGO ---
   if (!desbloqueado) {
     return (
-      <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
-        <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-          <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
+      <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 max-w-md mx-auto space-y-8 pb-20">
+        <Link href="/" className="inline-flex items-center gap-2 min-h-11 text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-lg">
+          <ArrowLeft size={20} /> <span className="text-[15px] font-medium">Voltar ao início</span>
         </Link>
 
         <div className="flex flex-col items-center text-center gap-3 pt-8">
@@ -383,7 +379,7 @@ export default function EncarregadosPage() {
           <div className="bg-warning-bg border border-warning/20 p-5 rounded-[10px] text-center space-y-2">
             <AlertTriangle className="mx-auto text-warning" size={24} />
             <p className="text-sm font-semibold text-warning">Ainda não tens um código definido.</p>
-            <p className="text-xs text-muted">Pede ao centro para gerar o teu código.</p>
+            <p className="text-[13px] text-secondary">Pede ao centro para gerar o teu código.</p>
           </div>
         ) : (
           <form onSubmit={handleVerificarCodigo} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
@@ -396,25 +392,26 @@ export default function EncarregadosPage() {
               disabled={verificando || !!bloqueadoAte}
               placeholder="····"
               autoFocus
-              className="w-full bg-surface border border-field-border text-center text-3xl font-semibold p-5 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+              aria-label="Código de 4 dígitos"
+              className="w-full bg-surface border border-field-border text-center text-3xl font-semibold tabular-nums p-4 min-h-14 rounded-lg transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             />
 
             {erroCodigo && (
-              <p className="text-danger text-xs font-semibold text-center">{erroCodigo}</p>
+              <p role="alert" className="text-danger text-[14px] font-medium text-center">{erroCodigo}</p>
             )}
             {bloqueadoAte && (
-              <p className="text-danger text-xs font-semibold text-center">
+              <p className="text-danger text-[14px] font-medium text-center">
                 Tenta de novo depois das {new Date(bloqueadoAte).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}.
               </p>
             )}
             {!bloqueadoAte && tentativasRestantes != null && (
-              <p className="text-muted text-xs text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
+              <p className="text-secondary text-[13px] text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
             )}
 
             <button
               type="submit"
               disabled={verificando || codigo.length !== 4 || !!bloqueadoAte}
-              className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+              className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {verificando ? <Loader2 className="animate-spin" size={20} /> : <Unlock size={20} />}
               Entrar
@@ -428,26 +425,46 @@ export default function EncarregadosPage() {
   }
 
   // --- VISÃO GERAL ---
+  const mesAtualNaLista = resumoMes != null
+    && resumoMes.ano === Number(getHojeLisboa().split('-')[0])
+    && resumoMes.mes === Number(getHojeLisboa().split('-')[1]);
+  const mensalidadeAtrasada = !!(resumoMes?.mensalidade && extrasMes && mensalidadeEmAtraso({
+    pago: resumoMes.mensalidade.pago,
+    valorEsperado: resumoMes.mensalidade.valor,
+    ano: resumoMes.ano,
+    mes: resumoMes.mes,
+    diaLimite: extrasMes.dia_limite,
+    hojeISO: getHojeLisboa(),
+  }));
+  const referenciaPagamento = mesesDisponiveis[indiceMes]
+    ? `${nomeCompleto || 'Aluno'} · ${nomeMes(mesesDisponiveis[indiceMes].mes)} ${mesesDisponiveis[indiceMes].ano}`
+    : '';
+  const classeBotaoCopiar = 'shrink-0 min-h-11 px-4 flex items-center justify-center gap-2 rounded-lg bg-surface border border-field-border text-[15px] font-medium text-primary transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  const classeLinhaBloco = 'border-t border-divider pt-4';
+
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-6 pb-20">
-      <Link href="/" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar ao início</span>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 max-w-xl mx-auto space-y-6 pb-20">
+      <Link href="/" className="inline-flex items-center gap-2 min-h-11 text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-lg">
+        <ArrowLeft size={20} /> <span className="text-[15px] font-medium">Voltar ao início</span>
       </Link>
 
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Olá{nome ? `, ${nome}` : ''}</h1>
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1] break-words">Olá{nome ? `, ${nome}` : ''}</h1>
           <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
         </div>
-        <button onClick={handleBloquear} className="bg-surface p-3 rounded-lg border border-field-border text-secondary hover:text-danger transition-colors" title="Bloquear">
+        <button
+          onClick={handleBloquear}
+          aria-label="Bloquear a área dos encarregados"
+          title="Bloquear"
+          className="shrink-0 w-11 h-11 flex items-center justify-center bg-surface rounded-lg border border-field-border text-secondary hover:text-danger transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
           <Lock size={20} />
         </button>
       </header>
 
-      <section data-testid="resumo-mes" className="bg-surface border border-border rounded-[10px] p-6 space-y-5">
-        <h2 className="text-[13px] font-normal text-muted flex items-center gap-2">
-          <DollarSign size={14} className="text-accent" /> Resumo do mês
-        </h2>
+      <section data-testid="resumo-mes" className="bg-surface border border-border rounded-[10px] p-5 md:p-6 space-y-5">
+        <h2 className="font-serif font-semibold text-[21px] leading-tight text-primary">Resumo do mês</h2>
 
         <div className="flex items-center justify-between gap-2">
           <button
@@ -456,11 +473,11 @@ export default function EncarregadosPage() {
             onClick={handleMesAnterior}
             disabled={carregandoVisaoGeral || carregandoResumoMes || indiceMes >= mesesDisponiveis.length - 1}
             aria-label="Mês anterior"
-            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-surface border border-field-border text-secondary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-surface border border-field-border text-secondary hover:text-primary transition-colors duration-150 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ChevronLeft size={18} />
           </button>
-          <p data-testid="resumo-mes-titulo" className="font-semibold text-sm text-primary capitalize text-center flex-1">
+          <p data-testid="resumo-mes-titulo" className="font-serif font-semibold text-[18px] text-primary first-letter:uppercase text-center flex-1">
             {mesesDisponiveis.length > 0 ? nomeMesPorExtenso(mesesDisponiveis[indiceMes].ano, mesesDisponiveis[indiceMes].mes) : '—'}
           </p>
           <button
@@ -469,7 +486,7 @@ export default function EncarregadosPage() {
             onClick={handleMesSeguinte}
             disabled={carregandoVisaoGeral || carregandoResumoMes || indiceMes <= 0}
             aria-label="Mês seguinte"
-            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-surface border border-field-border text-secondary hover:text-primary transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-surface border border-field-border text-secondary hover:text-primary transition-colors duration-150 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ChevronRight size={18} />
           </button>
@@ -478,15 +495,83 @@ export default function EncarregadosPage() {
         {carregandoVisaoGeral || carregandoResumoMes ? (
           <div className="flex justify-center py-6"><Loader2 className="animate-spin text-accent" size={24} /></div>
         ) : !resumoMes ? (
-          <p className="text-muted text-sm">Não foi possível carregar o resumo deste mês.</p>
+          <p className="text-secondary text-[15px]">Não foi possível carregar o resumo deste mês.</p>
         ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) && !resumoMes.ferias ? (
-          <p className="text-muted text-sm">Sem movimentos neste mês.</p>
+          <p className="text-secondary text-[15px]">Sem movimentos neste mês.</p>
         ) : (
           <div className="space-y-5">
+            {/* O que se deve, até quando: em destaque */}
+            <div className="space-y-1">
+              <p className="text-[13px] font-normal text-secondary">Total do mês</p>
+              <p
+                data-testid="total-mes"
+                className={`font-serif font-semibold text-[44px] leading-none tracking-[-0.015em] tabular-nums ${mensalidadeAtrasada ? 'text-danger' : 'text-accent'}`}
+              >
+                {formatarMoeda(extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes)}
+              </p>
+              {extrasMes && (
+                <p className="text-[15px] text-primary font-medium flex items-center gap-1.5 pt-1">
+                  <Clock size={15} className="text-secondary shrink-0" /> A pagar até dia {extrasMes.dia_limite}
+                </p>
+              )}
+              {mesAtualNaLista && (
+                <p data-testid="aviso-mes-atual" className="text-[13px] text-secondary">O mês ainda não acabou: o total pode subir.</p>
+              )}
+            </div>
+
+            {/* Como pagar — independente do mês mostrado; só aparece com IBAN preenchido no centro */}
+            {dadosPagamento && mesesDisponiveis.length > 0 && (
+              <div data-testid="como-pagar" className={`${classeLinhaBloco} space-y-4`}>
+                <h3 className="font-serif font-semibold text-[18px] text-primary flex items-center gap-2">
+                  <Landmark size={18} className="text-accent" /> Como pagar
+                </h3>
+                <div>
+                  <p className="text-[13px] text-secondary font-normal">Beneficiário</p>
+                  <p className="text-[15px] font-semibold text-primary break-words">{dadosPagamento.beneficiario}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-[13px] text-secondary font-normal">IBAN</p>
+                  <p data-testid="iban-valor" className="tabular-nums font-semibold text-[17px] text-primary break-words">{agruparIban(dadosPagamento.iban)}</p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(dadosPagamento.iban);
+                        setIbanCopiado(true);
+                        setTimeout(() => setIbanCopiado(false), 2000);
+                      } catch { showError('Não foi possível copiar. Copia o IBAN à mão.'); }
+                    }}
+                    className={`${classeBotaoCopiar} w-full sm:w-auto`}
+                  >
+                    {ibanCopiado ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar IBAN</>}
+                  </button>
+                </div>
+                {referenciaPagamento && (
+                  <div className="space-y-2">
+                    <p className="text-[13px] text-secondary font-normal">Referência sugerida</p>
+                    <p className="text-[15px] font-semibold text-primary break-words">{referenciaPagamento}</p>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(referenciaPagamento);
+                          setReferenciaCopiada(true);
+                          setTimeout(() => setReferenciaCopiada(false), 2000);
+                        } catch { showError('Não foi possível copiar. Copia a referência à mão.'); }
+                      }}
+                      className={`${classeBotaoCopiar} w-full sm:w-auto`}
+                    >
+                      {referenciaCopiada ? <><Check size={16} /> Copiado</> : <><Copy size={16} /> Copiar referência</>}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Presenças */}
-            <div className="space-y-2">
+            <div className={`${classeLinhaBloco} space-y-2`}>
               <div className="flex items-center justify-between gap-2">
-                <p data-testid="presencas-dias" className="text-sm">
+                <p data-testid="presencas-dias" className="text-[15px]">
                   <span className="font-semibold text-primary">{resumoMes.presencas.dias}</span>{' '}
                   <span className="text-secondary">{resumoMes.presencas.dias === 1 ? 'dia de presença' : 'dias de presença'}</span>
                 </p>
@@ -494,16 +579,17 @@ export default function EncarregadosPage() {
                   <button
                     type="button"
                     onClick={() => setDiasAbertos((a) => !a)}
-                    className="min-h-11 px-3 text-sm font-medium text-accent flex items-center gap-1 shrink-0"
+                    aria-expanded={diasAbertos}
+                    className="min-h-11 px-3 text-[15px] font-medium text-accent flex items-center gap-1 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Ver dias
                   </button>
                 )}
               </div>
               {diasAbertos && resumoMes.presencas.datas.length > 0 && (
-                <ul data-testid="presencas-lista" className="bg-page border border-border rounded-[10px] p-3 space-y-1">
+                <ul data-testid="presencas-lista" className="bg-page border border-border rounded-lg px-3 py-2 divide-y divide-divider">
                   {resumoMes.presencas.datas.map((d) => (
-                    <li key={d} className="text-xs text-secondary capitalize">{diaDaSemanaPorExtenso(d)}</li>
+                    <li key={d} className="text-[14px] text-secondary first-letter:uppercase py-2">{diaDaSemanaPorExtenso(d)}</li>
                   ))}
                 </ul>
               )}
@@ -511,32 +597,32 @@ export default function EncarregadosPage() {
 
             {/* Explicações */}
             {resumoMes.explicacoes.linhas.length > 0 && (
-              <div className="space-y-2 border-t border-border pt-4">
-                <p className="text-[13px] text-accent font-normal">Explicações</p>
-                <div className="space-y-1.5">
+              <div className={`${classeLinhaBloco} space-y-3`}>
+                <h3 className="font-serif font-semibold text-[18px] text-primary">Explicações</h3>
+                <div className="divide-y divide-divider">
                   {resumoMes.explicacoes.linhas.map((l, i) => (
-                    <div key={i} data-testid="explicacoes-linha" className="flex items-start justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-primary">{dataCurta(l.data)} · {l.hora_inicio.slice(0, 5)}</span>
+                    <div key={i} data-testid="explicacoes-linha" className="flex items-start justify-between gap-3 py-2.5 text-[14px]">
+                      <div className="flex items-center gap-x-2 gap-y-1 flex-wrap min-w-0">
+                        <span className="font-semibold text-primary tabular-nums">{dataCurta(l.data)} · {l.hora_inicio.slice(0, 5)}</span>
                         <span className="text-secondary">{l.disciplina}</span>
                         {l.grupo && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-accent-soft text-accent">Grupo</span>
+                          <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-accent-soft text-accent">Grupo</span>
                         )}
                         {l.cancelada_tarde && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-danger-bg text-danger">Cancelada tarde (cobrada)</span>
+                          <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger">Cancelada tarde (cobrada)</span>
                         )}
                       </div>
-                      <span className="tabular-nums font-semibold text-primary shrink-0">{l.valor != null ? euro(l.valor) : '—'}</span>
+                      <span className="tabular-nums font-semibold text-primary shrink-0">{l.valor != null ? formatarMoeda(l.valor) : '—'}</span>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-1 gap-2">
-                  <p data-testid="explicacoes-total" className="text-xs font-semibold text-primary">Total das explicações: <span className="tabular-nums">{euro(resumoMes.explicacoes.total)}</span></p>
+                <div className="flex items-center justify-between gap-2">
+                  <p data-testid="explicacoes-total" className="text-[15px] font-semibold text-primary">Total das explicações: <span className="tabular-nums">{formatarMoeda(resumoMes.explicacoes.total)}</span></p>
                   <span data-testid="explicacoes-selo"><SeloPago pago={resumoMes.explicacoes.pago} /></span>
                 </div>
                 {resumoMes.explicacoes.sem_preco > 0 && (
-                  <p className="text-xs text-warning font-medium flex items-center gap-1.5 bg-warning-bg border border-warning/20 rounded-md px-3 py-2">
-                    <AlertTriangle size={12} />
+                  <p className="text-[13px] text-warning font-medium flex items-center gap-1.5 bg-warning-bg rounded-lg px-3 py-2">
+                    <AlertTriangle size={14} className="shrink-0" />
                     {resumoMes.explicacoes.sem_preco} {resumoMes.explicacoes.sem_preco === 1 ? 'sessão' : 'sessões'} ainda sem preço
                   </p>
                 )}
@@ -545,33 +631,23 @@ export default function EncarregadosPage() {
 
             {/* Mensalidade */}
             {resumoMes.mensalidade && (
-              <div data-testid="mensalidade-bloco" className="flex items-center justify-between border-t border-border pt-4">
+              <div data-testid="mensalidade-bloco" className={`flex items-center justify-between gap-3 ${classeLinhaBloco}`}>
                 <div>
-                  <p className="text-[13px] text-muted font-normal mb-1">Mensalidade</p>
-                  <p data-testid="mensalidade-valor" className="tabular-nums font-semibold text-lg text-primary">{euro(resumoMes.mensalidade.valor)}</p>
-                  {extrasMes && (
-                    <p className="text-xs text-muted mt-0.5">A pagar até dia {extrasMes.dia_limite}</p>
-                  )}
+                  <p className="text-[13px] text-secondary font-normal mb-1">Mensalidade</p>
+                  <p data-testid="mensalidade-valor" className="tabular-nums font-semibold text-[18px] text-primary">{formatarMoeda(resumoMes.mensalidade.valor)}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <span data-testid="mensalidade-selo">
                     {!resumoMes.mensalidade.pago && Number(resumoMes.mensalidade.valor) === 0 ? (
                       // Mês oferecido (0 €): nada a pagar, nunca parece dívida.
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-raised text-muted shrink-0">Sem custo</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-raised text-secondary shrink-0">Sem custo</span>
                     ) : (
                       <SeloPago pago={resumoMes.mensalidade.pago} />
                     )}
                   </span>
-                  {extrasMes && mensalidadeEmAtraso({
-                    pago: resumoMes.mensalidade.pago,
-                    valorEsperado: resumoMes.mensalidade.valor,
-                    ano: resumoMes.ano,
-                    mes: resumoMes.mes,
-                    diaLimite: extrasMes.dia_limite,
-                    hojeISO: getHojeLisboa(),
-                  }) && (
-                    <span data-testid="mensalidade-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-danger-bg text-danger shrink-0">
-                      <AlertTriangle size={11} /> Em atraso
+                  {mensalidadeAtrasada && (
+                    <span data-testid="mensalidade-atraso" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger shrink-0">
+                      <AlertTriangle size={12} /> Em atraso
                     </span>
                   )}
                 </div>
@@ -580,36 +656,37 @@ export default function EncarregadosPage() {
 
             {/* Extras do mês — consumos + dias fora do horário, pagam-se no fim do mês */}
             {extrasMes && (resumoMes.extras.linhas.length > 0 || extrasMes.dias_fora.length > 0) && (
-              <div className="border-t border-border pt-4 space-y-2">
+              <div className={`${classeLinhaBloco} space-y-2`}>
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[13px] text-warning font-normal mb-1">Extras do mês</p>
-                    <p data-testid="extras-total" className="tabular-nums font-semibold text-lg text-warning">{euro(extrasMes.total)}</p>
-                    <p className="text-xs text-muted mt-0.5">A pagar no fim do mês</p>
+                    <p className="text-[13px] text-secondary font-normal mb-1">Extras do mês</p>
+                    <p data-testid="extras-total" className="tabular-nums font-semibold text-[18px] text-primary">{formatarMoeda(extrasMes.total)}</p>
+                    <p className="text-[13px] text-secondary mt-0.5">A pagar no fim do mês</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1.5">
+                  <div className="flex flex-col items-end gap-1">
                     <span data-testid="extras-selo"><SeloPago pago={extrasMes.pago} /></span>
                     <button
                       type="button"
                       onClick={() => setExtrasAbertos((a) => !a)}
-                      className="min-h-11 px-3 text-sm font-medium text-accent flex items-center gap-1 shrink-0"
+                      aria-expanded={extrasAbertos}
+                      className="min-h-11 px-3 text-[15px] font-medium text-accent flex items-center gap-1 shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       Ver detalhe
                     </button>
                   </div>
                 </div>
                 {extrasAbertos && (
-                  <ul data-testid="extras-lista" className="bg-page border border-border rounded-[10px] p-3 space-y-1">
+                  <ul data-testid="extras-lista" className="bg-page border border-border rounded-lg px-3 py-1 divide-y divide-divider">
                     {resumoMes.extras.linhas.map((e, i) => (
-                      <li key={`servico-${i}`} className="flex items-center justify-between gap-2 text-xs text-secondary">
+                      <li key={`servico-${i}`} className="flex items-center justify-between gap-2 text-[14px] text-secondary py-2">
                         <span>{e.nome} × {e.quantidade}</span>
-                        <span className="tabular-nums font-semibold text-primary shrink-0">{euro(e.total)}</span>
+                        <span className="tabular-nums font-semibold text-primary shrink-0">{formatarMoeda(e.total)}</span>
                       </li>
                     ))}
                     {extrasMes.dias_fora.map((d, i) => (
-                      <li key={`fora-${i}`} data-testid="extras-dia-fora-linha" className="flex items-center justify-between gap-2 text-xs text-secondary">
+                      <li key={`fora-${i}`} data-testid="extras-dia-fora-linha" className="flex items-center justify-between gap-2 text-[14px] text-secondary py-2">
                         <span>Dia fora do horário · {dataCurta(d.data)}</span>
-                        <span className="tabular-nums font-semibold text-primary shrink-0">{euro(d.valor)}</span>
+                        <span className="tabular-nums font-semibold text-primary shrink-0">{formatarMoeda(d.valor)}</span>
                       </li>
                     ))}
                   </ul>
@@ -619,11 +696,11 @@ export default function EncarregadosPage() {
 
             {/* Jóia de inscrição (só valor e estado; nunca o motivo de um ajuste) */}
             {resumoMes.joias && resumoMes.joias.linhas.length > 0 && (
-              <div data-testid="joia-bloco" className="flex items-center justify-between border-t border-border pt-4">
+              <div data-testid="joia-bloco" className={`flex items-center justify-between gap-3 ${classeLinhaBloco}`}>
                 <div>
-                  <p className="text-[13px] text-muted font-normal mb-1">Jóia de inscrição</p>
-                  <p data-testid="joia-valor" className="tabular-nums font-semibold text-lg text-primary">
-                    {resumoMes.joias.total === 0 ? 'Isenta' : euro(resumoMes.joias.total)}
+                  <p className="text-[13px] text-secondary font-normal mb-1">Jóia de inscrição</p>
+                  <p data-testid="joia-valor" className="tabular-nums font-semibold text-[18px] text-primary">
+                    {resumoMes.joias.total === 0 ? 'Isenta' : formatarMoeda(resumoMes.joias.total)}
                   </p>
                 </div>
                 {resumoMes.joias.total > 0 && (
@@ -637,8 +714,8 @@ export default function EncarregadosPage() {
                       diaLimite: extrasMes.dia_limite,
                       hojeISO: getHojeLisboa(),
                     }) && (
-                      <span data-testid="joia-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-danger-bg text-danger shrink-0">
-                        <AlertTriangle size={11} /> Em atraso
+                      <span data-testid="joia-atraso" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger shrink-0">
+                        <AlertTriangle size={12} /> Em atraso
                       </span>
                     )}
                   </div>
@@ -648,13 +725,13 @@ export default function EncarregadosPage() {
 
             {/* Férias (cobradas pelas presenças; o valor e o estado vêm de resumo_mes_encarregado) */}
             {resumoMes.ferias && (
-              <div data-testid="ferias-bloco" className="flex items-center justify-between border-t border-border pt-4">
+              <div data-testid="ferias-bloco" className={`flex items-center justify-between gap-3 ${classeLinhaBloco}`}>
                 <div>
-                  <p className="text-[13px] text-muted font-normal mb-1">Férias</p>
-                  <p data-testid="ferias-dias" className="text-xs text-secondary font-semibold">
+                  <p className="text-[13px] text-secondary font-normal mb-1">Férias</p>
+                  <p data-testid="ferias-dias" className="text-[14px] text-secondary">
                     {resumoMes.ferias.dias} {resumoMes.ferias.dias === 1 ? 'dia extra' : 'dias extra'}
                   </p>
-                  <p data-testid="ferias-valor" className="tabular-nums font-semibold text-lg text-primary">{euro(resumoMes.ferias.valor)}</p>
+                  <p data-testid="ferias-valor" className="tabular-nums font-semibold text-[18px] text-primary">{formatarMoeda(resumoMes.ferias.valor)}</p>
                 </div>
                 {resumoMes.ferias.valor > 0 && (
                   <div className="flex flex-col items-end gap-1.5">
@@ -667,119 +744,57 @@ export default function EncarregadosPage() {
                       diaLimite: extrasMes.dia_limite,
                       hojeISO: getHojeLisboa(),
                     }) && (
-                      <span data-testid="ferias-atraso" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-danger-bg text-danger shrink-0">
-                        <AlertTriangle size={11} /> Em atraso
+                      <span data-testid="ferias-atraso" className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-danger-bg text-danger shrink-0">
+                        <AlertTriangle size={12} /> Em atraso
                       </span>
                     )}
                   </div>
                 )}
               </div>
             )}
-
-            {/* Total do mês — mensalidade + explicações + extras (consumos + dias fora do horário) */}
-            <div className="border-t border-border pt-4 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-normal text-muted">Total do mês</p>
-                <p data-testid="total-mes" className="tabular-nums font-semibold text-xl text-primary">
-                  {euro(extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes)}
-                </p>
-              </div>
-              {resumoMes.ano === Number(getHojeLisboa().split('-')[0]) && resumoMes.mes === Number(getHojeLisboa().split('-')[1]) && (
-                <p data-testid="aviso-mes-atual" className="text-xs text-muted">O mês ainda não acabou: o total pode subir.</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Como pagar — independente do mês mostrado; só aparece com IBAN preenchido no centro */}
-        {dadosPagamento && mesesDisponiveis.length > 0 && (
-          <div data-testid="como-pagar" className="border-t border-border pt-4 space-y-3">
-            <p className="text-[13px] text-muted font-normal flex items-center gap-1.5">
-              <Landmark size={12} className="text-accent" /> Como pagar
-            </p>
-            <div>
-              <p className="text-[13px] text-muted font-normal">Beneficiário</p>
-              <p className="text-sm font-semibold text-primary">{dadosPagamento.beneficiario}</p>
-            </div>
-            <div>
-              <p className="text-[13px] text-muted font-normal">IBAN</p>
-              <div className="flex items-center justify-between gap-2">
-                <p data-testid="iban-valor" className="tabular-nums font-semibold text-sm text-primary">{agruparIban(dadosPagamento.iban)}</p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(dadosPagamento.iban);
-                      setIbanCopiado(true);
-                      setTimeout(() => setIbanCopiado(false), 2000);
-                    } catch { /* clipboard indisponível — sem feedback */ }
-                  }}
-                  className="shrink-0 min-h-11 px-3 flex items-center gap-1.5 text-sm font-medium text-accent"
-                >
-                  {ibanCopiado ? <><Check size={13} /> Copiado</> : <><Copy size={13} /> Copiar IBAN</>}
-                </button>
-              </div>
-            </div>
-            {mesesDisponiveis[indiceMes] && (
-              <div>
-                <p className="text-[13px] text-muted font-normal">Referência sugerida</p>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-primary">
-                    {nomeCompleto || 'Aluno'} · {nomeMes(mesesDisponiveis[indiceMes].mes)} {mesesDisponiveis[indiceMes].ano}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(`${nomeCompleto || 'Aluno'} · ${nomeMes(mesesDisponiveis[indiceMes].mes)} ${mesesDisponiveis[indiceMes].ano}`);
-                        setReferenciaCopiada(true);
-                        setTimeout(() => setReferenciaCopiada(false), 2000);
-                      } catch { /* clipboard indisponível — sem feedback */ }
-                    }}
-                    className="shrink-0 min-h-11 px-3 flex items-center gap-1.5 text-sm font-medium text-accent"
-                  >
-                    {referenciaCopiada ? <><Check size={13} /> Copiado</> : <><Copy size={13} /> Copiar referência</>}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </section>
 
-      <Link href="/notas" className="bg-surface border border-border rounded-[10px] p-5 flex items-center justify-between group">
-        <div className="flex items-center gap-3">
-          <div className="bg-accent-soft text-accent p-2.5 rounded-[10px]"><ClipboardList size={20} /></div>
-          <div>
-            <p className="font-semibold text-sm">Notas</p>
-            <p className="text-[13px] text-muted font-normal">
-              {notasResumo ? `${notasResumo.confirmadas} confirmada(s) · ${notasResumo.porConfirmar} por confirmar` : '—'}
-            </p>
+      <div className="bg-surface border border-border rounded-[10px] divide-y divide-divider">
+        <Link href="/notas" className="min-h-14 px-5 py-3.5 flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent rounded-t-[10px]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="bg-accent-soft text-accent w-9 h-9 rounded-full flex items-center justify-center shrink-0"><ClipboardList size={18} /></div>
+            <div className="min-w-0">
+              <p className="font-semibold text-[15px]">Notas</p>
+              <p className="text-[13px] text-secondary font-normal">
+                {notasResumo ? `${notasResumo.confirmadas} confirmada(s) · ${notasResumo.porConfirmar} por confirmar` : '—'}
+              </p>
+            </div>
           </div>
-        </div>
-      </Link>
-
-      <Link href="/encarregados/mensagens" className="bg-surface border border-border rounded-[10px] p-5 flex items-center justify-between group">
-        <div className="flex items-center gap-3">
-          <div className="bg-accent-soft text-accent p-2.5 rounded-[10px]"><MessageCircle size={20} /></div>
-          <div>
-            <p className="font-semibold text-sm">Mensagens</p>
-            <p className="text-[13px] text-muted font-normal">
-              {naoLidas == null ? '—' : naoLidas > 0 ? `${naoLidas} não lida(s)` : 'Sem novas mensagens'}
-            </p>
-          </div>
-        </div>
-        {naoLidas != null && naoLidas > 0 && (
-          <span className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{naoLidas}</span>
-        )}
-      </Link>
-
-      <div className="flex items-center justify-center gap-6">
-        <Link href="/encarregados/codigo" className="flex items-center justify-center gap-2 text-muted hover:text-primary text-[13px] font-normal transition-colors py-2">
-          <KeyRound size={14} /> Alterar código
+          <ChevronRight size={18} className="text-secondary shrink-0" />
         </Link>
-        <Link href="/encarregados/password" className="flex items-center justify-center gap-2 text-muted hover:text-primary text-[13px] font-normal transition-colors py-2">
-          <Lock size={14} /> Alterar Palavra-Passe
+
+        <Link href="/encarregados/mensagens" className="min-h-14 px-5 py-3.5 flex items-center justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent rounded-b-[10px]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="bg-accent-soft text-accent w-9 h-9 rounded-full flex items-center justify-center shrink-0"><MessageCircle size={18} /></div>
+            <div className="min-w-0">
+              <p className="font-semibold text-[15px]">Mensagens</p>
+              <p className="text-[13px] text-secondary font-normal">
+                {naoLidas == null ? '—' : naoLidas > 0 ? `${naoLidas} não lida(s)` : 'Sem novas mensagens'}
+              </p>
+            </div>
+          </div>
+          <span className="flex items-center gap-2 shrink-0">
+            {naoLidas != null && naoLidas > 0 && (
+              <span className="bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1.5 rounded-full flex items-center justify-center">{naoLidas}</span>
+            )}
+            <ChevronRight size={18} className="text-secondary" />
+          </span>
+        </Link>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-x-6">
+        <Link href="/encarregados/codigo" className="flex items-center justify-center gap-2 min-h-11 text-secondary hover:text-primary text-[14px] font-normal transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-lg">
+          <KeyRound size={16} /> Alterar código
+        </Link>
+        <Link href="/encarregados/password" className="flex items-center justify-center gap-2 min-h-11 text-secondary hover:text-primary text-[14px] font-normal transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-lg">
+          <Lock size={16} /> Alterar palavra-passe
         </Link>
       </div>
 

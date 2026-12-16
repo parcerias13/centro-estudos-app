@@ -11,6 +11,7 @@ import {
   BookOpen, Plus, Trash2, Loader2, Library, ChevronDown, ChevronRight,
   FileText, Youtube, Link as LinkIcon, Download, Upload, X, AlertCircle,
 } from 'lucide-react';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 type Resource = {
   id: string;
@@ -173,6 +174,7 @@ function AnosAplicaveisEditor({
 
 export default function DisciplinasEMateriais() {
   const { toast, showError } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -252,10 +254,10 @@ export default function DisciplinasEMateriais() {
   };
 
   const handleDeleteSubject = async (id: string, name: string) => {
-    if (!confirm(`Tens a certeza que queres apagar "${name}"?\nIsto não apaga o histórico, mas os alunos deixarão de a ver.`)) return;
+    if (!await confirmar({ titulo: 'Apagar disciplina', mensagem: `Tens a certeza que queres apagar "${name}"?\nIsto não apaga o histórico, mas os alunos deixarão de a ver.`, confirmarTexto: 'Apagar disciplina', perigo: true })) return;
     const { error } = await supabase.from('subjects').delete().eq('id', id);
     if (!error) fetchAll();
-    else alert('Erro ao eliminar: ' + error.message);
+    else showError('Erro ao eliminar: ' + error.message);
   };
 
   const handleAddMaterial = async (e: React.FormEvent, subjectId: string) => {
@@ -317,7 +319,7 @@ export default function DisciplinasEMateriais() {
   };
 
   const handleDeleteMaterial = async (id: string, url: string) => {
-    if (!confirm('Apagar este material permanentemente?')) return;
+    if (!await confirmar({ titulo: 'Apagar material', mensagem: 'Apagar este material permanentemente?', confirmarTexto: 'Apagar material', perigo: true })) return;
     if (url.includes(BUCKET_MATERIAIS)) {
       const path = url.split(`${BUCKET_MATERIAIS}/`).pop();
       if (path) await supabase.storage.from(BUCKET_MATERIAIS).remove([path]);
@@ -686,6 +688,7 @@ export default function DisciplinasEMateriais() {
         </div>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

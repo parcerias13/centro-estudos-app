@@ -12,9 +12,11 @@ import {
 } from 'lucide-react';
 import { contarMaterialNovoAluno } from '@/lib/materialAluno';
 import CheckInBotaoUnico from './CheckInBotaoUnico';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 export default function StudentHome() {
   const { toast, showError } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [subjects, setSubjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -179,7 +181,7 @@ export default function StudentHome() {
 
   const handleCheckout = async () => {
     if (!currentSession) return;
-    if (!confirm('Já acabaste por hoje?')) return;
+    if (!await confirmar({ titulo: 'Terminar a sessão', mensagem: 'Já acabaste por hoje?', confirmarTexto: 'Terminar sessão' })) return;
 
     await supabase.from('atividades_estudo')
       .update({ fim: new Date().toISOString() })
@@ -204,7 +206,7 @@ export default function StudentHome() {
     : `daqui a ${diasAteTeste} dias`;
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 font-sans">
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 font-sans">
       <div className="max-w-xl mx-auto">
 
         <header className="mb-6 flex justify-between items-center">
@@ -213,8 +215,8 @@ export default function StudentHome() {
             <p className="text-secondary text-sm font-normal mt-1">O que vamos estudar hoje?</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/perfil" className="bg-surface p-3 rounded-[10px] border border-border text-secondary"><User size={20} /></Link>
-            <button onClick={async () => { await supabase.auth.signOut(); window.location.href = '/login'; }} className="bg-surface p-3 rounded-lg border border-field-border text-secondary"><LogOut size={20} /></button>
+            <Link href="/perfil" aria-label="O meu perfil" className="w-11 h-11 flex items-center justify-center bg-surface rounded-lg border border-field-border text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><User size={20} aria-hidden="true" /></Link>
+            <button onClick={async () => { await supabase.auth.signOut(); window.location.href = '/login'; }} aria-label="Sair da conta" className="w-11 h-11 flex items-center justify-center bg-surface rounded-lg border border-field-border text-secondary hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><LogOut size={20} aria-hidden="true" /></button>
           </div>
         </header>
 
@@ -225,34 +227,34 @@ export default function StudentHome() {
           >
             <div className="bg-warning-bg p-3 rounded-[10px] text-warning shrink-0"><GraduationCap size={20} /></div>
             <div className="min-w-0">
-              <p className="text-[13px] font-normal text-warning/60">Próximo teste</p>
+              <p className="text-[13px] font-normal text-warning">Próximo teste</p>
               <p className="text-sm font-semibold text-warning truncate">{proximoTeste.subject_name} · {rotuloTeste}</p>
             </div>
           </Link>
         )}
 
-        <section className={`mb-8 transition-colors duration-150 duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
+        <section className={`mb-8 transition-colors duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
           {checkinMode === 'botao_unico' ? (
             <CheckInBotaoUnico showError={showError} />
           ) : currentSession ? (
             <div className="bg-surface border border-border p-6 rounded-[10px] text-center space-y-4">
-              <div className="bg-success-bg text-success p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto border-4 border-success/20">
+              <div className="bg-success-bg text-success rounded-full w-16 h-16 flex items-center justify-center mx-auto">
                 <CheckCircle2 size={28} />
               </div>
               <div>
-                <p className="text-lg font-semibold text-primary">Bom estudo, {studentName}!</p>
-                <p className="text-sm font-semibold text-accent mt-1">{currentSession.subject_name || 'Sessão livre'}</p>
+                <p className="font-serif font-semibold text-[24px] leading-tight text-primary">Bom estudo, {studentName}!</p>
+                <p className="text-[16px] font-semibold text-accent mt-1">{currentSession.subject_name || 'Sessão livre'}</p>
                 {currentSession.salas?.nome && (
                   <div className="mt-3 bg-success-bg border border-success/30 rounded-[10px] p-3 flex items-center justify-center gap-2">
                     <MapPin size={16} className="text-success" />
-                    <p className="text-xs font-semibold text-primary capitalize">{currentSession.salas.nome}</p>
+                    <p className="text-[14px] font-medium text-primary first-letter:uppercase">{currentSession.salas.nome}</p>
                   </div>
                 )}
               </div>
 
               <button
                 onClick={() => setShowSwitchList(!showSwitchList)}
-                className="w-full min-h-11 py-3 bg-surface hover:bg-border text-secondary rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-colors duration-150"
+                className="w-full min-h-12 bg-surface hover:bg-raised border border-field-border text-primary rounded-lg text-[15px] font-medium flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <RefreshCw size={14} className={showSwitchList ? 'animate-spin' : ''} />
                 {showSwitchList ? 'Cancelar troca' : 'Trocar disciplina'}
@@ -264,7 +266,7 @@ export default function StudentHome() {
                     <button
                       key={subject.id}
                       onClick={() => safeAction(() => handleSwitchSubject(subject.id, subject.name, subject.sala_id))}
-                      className="bg-surface border border-field-border p-3 rounded-lg text-xs font-medium hover:border-accent transition-colors min-h-11"
+                      className="bg-surface border border-field-border px-3 py-3 rounded-lg text-[14px] font-medium hover:border-accent transition-colors min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       {subject.name}
                     </button>
@@ -272,27 +274,27 @@ export default function StudentHome() {
                 </div>
               )}
 
-              <button onClick={() => safeAction(handleCheckout)} disabled={isSubmitting} className="w-full min-h-11 bg-surface hover:bg-danger-bg text-secondary hover:text-danger border border-field-border py-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150">
+              <button onClick={() => safeAction(handleCheckout)} disabled={isSubmitting} className="w-full min-h-12 bg-surface hover:bg-danger-bg text-primary hover:text-danger border border-field-border rounded-lg font-medium text-[15px] flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <LogOut size={20} />} Terminar sessão
               </button>
             </div>
           ) : (
             <div>
-              <h3 className="font-normal text-secondary text-[13px] mb-3 px-1">Cheguei: escolhe a disciplina</h3>
+              <h2 className="font-serif font-semibold text-[21px] text-primary mb-3">Cheguei: escolhe a disciplina</h2>
               <div className="grid grid-cols-2 gap-3">
                 {subjects.map((subject) => (
                   <button
                     key={subject.id}
                     disabled={isSubmitting}
                     onClick={() => safeAction(() => handleCheckIn(subject.id, subject.name, subject.sala_id))}
-                    className="bg-surface hover:bg-raised border border-field-border p-4 rounded-lg text-left transition-colors duration-150 relative disabled:opacity-50 min-h-11"
+                    className="bg-surface hover:bg-raised border border-field-border p-4 rounded-lg text-left flex flex-col items-start justify-start transition-colors duration-150 relative disabled:opacity-50 min-h-[88px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <div className="bg-accent-soft text-accent w-8 h-8 rounded-lg flex items-center justify-center mb-2">
                       <BookOpen size={16} />
                     </div>
-                    <span className="font-semibold text-sm block text-primary">{subject.name}</span>
+                    <span className="font-semibold text-[15px] block text-primary break-words">{subject.name}</span>
                     {subject.salas?.nome && (
-                      <span className="absolute top-3 right-3 text-xs bg-raised text-secondary px-1.5 py-0.5 rounded font-medium">
+                      <span className="absolute top-3 right-3 text-xs bg-raised text-secondary px-1.5 py-0.5 rounded-md font-medium">
                         {subject.salas.nome}
                       </span>
                     )}
@@ -303,57 +305,58 @@ export default function StudentHome() {
           )}
         </section>
 
-        <h3 className="font-normal text-secondary text-[13px] mb-3 px-1">O teu espaço</h3>
+        <h2 className="font-serif font-semibold text-[21px] text-primary mb-3">O teu espaço</h2>
         <div className="grid grid-cols-2 gap-3 mb-6">
-          <Link href="/agenda" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
+          <Link href="/agenda" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <Calendar size={18} className="text-info" />
             <span className="font-semibold text-sm text-primary">Agenda</span>
-            <p className="text-xs text-secondary font-normal">Calendário de testes</p>
+            <p className="text-[13px] text-secondary font-normal">Calendário de testes</p>
           </Link>
 
-          <Link href="/notas" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
+          <Link href="/notas" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <ClipboardList size={18} className="text-accent" />
             <span className="font-semibold text-sm text-primary">Notas</span>
-            <p className="text-xs text-secondary font-normal">Testes e notas de período</p>
+            <p className="text-[13px] text-secondary font-normal">Testes e notas de período</p>
           </Link>
 
-          <Link href="/biblioteca" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
+          <Link href="/biblioteca" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <Library size={18} className="text-warning" />
             <span className="font-semibold text-sm text-primary">Biblioteca</span>
-            <p className="text-xs text-secondary font-normal">Livros e recursos de estudo</p>
+            <p className="text-[13px] text-secondary font-normal">Livros e recursos de estudo</p>
           </Link>
 
-          <Link href="/material" className="relative bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
+          <Link href="/material" className="relative bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             {materialNovoCount > 0 && (
               <span className="absolute top-3 right-3 bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1 rounded-full flex items-center justify-center">{materialNovoCount}</span>
             )}
             <FolderOpen size={18} className="text-success" />
             <span className="font-semibold text-sm text-primary">Material</span>
-            <p className="text-xs text-secondary font-normal">Fichas, resumos e apontamentos</p>
+            <p className="text-[13px] text-secondary font-normal">Fichas, resumos e apontamentos</p>
           </Link>
 
-          <Link href="/minhas-explicacoes" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11">
+          <Link href="/minhas-explicacoes" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             <CalendarClock size={18} className="text-info" />
             <span className="font-semibold text-sm text-primary">As minhas explicações</span>
-            <p className="text-xs text-secondary font-normal">Sessões marcadas e cancelamentos</p>
+            <p className="text-[13px] text-secondary font-normal">Sessões marcadas e cancelamentos</p>
           </Link>
         </div>
 
-        <Link href="/encarregados" className="flex items-center gap-3 min-h-11 py-2">
-          <Lock size={16} className="text-muted shrink-0" />
+        <Link href="/encarregados" className="flex items-center gap-3 min-h-11 py-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+          <Lock size={16} className="text-secondary shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-secondary truncate">Área dos encarregados</p>
-            <p className="text-xs font-normal text-muted truncate">Só para encarregados, com código</p>
+            <p className="text-[14px] font-semibold text-primary truncate">Área dos encarregados</p>
+            <p className="text-[13px] font-normal text-secondary truncate">Só para encarregados, com código</p>
           </div>
           <span className="flex items-center gap-1.5 shrink-0">
             {encarregadosNaoLidas > 0 && (
               <span className="bg-danger text-on-danger text-xs font-medium min-w-4 h-4 px-1 rounded-full flex items-center justify-center">{encarregadosNaoLidas}</span>
             )}
-            <span className="text-muted">›</span>
+            <span className="text-secondary" aria-hidden="true">›</span>
           </span>
         </Link>
       </div>
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

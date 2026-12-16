@@ -1,4 +1,5 @@
 import { validarValorJoia } from '@/lib/joias';
+import { formatarMoeda } from './moeda';
 
 /**
  * Lógica pura das férias (sem Supabase — usável no servidor e nos testes).
@@ -67,8 +68,7 @@ export function diaEmFerias(dia: string, periodos: Array<{ inicio: string; fim: 
 export function avisoValorMudou(pago: boolean, valorPago: number | null, valorAtual: number): string | null {
   if (!pago || valorPago == null) return null;
   if (Math.abs(valorPago - valorAtual) < 0.005) return null;
-  const f = (n: number) => n.toFixed(2).replace('.', ',');
-  return `Pago ${f(valorPago)} €, valor atual ${f(valorAtual)} €`;
+  return `Pago ${formatarMoeda(valorPago)}, valor atual ${formatarMoeda(valorAtual)}`;
 }
 
 /** "N dias extra": só contam os dias fora do horário do aluno. */

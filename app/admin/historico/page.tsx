@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { Search, Loader2 } from 'lucide-react';
+import CampoData from '@/lib/CampoData';
 
 export default function HistoryPage() {
   const { toast, showError } = useStatusToast();
@@ -100,9 +101,8 @@ export default function HistoryPage() {
         <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
           <div>
             <label htmlFor="historico-data" className="block text-sm font-medium text-secondary mb-1.5">Dia</label>
-            <input
+            <CampoData
               id="historico-data"
-              type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               disabled={pesquisa}

@@ -12,6 +12,8 @@ import { estadoCustoFixoNoMes, mesParaData, mensagemErroCusto, type PeriodoCusto
 import { obterPeriodosDoProfessor, tipoNoMes, type TipoRemuneracaoMes } from '@/lib/remuneracaoProfessores';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 // 'AAAA-MM' ou 'AAAA-MM-DD' -> "Mar 2026" — só os primeiros 7 caracteres importam.
 function formatarMesAno(valor: string) {
@@ -102,8 +104,7 @@ function BlocoPeriodoRemuneracao({
         <div className="bg-surface border border-border p-4 rounded-[10px] space-y-3">
           <div>
             <label className="block text-sm font-medium text-secondary mb-1.5">Mês</label>
-            <input
-              type="month"
+            <CampoData tipo="mes"
               value={formDe}
               onChange={(e) => setFormDe(e.target.value)}
               className="w-full bg-surface border border-field-border text-primary min-h-11 px-3 rounded-lg text-[15px] mt-1"
@@ -160,6 +161,7 @@ function BlocoPeriodoRemuneracao({
 
 export default function AdminTeam() {
   const { toast, showError, showSuccess } = useStatusToast();
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [team, setTeam] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -428,7 +430,7 @@ export default function AdminTeam() {
   };
 
   const handleApagarExcecao = async (id: string) => {
-    if (!confirm('Remover esta exceção de tarifa?')) return;
+    if (!await confirmar({ titulo: 'Remover exceção de tarifa', mensagem: 'Remover esta exceção de tarifa?', confirmarTexto: 'Remover', perigo: true })) return;
     const ctx = await getAdminContext();
     if (!ctx) return;
     const { error } = await supabase.from('tarifas_professor_disciplina').delete().eq('id', id);
@@ -497,7 +499,7 @@ export default function AdminTeam() {
   };
 
   const handleReporPasswordStaff = async (member: any) => {
-    if (!confirm(`A palavra-passe atual de ${member.name} deixa de funcionar imediatamente. Vais receber uma nova para lhe entregar pessoalmente. Continuar?`)) return;
+    if (!await confirmar({ titulo: 'Repor palavra-passe', mensagem: `A palavra-passe atual de ${member.name} deixa de funcionar imediatamente. Vais receber uma nova para lhe entregar pessoalmente. Continuar?`, confirmarTexto: 'Repor palavra-passe', perigo: true })) return;
     setResetLoadingId(member.id);
     try {
       const res = await fetch('/api/admin/reset-password', {
@@ -535,7 +537,7 @@ export default function AdminTeam() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Remover este membro da equipa? Ele deixará de ter acesso ao Admin.')) return;
+    if (!await confirmar({ titulo: 'Remover membro da equipa', mensagem: 'Remover este membro da equipa? Ele deixará de ter acesso ao Admin.', confirmarTexto: 'Remover membro', perigo: true })) return;
     setFormError(null);
 
     const ctx = await getAdminContext();
@@ -1207,6 +1209,7 @@ export default function AdminTeam() {
         </div>
       )}
 
+      {dialogoConfirmar}
       <StatusToast toast={toast} />
     </main>
   );

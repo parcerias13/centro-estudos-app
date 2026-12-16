@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, Search, FileText, Youtube, Link as LinkIcon, ExternalLink, Library, Loader2, BookOpen } from 'lucide-react';
+import { Search, FileText, Youtube, Link as LinkIcon, ExternalLink, Library, Loader2 } from 'lucide-react';
+import CabecalhoAluno from '@/lib/CabecalhoAluno';
+import { isoParaTexto } from '@/lib/CampoData';
+import { dataLisboaDe } from '@/lib/dataLisboa';
 
 export default function StudentLibrary() {
   const router = useRouter();
@@ -66,17 +68,16 @@ export default function StudentLibrary() {
     fetchResources();
   }, [supabase, router]);
 
-  // Ícone baseada no tipo (Mantido)
+  // Ícone baseado no tipo de recurso
   const getIcon = (t: string) => {
-    if (t === 'pdf') return <FileText size={28} className="text-danger" />;
-    if (t === 'video') return <Youtube size={28} className="text-danger" />;
-    return <LinkIcon size={28} className="text-accent" />;
+    if (t === 'pdf') return <FileText size={18} className="text-danger" aria-hidden="true" />;
+    if (t === 'video') return <Youtube size={18} className="text-danger" aria-hidden="true" />;
+    return <LinkIcon size={18} className="text-accent" aria-hidden="true" />;
   };
 
   const getBadgeColor = (t: string) => {
-    if (t === 'pdf') return 'bg-danger-bg text-danger border-danger/20';
-    if (t === 'video') return 'bg-danger-bg text-danger border-danger/20';
-    return 'bg-accent-soft text-accent border-accent/20';
+    if (t === 'pdf' || t === 'video') return 'bg-danger-bg text-danger';
+    return 'bg-accent-soft text-accent';
   };
 
   // Filtragem local (Busca e Disciplina)
@@ -86,120 +87,84 @@ export default function StudentLibrary() {
     return matchesSearch && matchesSubject;
   });
 
-  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-warning" size={32} /></div>;
+  if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" size={32} /></div>;
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 pb-20 font-sans">
-      <div className="max-w-4xl mx-auto space-y-8">
-        
-        {/* CABEÇALHO */}
-        <header className="flex items-center justify-between">
-            <Link href="/" className="p-3 bg-surface border border-border rounded-[10px] hover:bg-raised transition-colors group">
-              <ArrowLeft size={20} className="text-secondary group-hover:text-primary transition-colors" />
-            </Link>
-            <div className="text-right">
-                <h1 className="text-primary font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Biblioteca</h1>
-                <p className="text-[13px] font-normal text-warning">Fichas e resumos</p>
-            </div>
-        </header>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 pb-20 font-sans">
+      <div className="max-w-xl mx-auto space-y-6">
+        <CabecalhoAluno
+          titulo="Biblioteca"
+          icone={<Library className="text-accent shrink-0" size={26} aria-hidden="true" />}
+          linha={`${resources.length} ${resources.length === 1 ? 'documento' : 'documentos'} para o teu ano`}
+        />
 
-        {/* MÓDULO DE PESQUISA E FILTROS */}
-        <section className="bg-surface border border-border rounded-[10px] p-6">
-            <div className="flex items-center gap-3 mb-6">
-                <div className="bg-warning-bg text-warning p-3 rounded-[10px]">
-                    <Library size={24} />
-                </div>
-                <div>
-                    <h2 className="text-primary font-serif font-semibold text-[21px]">Acervo de estudo</h2>
-                    <p className="text-[13px] text-muted font-normal">Encontra o teu material</p>
-                </div>
-            </div>
+        <section className="space-y-3">
+          <div className="relative">
+            <label htmlFor="biblioteca-pesquisa" className="sr-only">Pesquisar na biblioteca</label>
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
+            <input
+              id="biblioteca-pesquisa"
+              type="text"
+              placeholder="Pesquisar por tema, capítulo, vídeo…"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full min-h-[46px] bg-surface border border-field-border text-primary pl-11 pr-4 rounded-lg text-[15px] placeholder:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            />
+          </div>
 
-            <div className="relative mb-6">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={20} />
-                <input 
-                    type="text" 
-                    placeholder="Pesquisar por tema, capítulo, vídeo..." 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-surface border border-field-border text-primary pl-12 pr-4 py-4 rounded-lg focus:border-warning transition-colors duration-150 placeholder:text-muted font-medium"
-                />
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-2 px-2">
-                {subjectsList.map((subject) => (
-                    <button
-                        key={subject}
-                        onClick={() => setSelectedSubject(subject)}
-                        className={`px-5 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 border ${
-                            selectedSubject === subject 
-                            ? 'bg-warning text-primary border-warning' 
-                            : 'bg-surface text-secondary border-field-border hover:border-border'
-                        }`}
-                    >
-                        {subject}
-                    </button>
-                ))}
-            </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por disciplina">
+            {subjectsList.map((subject) => (
+              <button
+                key={subject}
+                onClick={() => setSelectedSubject(subject)}
+                aria-pressed={selectedSubject === subject}
+                className={`min-h-11 px-4 rounded-lg text-[14px] font-medium transition-colors duration-150 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  selectedSubject === subject
+                    ? 'bg-accent text-on-accent border-accent'
+                    : 'bg-surface text-primary border-field-border hover:bg-raised'
+                }`}
+              >
+                {subject}
+              </button>
+            ))}
+          </div>
         </section>
 
-        {/* GRID DE RECURSOS */}
-        <section className="space-y-4 pt-2">
-            <div className="flex items-center justify-between mb-4">
-               <h2 className="text-[13px] font-normal text-muted">Documentos & links</h2>
-               <span className="text-xs bg-surface border border-border px-3 py-1 rounded-full font-medium text-secondary">
-                 {filteredResources.length} resultados para o teu ano
-               </span>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-4">
-                {filteredResources.length === 0 ? (
-                    <div className="col-span-full text-center py-16 bg-surface/70 rounded-[10px] border border-border border-dashed">
-                        <BookOpen size={48} className="mx-auto mb-4 text-muted" />
-                        <p className="text-muted font-semibold text-sm">Nenhum material encontrado.</p>
-                        <p className="text-muted text-xs mt-1">O teu professor ainda não publicou recursos para o teu ano.</p>
+        {filteredResources.length === 0 ? (
+          <p className="bg-surface border border-border rounded-[10px] px-5 py-8 text-center text-[15px] text-secondary">
+            {resources.length === 0
+              ? 'O teu professor ainda não publicou recursos para o teu ano.'
+              : 'Nenhum material encontrado. Experimenta outra pesquisa ou outra disciplina.'}
+          </p>
+        ) : (
+          <>
+            <p className="text-[13px] text-secondary" aria-live="polite">
+              {filteredResources.length} {filteredResources.length === 1 ? 'resultado' : 'resultados'}
+            </p>
+            <ul className="bg-surface border border-border rounded-[10px] divide-y divide-divider -mt-3">
+              {filteredResources.map((res) => (
+                <li key={res.id}>
+                  <a
+                    href={res.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-14 px-[14px] md:px-6 py-3.5 flex items-center gap-3 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent first:rounded-t-[10px] last:rounded-b-[10px]"
+                  >
+                    <div className="bg-raised w-9 h-9 rounded-full flex items-center justify-center shrink-0">{getIcon(res.type)}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-semibold text-primary break-words">{res.title}</p>
+                      <p className="text-[13px] text-secondary mt-0.5">
+                        {res.subjects?.name || 'Geral'} · {isoParaTexto(dataLisboaDe(res.created_at))}
+                      </p>
                     </div>
-                ) : (
-                    filteredResources.map((res) => (
-                        <a 
-                            key={res.id} 
-                            href={res.url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="bg-surface border border-border p-6 rounded-[10px] flex flex-col gap-4 hover:border-warning/50 hover:bg-raised/80 transition-colors duration-150 group relative overflow-hidden"
-                        >
-                            
-                            <div className="flex items-start justify-between relative z-10">
-                                <div className="bg-page p-4 rounded-[10px] border border-border group-hover:border-warning/30 transition-colors">
-                                    {getIcon(res.type)}
-                                </div>
-                                <span className={`border px-2 py-1 rounded-md text-xs font-medium ${getBadgeColor(res.type)}`}>
-                                    {res.type}
-                                </span>
-                            </div>
-                            
-                            <div className="relative z-10 mt-2">
-                                <p className="text-[13px] text-warning font-normal mb-1">
-                                    {res.subjects?.name || 'Geral'}
-                                </p>
-                                <h3 className="text-primary group-hover:text-warning transition-colors line-clamp-2 font-semibold text-[15px]">
-                                    {res.title}
-                                </h3>
-                                
-                                <div className="flex items-center justify-between mt-6 pt-4 border-t border-border/50">
-                                    <p className="text-[13px] text-muted font-normal">
-                                        Publicado a {new Date(res.created_at).toLocaleDateString('pt-PT')}
-                                    </p>
-                                    <div className="bg-warning-bg text-warning p-2 rounded-lg group-hover:bg-warning group-hover:text-primary transition-colors">
-                                        <ExternalLink size={14} />
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    ))
-                )}
-            </div>
-        </section>
+                    <span className={`px-2 py-0.5 rounded-md text-xs font-medium shrink-0 ${getBadgeColor(res.type)}`}>{res.type}</span>
+                    <ExternalLink size={16} className="text-secondary shrink-0" aria-label="Abre noutro separador" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </main>
   );

@@ -101,22 +101,23 @@ export default function AlterarCodigoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-page text-primary p-6 max-w-md mx-auto space-y-8 pb-20">
-      <Link href="/encarregados" className="flex items-center gap-2 text-muted hover:text-primary transition-colors">
-        <ArrowLeft size={20} /> <span className="font-semibold">Voltar</span>
+    <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 max-w-md mx-auto space-y-6 pb-20">
+      <Link href="/encarregados" className="inline-flex items-center gap-2 min-h-11 text-secondary hover:text-primary transition-colors duration-150 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <ArrowLeft size={20} aria-hidden="true" /> <span className="text-[15px] font-medium">Voltar ao resumo</span>
       </Link>
 
       <div>
-        <h1 className="flex items-center gap-2 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
+        <h1 className="flex items-center gap-2.5 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
           <KeyRound className="text-accent" /> Alterar código
         </h1>
         <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
-        <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Código atual</label>
+        <div className="space-y-1.5">
+          <label htmlFor="codigo-atual" className="block text-sm font-medium text-primary">Código atual</label>
           <input
+            id="codigo-atual"
             type="text"
             inputMode="numeric"
             maxLength={4}
@@ -124,13 +125,14 @@ export default function AlterarCodigoPage() {
             onChange={(e) => setAtual(e.target.value.replace(/\D/g, ''))}
             disabled={enviando || !!bloqueadoAte}
             placeholder="····"
-            className="w-full bg-surface border border-field-border text-center text-2xl font-semibold p-4 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+            className="w-full bg-surface border border-field-border text-center text-2xl font-semibold tabular-nums min-h-14 p-3 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
           />
         </div>
 
-        <div className="space-y-1">
-          <label className="text-[13px] font-normal text-muted ml-1">Código novo</label>
+        <div className="space-y-1.5">
+          <label htmlFor="codigo-novo" className="block text-sm font-medium text-primary">Código novo</label>
           <input
+            id="codigo-novo"
             type="text"
             inputMode="numeric"
             maxLength={4}
@@ -138,21 +140,21 @@ export default function AlterarCodigoPage() {
             onChange={(e) => setNovo(e.target.value.replace(/\D/g, ''))}
             disabled={enviando || !!bloqueadoAte}
             placeholder="····"
-            className="w-full bg-surface border border-field-border text-center text-2xl font-semibold p-4 rounded-lg focus:border-accent transition-colors duration-150 disabled:opacity-50"
+            className="w-full bg-surface border border-field-border text-center text-2xl font-semibold tabular-nums min-h-14 p-3 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
           />
         </div>
 
-        {erro && <p className="text-danger text-xs font-semibold text-center">{erro}</p>}
+        {erro && <p role="alert" className="text-danger text-[14px] font-medium text-center">{erro}</p>}
         {bloqueadoAte && (
-          <p className="text-danger text-xs font-semibold text-center">
+          <p role="alert" className="text-danger text-[14px] font-medium text-center">
             Tenta de novo depois das {new Date(bloqueadoAte).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}.
           </p>
         )}
         {!bloqueadoAte && tentativasRestantes != null && (
-          <p className="text-muted text-xs text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
+          <p className="text-secondary text-[13px] text-center">{tentativasRestantes} tentativa(s) restante(s).</p>
         )}
         {sucesso && (
-          <p className="text-success text-xs font-semibold text-center flex items-center justify-center gap-1.5">
+          <p className="text-success text-[14px] font-medium text-center flex items-center justify-center gap-1.5">
             <CheckCircle2 size={14} /> Código alterado.
           </p>
         )}
@@ -160,7 +162,7 @@ export default function AlterarCodigoPage() {
         <button
           type="submit"
           disabled={enviando || atual.length !== 4 || novo.length !== 4 || !!bloqueadoAte}
-          className="w-full bg-accent hover:bg-accent-hover text-on-accent p-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
+          className="w-full min-h-12 bg-accent hover:bg-accent-hover text-on-accent rounded-lg font-medium flex items-center justify-center gap-2 transition-colors duration-150 disabled:opacity-50"
         >
           {enviando ? <Loader2 className="animate-spin" size={18} /> : <KeyRound size={18} />}
           Guardar novo código

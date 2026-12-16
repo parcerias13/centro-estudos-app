@@ -36,7 +36,7 @@ export default function RecoverPage() {
 
       <div className="w-full max-w-sm bg-surface border border-border p-8 rounded-[10px] relative z-10">
         
-        <Link href="/login" className="text-muted hover:text-primary flex items-center gap-2 mb-6 text-sm font-semibold transition-colors w-fit">
+        <Link href="/login" className="text-secondary hover:text-primary flex items-center gap-2 mb-6 text-sm font-semibold transition-colors w-fit">
           <ArrowLeft size={16} /> Voltar ao login
         </Link>
 
@@ -75,9 +75,9 @@ export default function RecoverPage() {
 
             <form onSubmit={handleRecover} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-[13px] font-normal text-muted ml-1">Email do aluno</label>
+                <label className="text-[13px] font-normal text-secondary ml-1">Email do aluno</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} />
                   <input
                     type="email"
                     required

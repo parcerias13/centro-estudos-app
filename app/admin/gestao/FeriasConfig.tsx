@@ -7,6 +7,7 @@ import {
   obterPeriodosFerias, validarPeriodo, periodosSobrepostos, diasDoPeriodo, textoDias,
   type PeriodoFerias,
 } from '@/lib/ferias';
+import CampoData from '@/lib/CampoData';
 
 interface Props {
   showError: (m: string) => void;
@@ -182,12 +183,12 @@ export default function FeriasConfig({ showError, showSuccess }: Props) {
               </div>
               <div className="space-y-1">
                 <label htmlFor="ferias-inicio" className="block text-sm font-medium text-secondary mb-1.5">Início</label>
-                <input id="ferias-inicio" type="date" value={rascunho.inicio} onChange={(e) => setRascunho({ ...rascunho, inicio: e.target.value })}
+                <CampoData id="ferias-inicio" value={rascunho.inicio} onChange={(e) => setRascunho({ ...rascunho, inicio: e.target.value })}
                   className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
               </div>
               <div className="space-y-1">
                 <label htmlFor="ferias-fim" className="block text-sm font-medium text-secondary mb-1.5">Fim</label>
-                <input id="ferias-fim" type="date" value={rascunho.fim} onChange={(e) => setRascunho({ ...rascunho, fim: e.target.value })}
+                <CampoData id="ferias-fim" value={rascunho.fim} onChange={(e) => setRascunho({ ...rascunho, fim: e.target.value })}
                   className="w-full bg-surface border border-field-border p-3 rounded-lg font-semibold text-sm focus:border-accent" />
               </div>
             </div>

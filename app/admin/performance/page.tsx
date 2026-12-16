@@ -204,7 +204,7 @@ export default function AdminStats() {
         <div>
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Performance</h1>
           <p className="text-secondary text-sm mt-1.5">
-            <span className="capitalize" data-mes-selecionado={mesStr}>{nomeMes}</span> · {isMesAtual ? 'valores até hoje' : 'mês fechado'}
+            <span className="inline-block first-letter:uppercase" data-mes-selecionado={mesStr}>{nomeMes}</span> · {isMesAtual ? 'valores até hoje' : 'mês fechado'}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -213,7 +213,7 @@ export default function AdminStats() {
             <button onClick={() => setCurrentMonth((prev) => addMonths(prev, -1))} aria-label="Mês anterior" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
-            <p className="px-3 text-sm font-medium text-primary capitalize min-w-36 text-center">
+            <p className="px-3 text-sm font-medium text-primary first-letter:uppercase min-w-36 text-center">
               {format(currentMonth, 'MMMM yyyy', { locale: pt })}
             </p>
             <button

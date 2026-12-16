@@ -21,6 +21,8 @@ import { sanitizarPedidoExplicacao, type PedidoExplicacaoSeguro } from '@/lib/fo
 import { modalidadeDoAluno, filtrarAlunosParaExplicacao, AVISO_ALUNO_SALA_ESTUDO, SEM_RESULTADOS_SO_EXPLICACOES } from '@/lib/modalidadeAlunos';
 import { buscarAlunosFixosAtivos, idsDeAlunosFixos } from '@/lib/osMeusAlunos';
 import { VistaTodos, EscolherProfessorModal, type CartaoProfessor } from './VistaTodos';
+import CampoData from '@/lib/CampoData';
+import { useConfirmar } from '@/lib/ConfirmDialog';
 
 // «Nome · 7.º ano» — mesmo rótulo em toda a página (lista de alunos da
 // modal, banners de pedidos, e os nomes mostrados no detalhe da sessão).
@@ -116,11 +118,11 @@ function nomesEAnoDaSessao(sessao: any): { nomes: string; anoEscolar: number | n
   };
 }
 
-// "12 a 18 Out" — ou "29 Set a 5 Out" quando a semana atravessa dois meses.
+// "12 a 18 out." — ou "29 set. a 5 out." quando a semana atravessa dois meses.
 function intervaloSemanaLabel(inicio: Date, fim: Date): string {
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const mesInicio = cap(format(inicio, 'MMM', { locale: pt }));
-  const mesFim = cap(format(fim, 'MMM', { locale: pt }));
+  const abrev = (d: Date) => `${format(d, 'MMM', { locale: pt }).replace(/\.$/, '')}.`;
+  const mesInicio = abrev(inicio);
+  const mesFim = abrev(fim);
   if (mesInicio === mesFim) return `${format(inicio, 'd')} a ${format(fim, 'd')} ${mesFim}`;
   return `${format(inicio, 'd')} ${mesInicio} a ${format(fim, 'd')} ${mesFim}`;
 }
@@ -135,6 +137,7 @@ function formatarHorasResumo(totalHoras: number): string {
 }
 
 function ExplicacoesPageContent() {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const { toast, showError, showSuccess } = useStatusToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -586,7 +589,7 @@ function ExplicacoesPageContent() {
       showError('Não há sessões de hoje por marcar.');
       return;
     }
-    if (!confirm(`Marcar as ${hojeSessoes.length} sessões de hoje de ${nomeProfessorSelecionado} como dadas?`)) return;
+    if (!await confirmar({ titulo: 'Marcar sessões como dadas', mensagem: `Marcar as ${hojeSessoes.length} sessões de hoje de ${nomeProfessorSelecionado} como dadas?`, confirmarTexto: 'Marcar como dadas' })) return;
 
     setMarcandoHoje(true);
     try {
@@ -621,13 +624,13 @@ function ExplicacoesPageContent() {
 
   return (
     <main className="min-h-screen bg-page text-primary p-5 md:px-12 md:py-10 max-w-7xl mx-auto font-sans">
-      <header className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 gap-5">
-        <div className="min-w-0">
+      <header className="flex flex-wrap justify-between items-end mb-8 gap-x-8 gap-y-5">
+        <div className="shrink-0">
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Explicações</h1>
           <p className="text-secondary text-sm mt-1.5">{linhaFactual}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+        <div className="flex flex-wrap items-center gap-3">
           {role === 'admin' && (
             <Link href="/admin/explicacoes/series" className={`relative ${classeSecundario}`}>
               <ListTree size={16} aria-hidden="true" /> Fixas
@@ -903,7 +906,7 @@ function ExplicacoesPageContent() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 px-4 md:px-6 pt-4 pb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <h2 className="font-serif font-semibold text-[18px] text-primary capitalize break-words">
+                      <h2 className="font-serif font-semibold text-[18px] text-primary first-letter:uppercase break-words">
                         {format(dia, 'EEEE, d', { locale: pt })}
                       </h2>
                       {ehHoje && (
@@ -1056,6 +1059,7 @@ function ExplicacoesPageContent() {
           showSuccess={showSuccess}
         />
       )}
+      {dialogoConfirmar}
 
       <StatusToast toast={toast} />
     </main>
@@ -1074,6 +1078,7 @@ export default function ExplicacoesPage() {
 type AcaoSessao = 'cancelar' | 'mudar' | 'professor' | 'reativar';
 
 function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professores, onClose, onSaved, onDeleted, showError, showSuccess }: any) {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [dado, setDado] = useState<boolean>(sessao.dado);
   const [horasDadas, setHorasDadas] = useState(sessao.horas_dadas?.toString() || '');
   const [notas, setNotas] = useState(sessao.notas || '');
@@ -1229,7 +1234,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
     const mensagemConfirmacao = sessao.dado
       ? 'Esta sessão já foi dada e tem valores calculados. Apagar remove-os. Continuar?'
       : 'Apagar esta sessão? Esta ação não pode ser desfeita.';
-    if (!confirm(mensagemConfirmacao)) return;
+    if (!await confirmar({ titulo: 'Apagar sessão', mensagem: mensagemConfirmacao, confirmarTexto: 'Apagar sessão', perigo: true })) return;
 
     setDeleting(true);
     try {
@@ -1270,6 +1275,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
 
   return (
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      {dialogoConfirmar}
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-primary font-serif font-semibold text-[21px]">
@@ -1437,8 +1443,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-[13px] font-normal text-muted ml-1">Nova data</label>
-                      <input
-                        type="date"
+                      <CampoData
                         aria-label="Nova data"
                         value={novaData}
                         onChange={(e) => setNovaData(e.target.value)}
@@ -1528,6 +1533,7 @@ function NovaExplicacaoModal({
   pedidoDetalhe,
   onClose, onCreated, showError, showSuccess,
 }: any) {
+  const { confirmar, dialogoConfirmar } = useConfirmar();
   const [alunoIds, setAlunoIds] = useState<string[]>(initialAlunoIds || []);
   const [buscaAluno, setBuscaAluno] = useState('');
   // Desligada por defeito a cada abertura do formulário — nunca guardada
@@ -1681,16 +1687,17 @@ function NovaExplicacaoModal({
   // Fechar com a sessão já criada mas o fluxo por terminar exige
   // confirmação explícita — a sessão fica mesmo assim, só deixa de haver
   // forma automática de terminar o que falta.
-  const handleTentarFechar = () => {
+  const handleTentarFechar = async () => {
     if (etapaRef.current === 'nova') { onClose(); return; }
     const falta = etapaRef.current === 'alunos' ? 'associar os alunos à sessão' : 'marcar o pedido como atendido';
-    if (confirm(`A sessão já foi criada, mas ainda falta ${falta}. Se saíres agora, tens de resolver isto à mão. Sair mesmo assim?`)) {
+    if (await confirmar({ titulo: 'Sessão por terminar', mensagem: `A sessão já foi criada, mas ainda falta ${falta}. Se saíres agora, tens de resolver isto à mão. Sair mesmo assim?`, confirmarTexto: 'Sair mesmo assim', perigo: true })) {
       onClose();
     }
   };
 
   return (
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) handleTentarFechar(); }}>
+      {dialogoConfirmar}
       <div className="bg-surface border border-border w-full max-w-md rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-8 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-primary font-serif font-semibold text-[21px]">Nova explicação</h2>
@@ -1794,8 +1801,7 @@ function NovaExplicacaoModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-[13px] font-normal text-muted ml-1">Data</label>
-              <input
-                type="date"
+              <CampoData
                 value={data}
                 onChange={(e) => setData(e.target.value)}
                 disabled={etapa !== 'nova'}
