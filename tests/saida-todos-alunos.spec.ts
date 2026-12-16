@@ -105,7 +105,7 @@ async function comSessao(browser: Browser, c: Conta, acao: (p: Page) => Promise<
 
 async function abrirDashboard(p: Page) {
   await p.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
-  await expect(p.getByText('Monitorização de Sala')).toBeVisible({ timeout: 20_000 });
+  await expect(p.getByText('No centro agora')).toBeVisible({ timeout: 20_000 });
 }
 
 test.describe.configure({ mode: 'serial' });

@@ -8,6 +8,8 @@ import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import SaidaTodosAlunos from './SaidaTodosAlunos';
 import { disciplinasComuns } from '@/lib/disciplinas';
 import { getHojeLisboa, dataLisboaDe, janelaLarga } from '@/lib/dataLisboa';
+import { format } from 'date-fns';
+import { pt } from 'date-fns/locale';
 import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
 import ListaDoDiaPresencas from './ListaDoDiaPresencas';
 import TurnoHojeCard from './TurnoHojeCard';
@@ -496,6 +498,11 @@ export default function DashboardAdmin() {
 
   if (loading) return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" /></div>;
 
+  const tituloHoje = (() => {
+    const txt = format(new Date(`${getHojeLisboa()}T00:00:00`), "EEEE, d 'de' MMMM", { locale: pt });
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  })();
+
   return (
     <main className={`min-h-screen bg-page p-4 md:p-8 text-primary font-sans relative transition-colors duration-150 ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}>
       
@@ -507,7 +514,7 @@ export default function DashboardAdmin() {
 
       <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Hoje no centro</h1>
+          <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">{tituloHoje}</h1>
         </div>
         
         <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
@@ -533,10 +540,7 @@ export default function DashboardAdmin() {
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 className="flex items-center gap-2 text-secondary text-[13px]">
-              Monitorização de sala
-              <span className="flex items-center gap-1.5 text-success">
-                <span className="w-[7px] h-[7px] rounded-full bg-success" aria-hidden="true" /> ao vivo
-              </span>
+              No centro agora
             </h2>
             {(papel === 'admin' || papel === 'secretaria') && (
               <SaidaTodosAlunos
@@ -566,7 +570,7 @@ export default function DashboardAdmin() {
             />
           ) : presencas.length === 0 ? (
             <div className="bg-surface border border-border p-20 rounded-[10px] text-center opacity-50">
-              Aguardando check-ins...
+              Ainda ninguém entrou hoje.
             </div>
           ) : (
             presencas.map((p) => {

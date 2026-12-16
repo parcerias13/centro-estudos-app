@@ -12,7 +12,7 @@ import { EVENTO_FICHAS_REVISTAS } from '@/lib/ficha/eventos'
 import { contarFichasPorRever } from '@/lib/pedidos'
 import { contarNotasPendentes } from '@/lib/notas'
 import { contarAlteracoesPorVer } from '@/lib/alteracoes'
-import { LayoutDashboard, Users, Calendar, Utensils, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
+import { LayoutDashboard, Users, Calendar, Receipt, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
   professor: ['Hoje', 'Alunos', 'Agenda e notas', 'Disciplinas e materiais', 'Explicações', 'Os meus alunos', 'Horas de trabalho', 'O meu perfil'],
@@ -199,7 +199,7 @@ export default function AdminLayout({
     { name: 'Hoje', href: '/admin', icon: LayoutDashboard },
     { name: 'Alunos', href: '/admin/alunos', icon: Users },
     { name: 'Agenda e notas', href: '/admin/agenda', icon: Calendar },
-    { name: 'Extras do dia', href: '/admin/refeitorio', icon: Utensils },
+    { name: 'Extras do dia', href: '/admin/refeitorio', icon: Receipt },
     { name: 'Histórico', href: '/admin/historico', icon: History },
     { name: 'Mensagens', href: '/admin/mensagens', icon: MessageCircle },
     { name: 'Pedidos', href: '/admin/pedidos', icon: Inbox },
