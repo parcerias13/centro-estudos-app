@@ -86,7 +86,7 @@ async function fotografar(p: Page, nome: string) {
 
 /** Navega e captura a 1280 e a 400 px. */
 async function capturarEcra(p: Page, nome: string, url: string) {
-  for (const [rotulo, largura, altura] of [['1280', 1280, 900], ['400', 400, 860]] as const) {
+  for (const [rotulo, largura, altura] of [['1280', 1280, 900], ['1024', 1024, 800], ['400', 400, 860]] as const) {
     await p.setViewportSize({ width: largura, height: altura });
     await p.goto(`${BASE_URL}${url}`, { waitUntil: 'networkidle' });
     await esperar(p);
@@ -316,7 +316,7 @@ test.describe('Capturas do Hoje: listas recolhíveis — centro descartável ZZT
       await estado(`${modo} abertas`);
       const titulo = a.getByRole('button', { name: /No centro agora/ });
       const testes = a.getByRole('button', { name: /Próximos testes/ });
-      for (const [rotulo, largura, altura] of [['1280', 1280, 900], ['400', 400, 860]] as const) {
+      for (const [rotulo, largura, altura] of [['1280', 1280, 900], ['1024', 1024, 800], ['400', 400, 860]] as const) {
         await a.setViewportSize({ width: largura, height: altura });
         await a.goto(`${BASE_URL}/admin`, { waitUntil: 'networkidle' });
         await esperar(a);
@@ -324,6 +324,14 @@ test.describe('Capturas do Hoje: listas recolhíveis — centro descartável ZZT
         await testes.click().catch(() => relatorio.push('sem botão Próximos testes'));
         await a.waitForTimeout(300);
         await estado(`${modo} fechadas @${rotulo}`);
+        const cab = await a.evaluate(() => {
+          const h1 = document.querySelector('h1') as HTMLElement;
+          const lh = parseFloat(getComputedStyle(h1).lineHeight);
+          const alt = (t: string) => { const e = [...document.querySelectorAll('header a, header button')].find((x) => (x.textContent || '').includes(t)) as HTMLElement | undefined; return e ? Math.round(e.getBoundingClientRect().height) : null; };
+          const botoes = [...document.querySelectorAll('header a, header button')].map((x) => Math.round((x as HTMLElement).getBoundingClientRect().top));
+          return { linhasTitulo: Math.round(h1.getBoundingClientRect().height / lh), entrada: alt('Entrada manual'), salas: alt('Gestão de salas'), topoH1: Math.round(h1.getBoundingClientRect().top), topoBotoes: botoes };
+        });
+        relatorio.push(`${modo} cabeçalho @${rotulo}: ${JSON.stringify(cab)}`);
         const semScroll = await a.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
         const contador = await a.getByTestId('na-sala-agora').innerText();
         const saida = await a.getByRole('button', { name: /Saída de todos os alunos/ }).isVisible();

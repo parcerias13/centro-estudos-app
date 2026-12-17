@@ -515,19 +515,19 @@ export default function DashboardAdmin() {
         </div>
       )}
 
-      <header className="mb-10 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-        <div className="flex items-center gap-3">
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div className="flex items-center gap-3 max-w-full">
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">{tituloHoje}</h1>
         </div>
         
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {modoPresencas === 'individual' && (
-            <button onClick={() => setIsModalOpen(true)} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-colors duration-150">
+            <button onClick={() => setIsModalOpen(true)} className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-medium whitespace-nowrap flex items-center gap-2 transition-colors duration-150">
               <UserPlus size={20} /> Entrada manual
             </button>
           )}
 
-          <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-[10px] font-semibold flex items-center gap-2 border border-border transition-colors duration-150">
+          <Link href="/admin/salas" className="bg-surface hover:bg-raised text-secondary px-5 py-3 rounded-[10px] font-semibold whitespace-nowrap flex items-center gap-2 border border-border transition-colors duration-150">
             <MapPin size={18} /> Gestão de salas
           </Link>
 
@@ -542,7 +542,7 @@ export default function DashboardAdmin() {
           <TurnoHojeCard showError={showError} showSuccess={showSuccess} />
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h2 className="text-secondary text-[13px]">
+            <h2 className="font-serif font-semibold text-lg text-primary">
               <BotaoTituloLista aberta={listaCentroAberta} alternar={alternarListaCentro} controla="lista-no-centro">
                 No centro agora · {modoPresencas === 'lista_dia' && resumoLista ? resumoLista.naSala : presencas.length}
               </BotaoTituloLista>
