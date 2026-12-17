@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
 import ListaDoDiaPresencas from './ListaDoDiaPresencas';
+import { useListaAberta, BotaoTituloLista } from './ListaRecolhivel';
 import TurnoHojeCard from './TurnoHojeCard';
 import { obterConfigExtrasCentro } from '@/lib/extrasCentro';
 import { Users, AlertTriangle, ShieldAlert, Clock, Loader2, RefreshCw, MessageCircle, LogOut, MapPin, CheckCircle2, XCircle, UserPlus, Search, X, Plus, Calendar, ChevronDown, ChevronUp, Undo2 } from 'lucide-react';
@@ -22,6 +23,8 @@ import { useConfirmar } from '@/lib/ConfirmDialog';
 
 export default function DashboardAdmin() {
   const [resumoLista, setResumoLista] = useState<{ esperadosHoje: number; naSala: number } | null>(null);
+  const [listaCentroAberta, alternarListaCentro] = useListaAberta('hoje:lista-no-centro');
+  const [listaTestesAberta, alternarListaTestes] = useListaAberta('hoje:lista-proximos-testes');
   const { toast, showError, showSuccess } = useStatusToast();
   const { confirmar, dialogoConfirmar } = useConfirmar();
   const [presencas, setPresencas] = useState<any[]>([]);
@@ -539,8 +542,10 @@ export default function DashboardAdmin() {
           <TurnoHojeCard showError={showError} showSuccess={showSuccess} />
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h2 className="flex items-center gap-2 text-secondary text-[13px]">
-              No centro agora
+            <h2 className="text-secondary text-[13px]">
+              <BotaoTituloLista aberta={listaCentroAberta} alternar={alternarListaCentro} controla="lista-no-centro">
+                No centro agora · {modoPresencas === 'lista_dia' && resumoLista ? resumoLista.naSala : presencas.length}
+              </BotaoTituloLista>
             </h2>
             {(papel === 'admin' || papel === 'secretaria') && (
               <SaidaTodosAlunos
@@ -552,6 +557,7 @@ export default function DashboardAdmin() {
             )}
           </div>
 
+          <div id="lista-no-centro" hidden={!listaCentroAberta} className="space-y-4">
           {modoPresencas === 'lista_dia' ? (
             <ListaDoDiaPresencas
               alunos={alunos}
@@ -628,6 +634,7 @@ export default function DashboardAdmin() {
               );
             })
           )}
+          </div>
         </div>
 
         <aside className="space-y-8" aria-label="Resumo do dia">
@@ -666,7 +673,15 @@ export default function DashboardAdmin() {
 
           <section className="bg-surface border border-border rounded-[10px]">
             <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
-              <h2 className="font-serif font-semibold text-lg">Próximos testes</h2>
+              {proximosTestes.length > 0 ? (
+                <h2 className="font-serif font-semibold text-lg">
+                  <BotaoTituloLista aberta={listaTestesAberta} alternar={alternarListaTestes} controla="lista-proximos-testes">
+                    Próximos testes · {proximosTestes.length}
+                  </BotaoTituloLista>
+                </h2>
+              ) : (
+                <h2 className="font-serif font-semibold text-lg">Próximos testes</h2>
+              )}
               {proximosTestes.length > 0 && (
                 <button onClick={() => setIsExamModalOpen(true)} aria-label="Marcar teste" className="min-h-11 min-w-11 -my-2 -mr-2 flex items-center justify-center text-secondary hover:text-accent rounded-lg transition-colors duration-150">
                   <Plus size={18} aria-hidden="true" />
@@ -679,7 +694,7 @@ export default function DashboardAdmin() {
                 <button onClick={() => setIsExamModalOpen(true)} className="text-accent font-medium underline underline-offset-2">Marcar teste</button>
               </p>
             ) : (
-              <ul className="divide-y divide-divider border-t border-divider">
+              <ul id="lista-proximos-testes" hidden={!listaTestesAberta} className="divide-y divide-divider border-t border-divider">
                 {proximosTestes.map(ex => (
                   <li key={ex.id} className="px-5 py-3.5">
                     <p className="text-[15px] font-semibold leading-snug break-words">{ex.alunos?.nome}</p>
