@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { mesDeAno } from '../lib/formatoDatas';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -563,7 +564,7 @@ test.describe('Agenda do Aluno — centro descartável ZZTESTE', () => {
   });
 
   test('(i) o mês inicial do calendário é o de Lisboa, mesmo com o browser num fuso muito adiantado', async ({ browser }: { browser: Browser }) => {
-    const mesEsperado = format(parseISO(HOJE), 'MMMM yyyy', { locale: pt });
+    const mesEsperado = mesDeAno(Number(HOJE.slice(0, 4)), Number(HOJE.slice(5, 7)));
 
     const context = await browser.newContext({ timezoneId: 'Pacific/Auckland' });
     const page = await context.newPage();

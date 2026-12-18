@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { mesDeAno } from '../lib/formatoDatas';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -49,7 +50,7 @@ function dataISO(ano: number, mes: number, dia: number): string { return `${ano}
 
 /** Mesma função do cartão (app/encarregados/page.tsx) — replicada aqui só para construir a asserção, nunca para decidir o que preparar. */
 function nomeMesPorExtenso(ano: number, mes: number): string {
-  return new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' }).format(new Date(ano, mes - 1, 1));
+  return mesDeAno(ano, mes);
 }
 
 function diaDaSemanaPorExtenso(dataISOStr: string): string {
@@ -370,11 +371,12 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await expect(linhasExplicacao.filter({ hasText: 'Grupo' })).toHaveCount(1);
     await expect(linhasExplicacao.filter({ hasText: 'Cancelada tarde (cobrada)' })).toHaveCount(1);
     await expect(page.getByTestId('explicacoes-total')).toContainText('52,00 €');
-    await expect(page.getByText('1 sessão ainda sem preço')).toBeVisible();
+    await expect(page.getByTestId('explicacoes-a-definir')).toContainText('Valor a definir pelo centro');
+    await expect(page.getByText('ainda sem preço')).toHaveCount(0);
 
     // Selos iniciais: nada foi marcado pago ainda
     await expect(page.getByTestId('explicacoes-selo')).toContainText('Por pagar');
-    await expect(page.getByTestId('mensalidade-selo')).toContainText('Por pagar');
+    await expect(page.getByTestId('mensalidade-selo')).toContainText('Em atraso');
 
     // Mensalidade: mostra a linha de Pagamentos (55€), nunca a ficha (40€)
     await expect(page.getByTestId('mensalidade-valor')).toHaveText('55,00 €');
@@ -457,7 +459,7 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await pageFamilia2.goto(`${BASE_URL}/encarregados`, { waitUntil: 'networkidle' });
     await entrarComCodigo(pageFamilia2, CODIGO_PRINCIPAL);
     await navegarMes(pageFamilia2, 'anterior', 1);
-    await expect(pageFamilia2.getByTestId('mensalidade-selo')).toContainText('Por pagar');
+    await expect(pageFamilia2.getByTestId('mensalidade-selo')).toContainText('Em atraso');
     await expect(pageFamilia2.getByTestId('explicacoes-selo')).toContainText('Por pagar');
     await contextFamilia2.close();
 

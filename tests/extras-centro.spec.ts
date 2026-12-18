@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { nomeDoMes, mesDeAno } from '../lib/formatoDatas';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -206,7 +207,7 @@ async function entrarComCodigo(p: Page, codigo: string) {
 
 /** Clica "Mês anterior" até o título bater com o mês pedido (bounded, nunca um loop infinito). */
 async function irParaMesEncarregado(p: Page, ano: number, mes: number) {
-  const esperado = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' }).format(new Date(ano, mes - 1, 1));
+  const esperado = mesDeAno(ano, mes);
   for (let i = 0; i < 6; i++) {
     const titulo = await p.getByTestId('resumo-mes-titulo').textContent();
     if (titulo === esperado) return;
@@ -646,9 +647,10 @@ test.describe('Extras do centro — mensalidade em atraso, dias fora do horário
 
     // Mensalidade: por pagar, em atraso, "a pagar até dia 5"
     await expect(page.getByTestId('mensalidade-valor')).toHaveText('50,00 €');
-    await expect(page.getByTestId('mensalidade-selo')).toContainText('Por pagar');
+    await expect(page.getByTestId('mensalidade-selo')).toContainText('Em atraso'); // uma só etiqueta
+    await expect(page.getByTestId('mensalidade-selo')).not.toContainText('Por pagar');
     await expect(page.getByTestId('mensalidade-atraso')).toBeVisible();
-    await expect(page.getByText('A pagar até dia 5')).toBeVisible();
+    await expect(page.getByText(`Venceu a 5 de ${nomeDoMes(MES_ALVO.mes)}`)).toBeVisible();
 
     // Extras do mês: 1.50 + 1.50 (consumos) + 10 (DIA1 aceite) = 13.00€, Pago (marcado no teste g)
     await expect(page.getByTestId('extras-total')).toHaveText('13,00 €');

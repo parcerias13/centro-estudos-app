@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Browser } from '@playwright/test';
+import { mesDeAno } from '../lib/formatoDatas';
 import { createClient } from '@supabase/supabase-js';
 import { randomInt } from 'node:crypto';
 import dotenv from 'dotenv';
@@ -523,7 +524,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
       await p.fill('input[inputMode="numeric"]', CODIGO);
       await p.getByRole('button', { name: /^entrar$/i }).click();
       await expect(p.getByTestId('resumo-mes')).toBeVisible({ timeout: 15_000 });
-      const esperado = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' }).format(new Date(ANO_ANT, MES_ANT - 1, 1));
+      const esperado = mesDeAno(ANO_ANT, MES_ANT);
       for (let i = 0; i < 4; i++) {
         if ((await p.getByTestId('resumo-mes-titulo').textContent()) === esperado) break;
         await p.getByTestId('resumo-mes-anterior').click();
