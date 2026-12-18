@@ -308,19 +308,19 @@ export default function StudentHome() {
         <h2 className="font-serif font-semibold text-[21px] text-primary mb-3">O teu espaço</h2>
         <div className="grid grid-cols-2 gap-3 mb-6">
           <Link href="/agenda" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <Calendar size={18} className="text-info" />
+            <Calendar size={18} className="text-accent" aria-hidden="true" />
             <span className="font-semibold text-sm text-primary">Agenda</span>
             <p className="text-[13px] text-secondary font-normal">Calendário de testes</p>
           </Link>
 
           <Link href="/notas" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <ClipboardList size={18} className="text-accent" />
+            <ClipboardList size={18} className="text-accent" aria-hidden="true" />
             <span className="font-semibold text-sm text-primary">Notas</span>
             <p className="text-[13px] text-secondary font-normal">Testes e notas de período</p>
           </Link>
 
           <Link href="/biblioteca" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <Library size={18} className="text-warning" />
+            <Library size={18} className="text-accent" aria-hidden="true" />
             <span className="font-semibold text-sm text-primary">Biblioteca</span>
             <p className="text-[13px] text-secondary font-normal">Livros e recursos de estudo</p>
           </Link>
@@ -329,13 +329,13 @@ export default function StudentHome() {
             {materialNovoCount > 0 && (
               <span className="absolute top-3 right-3 bg-danger text-on-danger text-xs font-medium min-w-5 h-5 px-1 rounded-full flex items-center justify-center">{materialNovoCount}</span>
             )}
-            <FolderOpen size={18} className="text-success" />
+            <FolderOpen size={18} className="text-accent" aria-hidden="true" />
             <span className="font-semibold text-sm text-primary">Material</span>
             <p className="text-[13px] text-secondary font-normal">Fichas, resumos e apontamentos</p>
           </Link>
 
           <Link href="/minhas-explicacoes" className="bg-surface border border-border p-4 rounded-[10px] flex flex-col gap-2 min-h-11 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <CalendarClock size={18} className="text-info" />
+            <CalendarClock size={18} className="text-accent" aria-hidden="true" />
             <span className="font-semibold text-sm text-primary">As minhas explicações</span>
             <p className="text-[13px] text-secondary font-normal">Sessões marcadas e cancelamentos</p>
           </Link>

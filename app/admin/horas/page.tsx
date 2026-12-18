@@ -8,6 +8,7 @@ import { janelaMesLisboa, somaMinutosFechados, formatarDuracao, type RegistoHora
 import { ChevronLeft, ChevronRight, Loader2, Lock, Plus } from 'lucide-react';
 import { startOfMonth, addMonths, addDays, format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { mesDeAno } from '@/lib/formatoDatas';
 
 export default function HorasTrabalhoProfessorPage() {
   const { toast, showError, showSuccess } = useStatusToast();
@@ -127,7 +128,7 @@ export default function HorasTrabalhoProfessorPage() {
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <p className="px-3 text-sm font-medium text-primary first-letter:uppercase min-w-36 text-center">
-            {format(currentMonth, 'MMMM yyyy', { locale: pt })}
+            {mesDeAno(currentMonth.getFullYear(), currentMonth.getMonth() + 1)}
           </p>
           <button onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))} aria-label="Mês seguinte" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">
             <ChevronRight size={20} aria-hidden="true" />

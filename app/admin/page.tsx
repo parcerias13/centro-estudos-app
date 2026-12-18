@@ -19,6 +19,7 @@ import { Users, AlertTriangle, ShieldAlert, Clock, Loader2, RefreshCw, MessageCi
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import CampoData from '@/lib/CampoData';
 import { useConfirmar } from '@/lib/ConfirmDialog';
+import { dataPorExtenso } from '@/lib/formatoDatas';
 
 
 export default function DashboardAdmin() {
@@ -496,6 +497,8 @@ export default function DashboardAdmin() {
     const percentage = sala.capacidade > 0 ? (count / sala.capacidade) * 100 : 0;
     return { ...sala, count, percentage };
   });
+  // Quem está no centro mas não tem sala (a lotação por sala não os conta).
+  const semSalaAgora = presencas.filter(p => !salas.some(sala => sala.id === p.sala_id)).length;
 
   const avatares = useAvataresAssinados(alunos.map((a) => a.avatar_url));
 
@@ -531,8 +534,8 @@ export default function DashboardAdmin() {
             <MapPin size={18} /> Gestão de salas
           </Link>
 
-          <button onClick={fetchDados} className="p-3 bg-surface rounded-lg border border-field-border hover:text-accent transition-colors duration-150">
-            <RefreshCw size={20} />
+          <button onClick={fetchDados} className="min-h-11 px-4 bg-surface rounded-lg border border-field-border text-secondary text-[15px] font-medium whitespace-nowrap flex items-center gap-2 hover:text-accent hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <RefreshCw size={18} aria-hidden="true" /> Atualizar
           </button>
         </div>
       </header>
@@ -667,6 +670,12 @@ export default function DashboardAdmin() {
                     </div>
                   </li>
                 ))}
+                {semSalaAgora > 0 && (
+                  <li data-testid="lotacao-sem-sala" className="px-5 py-3.5 flex justify-between items-baseline gap-3 text-sm">
+                    <span className="font-medium">Sem sala</span>
+                    <span className="text-secondary tabular-nums shrink-0">{semSalaAgora}</span>
+                  </li>
+                )}
               </ul>
             )}
           </section>
@@ -698,7 +707,7 @@ export default function DashboardAdmin() {
                 {proximosTestes.map(ex => (
                   <li key={ex.id} className="px-5 py-3.5">
                     <p className="text-[15px] font-semibold leading-snug break-words">{ex.alunos?.nome}</p>
-                    <p className="text-[13px] text-secondary mt-0.5">Teste de {ex.subject_name} · {new Date(ex.date).toLocaleDateString('pt-PT')}</p>
+                    <p className="text-[13px] text-secondary mt-0.5">Teste de {ex.subject_name} · {dataPorExtenso(ex.date)}</p>
                   </li>
                 ))}
               </ul>
@@ -710,7 +719,7 @@ export default function DashboardAdmin() {
       {/* --- MODAIS --- */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
-          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[85vh] flex flex-col">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 transition-opacity duration-150 motion-reduce:transition-none max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-serif font-semibold text-lg">Check-in manual</h3>
               <button onClick={handleCloseCheckinModal}><X size={20}/></button>
@@ -761,7 +770,7 @@ export default function DashboardAdmin() {
 
       {isExamModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/80">
-          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-3xl p-6 animate-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface border border-border w-full max-w-lg rounded-[10px] shadow-[0_8px_24px_rgba(36,31,24,0.12)] p-6 transition-opacity duration-150 motion-reduce:transition-none max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6"><h3 className="font-serif font-semibold text-lg">Agendar teste</h3><button onClick={fecharModalExame}><X size={20}/></button></div>
 
             <div className="space-y-4">

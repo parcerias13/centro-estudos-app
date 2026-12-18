@@ -14,6 +14,7 @@ import {
   RotateCcw, X, AlertTriangle,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { dataPorExtenso } from '@/lib/formatoDatas';
 
 type Tipo = 'teste' | 'periodo';
 
@@ -134,7 +135,7 @@ export default function NotasConteudo() {
       alunoNome: aluno?.nome ?? 'Aluno',
       anoEscolar: aluno?.ano_escolar ?? null,
       disciplina: e.subject_name,
-      dataLabel: format(new Date(e.date + 'T00:00:00'), 'dd/MM/yyyy'),
+      dataLabel: dataPorExtenso(e.date),
       dataOrdenavel: e.created_at,
       notaValor: e.nota_valor,
       notaEscala: e.nota_escala,
@@ -437,7 +438,10 @@ export default function NotasConteudo() {
 
   return (
     <div className="space-y-5">
-      <p className="text-secondary text-sm">Testes e notas de período por confirmar.</p>
+      <p className="text-secondary text-sm">
+        Testes e notas de período por confirmar.
+        {aba === 'pendentes' && podeAgir && ' Marca as caixas à esquerda para confirmar várias de uma vez.'}
+      </p>
 
       {/* Separadores */}
       <div role="group" aria-label="Estado das notas" className="flex items-center bg-page border border-border rounded-[10px] overflow-hidden p-1 w-fit">
@@ -661,7 +665,7 @@ function FormCorrecao({ linha, valorCorrecao, onMudarValorCorrecao, onGuardarCor
 function LinhaNotaItem(props: PropsLinha) {
   const { linha: l, aba, podeAgir, selecionado, toggleSelecionado, nomeRegistadoPor, nomeConfirmadoPor, confirmando, onConfirmar, aCorrigir, onAbrirCorrigir } = props;
   const quem = aba === 'pendentes'
-    ? `Registada por ${nomeRegistadoPor}`
+    ? (nomeRegistadoPor === 'o próprio aluno' ? 'Registada pelo próprio aluno' : `Registada por ${nomeRegistadoPor}`)
     : `Confirmada por ${nomeConfirmadoPor}${l.notaConfirmadaEm ? `, ${format(new Date(l.notaConfirmadaEm), 'dd/MM/yyyy HH:mm')}` : ''}`;
   return (
     <li data-testid="nota-linha" className="px-4 md:px-6 py-3.5">

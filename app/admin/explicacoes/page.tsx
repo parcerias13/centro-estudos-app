@@ -620,7 +620,13 @@ function ExplicacoesPageContent() {
 
   const semanaTxt = intervaloSemanaLabel(currentWeekStart, endOfWeek(currentWeekStart, { weekStartsOn: 1 }));
   const nSessoesLinha = (vistaTodos ? resumoSemanaTodos : sessoes).filter((x: any) => x.estado !== 'cancelada').length;
-  const linhaFactual = `Semana de ${semanaTxt} · ${nSessoesLinha} ${nSessoesLinha === 1 ? 'sessão' : 'sessões'}`;
+  // «N hoje · M esta semana» quando a semana mostrada é a de hoje; noutra semana, só o total dessa semana.
+  const hojeLinha = getHojeLisboa();
+  const semanaDeHoje = format(currentWeekStart, 'yyyy-MM-dd') <= hojeLinha && hojeLinha <= format(endOfWeek(currentWeekStart, { weekStartsOn: 1 }), 'yyyy-MM-dd');
+  const nSessoesHoje = (vistaTodos ? resumoSemanaTodos : sessoes).filter((x: any) => x.estado !== 'cancelada' && x.data === hojeLinha).length;
+  const linhaFactual = semanaDeHoje
+    ? `${nSessoesHoje} ${pl(nSessoesHoje, 'sessão', 'sessões')} hoje · ${nSessoesLinha} ${pl(nSessoesLinha, 'sessão', 'sessões')} esta semana`
+    : `Semana de ${semanaTxt} · ${nSessoesLinha} ${pl(nSessoesLinha, 'sessão', 'sessões')}`;
   const classeSecundario = 'min-h-11 bg-surface border border-field-border hover:bg-raised text-primary px-4 rounded-lg font-medium text-sm transition-colors duration-150 flex items-center gap-2';
 
   return (

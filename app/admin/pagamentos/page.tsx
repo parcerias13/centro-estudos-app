@@ -1006,9 +1006,9 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                                       type="button"
                                       data-testid="mensalidade-estado-resumo"
                                       onClick={() => handleTogglePago(row)}
-                                      className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-colors duration-150 ${row.pago ? 'border border-field-border bg-surface text-secondary hover:bg-raised' : 'bg-accent text-on-accent hover:bg-accent-hover'}`}
+                                      className={`min-h-11 px-4 rounded-lg text-sm font-medium transition-colors duration-150 border border-field-border bg-surface hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${row.pago ? 'text-secondary' : 'text-primary'}`}
                                     >
-                                      {row.pago ? 'Desmarcar' : 'Marcar mensalidade paga'}
+                                      {row.pago ? 'Desmarcar' : 'Marcar pago'}
                                     </button>
                                   )}
                                   <button

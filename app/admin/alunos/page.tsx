@@ -32,6 +32,7 @@ export default function ListaAlunos() {
   const [busca, setBusca] = useState('');
   const [filtroAno, setFiltroAno] = useState('');
   const [filtroModalidade, setFiltroModalidade] = useState<'todos' | 'sala_estudo' | 'so_explicacoes' | 'ambos'>('todos');
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [loading, setLoading] = useState(true);
   const [ficheiroImportacao, setFicheiroImportacao] = useState<File | null>(null);
   const inputImportacaoRef = useRef<HTMLInputElement>(null);
@@ -227,6 +228,15 @@ export default function ListaAlunos() {
     { chave: 'exportar', rotulo: 'Exportar faturação', icone: <Receipt size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarExportarFaturacao(true) },
   ];
 
+  // Telemóvel: «Importar e exportar» e «Códigos dos encarregados» passam para um só menu «…».
+  const itensMaisAcoes: ItemMenu[] = [
+    ...(role !== 'professor' ? itensImportarExportar : []),
+    ...(role === 'admin'
+      ? [{ chave: 'codigos', rotulo: 'Códigos dos encarregados', icone: <KeyRound size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarGerarCodigos(true) } as ItemMenu]
+      : []),
+  ];
+  const filtrosAtivos = (filtroAno !== '' ? 1 : 0) + (filtroEstado !== 'ativos' ? 1 : 0) + (filtroModalidade !== 'todos' ? 1 : 0);
+
   const itensDoAluno = (aluno: any): ItemMenu[] => {
     const itens: ItemMenu[] = [
       { chave: 'notas', rotulo: 'Notas', icone: <ClipboardList size={16} aria-hidden="true" className="text-secondary" />, href: `/admin/alunos/ficha?id=${aluno.id}` },
@@ -254,20 +264,37 @@ export default function ListaAlunos() {
           <p className="text-secondary text-sm mt-1.5">{totalAtivos} {pl(totalAtivos, 'matrícula ativa', 'matrículas ativas')}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        {role !== 'professor' && (
+          <input
+            ref={inputImportacaoRef}
+            type="file"
+            accept=".xlsx,.xls"
+            onChange={handleFileSelecionado}
+            className="hidden"
+            aria-label="Ficheiro Excel para importar alunos"
+          />
+        )}
+
+        <div className="flex md:hidden w-full items-center gap-2">
+          <Link href="/admin/alunos/novo" className="min-h-11 flex-1 justify-center bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors duration-150">
+            <UserPlus size={16} aria-hidden="true" /> Nova matrícula
+          </Link>
+          {itensMaisAcoes.length > 0 && (
+            <MenuAcoes
+              ariaLabel="Mais ações: importar, exportar e códigos"
+              botao={<MoreHorizontal size={18} aria-hidden="true" />}
+              classeBotao="min-h-11 min-w-11 rounded-lg border border-field-border bg-surface text-secondary flex items-center justify-center hover:bg-raised transition-colors duration-150"
+              itens={itensMaisAcoes}
+            />
+          )}
+        </div>
+
+        <div className="hidden md:flex flex-wrap items-center gap-3">
           {role !== 'professor' && (
             <>
               <MenuAcoes
                 botao={<><UploadCloud size={16} aria-hidden="true" /> Importar e exportar <ChevronDown size={14} aria-hidden="true" /></>}
                 itens={itensImportarExportar}
-              />
-              <input
-                ref={inputImportacaoRef}
-                type="file"
-                accept=".xlsx,.xls"
-                onChange={handleFileSelecionado}
-                className="hidden"
-                aria-label="Ficheiro Excel para importar alunos"
               />
             </>
           )}
@@ -332,7 +359,20 @@ export default function ListaAlunos() {
           </div>
         </div>
 
-        <div>
+        <div className="col-span-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setFiltrosAbertos((v) => !v)}
+            aria-expanded={filtrosAbertos}
+            aria-controls="filtros-extra"
+            className="w-full min-h-11 px-4 rounded-lg border border-field-border bg-surface text-primary text-[15px] font-medium flex items-center justify-between gap-2 hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span>Filtros{filtrosAtivos > 0 ? ` (${filtrosAtivos})` : ''}</span>
+            <ChevronDown size={16} aria-hidden="true" className={filtrosAbertos ? 'rotate-180' : ''} />
+          </button>
+        </div>
+
+        <div id="filtros-extra" className={`${filtrosAbertos ? '' : 'max-md:hidden'}`}>
           <label htmlFor="filtro-ano" className={classeRotulo}>Ano</label>
           <select id="filtro-ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className={`${classeCampo} cursor-pointer`}>
             <option value="">Todos os anos</option>
@@ -342,7 +382,7 @@ export default function ListaAlunos() {
           </select>
         </div>
 
-        <div>
+        <div className={filtrosAbertos ? '' : 'max-md:hidden'}>
           <label htmlFor="filtro-estado" className={classeRotulo}>Estado</label>
           <select
             id="filtro-estado"
@@ -357,7 +397,7 @@ export default function ListaAlunos() {
           </select>
         </div>
 
-        <div className="col-span-2 md:col-span-1">
+        <div className={`col-span-2 md:col-span-1 ${filtrosAbertos ? '' : 'max-md:hidden'}`}>
           <label htmlFor="filtro-servico" className={classeRotulo}>Serviço</label>
           <select
             id="filtro-servico"

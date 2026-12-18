@@ -16,6 +16,7 @@ import {
   format,
 } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { mesDeAno } from '@/lib/formatoDatas';
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -149,7 +150,7 @@ export default function AgendaConteudo() {
             </button>
             <div className="px-3 text-center min-w-36">
               <p className="text-sm font-medium text-primary first-letter:uppercase">
-                {format(currentMonth, 'MMMM yyyy', { locale: pt })}
+                {mesDeAno(currentMonth.getFullYear(), currentMonth.getMonth() + 1)}
               </p>
             </div>
             <button onClick={(e) => { e.stopPropagation(); setCurrentMonth(prev => addMonths(prev, 1)); }} aria-label="Mês seguinte" className="min-h-11 min-w-11 flex items-center justify-center hover:bg-raised text-secondary hover:text-primary transition-colors duration-150">

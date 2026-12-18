@@ -171,7 +171,7 @@ test.describe('Gestão — separadores (Custos / Preços / Regras do centro) —
     await expect(page.getByTestId('precos-ciclo-secao').getByRole('heading', { name: 'Explicações' })).toBeVisible({ timeout: 15_000 });
 
     await abrirGestao(page, 'regras');
-    await expect(abaBotao(page, 'Regras do centro')).toHaveAttribute('aria-selected', 'true');
+    await expect(abaBotao(page, 'Regras')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('heading', { name: 'Dados do centro' })).toBeVisible({ timeout: 15_000 });
 
     await abrirGestao(page, 'qualquer-coisa-invalida');
@@ -210,13 +210,13 @@ test.describe('Gestão — separadores (Custos / Preços / Regras do centro) —
     await expect(abaBotao(page, 'Preços')).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
-    await expect(abaBotao(page, 'Regras do centro')).toHaveAttribute('aria-selected', 'true');
+    await expect(abaBotao(page, 'Regras')).toHaveAttribute('aria-selected', 'true');
 
     await page.keyboard.press('ArrowRight');
     await expect(abaBotao(page, 'Custos')).toHaveAttribute('aria-selected', 'true'); // deu a volta
 
     await page.keyboard.press('ArrowLeft');
-    await expect(abaBotao(page, 'Regras do centro')).toHaveAttribute('aria-selected', 'true'); // retrocede, dando a volta
+    await expect(abaBotao(page, 'Regras')).toHaveAttribute('aria-selected', 'true'); // retrocede, dando a volta
 
     await context.close();
   });

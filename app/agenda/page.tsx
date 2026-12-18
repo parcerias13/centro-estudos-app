@@ -25,6 +25,8 @@ import { formatAbrev } from '@/lib/mesAbrev';
 import CampoData from '@/lib/CampoData';
 import CabecalhoAluno from '@/lib/CabecalhoAluno';
 import { useConfirmar } from '@/lib/ConfirmDialog';
+import { mesDeAno } from '@/lib/formatoDatas';
+import { dataPorExtenso } from '@/lib/formatoDatas';
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -282,7 +284,7 @@ export default function StudentAgenda() {
             <ChevronLeft size={20} />
           </button>
           <p className="text-sm font-semibold text-primary first-letter:uppercase text-center flex-1 truncate">
-            {format(currentMonth, 'MMMM yyyy', { locale: pt })}
+            {mesDeAno(currentMonth.getFullYear(), currentMonth.getMonth() + 1)}
           </p>
           <button
             type="button"
@@ -296,7 +298,7 @@ export default function StudentAgenda() {
         <button
           type="button"
           onClick={irParaHoje}
-          className="w-full text-center text-sm font-medium text-accent py-1 rounded-lg hover:bg-raised transition-colors"
+          className="w-full min-h-11 text-center text-[15px] font-medium text-accent bg-surface border border-field-border rounded-lg hover:bg-raised transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Hoje
         </button>
@@ -345,7 +347,7 @@ export default function StudentAgenda() {
                   {visiveis.map((nome) => (
                     <span
                       key={nome}
-                      className={`w-1.5 h-1.5 rounded-full ${selecionado ? 'bg-on-accent' : corDisciplina(nome)}`}
+                      className={`w-1.5 h-1.5 rounded-full ${selecionado ? 'bg-on-accent' : 'bg-secondary'}`}
                     />
                   ))}
                 </div>
@@ -384,7 +386,7 @@ export default function StudentAgenda() {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-[13px] font-normal text-accent">{rotuloRelativo(exam.date, hoje)}</p>
-                  <p className="text-[13px] text-secondary">{formatAbrev(parseISO(exam.date), "d 'de' MMM")}</p>
+                  <p className="text-[13px] text-secondary">{dataPorExtenso(exam.date)}</p>
                 </div>
               </div>
             ))}

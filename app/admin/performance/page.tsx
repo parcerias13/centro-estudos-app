@@ -13,6 +13,7 @@ import { obterReceitaExplicacoesDoMes } from '@/lib/receitaExplicacoes';
 import { RefreshCw, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { startOfMonth, addMonths, format } from 'date-fns';
 import { pt } from 'date-fns/locale';
+import { mesDeAno } from '@/lib/formatoDatas';
 
 // «12,5 %» — vírgula decimal, sem tocar no que se calcula.
 function formatarPercentagem(v: number): string {
@@ -214,7 +215,7 @@ export default function AdminStats() {
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
             <p className="px-3 text-sm font-medium text-primary first-letter:uppercase min-w-36 text-center">
-              {format(currentMonth, 'MMMM yyyy', { locale: pt })}
+              {mesDeAno(currentMonth.getFullYear(), currentMonth.getMonth() + 1)}
             </p>
             <button
               onClick={() => setCurrentMonth((prev) => addMonths(prev, 1))}

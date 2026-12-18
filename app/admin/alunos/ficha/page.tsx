@@ -19,6 +19,7 @@ import { format } from 'date-fns';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
 import EtiquetaEstado from '../EtiquetaEstado';
 import EstadoFicha from '../EstadoFicha';
+import { dataPorExtenso } from '@/lib/formatoDatas';
 
 function FichaAlunoContent() {
   const searchParams = useSearchParams();
@@ -286,7 +287,7 @@ function FichaAlunoContent() {
                     <tr key={exam.id} className="hover:bg-raised/20 transition-colors">
                       <td className="p-3 font-semibold text-primary whitespace-nowrap">{exam.subject_name}</td>
                       <td className="p-3 text-secondary text-sm max-w-50 truncate">{exam.topics || '—'}</td>
-                      <td className="p-3 text-secondary text-sm whitespace-nowrap">{format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}</td>
+                      <td className="p-3 text-secondary text-sm whitespace-nowrap">{dataPorExtenso(exam.date)}</td>
                       <td className="p-3 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1.5">
                           <input

@@ -28,6 +28,7 @@ import {
 } from '@/lib/precosCiclo';
 import CampoData from '@/lib/CampoData';
 import { useConfirmar } from '@/lib/ConfirmDialog';
+import { mesDeAno } from '@/lib/formatoDatas';
 
 /** 1.5 → «1,50» (para campos de preço; o símbolo € fica ao lado). */
 const decimalPt = (n: unknown): string => (Number.isFinite(Number(n)) ? Number(n).toFixed(2).replace('.', ',') : '');
@@ -45,7 +46,7 @@ const TIPO_PRECO_LABEL: Record<string, string> = { fixo: 'Fixo por sessão', por
 const ABAS_GESTAO = [
   { id: 'custos', label: 'Custos' },
   { id: 'precos', label: 'Preços' },
-  { id: 'regras', label: 'Regras do centro' },
+  { id: 'regras', label: 'Regras' },
 ] as const;
 type AbaGestao = typeof ABAS_GESTAO[number]['id'];
 
@@ -626,7 +627,7 @@ function GestaoTotalPageContent() {
   const handleMesSeguinte = () => { if (podeAvancarMes) setMesSelecionado(somarMeses(mesSelecionado, 1)); };
   const mesParaLabel = (mes: string) => {
     const [ano, m] = mes.split('-').map(Number);
-    return format(new Date(ano, m - 1, 1), 'MMMM yyyy', { locale: pt });
+    return mesDeAno(ano, m);
   };
   const mesParaLabelCurto = (mes: string) => {
     const [ano, m] = mes.split('-').map(Number);
@@ -1079,9 +1080,9 @@ function GestaoTotalPageContent() {
         <button
           onClick={loadTudo}
           aria-label="Atualizar dados"
-          className="min-h-11 min-w-11 flex items-center justify-center bg-surface rounded-lg border border-field-border text-secondary hover:text-accent transition-colors duration-150 hover:bg-raised"
+          className="min-h-11 px-4 flex items-center justify-center gap-2 bg-surface rounded-lg border border-field-border text-secondary text-[15px] font-medium hover:text-accent transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <RefreshCw size={18} aria-hidden="true" />
+          <RefreshCw size={18} aria-hidden="true" /> Atualizar
         </button>
       </header>
 
@@ -1099,7 +1100,7 @@ function GestaoTotalPageContent() {
               tabIndex={abaAtiva === t.id ? 0 : -1}
               onClick={() => mudarAba(t.id)}
               onKeyDown={(e) => handleTabKeyDown(e, i)}
-              className={`shrink-0 min-h-11 px-5 py-2.5 rounded-lg font-medium text-sm whitespace-nowrap transition-colors duration-150 ${
+              className={`shrink-0 min-h-11 px-4 sm:px-5 py-2.5 rounded-lg font-medium text-sm whitespace-nowrap transition-colors duration-150 ${
                 abaAtiva === t.id ? 'bg-accent text-on-accent' : 'bg-surface text-secondary border border-field-border hover:text-primary'
               }`}
             >
@@ -1171,9 +1172,9 @@ function GestaoTotalPageContent() {
                     onClick={() => { setShowNovoFixo(v => !v); setCriarFixoError(null); }}
                     aria-label="Novo custo fixo"
                     aria-expanded={showNovoFixo}
-                    className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-colors duration-150 ${showNovoFixo ? 'bg-raised text-primary border-field-border' : 'bg-surface text-primary border-field-border hover:bg-raised'}`}
+                    className={`min-h-11 px-4 gap-2 text-sm font-medium flex items-center justify-center rounded-lg border transition-colors duration-150 ${showNovoFixo ? 'bg-raised text-primary border-field-border' : 'bg-surface text-primary border-field-border hover:bg-raised'}`}
                   >
-                    {showNovoFixo ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                    {showNovoFixo ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />} Novo custo fixo
                   </button>
                 </div>
 
@@ -1336,7 +1337,7 @@ function GestaoTotalPageContent() {
                       </div>
                     );
                   }) : (
-                    <p className="text-secondary text-sm text-center py-6 px-4">Ainda não há custos fixos. Usa o botão «+» para registar a renda, por exemplo.</p>
+                    <p className="text-secondary text-sm text-center py-6 px-4">Ainda não há custos fixos. Usa «Novo custo fixo» para registar a renda, por exemplo.</p>
                   )}
                 </div>
 
@@ -1395,9 +1396,9 @@ function GestaoTotalPageContent() {
                     onClick={() => (showNovoVariavel ? setShowNovoVariavel(false) : abrirNovoVariavel())}
                     aria-label="Novo custo variável"
                     aria-expanded={showNovoVariavel}
-                    className={`min-h-11 min-w-11 flex items-center justify-center rounded-lg border transition-colors duration-150 ${showNovoVariavel ? 'bg-raised text-primary border-field-border' : 'bg-surface text-primary border-field-border hover:bg-raised'}`}
+                    className={`min-h-11 px-4 gap-2 text-sm font-medium flex items-center justify-center rounded-lg border transition-colors duration-150 ${showNovoVariavel ? 'bg-raised text-primary border-field-border' : 'bg-surface text-primary border-field-border hover:bg-raised'}`}
                   >
-                    {showNovoVariavel ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                    {showNovoVariavel ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />} Novo custo variável
                   </button>
                 </div>
 
@@ -1489,7 +1490,7 @@ function GestaoTotalPageContent() {
                       <span className="tabular-nums font-semibold text-lg shrink-0">{formatarMoeda(Number(d.valor))}</span>
                     </div>
                   )) : (
-                    <p className="text-secondary text-sm text-center py-6 px-4">Sem custos variáveis este mês. Usa o botão «+» para registar um.</p>
+                    <p className="text-secondary text-sm text-center py-6 px-4">Sem custos variáveis este mês. Usa «Novo custo variável» para registar um.</p>
                   )}
                 </div>
               </div>

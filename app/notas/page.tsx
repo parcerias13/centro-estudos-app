@@ -13,7 +13,7 @@ import {
   Loader2, ClipboardList, Lock, Clock, CheckCircle2, Plus, X, AlertTriangle,
 } from 'lucide-react';
 import CabecalhoAluno from '@/lib/CabecalhoAluno';
-import { format } from 'date-fns';
+import { dataPorExtenso, nomeDoMes } from '@/lib/formatoDatas';
 
 type EstadoTeste = 'confirmada' | 'aguarda_staff' | 'por_confirmar' | 'sem_nota' | 'agendado';
 type EstadoPeriodo = 'bloqueado' | 'vazio' | 'confirmada' | 'aguarda_staff' | 'por_confirmar';
@@ -36,11 +36,10 @@ function estadoCelulaPeriodo(linha: any | undefined, periodo: 1 | 2 | 3, anoLeti
   return 'por_confirmar';
 }
 
-function dataAberturaPeriodo(periodo: 1 | 2 | 3, anoLetivo: string): string {
-  const [anoInicio] = anoLetivo.split('/').map(Number);
+/** «1 de janeiro» — dia e mês da abertura do período, em texto corrido. */
+function aberturaPorExtenso(periodo: 1 | 2 | 3): string {
   const cfg = ABERTURA_PERIODOS[periodo];
-  const ano = cfg.anoDoAnoLetivo === 'fim' ? anoInicio + 1 : anoInicio;
-  return `${String(cfg.dia).padStart(2, '0')}/${String(cfg.mes).padStart(2, '0')}/${ano}`;
+  return `${cfg.dia} de ${nomeDoMes(cfg.mes)}`;
 }
 
 export default function AsMinhasNotas() {
@@ -231,6 +230,7 @@ export default function AsMinhasNotas() {
   const classeCampoNota = 'bg-surface border border-field-border rounded-lg text-center tabular-nums font-semibold text-primary text-[16px] min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50';
   const classeBotaoGuardar = 'min-h-11 min-w-11 px-4 flex items-center justify-center gap-1.5 bg-accent hover:bg-accent-hover text-on-accent text-[15px] font-medium rounded-lg transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
   const escalaPeriodoAluno = getEscalaPeriodo(aluno?.ano_escolar);
+  const proximoPeriodoFechado = ([1, 2, 3] as const).find((p) => !periodoJaAbriu(p, anoLetivoAtual)) ?? null;
 
   return (
     <main className="min-h-screen bg-page text-primary px-[18px] py-5 md:px-6 md:py-10 pb-20 font-sans">
@@ -244,6 +244,10 @@ export default function AsMinhasNotas() {
         {/* NOTAS DE TESTES */}
         <section className="space-y-3" aria-labelledby="notas-testes-titulo">
           <h2 id="notas-testes-titulo" className="font-serif font-semibold text-[21px] text-primary">Notas de testes</h2>
+
+          {exams.some((e) => estadoCartaoTeste(e, userId, hoje) === 'agendado') && (
+            <p className="text-[14px] text-secondary">Podes registar a nota de um teste depois de ele acontecer.</p>
+          )}
 
           {exams.length === 0 ? (
             <p className="bg-surface border border-border rounded-[10px] px-5 py-6 text-[15px] text-secondary">
@@ -261,8 +265,8 @@ export default function AsMinhasNotas() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="font-semibold text-[15px] text-primary break-words">{exam.subject_name}</h3>
-                        <p className="text-[13px] text-secondary break-words tabular-nums">
-                          {format(new Date(exam.date + 'T00:00:00'), 'dd/MM/yyyy')}{exam.topics ? ` · ${exam.topics}` : ''}
+                        <p className="text-[13px] text-secondary break-words">
+                          {estado === 'agendado' ? `Teste a ${dataPorExtenso(exam.date)}` : dataPorExtenso(exam.date)}{exam.topics ? ` · ${exam.topics}` : ''}
                         </p>
                       </div>
                       {estado === 'confirmada' && (
@@ -281,10 +285,6 @@ export default function AsMinhasNotas() {
                         </span>
                       )}
                     </div>
-
-                    {estado === 'agendado' && (
-                      <p className="text-[14px] text-secondary">Podes registar a nota depois do teste.</p>
-                    )}
 
                     {(estado === 'confirmada' || estado === 'aguarda_staff') && (
                       <div className="flex items-center gap-2 text-secondary">
@@ -344,7 +344,7 @@ export default function AsMinhasNotas() {
                     )}
                   </h3>
                   <div className="mt-1 divide-y divide-divider">
-                    {([1, 2, 3] as const).map((periodo) => {
+                    {([1, 2, 3] as const).filter((periodo) => periodoJaAbriu(periodo, anoLetivoAtual)).map((periodo) => {
                       const linha = notasPeriodo.find((n) => n.disciplina_id === disciplina.id && n.periodo === periodo);
                       const estado = estadoCelulaPeriodo(linha, periodo, anoLetivoAtual, userId);
                       const key = `${disciplina.id}-${periodo}`;
@@ -355,12 +355,6 @@ export default function AsMinhasNotas() {
                           <span className="text-[14px] text-secondary shrink-0">{periodo}.º período</span>
 
                           <div className="flex items-center justify-end gap-2 flex-wrap min-w-0">
-                            {estado === 'bloqueado' && (
-                              <span className="flex items-center gap-1.5 text-[13px] text-secondary tabular-nums" title={`Disponível a partir de ${dataAberturaPeriodo(periodo, anoLetivoAtual)}`}>
-                                <Lock size={13} aria-hidden="true" /> a partir de {dataAberturaPeriodo(periodo, anoLetivoAtual)}
-                              </span>
-                            )}
-
                             {estado === 'vazio' && celulaAberta !== key && (
                               <button
                                 onClick={() => setCelulaAberta(key)}
@@ -438,7 +432,11 @@ export default function AsMinhasNotas() {
               ))}
             </ul>
           )}
-          <p className="text-[13px] text-secondary">● confirmada pelo centro &nbsp;·&nbsp; ○ por confirmar</p>
+          {proximoPeriodoFechado && (
+            <p data-testid="proximo-periodo" className="text-[14px] text-secondary flex items-center gap-1.5">
+              <Lock size={14} aria-hidden="true" className="shrink-0" /> O {proximoPeriodoFechado}.º período abre a {aberturaPorExtenso(proximoPeriodoFechado)}.
+            </p>
+          )}
         </section>
       </div>
 
