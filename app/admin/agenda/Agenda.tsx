@@ -221,7 +221,7 @@ export default function AgendaConteudo() {
                     <button
                       onClick={(e) => { e.stopPropagation(); setPinnedExamId(null); setGrupoSelecionadoIds(null); setSelectedDayKey(dayKey); }}
                       aria-label={`${examsDoDia.length} ${examsDoDia.length === 1 ? 'teste' : 'testes'} a ${format(day, "d 'de' MMMM", { locale: pt })}`}
-                      className={`md:hidden self-start min-h-6 min-w-6 px-1.5 rounded-md text-xs font-medium tabular-nums ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
+                      className={`md:hidden self-start min-h-11 min-w-11 px-1.5 rounded-md text-xs font-medium tabular-nums ${intensidade} ${foraDoMes ? 'opacity-50' : ''}`}
                     >
                       {examsDoDia.length}
                     </button>

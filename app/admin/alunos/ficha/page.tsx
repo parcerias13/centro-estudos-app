@@ -319,7 +319,7 @@ function FichaAlunoContent() {
                               <Clock size={11} /> Por confirmar
                             </span>
                             {podeConfirmar && (
-                              <button onClick={() => handleConfirmarNotaTeste(exam)} className="text-xs font-medium text-accent hover:underline">
+                              <button onClick={() => handleConfirmarNotaTeste(exam)} className="min-h-11 px-2 inline-flex items-center text-xs font-medium text-accent hover:underline">
                                 Confirmar
                               </button>
                             )}
@@ -397,7 +397,7 @@ function FichaAlunoContent() {
                                     <Clock size={9} /> Por confirmar
                                   </span>
                                   {podeConfirmar && (
-                                    <button onClick={() => handleConfirmarNotaPeriodo(linha)} className="text-xs font-medium text-accent hover:underline">
+                                    <button onClick={() => handleConfirmarNotaPeriodo(linha)} className="min-h-11 px-2 inline-flex items-center text-xs font-medium text-accent hover:underline">
                                       Confirmar
                                     </button>
                                   )}

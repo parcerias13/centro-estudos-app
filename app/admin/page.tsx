@@ -628,8 +628,8 @@ export default function DashboardAdmin() {
                           <span className="text-[13px] font-normal block mt-1">{p.msg_out_enviada ? 'Enviada' : 'Avisar saída'}</span>
                           {p.msg_out_enviada && <CheckCircle2 size={10} className="absolute top-1 right-1" />}
                         </button>
-                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleRejeitarEntrada(p.id))} className="bg-surface text-secondary hover:bg-danger hover:text-on-danger p-2.5 rounded-lg transition-colors duration-150 disabled:opacity-50">
-                          {isSubmitting ? <Loader2 className="animate-spin" size={16} /> : <LogOut size={16} />}
+                        <button disabled={isSubmitting} onClick={() => safeAction(() => handleRejeitarEntrada(p.id))} aria-label="Rejeitar entrada" title="Rejeitar entrada" className="bg-surface text-secondary hover:bg-danger hover:text-on-danger min-h-11 min-w-11 flex items-center justify-center rounded-lg transition-colors duration-150 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                          {isSubmitting ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <LogOut size={16} aria-hidden="true" />}
                         </button>
                     </div>
                   </div>
