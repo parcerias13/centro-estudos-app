@@ -1772,7 +1772,7 @@ function GestaoTotalPageContent() {
                       aria-label={`Preço de ${s.nome}`}
                       defaultValue={decimalPt(s.preco)}
                       onBlur={(e) => updatePrecoServico(s.id, e.target.value.replace(',', '.'))}
-                      className="w-full min-w-0 sm:w-20 bg-transparent text-right tabular-nums font-semibold text-[15px]"
+                      className="w-full min-w-0 min-h-11 sm:w-20 bg-transparent text-right tabular-nums font-semibold text-[15px]"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>
@@ -1786,7 +1786,7 @@ function GestaoTotalPageContent() {
                       defaultValue={s.custo == null ? '' : decimalPt(s.custo)}
                       placeholder="—"
                       onBlur={(e) => updateCustoServico(s.id, e.target.value.replace(',', '.'))}
-                      className="w-full min-w-0 sm:w-20 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-secondary"
+                      className="w-full min-w-0 min-h-11 sm:w-20 bg-transparent text-right tabular-nums text-secondary text-[15px] placeholder:text-secondary"
                     />
                     <span className="text-secondary text-[13px]">€</span>
                   </div>
