@@ -166,9 +166,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <div className="flex items-center gap-2 text-accent">
           <FileText size={16} />
-          <p className="font-normal text-[13px]">Relatório mensal</p>
+          <p className="font-normal text-[15px]">Relatório mensal</p>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-[13px]">
+        <div className="grid grid-cols-2 gap-2 text-[15px]">
           {p.mes != null && p.ano != null && (
             <p className="text-secondary">Período: <span className="font-semibold text-primary">{String(p.mes).padStart(2, '0')}/{p.ano}</span></p>
           )}
@@ -189,16 +189,16 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-on-accent">
             <HelpCircle size={16} />
-            <p className="font-normal text-[13px]">Pedido de explicação</p>
+            <p className="font-normal text-[15px]">Pedido de explicação</p>
           </div>
           <ChipPedido estado={msg.estado} />
         </div>
         {p.disciplina && <p className="text-sm">{p.disciplina}{p.anoEscolar ? ` · ${p.anoEscolar}.º ano` : ''}</p>}
         {p.dias.length > 0 && (
-          <p className="text-[13px]">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
+          <p className="text-[15px]">Dias: {p.dias.map((d) => DIAS_SEMANA.find((x) => x.valor === d)?.rotulo ?? d).join(', ')}</p>
         )}
-        {p.horario && <p className="text-[13px]">Horário: {p.horario}</p>}
-        {p.nota && <p className="text-[13px]">"{p.nota}"</p>}
+        {p.horario && <p className="text-[15px]">Horário: {p.horario}</p>}
+        {p.nota && <p className="text-[15px]">"{p.nota}"</p>}
         {anexos}
         <p className="text-[13px] font-normal text-on-accent/70">{horaOuDataMensagem(msg.criada_em)}</p>
       </div>
@@ -212,7 +212,7 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
         <div className={estilo}>
           <div className="flex items-center gap-2 text-accent">
             <CalendarDays size={16} />
-            <p className="font-normal text-[13px]">Alteração a uma explicação</p>
+            <p className="font-normal text-[15px]">Alteração a uma explicação</p>
           </div>
           <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
         </div>
@@ -223,9 +223,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
       <div className={estilo}>
         <div className="flex items-center gap-2 text-accent">
           <Icone size={16} />
-          <p className="font-normal text-[13px]">{tituloAlteracao(a)}</p>
+          <p className="font-normal text-[15px]">{tituloAlteracao(a)}</p>
         </div>
-        <div className="text-[13px] space-y-0.5">
+        <div className="text-[15px] space-y-0.5">
           {linhasAlteracao(a).map((linha, i) => <p key={i} className="text-secondary">{linha}</p>)}
         </div>
         <p className="text-[13px] font-normal text-secondary">{horaOuDataMensagem(msg.criada_em)}</p>
@@ -239,9 +239,9 @@ function CartaoMensagem({ msg, showError }: { msg: Mensagem; showError: (msg: st
     <div className={estilo}>
       <div className="flex items-center gap-2 text-accent">
         <CalendarCheck size={16} />
-        <p className="font-normal text-[13px]">Explicação confirmada</p>
+        <p className="font-normal text-[15px]">Explicação confirmada</p>
       </div>
-      <div className="text-[13px] space-y-0.5">
+      <div className="text-[15px] space-y-0.5">
         {p.data && <p className="text-secondary">Data: <span className="font-semibold text-primary">{format(new Date(p.data + 'T00:00:00'), 'dd/MM/yyyy')}</span></p>}
         {p.hora_inicio && <p className="text-secondary">Hora: <span className="font-semibold text-primary">{p.hora_inicio}</span></p>}
         {p.professor && <p className="text-secondary">Professor: <span className="font-semibold text-primary">{p.professor}</span></p>}
@@ -608,7 +608,7 @@ export default function MensagensEncarregadoPage() {
             {comSeparadoresDeDia(mensagens).map((it) =>
               it.tipo === 'separador' ? (
                 <div key={it.chave} className="flex justify-center py-1">
-                  <span className="text-[13px] text-secondary px-3 py-1">
+                  <span className="text-[15px] text-secondary px-3 py-1">
                     {it.rotulo}
                   </span>
                 </div>

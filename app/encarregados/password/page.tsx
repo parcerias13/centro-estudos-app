@@ -102,7 +102,7 @@ export default function AlterarPasswordEncarregadoPage() {
         <h1 className="flex items-center gap-2.5 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
           <Lock className="text-accent" /> Alterar palavra-passe
         </h1>
-        <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
+        <p className="text-secondary text-[15px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
       <p className="text-[14px] font-medium text-warning bg-warning-bg rounded-lg px-4 py-3">

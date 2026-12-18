@@ -111,7 +111,7 @@ export default function AlterarCodigoPage() {
         <h1 className="flex items-center gap-2.5 font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">
           <KeyRound className="text-accent" /> Alterar código
         </h1>
-        <p className="text-secondary text-[13px] font-normal mt-1">Área dos encarregados</p>
+        <p className="text-secondary text-[15px] font-normal mt-1">Área dos encarregados</p>
       </div>
 
       <form onSubmit={handleSubmit} className="bg-surface border border-border rounded-[10px] p-6 space-y-4">
@@ -152,7 +152,7 @@ export default function AlterarCodigoPage() {
           </p>
         )}
         {!bloqueadoAte && tentativasRestantes != null && (
-          <p className="text-secondary text-[13px] text-center">{tentativasRestantes} {pl(tentativasRestantes, 'tentativa restante', 'tentativas restantes')}.</p>
+          <p className="text-secondary text-[15px] text-center">{tentativasRestantes} {pl(tentativasRestantes, 'tentativa restante', 'tentativas restantes')}.</p>
         )}
         {sucesso && (
           <p className="text-success text-[14px] font-medium text-center flex items-center justify-center gap-1.5">
