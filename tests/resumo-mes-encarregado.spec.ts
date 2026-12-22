@@ -445,7 +445,28 @@ test.describe('Resumo do Mês (Área dos Encarregados) — centro descartável Z
     await navegarMes(pageFamilia, 'anterior', 1);
     await expect(pageFamilia.getByTestId('mensalidade-selo')).toContainText('Pago');
     await expect(pageFamilia.getByTestId('explicacoes-selo')).toContainText('Pago');
+    // Ainda faltam os extras: continua a frase de prazo e não aparece «Pago» a solo.
+    await expect(pageFamilia.getByTestId('resumo-prazo')).toContainText(/^\s*Venceu a \d+ de /);
+    await expect(pageFamilia.getByTestId('resumo-pago')).toHaveCount(0);
     await contextFamilia.close();
+
+    // Com os extras também pagos, o mês está todo pago: «Pago» (sucesso) e sem frase de prazo.
+    const botaoExtras = linha.getByTestId('extras-estado');
+    await botaoExtras.click();
+    await expect(botaoExtras).toHaveText(/^pago$/i, { timeout: 10_000 });
+    const contextFamiliaPago = await browser.newContext();
+    const pageFamiliaPago = await contextFamiliaPago.newPage();
+    await loginUI(pageFamiliaPago, alunoPrincipal.email, alunoPrincipal.password);
+    await pageFamiliaPago.goto(`${BASE_URL}/encarregados`, { waitUntil: 'networkidle' });
+    await entrarComCodigo(pageFamiliaPago, CODIGO_PRINCIPAL);
+    await navegarMes(pageFamiliaPago, 'anterior', 1);
+    await expect(pageFamiliaPago.getByTestId('resumo-pago')).toHaveText('Pago');
+    await expect(pageFamiliaPago.getByTestId('resumo-pago')).toHaveClass(/text-success/);
+    await expect(pageFamiliaPago.getByTestId('resumo-prazo')).toHaveCount(0);
+    await expect(pageFamiliaPago.getByText(/Venceu a|A pagar até dia/)).toHaveCount(0);
+    await contextFamiliaPago.close();
+    await botaoExtras.click();
+    await expect(botaoExtras).toHaveText(/não pago/i, { timeout: 10_000 });
 
     // volta a marcar como não pago, nos dois sentidos
     await botaoMensalidade.click();

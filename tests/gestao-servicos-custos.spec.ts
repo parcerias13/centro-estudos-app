@@ -170,13 +170,13 @@ test.describe('Gestão — custo dos serviços em servicos_custos — centro des
     const nome = `Lanche ${SUFIXO}`;
     await secaoExtras(page).getByRole('button').first().click();
     await secaoExtras(page).getByPlaceholder('ex: Almoço, Transporte').fill(nome);
-    await secaoExtras(page).getByPlaceholder('0.00').fill('2.50');
+    await secaoExtras(page).getByPlaceholder('0,00').fill('2.50');
     await secaoExtras(page).getByPlaceholder('opcional').fill('1.20');
     await page.getByRole('button', { name: 'Criar Serviço' }).click();
 
     const linha = linhaServico(page, nome);
     await expect(linha).toBeVisible({ timeout: 10_000 });
-    await expect(linha.getByPlaceholder('—')).toHaveValue('1.2', { timeout: 10_000 });
+    await expect(linha.getByPlaceholder('—')).toHaveValue('1,20', { timeout: 10_000 });
 
     const { data: servico, error: errServico } = await supabaseAdmin.from('servicos').select('id').eq('centro_id', centroId).eq('nome', nome).single();
     expect(errServico).toBeNull();
@@ -199,7 +199,7 @@ test.describe('Gestão — custo dos serviços em servicos_custos — centro des
     const nome = `Transporte ${SUFIXO}`;
     await secaoExtras(page).getByRole('button').first().click();
     await secaoExtras(page).getByPlaceholder('ex: Almoço, Transporte').fill(nome);
-    await secaoExtras(page).getByPlaceholder('0.00').fill('5');
+    await secaoExtras(page).getByPlaceholder('0,00').fill('5');
     await page.getByRole('button', { name: 'Criar Serviço' }).click();
 
     const linha = linhaServico(page, nome);
@@ -239,7 +239,7 @@ test.describe('Gestão — custo dos serviços em servicos_custos — centro des
 
     await abrirGestaoPrecos(page);
     linha = linhaServico(page, nome);
-    await expect(linha.getByPlaceholder('—')).toHaveValue('3.75', { timeout: 10_000 });
+    await expect(linha.getByPlaceholder('—')).toHaveValue('3,75', { timeout: 10_000 });
 
     await linha.getByPlaceholder('—').fill('');
     await linha.getByPlaceholder('—').blur();

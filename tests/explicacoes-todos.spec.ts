@@ -244,6 +244,13 @@ test.describe('Explicações — vista Todos (direção) — centro descartável
 
     const linhas = page.getByTestId('todos-hoje-linha');
     await expect(linhas).toHaveCount(esperado.length, { timeout: 15_000 });
+
+    // O subtítulo conta o mesmo que a lista: «N hoje · M esta semana».
+    const { data: semana } = await supabaseAdmin.from('explicacoes').select('id, estado').eq('centro_id', centroId).gte('data', iso(SEGUNDA)).lte('data', iso(DOMINGO));
+    const nSemana = (semana || []).filter((x) => x.estado !== 'cancelada').length;
+    const pl = (n: number) => (n === 1 ? 'sessão' : 'sessões');
+    await expect(page.getByRole('heading', { name: 'Explicações' }).locator('xpath=following-sibling::p'))
+      .toHaveText(`${esperado.length} ${pl(esperado.length)} hoje · ${nSemana} ${pl(nSemana)} esta semana`);
     for (let i = 0; i < esperado.length; i++) {
       await expect(linhas.nth(i)).toContainText(esperado[i].hora);
       await expect(linhas.nth(i).getByTestId('todos-hoje-professor')).toHaveText(esperado[i].nome);

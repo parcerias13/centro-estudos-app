@@ -330,6 +330,14 @@ test.describe('Capturas do lote A — centro descartável ZZTESTE', () => {
         await esperar(pg);
       }));
     }
+    // Mês anterior: mensalidade paga e sem mais nada por pagar → «Pago», sem frase de prazo.
+    await tentar('enc-resumo-pago', () => ecra(p, 'enc-resumo-pago', '/encarregados', async (pg) => {
+      await pg.fill('input[inputMode="numeric"]', CODIGO, { timeout: 5000 }).catch(() => {});
+      await pg.getByRole('button', { name: /^entrar$/i }).click({ timeout: 5000 }).catch(() => {});
+      await pg.getByTestId('resumo-mes').waitFor({ timeout: 15_000 });
+      await pg.getByTestId('resumo-mes-anterior').click({ timeout: 5000 });
+      await esperar(pg);
+    }));
     await ctx.close();
   });
 });

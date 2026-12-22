@@ -623,7 +623,8 @@ function ExplicacoesPageContent() {
   // «N hoje · M esta semana» quando a semana mostrada é a de hoje; noutra semana, só o total dessa semana.
   const hojeLinha = getHojeLisboa();
   const semanaDeHoje = format(currentWeekStart, 'yyyy-MM-dd') <= hojeLinha && hojeLinha <= format(endOfWeek(currentWeekStart, { weekStartsOn: 1 }), 'yyyy-MM-dd');
-  const nSessoesHoje = (vistaTodos ? resumoSemanaTodos : sessoes).filter((x: any) => x.estado !== 'cancelada' && x.data === hojeLinha).length;
+  // Na vista «Todos» conta-se a partir da mesma lista que o ecrã mostra em «hoje» (sessoesHojeTodos).
+  const nSessoesHoje = (vistaTodos ? sessoesHojeTodos : sessoes).filter((x: any) => x.estado !== 'cancelada' && x.data === hojeLinha).length;
   const linhaFactual = semanaDeHoje
     ? `${nSessoesHoje} ${pl(nSessoesHoje, 'sessão', 'sessões')} hoje · ${nSessoesLinha} ${pl(nSessoesLinha, 'sessão', 'sessões')} esta semana`
     : `Semana de ${semanaTxt} · ${nSessoesLinha} ${pl(nSessoesLinha, 'sessão', 'sessões')}`;

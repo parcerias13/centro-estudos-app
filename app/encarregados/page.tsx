@@ -444,6 +444,14 @@ export default function EncarregadosPage() {
     resumoMes.ano < anoHoje
     || (resumoMes.ano === anoHoje && (resumoMes.mes < mesHoje || (resumoMes.mes === mesHoje && diaHoje > extrasMes.dia_limite)))
   ));
+  // Tudo pago: nenhuma linha do mês tem valor por pagar. Só então se mostra «Pago» e se omite a frase de prazo.
+  const totalMesMostrado = resumoMes ? (extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes) : 0;
+  const tudoPago = !!(resumoMes && extrasMes && totalMesMostrado > 0
+    && (resumoMes.explicacoes.linhas.length === 0 || resumoMes.explicacoes.total <= 0 || resumoMes.explicacoes.pago)
+    && (!resumoMes.mensalidade || resumoMes.mensalidade.pago || Number(resumoMes.mensalidade.valor) === 0)
+    && (extrasMes.total <= 0 || extrasMes.pago)
+    && (!resumoMes.joias || resumoMes.joias.linhas.every((l) => l.pago))
+    && (!resumoMes.ferias || resumoMes.ferias.pago || Number(resumoMes.ferias.valor) === 0));
   const referenciaPagamento = mesesDisponiveis[indiceMes]
     ? `${nomeCompleto || 'Aluno'} · ${nomeMes(mesesDisponiveis[indiceMes].mes)} ${mesesDisponiveis[indiceMes].ano}`
     : '';
@@ -515,16 +523,21 @@ export default function EncarregadosPage() {
                 data-testid="total-mes"
                 className={`font-serif font-semibold text-[44px] leading-none tracking-[-0.015em] tabular-nums ${mensalidadeAtrasada ? 'text-danger' : 'text-accent'}`}
               >
-                {formatarMoeda(extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes)}
+                {formatarMoeda(totalMesMostrado)}
               </p>
-              {extrasMes && (
-                <p className="text-[15px] text-primary font-medium flex items-center gap-1.5 pt-1">
+              {extrasMes && (tudoPago ? (
+                <p data-testid="resumo-pago" className="text-[15px] text-success font-medium flex items-center gap-1.5 pt-1">
+                  <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
+                  Pago
+                </p>
+              ) : (
+                <p data-testid="resumo-prazo" className="text-[15px] text-primary font-medium flex items-center gap-1.5 pt-1">
                   <Clock size={15} className="text-secondary shrink-0" />
                   {prazoPassado && resumoMes
                     ? `Venceu a ${extrasMes.dia_limite} de ${nomeMes(resumoMes.mes)}`
                     : `A pagar até dia ${extrasMes.dia_limite}`}
                 </p>
-              )}
+              ))}
               {mesAtualNaLista && (
                 <p data-testid="aviso-mes-atual" className="text-[15px] text-secondary">O mês ainda não acabou: o total pode subir.</p>
               )}
