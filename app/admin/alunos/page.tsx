@@ -242,7 +242,13 @@ export default function ListaAlunos() {
   ];
 
   // Menu «…» do cabeçalho (todos os tamanhos): «Importar e exportar».
-  const itensMaisAcoes: ItemMenu[] = role !== 'professor' ? itensImportarExportar : [];
+  // «Códigos dos encarregados» é a última opção (só direção): mantém a janela acessível com 0 alunos sem código.
+  const itensMaisAcoes: ItemMenu[] = [
+    ...(role !== 'professor' ? itensImportarExportar : []),
+    ...(role === 'admin'
+      ? [{ chave: 'codigos', rotulo: 'Códigos dos encarregados', icone: <KeyRound size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarGerarCodigos(true) } as ItemMenu]
+      : []),
+  ];
   const filtrosAtivos = (filtroAno !== '' ? 1 : 0) + (filtroEstado !== 'ativos' ? 1 : 0) + (filtroModalidade !== 'todos' ? 1 : 0);
 
   const itensDoAluno = (aluno: any): ItemMenu[] => {
@@ -430,18 +436,18 @@ export default function ListaAlunos() {
               <li
                 key={aluno.id}
                 data-testid="cartao-aluno"
-                className={`${estadoDoAluno(aluno) === 'ativo' ? '' : 'opacity-75 '}px-4 md:px-6 py-3.5 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2 md:gap-4`}
+                className={`${estadoDoAluno(aluno) === 'ativo' ? '' : 'opacity-75 '}px-4 min-[1100px]:px-6 py-3.5 flex flex-wrap min-[1100px]:flex-nowrap items-center gap-x-3 gap-y-2 min-[1100px]:gap-4`}
               >
                 <div className="w-10 h-10 shrink-0 bg-raised rounded-full flex items-center justify-center text-sm font-semibold text-secondary overflow-hidden">
                   <AvatarAluno valor={aluno.avatar_url} nome={aluno.nome} urls={avatares.urls} className="w-full h-full object-cover" />
                 </div>
 
-                <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center md:gap-x-6">
+                <div className="min-w-0 flex-1 min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[1100px]:items-center min-[1100px]:gap-x-6">
                   <div className="min-w-0">
                     <h3 className="text-primary font-semibold text-[15px] leading-snug break-words">{aluno.nome}</h3>
                     <div className="mt-0.5"><EtiquetaEstado aluno={aluno} comData /></div>
                   </div>
-                  <div className="hidden md:flex min-w-0 flex-col items-start gap-1">
+                  <div className="hidden min-[1100px]:flex min-w-0 flex-col items-start gap-1">
                     <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
                     {aluno.saida_autorizada === true && (
                       <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>
@@ -476,7 +482,7 @@ export default function ListaAlunos() {
                     itens={itensDoAluno(aluno)}
                   />
                 </div>
-                  <div className="md:hidden basis-full min-w-0 pl-[52px] -mt-1 flex flex-col items-start gap-1">
+                  <div className="min-[1100px]:hidden basis-full min-w-0 pl-[52px] -mt-1 flex flex-col items-start gap-1">
                   <p className="text-sm text-secondary">{aluno.ano_escolar}.º ano · {servicos}</p>
                   {aluno.saida_autorizada === true && (
                     <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-success-bg text-success">Sai sozinho</span>

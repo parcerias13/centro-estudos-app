@@ -114,9 +114,9 @@ test.describe('Alunos — cabeçalho, filtros e faixa de códigos (ZZTESTE)', ()
     for (const largura of [1280, 1024, 800, 400]) {
       await abrirAlunos(p, largura);
       await expect(p.getByRole('link', { name: 'Nova matrícula' })).toBeVisible();
-      await expect(p.getByRole('button', { name: 'Importar e exportar' })).toBeVisible();
+      await expect(p.getByRole('button', { name: /importar e exportar/i })).toBeVisible();
       // O botão antigo saiu do cabeçalho e nada «Importar e exportar» fica solto.
-      await expect(p.getByRole('button', { name: 'Códigos dos encarregados' })).toHaveCount(0);
+      await expect(p.getByRole('button', { name: 'Códigos dos encarregados', exact: true })).toHaveCount(0);
 
       // Título e subtítulo numa só linha.
       const h1 = await p.getByRole('heading', { name: 'Alunos', exact: true }).boundingBox();
@@ -126,7 +126,7 @@ test.describe('Alunos — cabeçalho, filtros e faixa de códigos (ZZTESTE)', ()
 
       // Alvos de toque e scroll lateral.
       const nova = await p.getByRole('link', { name: 'Nova matrícula' }).boundingBox();
-      const mais = await p.getByRole('button', { name: 'Importar e exportar' }).boundingBox();
+      const mais = await p.getByRole('button', { name: /importar e exportar/i }).boundingBox();
       expect(nova!.height).toBeGreaterThanOrEqual(44);
       expect(mais!.width).toBeGreaterThanOrEqual(44);
       expect(mais!.height).toBeGreaterThanOrEqual(44);
@@ -150,16 +150,33 @@ test.describe('Alunos — cabeçalho, filtros e faixa de códigos (ZZTESTE)', ()
           }
         }
       }
+      // Linhas da lista: a 800 e 400 px usam o arranjo do telemóvel (ano · serviço por baixo do nome,
+      // sem partir «Sala de estudo»); a 1280 ficam em colunas.
+      const nomeLinha = p.getByRole('heading', { name: 'Bruno Miguel Albuquerque de Sousa e Castro' });
+      const meta = p.locator('li[data-testid="cartao-aluno"]').filter({ hasText: 'Bruno' }).getByText(/\.º ano · Sala de estudo/).locator('visible=true').first();
+      const hNome = await nomeLinha.boundingBox();
+      const hMeta = await meta.boundingBox();
+      expect(hMeta!.height, `«ano · serviço» numa linha a ${largura}px`).toBeLessThan(24);
+      expect(hNome!.height, `nome em poucas linhas a ${largura}px`).toBeLessThan(largura < 500 ? 90 : 70);
+      // Nunca parte uma palavra a meio: nenhuma palavra do nome é mais larga que a caixa.
+      expect(await nomeLinha.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `palavra cortada a ${largura}px`).toBe(true);
+      if (largura < 1100) expect(hMeta!.y, `meta por baixo do nome a ${largura}px`).toBeGreaterThan(hNome!.y + hNome!.height - 1);
+      else expect(hMeta!.y, `meta ao lado do nome a ${largura}px`).toBeLessThan(hNome!.y + hNome!.height);
       if (largura === 400) await p.getByRole('button', { name: /^filtros/i }).click();
       for (const id of ['#filtro-ano', '#filtro-estado', '#filtro-servico']) await expect(p.locator(id)).toBeVisible();
     }
 
     // O menu «…» continua a ter tudo o que o botão antigo «Importar e exportar» tinha.
     await abrirAlunos(p, 1280);
-    await p.getByRole('button', { name: 'Importar e exportar' }).click();
-    for (const nome of ['Template', 'Importar Excel', 'Exportar faturação']) {
+    await p.getByRole('button', { name: /importar e exportar/i }).click();
+    for (const nome of ['Template', 'Importar Excel', 'Exportar faturação', 'Códigos dos encarregados']) {
       await expect(p.getByRole('menuitem', { name: nome })).toBeVisible();
     }
+    // «Códigos dos encarregados» é a última opção e abre a janela.
+    await expect(p.getByRole('menuitem').last()).toHaveText('Códigos dos encarregados');
+    await p.getByRole('menuitem', { name: 'Códigos dos encarregados' }).click();
+    await expect(p.getByRole('heading', { name: 'Códigos dos encarregados' })).toBeVisible();
+    await p.getByRole('button', { name: 'Fechar' }).click();
     await ctx.close();
   });
 
@@ -169,7 +186,7 @@ test.describe('Alunos — cabeçalho, filtros e faixa de códigos (ZZTESTE)', ()
     const p = await ctx.newPage();
     await loginUI(p);
 
-    for (const largura of [1280, 800, 400]) {
+    for (const largura of [1280, 1024, 800, 400]) {
       await abrirAlunos(p, largura);
       await expect(p.getByTestId('faixa-sem-codigo')).toContainText('2 alunos sem código dos encarregados');
       await capturar(p, 'alunos-com-faixa', largura);
@@ -185,7 +202,7 @@ test.describe('Alunos — cabeçalho, filtros e faixa de códigos (ZZTESTE)', ()
     await expect(p.getByTestId('faixa-sem-codigo')).toHaveCount(0, { timeout: 15_000 });
     expect((await supabaseAdmin.from('encarregado_codigos').select('aluno_id').in('aluno_id', idsAlunos)).data ?? []).toHaveLength(4);
 
-    for (const largura of [1280, 800, 400]) {
+    for (const largura of [1280, 1024, 800, 400]) {
       await abrirAlunos(p, largura);
       await expect(p.getByTestId('faixa-sem-codigo')).toHaveCount(0);
       await capturar(p, 'alunos-sem-faixa', largura);
