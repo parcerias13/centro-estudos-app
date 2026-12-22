@@ -38,6 +38,8 @@ export default function ListaAlunos() {
   const inputImportacaoRef = useRef<HTMLInputElement>(null);
   const [mostrarExportarFaturacao, setMostrarExportarFaturacao] = useState(false);
   const [mostrarGerarCodigos, setMostrarGerarCodigos] = useState(false);
+  // Estado dos códigos dos encarregados (só a direção): alimenta a faixa «sem código».
+  const [estadoCodigos, setEstadoCodigos] = useState<{ aluno_id: string; tem_codigo: boolean }[]>([]);
   const [role, setRole] = useState<string | null>(null);
   const [avisoFaturacao, setAvisoFaturacao] = useState<string | null>(null);
 
@@ -45,6 +47,15 @@ export default function ListaAlunos() {
     fetchAlunos();
     supabase.auth.getUser().then(({ data: { user } }) => setRole(user?.app_metadata?.role?.toLowerCase() ?? null));
   }, []);
+
+  const carregarEstadoCodigos = async () => {
+    const { data, error } = await supabase.rpc('estado_codigos_encarregados');
+    // Sem a faixa se falhar: a janela «Gerar códigos» continua a mostrar o erro por si.
+    setEstadoCodigos(error ? [] : (data || []));
+  };
+  useEffect(() => {
+    if (role === 'admin') carregarEstadoCodigos();
+  }, [role]);
 
   const fetchAlunos = async () => {
     setLoading(true);
@@ -199,6 +210,8 @@ export default function ListaAlunos() {
   const alunos = alunosTodos.filter((a) => !a.apagado_em);
   const apagados = alunosTodos.filter((a) => a.apagado_em);
   const totalAtivos = alunos.filter((a) => a.ativo !== false).length;
+  const idsAtivos = new Set(alunos.filter((a) => a.ativo !== false).map((a) => a.id));
+  const nSemCodigo = estadoCodigos.filter((e) => !e.tem_codigo && idsAtivos.has(e.aluno_id)).length;
 
   const contagemModalidade = alunos.reduce(
     (acc, a) => {
@@ -228,13 +241,8 @@ export default function ListaAlunos() {
     { chave: 'exportar', rotulo: 'Exportar faturação', icone: <Receipt size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarExportarFaturacao(true) },
   ];
 
-  // Telemóvel: «Importar e exportar» e «Códigos dos encarregados» passam para um só menu «…».
-  const itensMaisAcoes: ItemMenu[] = [
-    ...(role !== 'professor' ? itensImportarExportar : []),
-    ...(role === 'admin'
-      ? [{ chave: 'codigos', rotulo: 'Códigos dos encarregados', icone: <KeyRound size={16} aria-hidden="true" className="text-secondary" />, onClick: () => setMostrarGerarCodigos(true) } as ItemMenu]
-      : []),
-  ];
+  // Menu «…» do cabeçalho (todos os tamanhos): «Importar e exportar».
+  const itensMaisAcoes: ItemMenu[] = role !== 'professor' ? itensImportarExportar : [];
   const filtrosAtivos = (filtroAno !== '' ? 1 : 0) + (filtroEstado !== 'ativos' ? 1 : 0) + (filtroModalidade !== 'todos' ? 1 : 0);
 
   const itensDoAluno = (aluno: any): ItemMenu[] => {
@@ -258,8 +266,8 @@ export default function ListaAlunos() {
   return (
     <div className="min-h-screen bg-page p-4 md:p-10 text-primary font-sans">
 
-      <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-        <div>
+      <header className="mb-8 flex flex-wrap justify-between items-end gap-x-6 gap-y-4">
+        <div className="shrink-0 whitespace-nowrap">
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Alunos</h1>
           <p className="text-secondary text-sm mt-1.5">{totalAtivos} {pl(totalAtivos, 'matrícula ativa', 'matrículas ativas')}</p>
         </div>
@@ -275,42 +283,18 @@ export default function ListaAlunos() {
           />
         )}
 
-        <div className="flex md:hidden w-full items-center gap-2">
-          <Link href="/admin/alunos/novo" className="min-h-11 flex-1 justify-center bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors duration-150">
+        <div className="flex items-center gap-2 shrink-0">
+          <Link href="/admin/alunos/novo" className="min-h-11 justify-center bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors duration-150">
             <UserPlus size={16} aria-hidden="true" /> Nova matrícula
           </Link>
           {itensMaisAcoes.length > 0 && (
             <MenuAcoes
-              ariaLabel="Mais ações: importar, exportar e códigos"
+              ariaLabel="Importar e exportar"
               botao={<MoreHorizontal size={18} aria-hidden="true" />}
               classeBotao="min-h-11 min-w-11 rounded-lg border border-field-border bg-surface text-secondary flex items-center justify-center hover:bg-raised transition-colors duration-150"
               itens={itensMaisAcoes}
             />
           )}
-        </div>
-
-        <div className="hidden md:flex flex-wrap items-center gap-3">
-          {role !== 'professor' && (
-            <>
-              <MenuAcoes
-                botao={<><UploadCloud size={16} aria-hidden="true" /> Importar e exportar <ChevronDown size={14} aria-hidden="true" /></>}
-                itens={itensImportarExportar}
-              />
-            </>
-          )}
-
-          {role === 'admin' && (
-            <button
-              onClick={() => setMostrarGerarCodigos(true)}
-              className="min-h-11 px-4 rounded-lg border border-field-border bg-surface text-secondary text-sm font-medium flex items-center gap-2 hover:bg-raised transition-colors duration-150"
-            >
-              <KeyRound size={16} aria-hidden="true" /> Códigos dos encarregados
-            </button>
-          )}
-
-          <Link href="/admin/alunos/novo" className="min-h-11 bg-accent hover:bg-accent-hover text-on-accent px-5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors duration-150">
-            <UserPlus size={16} aria-hidden="true" /> Nova matrícula
-          </Link>
         </div>
       </header>
 
@@ -339,12 +323,12 @@ export default function ListaAlunos() {
       {mostrarGerarCodigos && (
         <GerarCodigosModal
           alunos={alunos}
-          onClose={() => setMostrarGerarCodigos(false)}
+          onClose={() => { setMostrarGerarCodigos(false); carregarEstadoCodigos(); }}
         />
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_160px_180px_200px] gap-x-4 gap-y-4 mb-6">
-        <div className="col-span-2 md:col-span-1">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-4 mb-6">
+        <div className="w-full md:w-auto md:flex-[1_1_14rem] md:min-w-[14rem]">
           <label htmlFor="filtro-pesquisar" className={classeRotulo}>Pesquisar</label>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" size={18} aria-hidden="true" />
@@ -359,7 +343,7 @@ export default function ListaAlunos() {
           </div>
         </div>
 
-        <div className="col-span-2 md:hidden">
+        <div className="w-full md:hidden">
           <button
             type="button"
             onClick={() => setFiltrosAbertos((v) => !v)}
@@ -372,7 +356,8 @@ export default function ListaAlunos() {
           </button>
         </div>
 
-        <div id="filtros-extra" className={`${filtrosAbertos ? '' : 'max-md:hidden'}`}>
+        <div id="filtros-extra" className={`w-full md:w-auto flex flex-wrap gap-x-4 gap-y-4 ${filtrosAbertos ? '' : 'max-md:hidden'}`}>
+          <div className="w-[calc(50%-0.5rem)] md:w-[9.5rem]">
           <label htmlFor="filtro-ano" className={classeRotulo}>Ano</label>
           <select id="filtro-ano" value={filtroAno} onChange={(e) => setFiltroAno(e.target.value)} className={`${classeCampo} cursor-pointer`}>
             <option value="">Todos os anos</option>
@@ -382,7 +367,7 @@ export default function ListaAlunos() {
           </select>
         </div>
 
-        <div className={filtrosAbertos ? '' : 'max-md:hidden'}>
+          <div className="w-[calc(50%-0.5rem)] md:w-36">
           <label htmlFor="filtro-estado" className={classeRotulo}>Estado</label>
           <select
             id="filtro-estado"
@@ -397,7 +382,7 @@ export default function ListaAlunos() {
           </select>
         </div>
 
-        <div className={`col-span-2 md:col-span-1 ${filtrosAbertos ? '' : 'max-md:hidden'}`}>
+          <div className="w-full md:w-40">
           <label htmlFor="filtro-servico" className={classeRotulo}>Serviço</label>
           <select
             id="filtro-servico"
@@ -411,7 +396,24 @@ export default function ListaAlunos() {
             <option value="ambos">Ambos ({contagemModalidade.ambos})</option>
           </select>
         </div>
+        </div>
       </div>
+
+      {role === 'admin' && nSemCodigo > 0 && (
+        <div data-testid="faixa-sem-codigo" className="mb-6 bg-info-bg border border-info/20 rounded-[10px] px-4 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-info">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <KeyRound size={16} className="shrink-0" aria-hidden="true" />
+            {nSemCodigo} {pl(nSemCodigo, 'aluno sem código dos encarregados', 'alunos sem código dos encarregados')}
+          </p>
+          <button
+            type="button"
+            onClick={() => setMostrarGerarCodigos(true)}
+            className="min-h-11 px-4 rounded-lg bg-info text-on-info text-sm font-medium flex items-center gap-2 transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+          >
+            Gerar códigos
+          </button>
+        </div>
+      )}
 
       {alunosFiltrados.length === 0 ? (
         <div className="bg-surface border border-border rounded-[10px] text-center py-16 px-6">
