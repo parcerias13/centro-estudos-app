@@ -2,8 +2,8 @@
 
 import { pl } from '@/lib/plural';
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useState, useEffect, useCallback } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { subscreverMensagensLidas } from '@/lib/eventoMensagensAdmin'
 import { subscreverNotasConfirmadas } from '@/lib/eventoNotasAdmin'
@@ -24,11 +24,18 @@ const ROLE_ALLOWED_MENU: Record<string, string[]> = {
 // continua a ser ROLE_ALLOWED_MENU / o filtro por papel abaixo; um grupo sem itens
 // visíveis não aparece.
 const GRUPOS_MENU: { titulo: string; itens: string[] }[] = [
-  { titulo: 'Dia a dia', itens: ['Hoje', 'Alunos', 'Agenda e notas', 'Explicações', 'As minhas explicações', 'Os meus alunos', 'Extras do dia', 'Histórico'] },
+  { titulo: 'Dia a dia', itens: ['Hoje', 'Alunos', 'Agenda e notas', 'Explicações', 'As minhas explicações', 'Os meus alunos', 'As minhas horas', 'Extras do dia', 'Histórico'] },
   { titulo: 'Famílias', itens: ['Mensagens', 'Pedidos'] },
   { titulo: 'Dinheiro', itens: ['Pagamentos', 'Performance'] },
-  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e materiais', 'Horas de trabalho', 'As minhas horas', 'O meu perfil'] },
+  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e materiais', 'Horas de trabalho', 'O meu perfil'] },
 ]
+
+// Lê ?professor= do URL (useSearchParams exige Suspense) para o realce de «As minhas explicações».
+function LeitorProfessorUrl({ onChange }: { onChange: (valor: string | null) => void }) {
+  const professor = useSearchParams().get('professor')
+  useEffect(() => { onChange(professor) }, [professor, onChange])
+  return null
+}
 
 export default function AdminLayout({
   children,
@@ -45,6 +52,7 @@ export default function AdminLayout({
   const pathname = usePathname()
   // Admin com «Também dá aulas» (staff.tambem_professor): ganha a sua área de professora no menu.
   const { userId, tambemProfessor } = useSouProfessor()
+  const [professorUrl, setProfessorUrl] = useState<string | null>(null)
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -266,12 +274,19 @@ export default function AdminLayout({
           ><X size={24} aria-hidden="true" /></button>
         </div>
 
+        <Suspense fallback={null}><LeitorProfessorUrl onChange={setProfessorUrl} /></Suspense>
         <nav aria-label="Menu principal" className="flex-1 overflow-y-auto flex flex-col gap-[18px] custom-scrollbar">
           {gruposVisiveis.map((grupo) => (
             <div key={grupo.titulo} className="flex flex-col gap-0.5">
               <span className="text-xs text-sidebar-text-secondary px-3 pb-1.5">{grupo.titulo}</span>
               {grupo.itens.map((item) => {
-                const isActive = pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
+                // Em /admin/explicacoes?professor=<o meu id> realça-se «As minhas explicações» e não «Explicações».
+                const naMinhaAgenda = tambemProfessor && Boolean(userId) && pathname === '/admin/explicacoes' && professorUrl === userId
+                const isActive = item.name === 'As minhas explicações'
+                  ? naMinhaAgenda
+                  : item.name === 'Explicações'
+                    ? !naMinhaAgenda && Boolean(pathname?.startsWith('/admin/explicacoes'))
+                    : pathname === item.href || (item.href !== '/admin' && pathname?.startsWith(item.href + '/'))
                 const badge = item.name === 'Agenda e notas' && pendentesNotas > 0
                   ? pendentesNotas
                   : item.name === 'Mensagens' && mensagensNaoLidas > 0

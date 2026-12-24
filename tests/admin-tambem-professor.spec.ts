@@ -360,6 +360,21 @@ test.describe('Admin «Também dá aulas» — centro descartável ZZTESTE', () 
     await expect(pgAna.locator('[data-sessao-linha="1"]').first()).toBeVisible({ timeout: 15_000 });
     await expect(pgAna.getByRole('link', { name: 'As minhas fixas' })).toBeVisible();
 
+    // Realce: na minha agenda fica «As minhas explicações»; com outro professor ou sem ?professor=, «Explicações».
+    const minhas = menu.getByRole('link', { name: 'As minhas explicações' });
+    const geral = menu.getByRole('link', { name: 'Explicações', exact: true });
+    await expect(minhas).toHaveAttribute('aria-current', 'page');
+    await expect(geral).not.toHaveAttribute('aria-current', 'page');
+    await pgAna.goto(`${BASE_URL}/admin/explicacoes?professor=${prof.id}`, { waitUntil: 'networkidle' });
+    await expect(geral).toHaveAttribute('aria-current', 'page', { timeout: 15_000 });
+    await expect(minhas).not.toHaveAttribute('aria-current', 'page');
+    await pgAna.goto(`${BASE_URL}/admin/explicacoes`, { waitUntil: 'networkidle' });
+    await expect(geral).toHaveAttribute('aria-current', 'page', { timeout: 15_000 });
+    await expect(minhas).not.toHaveAttribute('aria-current', 'page');
+    // «As minhas horas» logo a seguir a «Os meus alunos», no grupo «Dia a dia».
+    const nomes = await menu.getByRole('link').allInnerTexts();
+    expect(nomes.indexOf('As minhas horas')).toBe(nomes.indexOf('Os meus alunos') + 1);
+
     // A outra admin (sem a opção) não vê nada disto, nem o Turno de Hoje.
     const ctx = await pgAna.context().browser()!.newContext();
     const pg = await ctx.newPage();
