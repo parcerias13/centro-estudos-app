@@ -78,7 +78,8 @@ export default function PerfilStaffPage() {
   const [sessoesDadas, setSessoesDadas] = useState<number | null>(null);
   const [alunosFixosCount, setAlunosFixosCount] = useState<number | null>(null);
 
-  const isProfessor = cargo.toLowerCase() === 'professor';
+  const [tambemProfessor, setTambemProfessor] = useState(false);
+  const isProfessor = cargo.toLowerCase() === 'professor' || (cargo.toLowerCase() === 'admin' && tambemProfessor);
 
   useEffect(() => {
     (async () => {
@@ -88,7 +89,7 @@ export default function PerfilStaffPage() {
 
       const { data: staff, error } = await supabase
         .from('staff')
-        .select('name, email, role')
+        .select('name, email, role, tambem_professor')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -98,6 +99,7 @@ export default function PerfilStaffPage() {
         setNome(staff.name || '');
         setEmail(staff.email || user.email || '');
         setCargo(staff.role || '');
+        setTambemProfessor(staff.tambem_professor === true);
       }
       setLoading(false);
     })();

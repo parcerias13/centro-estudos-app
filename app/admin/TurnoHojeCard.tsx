@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useSouProfessor } from '@/lib/useSouProfessor';
 import { supabase } from '@/lib/supabase';
 import { getHojeLisboa, dataLisboaDe, horaLisboaDe, instanteLisboaParaUTC } from '@/lib/dataLisboa';
 import { formatarDuracao } from '@/lib/registosHoras';
@@ -11,9 +12,9 @@ import { pt } from 'date-fns/locale';
 type TurnoAberto = { id: string; entrada: string } | null;
 
 /**
- * Cartão "Turno de Hoje" do Dashboard — só para role professor (verifica a
- * própria role via supabase.auth.getUser() e não renderiza nada para outra
- * role, incluindo admin/secretaria). Toda a escrita passa por RPCs
+ * Cartão "Turno de Hoje" do Dashboard — só para professor ou admin com «Também
+ * dá aulas» (useSouProfessor: papel do JWT + staff.tambem_professor); não
+ * renderiza nada para outra role, nem para admin sem a opção ou secretaria. Toda a escrita passa por RPCs
  * (registar_entrada/registar_saida) cujos erros já vêm em português do
  * Postgres — mostrados diretamente com o StatusToast do Dashboard (props).
  * Nunca mostra euros: isto é só registo de presença.
@@ -25,7 +26,7 @@ export default function TurnoHojeCard({
   showError: (msg: string) => void;
   showSuccess: (msg: string) => void;
 }) {
-  const [role, setRole] = useState<string | null>(null);
+  const { carregado, userId, souProfessor } = useSouProfessor();
   const [professorId, setProfessorId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [turno, setTurno] = useState<TurnoAberto>(null);
@@ -55,29 +56,27 @@ export default function TurnoHojeCard({
   }, []);
 
   useEffect(() => {
+    if (!carregado) return;
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      const r = user?.app_metadata?.role?.toLowerCase() ?? null;
-      setRole(r);
-      if (r !== 'professor' || !user) {
+      if (!souProfessor || !userId) {
         setLoading(false);
         return;
       }
-      setProfessorId(user.id);
-      await carregarTurno(user.id);
+      setProfessorId(userId);
+      await carregarTurno(userId);
       setLoading(false);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [carregado, souProfessor, userId]);
 
   // Tempo decorrido real (não arredondado) do turno de hoje — atualiza a cada minuto.
   useEffect(() => {
-    if (role !== 'professor' || !turno) return;
+    if (!souProfessor || !turno) return;
     const intervalo = setInterval(() => setTick((t) => t + 1), 60_000);
     return () => clearInterval(intervalo);
-  }, [role, turno]);
+  }, [souProfessor, turno]);
 
-  if (role !== 'professor' || loading) return null;
+  if (!souProfessor || loading) return null;
 
   const hoje = getHojeLisboa();
   const diaEntradaLisboa = turno ? dataLisboaDe(turno.entrada) : null;

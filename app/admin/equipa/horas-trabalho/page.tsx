@@ -1,5 +1,6 @@
 'use client';
 
+import { FILTRO_STAFF_AULAS } from '@/lib/staffAulas';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -74,7 +75,7 @@ function HorasTrabalhoContent() {
         .from('staff')
         .select('id, name')
         .eq('centro_id', centroId)
-        .eq('role', 'professor')
+        .or(FILTRO_STAFF_AULAS)
         .order('name');
       if (errStaff) {
         showError('Erro ao carregar professores: ' + errStaff.message);

@@ -12,6 +12,7 @@ import { EVENTO_FICHAS_REVISTAS } from '@/lib/ficha/eventos'
 import { contarFichasPorRever } from '@/lib/pedidos'
 import { contarNotasPendentes } from '@/lib/notas'
 import { contarAlteracoesPorVer } from '@/lib/alteracoes'
+import { useSouProfessor } from '@/lib/useSouProfessor'
 import { LayoutDashboard, Users, Calendar, Receipt, History, BookOpen, BarChart3, Wallet, GraduationCap, Shield, Settings, X, Menu, LogOut, MessageCircle, Inbox, UserCog, Clock, Star } from 'lucide-react'
 
 const ROLE_ALLOWED_MENU: Record<string, string[]> = {
@@ -23,10 +24,10 @@ const ROLE_ALLOWED_MENU: Record<string, string[]> = {
 // continua a ser ROLE_ALLOWED_MENU / o filtro por papel abaixo; um grupo sem itens
 // visíveis não aparece.
 const GRUPOS_MENU: { titulo: string; itens: string[] }[] = [
-  { titulo: 'Dia a dia', itens: ['Hoje', 'Alunos', 'Agenda e notas', 'Explicações', 'Os meus alunos', 'Extras do dia', 'Histórico'] },
+  { titulo: 'Dia a dia', itens: ['Hoje', 'Alunos', 'Agenda e notas', 'Explicações', 'As minhas explicações', 'Os meus alunos', 'Extras do dia', 'Histórico'] },
   { titulo: 'Famílias', itens: ['Mensagens', 'Pedidos'] },
   { titulo: 'Dinheiro', itens: ['Pagamentos', 'Performance'] },
-  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e materiais', 'Horas de trabalho', 'O meu perfil'] },
+  { titulo: 'Centro', itens: ['Equipa', 'Gestão', 'Disciplinas e materiais', 'Horas de trabalho', 'As minhas horas', 'O meu perfil'] },
 ]
 
 export default function AdminLayout({
@@ -42,6 +43,8 @@ export default function AdminLayout({
   const [alteracoesPorVer, setAlteracoesPorVer] = useState(0)
   const [fichasPorRever, setFichasPorRever] = useState(0)
   const pathname = usePathname()
+  // Admin com «Também dá aulas» (staff.tambem_professor): ganha a sua área de professora no menu.
+  const { userId, tambemProfessor } = useSouProfessor()
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -205,18 +208,26 @@ export default function AdminLayout({
     { name: 'Pedidos', href: '/admin/pedidos', icon: Inbox },
     { name: 'Disciplinas e materiais', href: '/admin/disciplinas', icon: BookOpen },
     { name: 'Explicações', href: '/admin/explicacoes', icon: GraduationCap },
+    { name: 'As minhas explicações', href: `/admin/explicacoes?professor=${userId ?? ''}`, icon: GraduationCap },
     { name: 'Os meus alunos', href: '/admin/os-meus-alunos', icon: Star },
     { name: 'Performance', href: '/admin/performance', icon: BarChart3 },
     { name: 'Pagamentos', href: '/admin/pagamentos', icon: Wallet },
     { name: 'Equipa', href: '/admin/equipa', icon: Shield },
     { name: 'Gestão', href: '/admin/gestao', icon: Settings },
     { name: 'Horas de trabalho', href: '/admin/horas', icon: Clock },
+    { name: 'As minhas horas', href: '/admin/horas', icon: Clock },
     { name: 'O meu perfil', href: '/admin/perfil', icon: UserCog },
   ]
 
   const visibleMenuItems =
     role === 'admin'
-      ? menuItems.filter((item) => item.name !== 'O meu perfil' && item.name !== 'Horas de trabalho' && item.name !== 'Os meus alunos')
+      ? menuItems.filter((item) => {
+          // «As minhas explicações», «Os meus alunos» e «As minhas horas»: só com «Também dá aulas».
+          if (item.name === 'As minhas explicações' || item.name === 'Os meus alunos' || item.name === 'As minhas horas') {
+            return tambemProfessor && Boolean(userId)
+          }
+          return item.name !== 'O meu perfil' && item.name !== 'Horas de trabalho'
+        })
       : role && ROLE_ALLOWED_MENU[role]
         ? menuItems.filter((item) => ROLE_ALLOWED_MENU[role].includes(item.name))
         : []

@@ -1,5 +1,6 @@
 'use client';
 
+import { FILTRO_STAFF_AULAS } from '@/lib/staffAulas';
 import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -68,7 +69,7 @@ export default function SeriesExplicacoesPage() {
     if (!centroId || role !== 'admin') return;
     (async () => {
       const [{ data: profData }, { data: subData }, { data: alunosData }] = await Promise.all([
-        supabase.from('staff').select('id, name').eq('role', 'professor').order('name'),
+        supabase.from('staff').select('id, name').or(FILTRO_STAFF_AULAS).order('name'),
         supabase.from('subjects').select('id, name, centro_id, anos_aplicaveis').eq('centro_id', centroId).order('name'),
         supabase.from('alunos').select('id, nome, ano_escolar, sala_estudo, faz_explicacoes').eq('ativo', true).order('nome'),
       ]);

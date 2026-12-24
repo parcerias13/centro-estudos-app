@@ -24,6 +24,8 @@ import { buscarAlunosFixosAtivos, idsDeAlunosFixos } from '@/lib/osMeusAlunos';
 import { VistaTodos, EscolherProfessorModal, type CartaoProfessor } from './VistaTodos';
 import CampoData from '@/lib/CampoData';
 import { useConfirmar } from '@/lib/ConfirmDialog';
+import { useSouProfessor } from '@/lib/useSouProfessor';
+import { FILTRO_STAFF_AULAS } from '@/lib/staffAulas';
 
 // «Nome · 7.º ano» — mesmo rótulo em toda a página (lista de alunos da
 // modal, banners de pedidos, e os nomes mostrados no detalhe da sessão).
@@ -142,6 +144,8 @@ function ExplicacoesPageContent() {
   const { toast, showError, showSuccess } = useStatusToast();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Professor, ou admin com «Também dá aulas» (lido de staff).
+  const { userId: meuId, souProfessor } = useSouProfessor();
 
   const [role, setRole] = useState<string | null>(null);
   const [centroId, setCentroId] = useState<string | null>(null);
@@ -231,20 +235,23 @@ function ExplicacoesPageContent() {
     carregarPedidosPendentes(centroId);
   }, [role, centroId, carregarPedidosPendentes]);
 
-  const carregarAvisosAlunos = useCallback(async () => {
+  const carregarAvisosAlunos = useCallback(async (professorId: string) => {
+    // O filtro por professor é necessário para a direção que também dá aulas
+    // (lê todas as alterações do centro); para o professor a RLS já o garante.
     const { data, error } = await supabase
       .from('explicacoes_alteracoes')
       .select('id, contexto, motivo, criada_em')
       .eq('tipo', 'cancelada_aluno')
+      .eq('contexto->>professor_id', professorId)
       .is('vista_professor_em', null)
       .order('criada_em', { ascending: false });
     if (!error) setAvisosAlunos(data || []);
   }, []);
 
   useEffect(() => {
-    if (role !== 'professor') return;
-    carregarAvisosAlunos();
-  }, [role, carregarAvisosAlunos]);
+    if (!souProfessor || !meuId) return;
+    carregarAvisosAlunos(meuId);
+  }, [souProfessor, meuId, carregarAvisosAlunos]);
 
   const handleMarcarAvisosLidos = async () => {
     if (marcandoAvisosLidos || avisosAlunos.length === 0) return;
@@ -351,7 +358,7 @@ function ExplicacoesPageContent() {
         supabase.auth.getUser(),
         supabase.from('subjects').select('id, name, centro_id, anos_aplicaveis').order('name'),
         supabase.from('alunos').select('id, nome, ano_escolar, sala_estudo, faz_explicacoes').eq('ativo', true).order('nome'),
-        supabase.from('staff').select('id, name').eq('role', 'professor').order('name'),
+        supabase.from('staff').select('id, name').or(FILTRO_STAFF_AULAS).order('name'),
         supabase.rpc('gerar_sessoes_series'),
       ]);
 
@@ -517,7 +524,7 @@ function ExplicacoesPageContent() {
   // conveniência do professor a marcar a sua própria sessão solta).
   const [fixosProfessorIds, setFixosProfessorIds] = useState<Set<string>>(new Set());
   useEffect(() => {
-    if (role !== 'professor' || !selectedProfessorId) {
+    if (!souProfessor || selectedProfessorId !== meuId || !selectedProfessorId) {
       setFixosProfessorIds(new Set());
       return;
     }
@@ -527,7 +534,7 @@ function ExplicacoesPageContent() {
       .catch((e: any) => { if (ativo) showError('Erro ao verificar os teus alunos fixos: ' + e.message); });
     return () => { ativo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, selectedProfessorId]);
+  }, [souProfessor, meuId, selectedProfessorId]);
 
   const diasDaSemana = eachDayOfInterval({
     start: currentWeekStart,
@@ -649,7 +656,7 @@ function ExplicacoesPageContent() {
               )}
             </Link>
           )}
-          {role === 'professor' && (
+          {souProfessor && (
             <Link href="/admin/explicacoes/minhas-fixas" className={classeSecundario}>
               <ListTree size={16} aria-hidden="true" /> As minhas fixas
             </Link>
@@ -741,7 +748,7 @@ function ExplicacoesPageContent() {
         </div>
       )}
 
-      {role === 'professor' && avisosAlunos.length > 0 && (
+      {souProfessor && avisosAlunos.length > 0 && (
         <div className="bg-warning-bg border border-warning/20 rounded-[10px] mb-8 overflow-hidden">
           <button
             type="button"
@@ -1176,6 +1183,17 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
   // sessão, quem decide é souSalarioNoMesAtual (RPC sou_salario_no_mes, lido
   // no componente pai) — esta consulta aqui nem chega a correr para ele.
   const [professorEhSalario, setProfessorEhSalario] = useState(false);
+  // Professor da sessão que é admin («Também dá aulas»): não é pago por sessão,
+  // por isso o «Último valor calculado» (sempre 0,00 €) não se mostra.
+  const [professorDaSessaoEhAdmin, setProfessorDaSessaoEhAdmin] = useState(false);
+  useEffect(() => {
+    let ativo = true;
+    setProfessorDaSessaoEhAdmin(false);
+    supabase.from('staff').select('role').eq('id', sessao.professor_id).maybeSingle()
+      .then(({ data }) => { if (ativo) setProfessorDaSessaoEhAdmin(data?.role === 'admin'); });
+    return () => { ativo = false; };
+  }, [sessao.professor_id]);
+
   useEffect(() => {
     if (role === 'professor') return;
     let ativo = true;
@@ -1193,7 +1211,7 @@ function DetalheExplicacaoModal({ sessao, role, souSalarioNoMesAtual, professore
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, sessao.professor_id, sessao.data]);
 
-  const escondeValorCalculado = role === 'professor' ? souSalarioNoMesAtual : professorEhSalario;
+  const escondeValorCalculado = professorDaSessaoEhAdmin || (role === 'professor' ? souSalarioNoMesAtual : professorEhSalario);
 
   const nomes = (sessao.explicacoes_alunos || []).map(getNomeAluno).join(', ');
 

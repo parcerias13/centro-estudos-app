@@ -15,6 +15,7 @@ import { pt } from 'date-fns/locale';
 import { formatAbrev } from '@/lib/mesAbrev';
 import CampoData from '@/lib/CampoData';
 import { useConfirmar } from '@/lib/ConfirmDialog';
+import { EVENTO_TAMBEM_PROFESSOR } from '@/lib/staffAulas';
 
 // 'AAAA-MM' ou 'AAAA-MM-DD' -> "Mar 2026" — só os primeiros 7 caracteres importam.
 function formatarMesAno(valor: string) {
@@ -224,7 +225,7 @@ export default function AdminTeam() {
   const mesAtual = getHojeLisboa().slice(0, 7);
 
   const fetchTeam = async () => {
-    const { data } = await supabase.from('staff').select('id, name, email, role').order('name');
+    const { data } = await supabase.from('staff').select('id, name, email, role, tambem_professor').order('name');
     const membros = data || [];
 
     const professorIds = membros.filter((m) => m.role?.toLowerCase() === 'professor').map((m) => m.id);
@@ -535,6 +536,24 @@ export default function AdminTeam() {
     } catch {
       showError('Não foi possível copiar — copia manualmente.');
     }
+  };
+
+  // «Também dá aulas» (só admin; só a direção vê o interruptor — esta página é da direção).
+  // Sem tarifas, períodos de valor nem remuneração: a pessoa não entra nas contas dos professores.
+  const [aTrocarAulasId, setATrocarAulasId] = useState<string | null>(null);
+  const handleTrocarTambemProfessor = async (member: any) => {
+    if (aTrocarAulasId) return;
+    const novo = !member.tambem_professor;
+    setATrocarAulasId(member.id);
+    const { error } = await supabase.from('staff').update({ tambem_professor: novo }).eq('id', member.id);
+    setATrocarAulasId(null);
+    if (error) {
+      showError('Não foi possível alterar «Também dá aulas»: ' + error.message);
+      return;
+    }
+    setTeam((prev) => prev.map((m) => (m.id === member.id ? { ...m, tambem_professor: novo } : m)));
+    window.dispatchEvent(new Event(EVENTO_TAMBEM_PROFESSOR));
+    showSuccess(novo ? `${member.name} passa a dar aulas.` : `${member.name} deixa de dar aulas.`);
   };
 
   const handleDelete = async (id: string) => {
@@ -868,6 +887,23 @@ export default function AdminTeam() {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 ml-auto">
+                  {isAdminMember && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={member.tambem_professor === true}
+                      aria-label={`Também dá aulas: ${member.name}`}
+                      data-testid={`tambem-professor-${member.id}`}
+                      disabled={aTrocarAulasId === member.id}
+                      onClick={() => handleTrocarTambemProfessor(member)}
+                      className="min-h-11 px-3 flex items-center gap-2.5 rounded-lg border border-field-border bg-surface text-sm font-medium text-primary hover:bg-raised transition-colors duration-150 disabled:opacity-60"
+                    >
+                      <span aria-hidden="true" className={`relative inline-block w-9 h-5 rounded-full transition-colors duration-150 ${member.tambem_professor ? 'bg-accent' : 'bg-field-border'}`}>
+                        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-surface transition-transform duration-150 ${member.tambem_professor ? 'translate-x-4' : ''}`} />
+                      </span>
+                      Também dá aulas
+                    </button>
+                  )}
                   {isProfessor && (
                     <button
                       onClick={() => abrirTarifaModal(member)}

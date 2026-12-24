@@ -1,5 +1,6 @@
 'use client';
 
+import { useSouProfessor } from '@/lib/useSouProfessor';
 import { pl } from '@/lib/plural';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -20,6 +21,7 @@ export default function MinhasFixasPage() {
   const { toast, showError, showSuccess } = useStatusToast();
 
   const [loadingPagina, setLoadingPagina] = useState(true);
+  const { carregado: estadoCarregado, souProfessor } = useSouProfessor();
   const [role, setRole] = useState<string | null>(null);
   const [centroId, setCentroId] = useState<string | null>(null);
   const [professorId, setProfessorId] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export default function MinhasFixasPage() {
   }, [showError]);
 
   useEffect(() => {
-    if (!centroId || !professorId || role !== 'professor') return;
+    if (!centroId || !professorId || !souProfessor) return;
     (async () => {
       const [{ data: subData }, { data: alunosData }] = await Promise.all([
         supabase.from('subjects').select('id, name, centro_id, anos_aplicaveis').eq('centro_id', centroId).order('name'),
@@ -73,13 +75,13 @@ export default function MinhasFixasPage() {
       carregarSeries(professorId);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [centroId, professorId, role]);
+  }, [centroId, professorId, souProfessor]);
 
-  if (loadingPagina) {
+  if (loadingPagina || !estadoCarregado) {
     return <div className="min-h-screen bg-page flex items-center justify-center"><Loader2 className="animate-spin text-accent" aria-label="A carregar" /></div>;
   }
 
-  if (role !== 'professor') {
+  if (!souProfessor) {
     return (
       <div className="min-h-screen bg-page flex flex-col items-center justify-center p-8 text-center">
         <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Acesso restrito</h1>
@@ -123,7 +125,7 @@ export default function MinhasFixasPage() {
             showError={showError}
             onCreated={() => {
               setMostrarNovaSerie(false);
-              showSuccess('Criada. Fica por validar pela direção; as sessões já estão na tua agenda.');
+              showSuccess(role === 'admin' ? 'Criada e validada. As sessões já estão na tua agenda.' : 'Criada. Fica por validar pela direção; as sessões já estão na tua agenda.');
               carregarSeries(professorId);
             }}
             onCancel={() => setMostrarNovaSerie(false)}
