@@ -230,7 +230,27 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
       // colunas da mensalidade mostram "—" e ficam desativadas; a coluna das
       // Explicações funciona exatamente como para qualquer outra linha.
       const mensalidadePorAluno = new Map((linhasMensalidade || []).map((r: any) => [r.aluno_id, r]));
-      const idsUnificados = new Set([...mensalidadePorAluno.keys(), ...alunosComSessoesEsteMs.map((e) => e.alunoId)]);
+      // Alunos sem mensalidade neste mês mas com extras (consumos, dias fora,
+      // atividades) a cobrar — ou já com pagamento de extras registado — também
+      // têm linha: o total do topo soma os extras de todo o centro, por isso a
+      // lista tem de os mostrar para as linhas baterem com o topo.
+      const idsComExtras = Object.values(extras)
+        .filter((e) => e.total > 0 || !!e.pagamentoId)
+        .map((e) => e.alunoId);
+      const idsSemNome = idsComExtras.filter((id) => !mensalidadePorAluno.has(id) && !nomeAlunoExplicacoes[id]);
+      if (idsSemNome.length > 0) {
+        const { data: alunosExtras, error: errAlunosExtras } = await supabase
+          .from('alunos')
+          .select('id, nome, ativo, apagado_em')
+          .eq('centro_id', centro_id)
+          .in('id', idsSemNome);
+        if (errAlunosExtras) throw errAlunosExtras;
+        for (const a of alunosExtras || []) {
+          nomeAlunoExplicacoes[a.id] = a.nome;
+          estadoAlunoExplicacoes[a.id] = { ativo: a.ativo, apagado_em: a.apagado_em };
+        }
+      }
+      const idsUnificados = new Set([...mensalidadePorAluno.keys(), ...alunosComSessoesEsteMs.map((e) => e.alunoId), ...idsComExtras]);
       const linhasUnificadas = Array.from(idsUnificados)
         .map((alunoId) => {
           const existente = mensalidadePorAluno.get(alunoId);
@@ -489,8 +509,12 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   // lib/mensalidades.ts deixar de as gerar), mas uma linha sintética (só
   // explicações, sem mensalidade) tem sempre sessões este mês — é por isso
   // que existe — por isso nunca é escondida aqui.
+  const temExtrasNoMs = (alunoId: string) => {
+    const e = extrasPorAluno[alunoId];
+    return !!e && (e.total > 0 || !!e.pagamentoId);
+  };
   const rowsVisiveis = rows.filter(
-    (r) => Number(r.valor_esperado) > 0 || r.pago || temExplicacoesNoMs(r.aluno_id) || (r.id && (ajustes[r.id]?.length ?? 0) > 0)
+    (r) => Number(r.valor_esperado) > 0 || r.pago || temExplicacoesNoMs(r.aluno_id) || temExtrasNoMs(r.aluno_id) || (r.id && (ajustes[r.id]?.length ?? 0) > 0)
   );
 
   // Mensalidades por cobrar de alunos que já saíram (inativos ou apagados) —
@@ -709,14 +733,14 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             <EtiquetaEstado aluno={Array.isArray(row.alunos) ? row.alunos[0] : row.alunos} comData />
                             {row.id === null && (
                               <span className="text-xs font-medium px-2 py-0.5 bg-info-bg text-info border border-info/20 rounded-md">
-                                Só explicações
+                                {temExtrasNoMs(row.aluno_id) || !temExplicacoesNoMs(row.aluno_id) ? 'Sem mensalidade' : 'Só explicações'}
                               </span>
                             )}
                           </span>
                         </td>
                         <td data-rotulo="Mensalidade" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {row.id === null ? (
-                            '—'
+                            <span data-testid="sem-mensalidade" className="text-secondary">Sem mensalidade</span>
                           ) : (
                             <>
                               {(ajustes[row.id]?.length ?? 0) > 0 ? (

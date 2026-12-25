@@ -229,7 +229,7 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     await expect(linha.getByText('Só explicações', { exact: true })).toBeVisible();
 
     const celulas = linha.locator('td');
-    await expect(celulas.nth(1)).toHaveText('—'); // Valor Esperado (mensalidade)
+    await expect(celulas.nth(1)).toHaveText('Sem mensalidade'); // Valor Esperado (mensalidade)
     await expect(celulas.nth(2)).toHaveText('—'); // Estado (mensalidade) — não é botão
 
     // Só um botão (não) pago na linha — o das Explicações. Nenhum controlo
@@ -270,7 +270,7 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     const linha = linhaDoAluno(page, alunoSoExpPassado.nome);
     await expect(linha).toBeVisible();
     await expect(linha.getByText('Só explicações', { exact: true })).toBeVisible();
-    await expect(linha.locator('td').nth(1)).toHaveText('—');
+    await expect(linha.locator('td').nth(1)).toHaveText('Sem mensalidade');
     await expect(linha.locator('td').nth(2)).toHaveText('—');
 
     await linha.getByRole('button', { name: /não pago/i }).click();
