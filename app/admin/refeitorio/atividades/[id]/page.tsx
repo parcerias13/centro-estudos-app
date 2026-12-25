@@ -229,8 +229,8 @@ export default function AtividadePage() {
               <section aria-label="Saída e regresso" className="bg-surface border border-border rounded-[10px] p-4 flex flex-wrap items-center justify-between gap-3">
                 <p data-testid="fora-do-centro" className="text-[15px] font-medium">{contadores.foraAgora} {contadores.foraAgora === 1 ? 'aluno fora' : 'alunos fora'} do centro</p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" data-testid="saiu-todos" disabled={ocupado || porSair.length === 0} onClick={() => movimento(porSair, 'saiu')} className={botaoSec}><LogOut size={16} aria-hidden="true" /> Saiu todos</button>
-                  <button type="button" data-testid="regressou-todos" disabled={ocupado || foraAgora.length === 0} onClick={() => movimento(foraAgora, 'regressou')} className={botaoSec}><LogIn size={16} aria-hidden="true" /> Regressou todos</button>
+                  <button type="button" data-testid="saiu-todos" disabled={ocupado || porSair.length === 0} onClick={() => movimento(porSair, 'saiu')} className={botaoSec}><LogOut size={16} aria-hidden="true" /> Saíram todos</button>
+                  <button type="button" data-testid="regressou-todos" disabled={ocupado || foraAgora.length === 0} onClick={() => movimento(foraAgora, 'regressou')} className={botaoSec}><LogIn size={16} aria-hidden="true" /> Regressaram todos</button>
                 </div>
               </section>
             )}

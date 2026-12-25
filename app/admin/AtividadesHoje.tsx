@@ -84,8 +84,8 @@ export default function AtividadesHoje({ papel, showError, showSuccess }: {
             ) : (
               <>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" data-testid="hoje-saiu-todos" disabled={ocupado || porSair.length === 0} onClick={() => mover(porSair, 'saiu')} className={botao}><LogOut size={16} aria-hidden="true" /> Saiu todos</button>
-                  <button type="button" data-testid="hoje-regressou-todos" disabled={ocupado || fora.length === 0} onClick={() => mover(fora, 'regressou')} className={botao}><LogIn size={16} aria-hidden="true" /> Regressou todos</button>
+                  <button type="button" data-testid="hoje-saiu-todos" disabled={ocupado || porSair.length === 0} onClick={() => mover(porSair, 'saiu')} className={botao}><LogOut size={16} aria-hidden="true" /> Saíram todos</button>
+                  <button type="button" data-testid="hoje-regressou-todos" disabled={ocupado || fora.length === 0} onClick={() => mover(fora, 'regressou')} className={botao}><LogIn size={16} aria-hidden="true" /> Regressaram todos</button>
                 </div>
                 <ul className="divide-y divide-divider border-y border-divider">
                   {inscricoes.map((i) => {

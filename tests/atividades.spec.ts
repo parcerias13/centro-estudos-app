@@ -603,7 +603,7 @@ test.describe('Atividades extra — centro descartável ZZTESTE', () => {
     expect(await inscricaoDe(idHoje, a2)).toMatchObject({ saiu_por: professor.id });
     expect((await inscricaoDe(idHoje, a2))?.saiu_em).toBeTruthy();
 
-    // secretaria vê o mesmo bloco e faz «Saiu todos» (só a quem ainda não saiu)
+    // secretaria vê o mesmo bloco e faz «Saíram todos» (só a quem ainda não saiu)
     const sec = await abrirStaff(browser, secretaria, '/admin');
     const blocoSec = sec.page.getByTestId('atividade-hoje').filter({ hasText: NOME_HOJE });
     await expect(blocoSec.getByTestId('hoje-fora-do-centro')).toHaveText('1 fora do centro', { timeout: 20_000 });
@@ -612,7 +612,7 @@ test.describe('Atividades extra — centro descartável ZZTESTE', () => {
     expect((await inscricaoDe(idHoje, a3))?.saiu_em).toBeTruthy();
     await sec.context.close();
 
-    // professor: um a um e depois «Regressou todos»
+    // professor: um a um e depois «Regressaram todos»
     await prof.page.reload({ waitUntil: 'networkidle' });
     const bloco2 = prof.page.getByTestId('atividade-hoje').filter({ hasText: NOME_HOJE });
     await bloco2.getByTestId('hoje-inscrito').filter({ hasText: a3.nome }).getByTestId('hoje-regressou').click();
@@ -687,10 +687,19 @@ test.describe('Atividades extra — centro descartável ZZTESTE', () => {
     const linha = page.locator('tr', { hasText: a1.nome });
     await expect(linha.getByTestId('extras-total')).toHaveText('9,20 €', { timeout: 20_000 });
     await expect(linha.getByTestId('extras-atividades')).toContainText('8,00 €');
+    const textoTopo = (await page.getByTestId('resumo-extras-esperado').textContent()) ?? '';
     await context.close();
 
     const clienteAdmin = await sessaoComo(admin);
     const { data: linhas } = await clienteAdmin.rpc('extras_do_mes', { p_ano: ANO_HOJE, p_mes: MES_HOJE });
+    // O total do topo = soma do servidor (extras_do_mes), uma só vez: sem contagem dupla das atividades.
+    // Inclui alunos sem linha de mensalidade (A2/A3 com atividades), que a lista não mostra.
+    const somaServidor = (linhas as any[]).reduce((acc, l) => acc + Number(l.total), 0);
+    const topo = Number(textoTopo.replace(/[^\d,]/g, '').replace(',', '.'));
+    expect(topo).toBeCloseTo(somaServidor, 2);
+    const somaAtividades = (linhas as any[]).reduce((acc, l) => acc + Number(l.atividades), 0);
+    const somaConsumos = (linhas as any[]).reduce((acc, l) => acc + Number(l.consumos) + Number(l.dias_fora), 0);
+    expect(somaServidor).toBeCloseTo(somaAtividades + somaConsumos, 2);
     const lA1 = (linhas as any[]).find((l) => l.aluno_id === a1.id);
     expect(Number(lA1.atividades)).toBe(8);
     expect(Number(lA1.total)).toBeCloseTo(9.2, 2);
