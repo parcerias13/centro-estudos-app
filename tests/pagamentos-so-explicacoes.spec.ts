@@ -235,8 +235,8 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
     // Só um botão (não) pago na linha — o das Explicações. Nenhum controlo
     // de mensalidade (botão/inputs) pode disparar handlers de mensalidades.ts.
     await expect(linha.getByRole('button', { name: /pago|não pago/i })).toHaveCount(1);
-    await expect(linha.getByTestId('mensalidade-valor-pago')).toBeDisabled();
-    await expect(linha.getByTestId('mensalidade-data-pagamento')).toBeDisabled();
+    await expect(linha.getByTestId('mensalidade-valor-pago')).toHaveCount(0);
+    await expect(linha.getByTestId('mensalidade-data-pagamento')).toHaveCount(0);
 
     const valorEsperadoExplicacoes = Number(await celulas.nth(9).innerText().then((t) => t.replace(/[\s\u00A0€]/g, '').replace(',', '.')));
     const { data: explicacaoRow } = await supabaseAdmin

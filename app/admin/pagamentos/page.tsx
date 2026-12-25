@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { estadoDoAluno } from '@/lib/estadoAluno';
 import { formatarEuro, type AjusteMensalidade } from '@/lib/ajusteMensalidade';
-import { formatarMoeda } from '@/lib/moeda';
+import { formatarMoeda, valorParaCampo, lerValorDigitado } from '@/lib/moeda';
 import AjustarMensalidadeModal from './AjustarMensalidadeModal';
 import JoiasDoMes from './JoiasDoMes';
 import FeriasDoMes from './FeriasDoMes';
@@ -329,9 +329,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
 
   const handleUpdateValorPago = async (row: any, valorStr: string) => {
     if (!row.id) return; // linha sintética — ver handleTogglePago
-    const bruto = valorStr.trim();
-    const valor = bruto === '' ? null : parseFloat(bruto);
-    if (bruto !== '' && (valor === null || isNaN(valor))) return;
+    const valor = lerValorDigitado(valorStr);
+    if (valor !== null && isNaN(valor)) return;
 
     const { error } = await supabase.from('mensalidades').update({ valor_pago: valor }).eq('id', row.id);
     if (error) {
@@ -401,9 +400,8 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
   const handleUpdateExtraValorPago = async (alunoId: string, valorStr: string) => {
     const atual = extrasPorAluno[alunoId];
     if (!atual?.pagamentoId) return;
-    const bruto = valorStr.trim();
-    const valor = bruto === '' ? null : parseFloat(bruto);
-    if (bruto !== '' && (valor === null || isNaN(valor))) return;
+    const valor = lerValorDigitado(valorStr);
+    if (valor !== null && isNaN(valor)) return;
 
     const { error } = await supabase.from('pagamentos_extras').update({ valor_pago: valor }).eq('id', atual.pagamentoId);
     if (error) {
@@ -845,20 +843,23 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             )
                           )}
                         </td>
-                        <td data-rotulo="Valor pago" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
+                        <td data-rotulo="Valor pago" className={`min-w-0 ${row.id === null ? 'hidden lg:block lg:invisible' : classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
+                          {row.id !== null && (
                           <input
                             key={`vp-${row.id}-${row.valor_pago}`}
                             data-testid="mensalidade-valor-pago"
-                            type="number"
-                            step="0.01"
-                            defaultValue={row.valor_pago ?? ''}
-                            disabled={!row.pago || row.id === null}
+                            type="text"
+                            inputMode="decimal"
+                            defaultValue={valorParaCampo(row.valor_pago)}
+                            disabled={!row.pago}
                             placeholder="—"
-                            onBlur={(e) => handleUpdateValorPago(row, e.target.value)}
+                            onBlur={(e) => { const v = lerValorDigitado(e.target.value); if (v !== null && !isNaN(v)) e.target.value = valorParaCampo(v); handleUpdateValorPago(row, e.target.value); }}
                             className="w-24 bg-surface border border-field-border p-2 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                           />
+                          )}
                         </td>
-                        <td data-rotulo="Data de pagamento" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
+                        <td data-rotulo="Data de pagamento" className={`min-w-0 ${row.id === null ? 'hidden lg:block lg:invisible' : classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
+                          {row.id !== null && (
                           <CampoData
                             key={`dp-${row.id}-${row.data_pagamento}`}
                             data-testid="mensalidade-data-pagamento"
@@ -867,6 +868,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             onChange={(e) => handleUpdateData(row, e.target.value)}
                             className="w-full max-w-[11rem] bg-surface border border-field-border p-2 rounded-lg text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                           />
+                          )}
                         </td>
                         <td data-rotulo="Extras do mês" className={`min-w-0 ${classeDetalhe} before:content-[attr(data-rotulo)] before:block before:text-xs before:text-secondary before:mb-1`}>
                           {extra ? (
@@ -929,12 +931,12 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                             <input
                               key={`evp-${row.aluno_id}-${extra?.valorPago}`}
                               data-testid="extras-valor-pago"
-                              type="number"
-                              step="0.01"
-                              defaultValue={extra?.valorPago ?? ''}
+                              type="text"
+                              inputMode="decimal"
+                              defaultValue={valorParaCampo(extra?.valorPago)}
                               disabled={!extra?.pago}
                               placeholder="—"
-                              onBlur={(e) => handleUpdateExtraValorPago(row.aluno_id, e.target.value)}
+                              onBlur={(e) => { const v = lerValorDigitado(e.target.value); if (v !== null && !isNaN(v)) e.target.value = valorParaCampo(v); handleUpdateExtraValorPago(row.aluno_id, e.target.value); }}
                               className="w-24 bg-surface border border-field-border p-2 rounded-lg text-left tabular-nums font-semibold text-primary focus:border-accent/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
                             />
                           )}

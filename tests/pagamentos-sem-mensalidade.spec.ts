@@ -152,8 +152,8 @@ test.describe('Pagamentos — alunos sem mensalidade com algo a cobrar', () => {
       const l = linha(page, nome);
       await expect(l.getByTestId('sem-mensalidade')).toHaveText('Sem mensalidade');
       await expect(l.getByTestId('mensalidade-ajustar')).toHaveCount(0);
-      await expect(l.getByTestId('mensalidade-valor-pago')).toBeDisabled();
-      await expect(l.getByTestId('mensalidade-data-pagamento')).toBeDisabled();
+      await expect(l.getByTestId('mensalidade-valor-pago')).toHaveCount(0);
+      await expect(l.getByTestId('mensalidade-data-pagamento')).toHaveCount(0);
     }
     await expect(linha(page, N.com).getByTestId('sem-mensalidade')).toHaveCount(0);
 
@@ -196,6 +196,45 @@ test.describe('Pagamentos — alunos sem mensalidade com algo a cobrar', () => {
     expect(mens ?? []).toHaveLength(0);
     await abrirPagamentos(page);
     expect(dinheiro(await page.getByTestId('resumo-extras-pago').textContent())).toBeCloseTo(1.2, 2);
+  });
+
+  test('valor pago em português: mostra «1,20», aceita vírgula e grava número', async ({ page }) => {
+    test.setTimeout(120_000);
+    await login(page);
+    await abrirPagamentos(page);
+    const campo = linha(page, N.lanche).getByTestId('extras-valor-pago');
+    await expect(campo).toHaveValue('1,20'); // guardado 1.2, mostrado à portuguesa
+    await campo.fill('1,5');
+    await campo.blur();
+    await expect(campo).toHaveValue('1,50');
+    await expect.poll(async () => {
+      const { data } = await supabaseAdmin.from('pagamentos_extras').select('valor_pago').eq('aluno_id', alunos.lanche.id).eq('ano', ANO).eq('mes', MES).single();
+      return Number(data?.valor_pago);
+    }, { timeout: 15_000 }).toBe(1.5);
+    await campo.fill('1,20');
+    await campo.blur();
+    await expect.poll(async () => {
+      const { data } = await supabaseAdmin.from('pagamentos_extras').select('valor_pago').eq('aluno_id', alunos.lanche.id).eq('ano', ANO).eq('mes', MES).single();
+      return Number(data?.valor_pago);
+    }, { timeout: 15_000 }).toBe(1.2);
+    // mensalidade (Ana): marcar pago e ver «55,00»
+    const ana = linha(page, N.com);
+    await ana.getByRole('button', { name: /marcar pago/i }).click();
+    await expect(ana.getByTestId('mensalidade-valor-pago')).toHaveValue('55,00', { timeout: 10_000 });
+    await ana.getByTestId('mensalidade-valor-pago').fill('55,5');
+    await ana.getByTestId('mensalidade-valor-pago').blur();
+    await expect(ana.getByTestId('mensalidade-valor-pago')).toHaveValue('55,50');
+    await expect.poll(async () => {
+      const { data } = await supabaseAdmin.from('mensalidades').select('valor_pago').eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES).single();
+      return Number(data?.valor_pago);
+    }, { timeout: 15_000 }).toBe(55.5);
+    await ana.getByTestId('mensalidade-valor-pago').fill('55');
+    await ana.getByTestId('mensalidade-valor-pago').blur();
+    await expect(ana.getByTestId('mensalidade-valor-pago')).toHaveValue('55,00');
+    await expect.poll(async () => {
+      const { data } = await supabaseAdmin.from('mensalidades').select('valor_pago').eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES).single();
+      return Number(data?.valor_pago);
+    }, { timeout: 15_000 }).toBe(55);
   });
 
   test('capturas', async ({ page }) => {
