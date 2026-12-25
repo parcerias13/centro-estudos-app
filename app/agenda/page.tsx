@@ -6,7 +6,7 @@ import { useStatusToast, StatusToast } from '@/lib/statusToast';
 import { disciplinasParaAno } from '@/lib/disciplinas';
 import { getHojeLisboa } from '@/lib/dataLisboa';
 import {
-  Calendar, Loader2, Plus, ChevronLeft, ChevronRight, X, Pencil, Trash2, Lock,
+  Calendar, Loader2, Plus, ChevronLeft, ChevronRight, X, Pencil, Trash2, Lock, Bus, MapPin, Clock,
 } from 'lucide-react';
 import {
   startOfMonth,
@@ -27,6 +27,7 @@ import CabecalhoAluno from '@/lib/CabecalhoAluno';
 import { useConfirmar } from '@/lib/ConfirmDialog';
 import { mesDeAno } from '@/lib/formatoDatas';
 import { dataPorExtenso } from '@/lib/formatoDatas';
+import { atividadesDaFamilia, horaCurta, type AtividadeFamilia } from '@/lib/atividades';
 
 const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
@@ -67,6 +68,8 @@ export default function StudentAgenda() {
   const [sending, setSending] = useState(false);
   const [exams, setExams] = useState<any[]>([]);
   const [subjects, setSubjects] = useState<any[]>([]);
+  // Atividades (passeios, cinema…) em que o aluno está inscrito — mostradas no calendário ao lado dos testes.
+  const [atividades, setAtividades] = useState<AtividadeFamilia[]>([]);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [centroId, setCentroId] = useState<string | null>(null);
@@ -102,6 +105,10 @@ export default function StudentAgenda() {
       .order('date', { ascending: true });
 
     if (examData) setExams(examData);
+
+    atividadesDaFamilia()
+      .then((lista) => setAtividades(lista.filter((a) => a.estado === 'inscrito' && a.estado_atividade !== 'cancelada')))
+      .catch((e: any) => showError('Não foi possível carregar as atividades: ' + (e?.message ?? '')));
     setLoading(false);
   };
 
@@ -130,6 +137,14 @@ export default function StudentAgenda() {
     });
     return grupos;
   }, [exams]);
+
+  const atividadesPorDia = useMemo(() => {
+    const grupos: Record<string, AtividadeFamilia[]> = {};
+    atividades.forEach((a) => { (grupos[a.dia] ??= []).push(a); });
+    return grupos;
+  }, [atividades]);
+
+  const proximasAtividades = useMemo(() => atividades.filter((a) => a.dia >= hoje).sort((x, y) => x.dia.localeCompare(y.dia)), [atividades, hoje]);
 
   const proximosTestes = useMemo(
     () => exams.filter((e) => e.date >= hoje).slice(0, 5),
@@ -315,6 +330,7 @@ export default function StudentAgenda() {
           {monthDays.map((day) => {
             const dayKey = format(day, 'yyyy-MM-dd');
             const examsDoDia = examsPorDia[dayKey] || [];
+            const atividadesDoDia = atividadesPorDia[dayKey] || [];
             const foraDoMes = !isSameMonth(day, currentMonth);
             const eHoje = dayKey === hoje;
             const jaPassou = dayKey < hoje;
@@ -323,9 +339,10 @@ export default function StudentAgenda() {
             const disciplinasUnicas = [...new Set(examsDoDia.map((e) => e.subject_name))];
             const visiveis = disciplinasUnicas.slice(0, 3);
 
-            const ariaLabel = examsDoDia.length === 0
+            const textoAtividades = atividadesDoDia.length > 0 ? `, atividade: ${atividadesDoDia.map((a) => a.nome).join(', ')}` : '';
+            const ariaLabel = (examsDoDia.length === 0
               ? `${format(day, "d 'de' MMMM", { locale: pt })}, sem testes`
-              : `${format(day, "d 'de' MMMM", { locale: pt })}, ${examsDoDia.length} ${examsDoDia.length === 1 ? 'teste' : 'testes'}: ${disciplinasUnicas.join(', ')}`;
+              : `${format(day, "d 'de' MMMM", { locale: pt })}, ${examsDoDia.length} ${examsDoDia.length === 1 ? 'teste' : 'testes'}: ${disciplinasUnicas.join(', ')}`) + textoAtividades;
 
             return (
               <button
@@ -350,6 +367,9 @@ export default function StudentAgenda() {
                       className={`w-1.5 h-1.5 rounded-full ${selecionado ? 'bg-on-accent' : 'bg-secondary'}`}
                     />
                   ))}
+                  {atividadesDoDia.length > 0 && (
+                    <span data-testid="agenda-marca-atividade" className={`w-1.5 h-1.5 rounded-[2px] ${selecionado ? 'bg-on-accent' : 'bg-accent'}`} />
+                  )}
                 </div>
               </button>
             );
@@ -394,6 +414,16 @@ export default function StudentAgenda() {
         )}
       </section>
 
+      {/* ATIVIDADES EM QUE ESTOU INSCRITO */}
+      {proximasAtividades.length > 0 && (
+        <section data-testid="agenda-atividades" className="space-y-3">
+          <h2 className="text-[13px] font-normal text-secondary">Atividades</h2>
+          <div className="space-y-3">
+            {proximasAtividades.map((a) => <CartaoAtividade key={a.atividade_id} a={a} hoje={hoje} />)}
+          </div>
+        </section>
+      )}
+
       {dialogoConfirmar}
       <StatusToast toast={toast} />
 
@@ -421,6 +451,7 @@ export default function StudentAgenda() {
             </div>
 
             <div className="p-4 space-y-3">
+              {(atividadesPorDia[selectedDayKey] || []).map((a) => <CartaoAtividade key={a.atividade_id} a={a} hoje={hoje} />)}
               {examsDoDiaSelecionado.length === 0 ? (
                 <div className="text-center space-y-3 py-4">
                   <p className="text-secondary text-sm">Sem testes neste dia.</p>
@@ -559,5 +590,25 @@ export default function StudentAgenda() {
         </div>
       )}
     </main>
+  );
+}
+
+
+function CartaoAtividade({ a, hoje }: { a: AtividadeFamilia; hoje: string }) {
+  return (
+    <div data-testid="agenda-atividade" className="bg-surface border border-border p-4 rounded-[10px] flex items-center gap-4">
+      <span className="w-2 h-10 rounded-full shrink-0 bg-accent" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <h4 className="font-semibold text-primary break-words flex items-center gap-1.5"><Bus size={14} className="shrink-0 text-accent" aria-hidden="true" /> {a.nome}</h4>
+        <p className="text-[13px] text-secondary flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+          <span className="inline-flex items-center gap-1"><Clock size={12} aria-hidden="true" /> {horaCurta(a.hora_saida)} às {horaCurta(a.hora_regresso)}</span>
+          <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden="true" /> {a.local}</span>
+        </p>
+      </div>
+      <div className="text-right shrink-0">
+        <p className="text-[13px] font-normal text-accent">{rotuloRelativo(a.dia, hoje)}</p>
+        <p className="text-[13px] text-secondary">{dataPorExtenso(a.dia)}</p>
+      </div>
+    </div>
   );
 }

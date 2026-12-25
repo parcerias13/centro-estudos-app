@@ -14,6 +14,7 @@ import { urlWhatsApp, marcarMensagemEnviada } from '@/lib/whatsapp';
 import ListaDoDiaPresencas from './ListaDoDiaPresencas';
 import { useListaAberta, BotaoTituloLista } from './ListaRecolhivel';
 import TurnoHojeCard from './TurnoHojeCard';
+import AtividadesHoje from './AtividadesHoje';
 import { obterConfigExtrasCentro } from '@/lib/extrasCentro';
 import { Users, AlertTriangle, ShieldAlert, Clock, Loader2, RefreshCw, MessageCircle, LogOut, MapPin, CheckCircle2, XCircle, UserPlus, Search, X, Plus, Calendar, ChevronDown, ChevronUp, Undo2 } from 'lucide-react';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
@@ -543,6 +544,8 @@ export default function DashboardAdmin() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <TurnoHojeCard showError={showError} showSuccess={showSuccess} />
+
+          <AtividadesHoje papel={papel} showError={showError} showSuccess={showSuccess} />
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <h2 className="font-serif font-semibold text-lg text-primary">

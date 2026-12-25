@@ -18,6 +18,8 @@ import {
   MessageCircle, KeyRound, ChevronLeft, ChevronRight, CheckCircle2, Clock, Copy, Check, Landmark,
 } from 'lucide-react';
 import { mesDeAno, nomeDoMes } from '@/lib/formatoDatas';
+import { atividadesDaFamilia, type AtividadeFamilia } from '@/lib/atividades';
+import ConviteAtividade from './ConviteAtividade';
 
 type LinhaExplicacaoResumo = {
   data: string;
@@ -30,6 +32,9 @@ type LinhaExplicacaoResumo = {
 
 type LinhaExtraResumo = { nome: string; quantidade: number; total: number };
 
+/** Atividade cobrada no mês (resumo_mes_encarregado.atividades / extras_mes_encarregado.atividades). */
+type LinhaAtividadeResumo = { atividade_id: string; nome: string; dia: string; valor: number; cancelada_tarde: boolean };
+
 type ResumoMes = {
   ano: number;
   mes: number;
@@ -37,6 +42,8 @@ type ResumoMes = {
   mensalidade: { valor: number; pago: boolean } | null;
   explicacoes: { linhas: LinhaExplicacaoResumo[]; total: number; sem_preco: number; pago: boolean };
   extras: { linhas: LinhaExtraResumo[]; total: number };
+  /** Atividades cobradas no mês. Já incluídas em total_mes (e também no total de extras_mes_encarregado). */
+  atividades?: { linhas: LinhaAtividadeResumo[]; total: number };
   joias?: { linhas: { valor: number; pago: boolean }[]; total: number };
   /** Férias cobradas pelas presenças (null se não houve). Já incluídas em total_mes. */
   ferias?: { dias: number; valor: number; pago: boolean } | null;
@@ -49,6 +56,8 @@ type ExtrasMesEncarregado = {
   consumos: number;
   dias_fora: DiaForaHorarioResumo[];
   dias_fora_total: number;
+  atividades?: LinhaAtividadeResumo[];
+  atividades_total?: number;
   total: number;
   pago: boolean;
   valor_pago: number | null;
@@ -96,7 +105,7 @@ function SeloPago({ pago }: { pago: boolean }) {
 
 export default function EncarregadosPage() {
   const router = useRouter();
-  const { toast, showError } = useStatusToast();
+  const { toast, showError, showSuccess } = useStatusToast();
 
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
@@ -124,6 +133,7 @@ export default function EncarregadosPage() {
   const [naoLidas, setNaoLidas] = useState<number | null>(0);
   const [carregandoVisaoGeral, setCarregandoVisaoGeral] = useState(false);
   const [dadosPagamento, setDadosPagamento] = useState<DadosPagamentoCentro | null>(null);
+  const [atividades, setAtividades] = useState<AtividadeFamilia[]>([]);
   const [ibanCopiado, setIbanCopiado] = useState(false);
   const [referenciaCopiada, setReferenciaCopiada] = useState(false);
 
@@ -184,6 +194,8 @@ export default function EncarregadosPage() {
         supabase.from('mensagens').select('id', { count: 'exact', head: true }).eq('aluno_id', uid).eq('autor', 'centro').is('lida_pela_familia_em', null),
         obterDadosPagamentoCentro().catch(() => null),
       ]);
+
+      atividadesDaFamilia().then(setAtividades).catch((e: any) => showError('Não foi possível carregar as atividades: ' + (e?.message ?? '')));
 
       setNome(aluno?.nome?.split(' ')[0] || '');
       setNomeCompleto(aluno?.nome || '');
@@ -313,6 +325,7 @@ export default function EncarregadosPage() {
       setNotasResumo(null);
       setNaoLidas(0);
       setDadosPagamento(null);
+      setAtividades([]);
     });
     return cancelar;
   }, []);
@@ -445,7 +458,10 @@ export default function EncarregadosPage() {
     || (resumoMes.ano === anoHoje && (resumoMes.mes < mesHoje || (resumoMes.mes === mesHoje && diaHoje > extrasMes.dia_limite)))
   ));
   // Tudo pago: nenhuma linha do mês tem valor por pagar. Só então se mostra «Pago» e se omite a frase de prazo.
-  const totalMesMostrado = resumoMes ? (extrasMes ? resumoMes.total_mes - resumoMes.extras.total + extrasMes.total : resumoMes.total_mes) : 0;
+  // total_mes já inclui as atividades e extrasMes.total também: tira-se uma vez para não as contar duas.
+  const totalAtividadesResumo = resumoMes?.atividades?.total ?? 0;
+  const totalMesMostrado = resumoMes ? (extrasMes ? resumoMes.total_mes - resumoMes.extras.total - totalAtividadesResumo + extrasMes.total : resumoMes.total_mes) : 0;
+  const linhasAtividades = extrasMes?.atividades ?? resumoMes?.atividades?.linhas ?? [];
   const tudoPago = !!(resumoMes && extrasMes && totalMesMostrado > 0
     && (resumoMes.explicacoes.linhas.length === 0 || resumoMes.explicacoes.total <= 0 || resumoMes.explicacoes.pago)
     && (!resumoMes.mensalidade || resumoMes.mensalidade.pago || Number(resumoMes.mensalidade.valor) === 0)
@@ -478,6 +494,19 @@ export default function EncarregadosPage() {
           <Lock size={20} />
         </button>
       </header>
+
+      <ConviteAtividade
+        atividades={atividades}
+        showSuccess={showSuccess}
+        onAlterado={async () => {
+          touch();
+          const m = mesesDisponiveis[indiceMes];
+          await Promise.all([
+            atividadesDaFamilia().then(setAtividades).catch((e: any) => showError('Não foi possível carregar as atividades: ' + (e?.message ?? ''))),
+            m ? carregarResumoMes(m.ano, m.mes) : Promise.resolve(),
+          ]);
+        }}
+      />
 
       <section data-testid="resumo-mes" className="bg-surface border border-border rounded-[10px] p-5 md:p-6 space-y-5">
         <h2 className="font-serif font-semibold text-[21px] leading-tight text-primary">Resumo do mês</h2>
@@ -512,7 +541,7 @@ export default function EncarregadosPage() {
           <p role="status" className="flex items-center gap-2 text-secondary text-[15px] py-4"><Loader2 className="animate-spin text-accent shrink-0" size={18} /> A carregar o resumo…</p>
         ) : !resumoMes ? (
           <p className="text-secondary text-[15px]">Não foi possível carregar o resumo deste mês.</p>
-        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) && !resumoMes.ferias ? (
+        ) : resumoMes.presencas.dias === 0 && resumoMes.explicacoes.linhas.length === 0 && resumoMes.extras.linhas.length === 0 && (resumoMes.atividades?.linhas.length ?? 0) === 0 && !resumoMes.mensalidade && !(resumoMes.joias && resumoMes.joias.linhas.length > 0) && !resumoMes.ferias ? (
           <p className="text-secondary text-[15px]">Sem movimentos neste mês.</p>
         ) : (
           <div className="space-y-5">
@@ -609,7 +638,7 @@ export default function EncarregadosPage() {
             )}
 
             {/* Extras do mês — consumos + dias fora do horário, pagam-se no fim do mês */}
-            {extrasMes && (resumoMes.extras.linhas.length > 0 || extrasMes.dias_fora.length > 0) && (
+            {extrasMes && (resumoMes.extras.linhas.length > 0 || extrasMes.dias_fora.length > 0 || linhasAtividades.length > 0) && (
               <div className={`${classeLinhaBloco} space-y-2`}>
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -635,6 +664,12 @@ export default function EncarregadosPage() {
                       <li key={`servico-${i}`} className="flex items-center justify-between gap-2 text-[14px] text-secondary py-2">
                         <span>{e.nome} × {e.quantidade}</span>
                         <span className="tabular-nums font-semibold text-primary shrink-0">{formatarMoeda(e.total)}</span>
+                      </li>
+                    ))}
+                    {linhasAtividades.map((at) => (
+                      <li key={`atividade-${at.atividade_id}`} data-testid="extras-atividade-linha" className="flex items-center justify-between gap-2 text-[14px] text-secondary py-2">
+                        <span>Atividades · {at.nome}{at.cancelada_tarde ? ' (cancelada tarde)' : ''}</span>
+                        <span className="tabular-nums font-semibold text-primary shrink-0">{formatarMoeda(at.valor)}</span>
                       </li>
                     ))}
                     {extrasMes.dias_fora.map((d, i) => (

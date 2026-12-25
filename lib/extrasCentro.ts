@@ -46,6 +46,8 @@ export type ExtraAlunoDoMes = {
   alunoId: string;
   consumos: number;
   diasFora: number;
+  /** Atividades cobradas no mês (já somadas em `total`; vêm de extras_do_mes.atividades). */
+  atividades: number;
   total: number;
   pago: boolean;
   valorPago: number | null;
@@ -57,6 +59,7 @@ export interface TotalExtrasRaw {
   aluno_id: string;
   consumos: number | string | null;
   dias_fora: number | string | null;
+  atividades?: number | string | null;
   total: number | string | null;
 }
 
@@ -69,7 +72,7 @@ export interface PagamentoExtraRaw {
 }
 
 function novaEntradaExtra(alunoId: string): ExtraAlunoDoMes {
-  return { alunoId, consumos: 0, diasFora: 0, total: 0, pago: false, valorPago: null, dataPagamento: null, pagamentoId: null };
+  return { alunoId, consumos: 0, diasFora: 0, atividades: 0, total: 0, pago: false, valorPago: null, dataPagamento: null, pagamentoId: null };
 }
 
 /**
@@ -92,6 +95,7 @@ export function calcularExtrasDoMes(
       ...novaEntradaExtra(t.aluno_id),
       consumos: Number(t.consumos) || 0,
       diasFora: Number(t.dias_fora) || 0,
+      atividades: Number(t.atividades) || 0,
       total: Number(t.total) || 0,
     };
   }

@@ -368,7 +368,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
     setExtrasPorAluno((prev) => ({
       ...prev,
       [alunoId]: {
-        ...(prev[alunoId] ?? { alunoId, consumos: 0, diasFora: 0, total: 0, pago: false, valorPago: null, dataPagamento: null, pagamentoId: null }),
+        ...(prev[alunoId] ?? { alunoId, consumos: 0, diasFora: 0, atividades: 0, total: 0, pago: false, valorPago: null, dataPagamento: null, pagamentoId: null }),
         pago: data.pago,
         valorPago: data.valor_pago != null ? Number(data.valor_pago) : null,
         dataPagamento: data.data_pagamento,
@@ -857,6 +857,7 @@ function MensalidadesTab({ ano, mes, showError, showSuccess }: any) {
                               </button>
                               <p className="text-xs text-secondary mt-1">
                                 Consumos {formatarMoeda(extra.consumos)} · dias fora do horário {formatarMoeda(extra.diasFora)}
+                                {extra.atividades > 0 && <span data-testid="extras-atividades"> · atividades {formatarMoeda(extra.atividades)}</span>}
                               </p>
                               {diasPendentesCount > 0 && (
                                 <button

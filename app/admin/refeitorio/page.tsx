@@ -9,6 +9,7 @@ import {
   Search, UserPlus, RefreshCw, X, Loader2, Utensils, Apple, AlertTriangle
 } from 'lucide-react';
 import { AvatarAluno, useAvataresAssinados } from '@/lib/useAvataresAssinados';
+import SeparadoresExtras from './SeparadoresExtras';
 
 // Interfaces robustas
 interface AlunoRefeitorio {
@@ -170,7 +171,7 @@ export default function RefeitorioPage() {
   return (
     <main className={`min-h-screen bg-page p-5 md:px-12 md:py-10 text-primary transition-colors duration-150 ${isSubmitting ? 'opacity-60 pointer-events-none' : ''}`}>
       
-      <header className="mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
+      <header className="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4">
         <div>
           <h1 className="font-serif font-semibold text-[30px] md:text-4xl tracking-[-0.015em] leading-[1.1]">Extras do dia</h1>
           <p className="text-secondary text-sm mt-1.5">Marca o que cada aluno consumiu hoje · {alunosPresentes.length} {alunosPresentes.length === 1 ? 'aluno no centro' : 'alunos no centro'}</p>
@@ -185,6 +186,8 @@ export default function RefeitorioPage() {
           </button>
         </div>
       </header>
+
+      <SeparadoresExtras ativo="extras" />
 
       <div className="space-y-4 max-w-5xl">
         {erroCarregar && (
