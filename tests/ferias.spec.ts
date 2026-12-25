@@ -169,6 +169,7 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
   });
 
   test.afterAll(async () => {
+    test.setTimeout(120_000);
     const centros = [centroA, centroB].filter(Boolean);
     const { data: alunos } = await supabaseAdmin.from('alunos').select('id').in('centro_id', centros);
     for (const a of alunos || []) {
@@ -412,7 +413,9 @@ test.describe('Férias — centros descartáveis ZZTESTE', () => {
   });
 
   test('ecrãs: Pagamentos (marcar/desmarcar, aviso de valor mudado), extrato, Excel, Performance e Encarregados mostram o mesmo valor', async ({ browser }) => {
-    test.setTimeout(90_000);
+    // Percurso longo (3 sessões, Excel, Performance, ~50 s sozinho): com 2 workers o servidor de
+    // desenvolvimento compila páginas à vez e passava os 90 s. Dados e centros já são próprios.
+    test.setTimeout(180_000);
     test.skip(MES_HOJE === 1, 'Em janeiro o mês anterior é do ano passado e o extrato não tem seletor de ano.');
     test.skip(primeiraSegunda + 6 > ultimoDia, 'Mês anterior demasiado curto para a semana de teste.');
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatarEuro } from '@/lib/ajusteMensalidade';
+import { lerValorDigitado, valorParaCampo } from '@/lib/moeda';
 
 interface Props {
   mensalidadeId: string;
@@ -26,8 +27,8 @@ export default function AjustarMensalidadeModal({ mensalidadeId, funcao = 'ajust
 
   const confirmar = async () => {
     setErro(null);
-    const numero = Number(valor.replace(',', '.'));
-    if (valor.trim() === '' || Number.isNaN(numero)) {
+    const numero = lerValorDigitado(valor);
+    if (numero === null || Number.isNaN(numero)) {
       setErro('Indica o novo valor da mensalidade.');
       return;
     }
@@ -69,7 +70,8 @@ export default function AjustarMensalidadeModal({ mensalidadeId, funcao = 'ajust
 
         <div className="space-y-2">
           <label htmlFor="ajuste-valor" className="text-[13px] font-normal text-secondary">Novo valor (€)</label>
-          <input id="ajuste-valor" type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0.00"
+          <input id="ajuste-valor" type="text" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)}
+            onBlur={() => { const v = lerValorDigitado(valor); if (v !== null && !Number.isNaN(v)) setValor(valorParaCampo(v)); }} placeholder={valorParaCampo(valorAtual) || '0,00'}
             className="w-full bg-surface border border-field-border min-h-11 px-3 rounded-lg text-[15px] focus:border-accent tabular-nums" />
         </div>
         <div className="space-y-2">

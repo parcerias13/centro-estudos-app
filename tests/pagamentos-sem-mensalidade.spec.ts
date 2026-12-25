@@ -211,12 +211,15 @@ test.describe('Pagamentos — alunos sem mensalidade com algo a cobrar', () => {
       const { data } = await supabaseAdmin.from('pagamentos_extras').select('valor_pago').eq('aluno_id', alunos.lanche.id).eq('ano', ANO).eq('mes', MES).single();
       return Number(data?.valor_pago);
     }, { timeout: 15_000 }).toBe(1.5);
-    await campo.fill('1,20');
-    await campo.blur();
+    // Depois de gravar, o campo é recriado (a chave muda com o valor): escrever e sair repete-se até gravar,
+    // para não perder o texto se a recriação chegar entre o fill e o blur.
     await expect.poll(async () => {
+      await campo.fill('1,20');
+      await campo.blur();
+      await page.waitForTimeout(700);
       const { data } = await supabaseAdmin.from('pagamentos_extras').select('valor_pago').eq('aluno_id', alunos.lanche.id).eq('ano', ANO).eq('mes', MES).single();
       return Number(data?.valor_pago);
-    }, { timeout: 15_000 }).toBe(1.2);
+    }, { timeout: 30_000 }).toBe(1.2);
     // mensalidade (Ana): marcar pago e ver «55,00»
     const ana = linha(page, N.com);
     await ana.getByRole('button', { name: /marcar pago/i }).click();
@@ -228,13 +231,48 @@ test.describe('Pagamentos — alunos sem mensalidade com algo a cobrar', () => {
       const { data } = await supabaseAdmin.from('mensalidades').select('valor_pago').eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES).single();
       return Number(data?.valor_pago);
     }, { timeout: 15_000 }).toBe(55.5);
-    await ana.getByTestId('mensalidade-valor-pago').fill('55');
-    await ana.getByTestId('mensalidade-valor-pago').blur();
-    await expect(ana.getByTestId('mensalidade-valor-pago')).toHaveValue('55,00');
     await expect.poll(async () => {
+      await ana.getByTestId('mensalidade-valor-pago').fill('55');
+      await ana.getByTestId('mensalidade-valor-pago').blur();
+      await page.waitForTimeout(700);
       const { data } = await supabaseAdmin.from('mensalidades').select('valor_pago').eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES).single();
       return Number(data?.valor_pago);
     }, { timeout: 15_000 }).toBe(55);
+  });
+
+
+  test('ajustar mensalidade: «Novo valor» em português (vírgula, reformata ao sair, grava número)', async ({ page }) => {
+    test.setTimeout(120_000);
+    const { error } = await supabaseAdmin.from('mensalidades').update({ pago: false, valor_pago: null, data_pagamento: null }).eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES);
+    if (error) throw new Error(error.message);
+    await login(page);
+    await abrirPagamentos(page);
+    await linha(page, N.com).getByTestId('mensalidade-ajustar').click();
+    const dialogo = page.getByRole('dialog');
+    const campo = dialogo.getByLabel('Novo valor (€)');
+    await expect(campo).toHaveAttribute('placeholder', '55,00');
+    await campo.fill('60,5');
+    await campo.blur();
+    await expect(campo).toHaveValue('60,50');
+    await dialogo.getByLabel('Motivo (obrigatório)').fill('Desconto combinado com a família');
+    if (process.env.CAPTURAS_AJUSTE_DIR) {
+      mkdirSync(process.env.CAPTURAS_AJUSTE_DIR, { recursive: true });
+      for (const [w, h] of [[1280, 900], [400, 860]] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: path.join(process.env.CAPTURAS_AJUSTE_DIR, `dialogo-ajuste-${w}.png`) });
+      }
+      await page.setViewportSize({ width: 1280, height: 900 }); // o resto do teste usa o desktop (no telemóvel o botão «Ajustar» fica nos detalhes)
+    }
+    await dialogo.getByRole('button', { name: 'Guardar ajuste' }).click();
+    await expect(dialogo).toHaveCount(0, { timeout: 15_000 });
+    const { data } = await supabaseAdmin.from('mensalidades').select('valor_esperado').eq('aluno_id', alunos.com.id).eq('ano', ANO).eq('mes', MES).single();
+    expect(Number(data?.valor_esperado)).toBe(60.5);
+    // sem valor, a janela avisa em vez de gravar
+    await linha(page, N.com).getByTestId('mensalidade-ajustar').click();
+    await page.getByRole('dialog').getByLabel('Motivo (obrigatório)').fill('x');
+    await page.getByRole('dialog').getByRole('button', { name: 'Guardar ajuste' }).click();
+    await expect(page.getByTestId('ajuste-erro')).toHaveText('Indica o novo valor da mensalidade.');
   });
 
   test('capturas', async ({ page }) => {

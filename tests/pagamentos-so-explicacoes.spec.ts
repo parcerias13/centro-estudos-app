@@ -199,6 +199,7 @@ test.describe('Pagamentos — alunos "só explicações" ficam visíveis e pagá
   });
 
   test.afterAll(async () => {
+    test.setTimeout(120_000); // a limpeza (vários deletes + utilizadores de auth) passa os 30 s por omissão com 2 workers
     const { data: alunosParaApagar } = await supabaseAdmin.from('alunos').select('id').eq('centro_id', centroId);
     const idsAlunos = (alunosParaApagar || []).map((a) => a.id);
     if (idsAlunos.length > 0) {
